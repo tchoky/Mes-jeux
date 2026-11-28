@@ -32,6 +32,7 @@
       background-color: var(--bg);
       color: var(--text);
       padding: 16px;
+      padding-bottom: 310px;
       max-width: 900px;
       margin: 0 auto;
     }
@@ -319,7 +320,6 @@
       margin-bottom: 4px;
     }
 
-    .input-group input[type="number"],
     .input-group input[type="text"] {
       padding: 10px;
       border: 1px solid #cbd5e1;
@@ -327,6 +327,12 @@
       font-size: 1rem;
       width: 100%;
       background: #ffffff;
+    }
+
+    .input-group input.numeric-step-input.active-num {
+      border: 2px solid var(--primary);
+      background: #eff6ff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
     }
 
     .radio-group {
@@ -388,6 +394,93 @@
       background: #fecaca;
     }
 
+    /* Clavier numérique intégré */
+    .numpad {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 1200;
+      background: #0f172a;
+      padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.25);
+      border-top: 1px solid #334155;
+    }
+
+    .numpad.visible {
+      display: block;
+    }
+
+    .numpad-inner {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .numpad-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #e2e8f0;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+      padding: 0 4px;
+    }
+
+    .numpad-hide {
+      background: transparent;
+      color: #94a3b8;
+      padding: 4px 8px;
+      font-size: 0.8rem;
+    }
+
+    .numpad-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .numpad-btn {
+      background: #1e293b;
+      color: #ffffff;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 13px 8px;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .numpad-btn:active {
+      background: #334155;
+    }
+
+    .numpad-btn.btn-del {
+      background: #450a0a;
+      border-color: #7f1d1d;
+      color: #fca5a5;
+    }
+
+    .numpad-btn.btn-pm {
+      background: #1e3a8a;
+      border-color: #2563eb;
+      color: #bfdbfe;
+      font-size: 1.35rem;
+    }
+
+    .numpad-btn.btn-next {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      font-size: 1rem;
+    }
+
+    .numpad-btn.btn-ok {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+      font-size: 1rem;
+    }
+
     /* Sur grand écran (ordinateur / tablette), garder la disposition alignée */
     @media (min-width: 680px) {
       .input-group.ref-group {
@@ -420,7 +513,7 @@
         padding: 0;
         max-width: 100%;
       }
-      header, #menu-view, #detail-view, .top-back-btn {
+      header, #menu-view, #detail-view, .top-back-btn, #numpad {
         display: none !important;
       }
       #print-report {
@@ -517,10 +610,46 @@
     </div>
   </div>
 
+  <!-- CLAVIER NUMÉRIQUE INTÉGRÉ -->
+  <div id="numpad" class="numpad">
+    <div class="numpad-inner">
+      <div class="numpad-header">
+        <span id="numpad-label">Saisie numérique</span>
+        <button type="button" class="numpad-hide" onclick="hideNumpad()">Masquer ▾</button>
+      </div>
+      <div class="numpad-grid">
+        <button type="button" class="numpad-btn" onclick="pressDigit('7')">7</button>
+        <button type="button" class="numpad-btn" onclick="pressDigit('8')">8</button>
+        <button type="button" class="numpad-btn" onclick="pressDigit('9')">9</button>
+        <button type="button" class="numpad-btn btn-del" onclick="pressBackspace()">⌫</button>
+
+        <button type="button" class="numpad-btn" onclick="pressDigit('4')">4</button>
+        <button type="button" class="numpad-btn" onclick="pressDigit('5')">5</button>
+        <button type="button" class="numpad-btn" onclick="pressDigit('6')">6</button>
+        <button type="button" class="numpad-btn btn-pm" onclick="adjustValue(1)">+</button>
+
+        <button type="button" class="numpad-btn" onclick="pressDigit('1')">1</button>
+        <button type="button" class="numpad-btn" onclick="pressDigit('2')">2</button>
+        <button type="button" class="numpad-btn" onclick="pressDigit('3')">3</button>
+        <button type="button" class="numpad-btn btn-pm" onclick="adjustValue(-1)">−</button>
+
+        <button type="button" class="numpad-btn" onclick="pressDigit('0')" style="grid-column: span 2;">0</button>
+        <button type="button" class="numpad-btn" onclick="pressDigit(',')">,</button>
+        <button type="button" id="numpad-action-btn" class="numpad-btn btn-next" onclick="confirmCurrentNumeric()">Suivant ➡️</button>
+      </div>
+    </div>
+  </div>
+
   <!-- RAPPORT D'IMPRESSION / PDF -->
   <div id="print-report"></div>
 
   <script>
+    function parseNum(val) {
+      if (val === '' || val === null || val === undefined) return 0;
+      const n = Number(String(val).replace(',', '.'));
+      return Number.isFinite(n) ? n : 0;
+    }
+
     const COUNTER_CONFIG = {
       bocaux: {
         id: 'bocaux',
@@ -532,7 +661,7 @@
           { key: 'perPallet', label: 'Nb bocaux sur 1 palette' },
           { key: 'pallets', label: 'Nb palettes' }
         ],
-        calc: (row) => (Number(row.perPallet) || 0) * (Number(row.pallets) || 0)
+        calc: (row) => parseNum(row.perPallet) * parseNum(row.pallets)
       },
       capsules: {
         id: 'capsules',
@@ -545,7 +674,7 @@
           { key: 'boxesPerPallet', label: 'Nb boîtes sur 1 palette' },
           { key: 'pallets', label: 'Nb palettes' }
         ],
-        calc: (row) => (Number(row.perBox) || 0) * (Number(row.boxesPerPallet) || 0) * (Number(row.pallets) || 0)
+        calc: (row) => parseNum(row.perBox) * parseNum(row.boxesPerPallet) * parseNum(row.pallets)
       },
       etiquettes: {
         id: 'etiquettes',
@@ -557,7 +686,7 @@
           { key: 'perPack', label: 'Nb étiquettes par paquet' },
           { key: 'packs', label: 'Nombre de paquets' }
         ],
-        calc: (row) => (Number(row.perPack) || 0) * (Number(row.packs) || 0)
+        calc: (row) => parseNum(row.perPack) * parseNum(row.packs)
       },
       trays: {
         id: 'trays',
@@ -570,7 +699,7 @@
           { key: 'pallets', label: 'Nb palettes' },
           { key: 'packSize', label: 'Format (6, 8 ou 12)', type: 'radio', options: [6, 8, 12] }
         ],
-        calc: (row) => (Number(row.perPallet) || 0) * (Number(row.pallets) || 0) * (Number(row.packSize) || 6)
+        calc: (row) => parseNum(row.perPallet) * parseNum(row.pallets) * (parseNum(row.packSize) || 6)
       },
       produitFini: {
         id: 'produitFini',
@@ -583,13 +712,14 @@
           { key: 'nbApp', label: 'Nb app' },
           { key: 'nbPerApp', label: 'Nb par app' }
         ],
-        calc: (row) => (Number(row.nbApp) || 0) * (Number(row.nbPerApp) || 0)
+        calc: (row) => parseNum(row.nbApp) * parseNum(row.nbPerApp)
       }
     };
 
     const STORAGE_KEY = 'inventaire_compteurs_v1';
     let state = {};
     let currentCounterId = null;
+    let activeNumericIndex = 0;
 
     function getDefaultState() {
       return {
@@ -633,10 +763,95 @@
     }
 
     function formatNum(n) {
-      return n.toLocaleString('fr-FR');
+      return n.toLocaleString('fr-FR', { maximumFractionDigits: 4 });
+    }
+
+    function hideNumpad() {
+      document.getElementById('numpad').classList.remove('visible');
+      document.querySelectorAll('#rows-container input.numeric-step-input').forEach(el => {
+        el.classList.remove('active-num');
+      });
+    }
+
+    function selectNumericField(idx) {
+      const inputs = Array.from(document.querySelectorAll('#rows-container input.numeric-step-input'));
+      if (inputs.length === 0) return;
+
+      activeNumericIndex = Math.max(0, Math.min(idx, inputs.length - 1));
+      inputs.forEach((el, i) => {
+        el.classList.toggle('active-num', i === activeNumericIndex);
+      });
+
+      const currentInput = inputs[activeNumericIndex];
+      currentInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      const isLast = activeNumericIndex === inputs.length - 1;
+      const actionBtn = document.getElementById('numpad-action-btn');
+      actionBtn.textContent = isLast ? 'OK ✓' : 'Suivant ➡️';
+      actionBtn.className = `numpad-btn ${isLast ? 'btn-ok' : 'btn-next'}`;
+
+      document.getElementById('numpad-label').textContent =
+        currentInput.dataset.label || `Case ${activeNumericIndex + 1} / ${inputs.length}`;
+      document.getElementById('numpad').classList.add('visible');
+    }
+
+    function syncInputValue(inputEl, newVal) {
+      inputEl.value = newVal;
+      const rowIdx = Number(inputEl.dataset.rowIdx);
+      const fieldKey = inputEl.dataset.fieldKey;
+      state[currentCounterId][rowIdx][fieldKey] = newVal;
+      saveState();
+      updateRowSubtotal(rowIdx);
+      updateDetailBanner();
+    }
+
+    function pressDigit(ch) {
+      const inputs = Array.from(document.querySelectorAll('#rows-container input.numeric-step-input'));
+      const inputEl = inputs[activeNumericIndex];
+      if (!inputEl) return;
+
+      let current = String(inputEl.value || '').replace('.', ',');
+      if (ch === ',') {
+        if (current.includes(',')) return;
+        current = current === '' ? '0,' : current + ',';
+      } else {
+        current = current + ch;
+      }
+      syncInputValue(inputEl, current);
+    }
+
+    function adjustValue(delta) {
+      const inputs = Array.from(document.querySelectorAll('#rows-container input.numeric-step-input'));
+      const inputEl = inputs[activeNumericIndex];
+      if (!inputEl) return;
+
+      const currentNum = parseNum(inputEl.value);
+      const nextNum = Math.max(0, Math.round((currentNum + delta) * 10000) / 10000);
+      const formatted = nextNum === 0 ? '' : String(nextNum).replace('.', ',');
+      syncInputValue(inputEl, formatted);
+    }
+
+    function pressBackspace() {
+      const inputs = Array.from(document.querySelectorAll('#rows-container input.numeric-step-input'));
+      const inputEl = inputs[activeNumericIndex];
+      if (!inputEl) return;
+
+      const current = String(inputEl.value || '');
+      syncInputValue(inputEl, current.slice(0, -1));
+    }
+
+    function confirmCurrentNumeric() {
+      const inputs = Array.from(document.querySelectorAll('#rows-container input.numeric-step-input'));
+      if (activeNumericIndex < inputs.length - 1) {
+        selectNumericField(activeNumericIndex + 1);
+      } else {
+        hideNumpad();
+        showMenu();
+      }
     }
 
     function renderMenu() {
+      hideNumpad();
       const grid = document.getElementById('menu-grid');
       grid.innerHTML = '';
 
@@ -681,20 +896,12 @@
     }
 
     function showMenu() {
+      hideNumpad();
       currentCounterId = null;
       document.getElementById('top-back-btn').classList.remove('visible');
       document.getElementById('detail-view').classList.remove('active');
       document.getElementById('menu-view').classList.add('active');
       renderMenu();
-    }
-
-    function focusFirstNumericInput() {
-      setTimeout(() => {
-        const numericInputs = Array.from(document.querySelectorAll('#rows-container input.numeric-step-input'));
-        if (numericInputs.length > 0) {
-          numericInputs[0].focus();
-        }
-      }, 60);
     }
 
     function openCounter(id) {
@@ -703,7 +910,7 @@
       document.getElementById('detail-view').classList.add('active');
       document.getElementById('top-back-btn').classList.add('visible');
       renderDetail();
-      focusFirstNumericInput();
+      selectNumericField(0);
     }
 
     function updateDetailBanner() {
@@ -747,8 +954,6 @@
       container.innerHTML = '';
 
       const rows = state[currentCounterId];
-      const numericFields = cfg.fields.filter(f => f.type !== 'radio');
-      const totalNumericInputs = rows.length * numericFields.length;
       let numericCounter = 0;
 
       rows.forEach((row, index) => {
@@ -762,9 +967,9 @@
         refLabel.textContent = 'Réf :';
         const refInput = document.createElement('input');
         refInput.type = 'text';
-        refInput.enterKeyHint = 'done';
         refInput.placeholder = 'Ex. REF-001';
         refInput.value = row.ref || '';
+        refInput.onfocus = () => hideNumpad();
         refInput.oninput = (e) => {
           state[currentCounterId][index].ref = e.target.value;
           saveState();
@@ -806,37 +1011,19 @@
             group.appendChild(radioDiv);
           } else {
             const currentNumIdx = numericCounter++;
-            const isLastNumeric = currentNumIdx === totalNumericInputs - 1;
 
             const input = document.createElement('input');
-            input.type = 'number';
-            input.inputMode = 'numeric';
-            input.pattern = '[0-9]*';
-            input.enterKeyHint = isLastNumeric ? 'done' : 'next';
-            input.className = 'numeric-step-input';
-            input.min = '0';
-            input.step = 'any';
+            input.type = 'text';
+            input.inputMode = 'none';
+            input.readOnly = true;
             input.placeholder = '0';
-            input.value = row[field.key];
-            input.oninput = (e) => {
-              state[currentCounterId][index][field.key] = e.target.value;
-              saveState();
-              updateRowSubtotal(index);
-              updateDetailBanner();
-            };
-            input.onkeydown = (e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                const allNumeric = Array.from(document.querySelectorAll('#rows-container input.numeric-step-input'));
-                const nextInput = allNumeric[currentNumIdx + 1];
-                if (nextInput) {
-                  nextInput.focus();
-                } else {
-                  input.blur();
-                  showMenu();
-                }
-              }
-            };
+            input.className = 'numeric-step-input';
+            input.dataset.rowIdx = index;
+            input.dataset.fieldKey = field.key;
+            input.dataset.label = field.label;
+            input.value = String(row[field.key] ?? '').replace('.', ',');
+            input.onclick = () => selectNumericField(currentNumIdx);
+            input.onfocus = () => selectNumericField(currentNumIdx);
             group.appendChild(input);
           }
 
@@ -880,12 +1067,16 @@
       state[currentCounterId].push({ ...def });
       saveState();
       renderDetail();
+      const inputs = document.querySelectorAll('#rows-container input.numeric-step-input');
+      const fieldsPerRow = COUNTER_CONFIG[currentCounterId].fields.filter(f => f.type !== 'radio').length;
+      selectNumericField(Math.max(0, inputs.length - fieldsPerRow));
     }
 
     function removeRow(index) {
       state[currentCounterId].splice(index, 1);
       saveState();
       renderDetail();
+      selectNumericField(0);
     }
 
     function resetAll() {
@@ -897,6 +1088,7 @@
     }
 
     function printSummary() {
+      hideNumpad();
       const report = document.getElementById('print-report');
       const now = new Date().toLocaleString('fr-FR');
       const finishedTotal = getCounterTotal('produitFini');
