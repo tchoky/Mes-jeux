@@ -688,12 +688,22 @@
       renderMenu();
     }
 
+    function focusFirstNumericInput() {
+      setTimeout(() => {
+        const numericInputs = Array.from(document.querySelectorAll('#rows-container input.numeric-step-input'));
+        if (numericInputs.length > 0) {
+          numericInputs[0].focus();
+        }
+      }, 60);
+    }
+
     function openCounter(id) {
       currentCounterId = id;
       document.getElementById('menu-view').classList.remove('active');
       document.getElementById('detail-view').classList.add('active');
       document.getElementById('top-back-btn').classList.add('visible');
       renderDetail();
+      focusFirstNumericInput();
     }
 
     function updateDetailBanner() {
@@ -737,18 +747,22 @@
       container.innerHTML = '';
 
       const rows = state[currentCounterId];
+      const numericFields = cfg.fields.filter(f => f.type !== 'radio');
+      const totalNumericInputs = rows.length * numericFields.length;
+      let numericCounter = 0;
 
       rows.forEach((row, index) => {
         const rowEl = document.createElement('div');
         rowEl.className = 'row-item';
 
-        // Champ Réf : sur chaque ligne
+        // Champ Réf : sur chaque ligne (hors séquence numérique automatique)
         const refGroup = document.createElement('div');
         refGroup.className = 'input-group ref-group';
         const refLabel = document.createElement('label');
         refLabel.textContent = 'Réf :';
         const refInput = document.createElement('input');
         refInput.type = 'text';
+        refInput.enterKeyHint = 'done';
         refInput.placeholder = 'Ex. REF-001';
         refInput.value = row.ref || '';
         refInput.oninput = (e) => {
@@ -791,10 +805,15 @@
             });
             group.appendChild(radioDiv);
           } else {
+            const currentNumIdx = numericCounter++;
+            const isLastNumeric = currentNumIdx === totalNumericInputs - 1;
+
             const input = document.createElement('input');
             input.type = 'number';
             input.inputMode = 'numeric';
             input.pattern = '[0-9]*';
+            input.enterKeyHint = isLastNumeric ? 'done' : 'next';
+            input.className = 'numeric-step-input';
             input.min = '0';
             input.step = 'any';
             input.placeholder = '0';
@@ -804,6 +823,19 @@
               saveState();
               updateRowSubtotal(index);
               updateDetailBanner();
+            };
+            input.onkeydown = (e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                const allNumeric = Array.from(document.querySelectorAll('#rows-container input.numeric-step-input'));
+                const nextInput = allNumeric[currentNumIdx + 1];
+                if (nextInput) {
+                  nextInput.focus();
+                } else {
+                  input.blur();
+                  showMenu();
+                }
+              }
             };
             group.appendChild(input);
           }
