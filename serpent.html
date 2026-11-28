@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Snake Gyro - Inclinaison Mobile</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-hover: #16a34a;
+      --food: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .hud {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stat-value {
+      font-size: 1.4rem;
+      font-weight: 800;
+    }
+
+    .game-wrapper {
+      position: relative;
+      width: min(92vw, 440px);
+      aspect-ratio: 1 / 1;
+      background: #020617;
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      gap: 14px;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .overlay h1 {
+      font-size: 1.8rem;
+    }
+
+    .overlay p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.4;
+      max-width: 290px;
+    }
+
+    .btn-play {
+      background: var(--accent);
+      color: #052e16;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 28px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(34, 197, 94, 0.4);
+      transition: transform 0.1s, background 0.15s;
+    }
+
+    .btn-play:active {
+      transform: scale(0.96);
+    }
+
+    /* Indicateur visuel d'inclinaison */
+    .tilt-bar {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .radar {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .radar-dot {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      transform: translate(-50%, -50%);
+      transition: transform 0.05s linear;
+    }
+
+    .btn-cal {
+      background: #334155;
+      color: var(--text);
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hud">
+    <div>
+      <div class="stat-label">Score</div>
+      <div class="stat-value" id="score">0</div>
+    </div>
+    <div style="text-align: right;">
+      <div class="stat-label">Record</div>
+      <div class="stat-value" id="best">0</div>
+    </div>
+  </div>
+
+  <div class="game-wrapper">
+    <canvas id="board" width="400" height="400"></canvas>
+
+    <div class="overlay" id="overlay">
+      <h1 id="overlay-title">🐍 Snake Gyro</h1>
+      <p id="overlay-text">Tenez votre téléphone confortablement puis inclinez-le vers le haut, le bas, la gauche ou la droite pour diriger le serpent.</p>
+      <button class="btn-play" id="start-btn">Jouer</button>
+    </div>
+  </div>
+
+  <div class="tilt-bar">
+    <div class="radar">
+      <div class="radar-dot" id="radar-dot"></div>
+    </div>
+    <div id="sensor-status">En attente du capteur...</div>
+    <button class="btn-cal" id="calibrate-btn" title="Recalibrer l'inclinaison">Recentrer</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('board');
+    const ctx = canvas.getContext('2d');
+    const overlay = document.getElementById('overlay');
+    const overlayTitle = document.getElementById('overlay-title');
+    const overlayText = document.getElementById('overlay-text');
+    const startBtn = document.getElementById('start-btn');
+    const calibrateBtn = document.getElementById('calibrate-btn');
+    const scoreEl = document.getElementById('score');
+    const bestEl = document.getElementById('best');
+    const radarDot = document.getElementById('radar-dot');
+    const sensorStatus = document.getElementById('sensor-status');
+
+    const GRID = 20;
+    const TILE = canvas.width / GRID;
+    const DEADZONE = 9; // Angle minimal en degrés pour déclencher un virage
+
+    let snake = [];
+    let food = { x: 10, y: 10 };
+    let dir = { x: 1, y: 0 };
+    let nextDir = { x: 1, y: 0 };
+    let score = 0;
+    let best = Number(localStorage.getItem('snake_gyro_best') || 0);
+    let running = false;
+    let loopTimer = null;
+    let speed = 155;
+
+    // État du gyroscope
+    let sensorActive = false;
+    let rawBeta = 0;
+    let rawGamma = 0;
+    let baseBeta = null;
+    let baseGamma = null;
+
+    bestEl.textContent = best;
+
+    function calibrate() {
+      baseBeta = rawBeta;
+      baseGamma = rawGamma;
+    }
+
+    function setDirection(nx, ny) {
+      // Interdire le demi-tour direct
+      if (nx !== -dir.x || ny !== -dir.y) {
+        nextDir = { x: nx, y: ny };
+      }
+    }
+
+    function handleOrientation(event) {
+      if (event.beta === null || event.gamma === null) return;
+
+      sensorActive = true;
+      rawBeta = event.beta;   // Inclinaison avant / arrière (-180 à 180)
+      rawGamma = event.gamma; // Inclinaison gauche / droite (-90 à 90)
+
+      if (baseBeta === null || baseGamma === null) {
+        calibrate();
+      }
+
+      const dBeta = rawBeta - baseBeta;
+      const dGamma = rawGamma - baseGamma;
+
+      // Mise à jour du viseur radar
+      const clampX = Math.max(-14, Math.min(14, dGamma * 0.6));
+      const clampY = Math.max(-14, Math.min(14, dBeta * 0.6));
+      radarDot.style.transform = `translate(calc(-50% + ${clampX}px), calc(-50% + ${clampY}px))`;
+
+      if (!running) return;
+
+      // On choisit l'axe le plus incliné au-delà de la zone morte
+      if (Math.abs(dGamma) > Math.abs(dBeta)) {
+        if (dGamma > DEADZONE) {
+          setDirection(1, 0);
+          sensorStatus.textContent = 'Droite ➡️';
+        } else if (dGamma < -DEADZONE) {
+          setDirection(-1, 0);
+          sensorStatus.textContent = '⬅️ Gauche';
+        }
+      } else {
+        if (dBeta > DEADZONE) {
+          setDirection(0, 1);
+          sensorStatus.textContent = 'Bas ⬇️';
+        } else if (dBeta < -DEADZONE) {
+          setDirection(0, -1);
+          sensorStatus.textContent = '⬆️ Haut';
+        }
+      }
+    }
+
+    async function enableSensors() {
+      // iOS 13+ nécessite une demande explicite déclenchée par un clic
+      if (typeof DeviceOrientationEvent !== 'undefined' &&
+          typeof DeviceOrientationEvent.requestPermission === 'function') {
+        try {
+          const response = await DeviceOrientationEvent.requestPermission();
+          if (response === 'granted') {
+            window.addEventListener('deviceorientation', handleOrientation);
+            sensorStatus.textContent = 'Capteur iOS activé';
+          } else {
+            sensorStatus.textContent = 'Capteur refusé (utilisez le tactile)';
+          }
+        } catch (err) {
+          sensorStatus.textContent = 'Capteur indisponible (tactile actif)';
+        }
+      } else if ('DeviceOrientationEvent' in window) {
+        window.addEventListener('deviceorientation', handleOrientation);
+        sensorStatus.textContent = 'Inclinez le téléphone';
+      } else {
+        sensorStatus.textContent = 'Mode tactile / clavier';
+      }
+    }
+
+    function spawnFood() {
+      let valid = false;
+      while (!valid) {
+        food = {
+          x: Math.floor(Math.random() * GRID),
+          y: Math.floor(Math.random() * GRID)
+        };
+        valid = !snake.some(seg => seg.x === food.x && seg.y === food.y);
+      }
+    }
+
+    function startGame() {
+      snake = [
+        { x: 10, y: 10 },
+        { x: 9, y: 10 },
+        { x: 8, y: 10 }
+      ];
+      dir = { x: 1, y: 0 };
+      nextDir = { x: 1, y: 0 };
+      score = 0;
+      speed = 155;
+      scoreEl.textContent = '0';
+      baseBeta = null;
+      baseGamma = null;
+
+      spawnFood();
+      overlay.classList.add('hidden');
+      running = true;
+
+      clearTimeout(loopTimer);
+      tick();
+    }
+
+    function gameOver() {
+      running = false;
+      clearTimeout(loopTimer);
+      if (navigator.vibrate) navigator.vibrate([100, 50, 150]);
+
+      if (score > best) {
+        best = score;
+        localStorage.setItem('snake_gyro_best', best);
+        bestEl.textContent = best;
+      }
+
+      overlayTitle.textContent = '💥 Perdu !';
+      overlayText.textContent = `Score final : ${score} point${score > 1 ? 's' : ''}.`;
+      startBtn.textContent = 'Rejouer';
+      overlay.classList.remove('hidden');
+    }
+
+    function tick() {
+      if (!running) return;
+
+      dir = nextDir;
+      const head = {
+        x: snake[0].x + dir.x,
+        y: snake[0].y + dir.y
+      };
+
+      // Collision avec les murs ou soi-même
+      const hitWall = head.x < 0 || head.x >= GRID || head.y < 0 || head.y >= GRID;
+      const hitSelf = snake.some(seg => seg.x === head.x && seg.y === head.y);
+
+      if (hitWall || hitSelf) {
+        gameOver();
+        return;
+      }
+
+      snake.unshift(head);
+
+      if (head.x === food.x && head.y === food.y) {
+        score++;
+        scoreEl.textContent = score;
+        if (navigator.vibrate) navigator.vibrate(35);
+        speed = Math.max(85, speed - 3);
+        spawnFood();
+      } else {
+        snake.pop();
+      }
+
+      draw();
+      loopTimer = setTimeout(tick, speed);
+    }
+
+    function draw() {
+      ctx.fillStyle = '#020617';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Grille légère
+      ctx.strokeStyle = 'rgba(51, 65, 85, 0.25)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i < GRID; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * TILE, 0);
+        ctx.lineTo(i * TILE, canvas.height);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0, i * TILE);
+        ctx.lineTo(canvas.width, i * TILE);
+        ctx.stroke();
+      }
+
+      // Pomme
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.arc(
+        food.x * TILE + TILE / 2,
+        food.y * TILE + TILE / 2,
+        TILE * 0.4,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+
+      // Serpent
+      snake.forEach((seg, idx) => {
+        ctx.fillStyle = idx === 0 ? '#4ade80' : '#22c55e';
+        ctx.beginPath();
+        ctx.roundRect(
+          seg.x * TILE + 1.5,
+          seg.y * TILE + 1.5,
+          TILE - 3,
+          TILE - 3,
+          idx === 0 ? 6 : 4
+        );
+        ctx.fill();
+      });
+    }
+
+    startBtn.addEventListener('click', async () => {
+      await enableSensors();
+      startGame();
+    });
+
+    calibrateBtn.addEventListener('click', () => {
+      calibrate();
+      sensorStatus.textContent = 'Position recentrée ✓';
+    });
+
+    // Secours : Clavier (PC)
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp') setDirection(0, -1);
+      if (e.key === 'ArrowDown') setDirection(0, 1);
+      if (e.key === 'ArrowLeft') setDirection(-1, 0);
+      if (e.key === 'ArrowRight') setDirection(1, 0);
+    });
+
+    // Secours : Glissement tactile (Swipe)
+    let touchStartX = 0;
+    let touchStartY = 0;
+    canvas.addEventListener('touchstart', (e) => {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    canvas.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) < 20 && Math.abs(dy) < 20) return;
+
+      if (Math.abs(dx) > Math.abs(dy)) {
+        setDirection(dx > 0 ? 1 : -1, 0);
+      } else {
+        setDirection(0, dy > 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
+    // Dessin initial
+    snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+    draw();
+  </script>
+</body>
+</html>
