@@ -37,18 +37,46 @@
     }
 
     header {
+      position: relative;
       text-align: center;
       margin-bottom: 24px;
+      min-height: 44px;
     }
 
     header h1 {
       font-size: 1.6rem;
       margin-bottom: 6px;
+      padding: 0 44px;
     }
 
     header p {
       color: var(--text-muted);
       font-size: 0.95rem;
+    }
+
+    .top-back-btn {
+      display: none;
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 1000;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 50%;
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      font-size: 1.2rem;
+    }
+
+    .top-back-btn.visible {
+      display: inline-flex;
+    }
+
+    .top-back-btn:hover {
+      background: #e2e8f0;
     }
 
     .view {
@@ -392,7 +420,7 @@
         padding: 0;
         max-width: 100%;
       }
-      header, #menu-view, #detail-view {
+      header, #menu-view, #detail-view, .top-back-btn {
         display: none !important;
       }
       #print-report {
@@ -456,6 +484,8 @@
   </style>
 </head>
 <body>
+
+  <button id="top-back-btn" class="top-back-btn" onclick="showMenu()" title="Retour au menu" aria-label="Retour au menu">⬅️</button>
 
   <header>
     <h1>📊 Gestionnaire de Compteurs</h1>
@@ -651,6 +681,7 @@
 
     function showMenu() {
       currentCounterId = null;
+      document.getElementById('top-back-btn').classList.remove('visible');
       document.getElementById('detail-view').classList.remove('active');
       document.getElementById('menu-view').classList.add('active');
       renderMenu();
@@ -660,6 +691,7 @@
       currentCounterId = id;
       document.getElementById('menu-view').classList.remove('active');
       document.getElementById('detail-view').classList.add('active');
+      document.getElementById('top-back-btn').classList.add('visible');
       renderDetail();
     }
 
@@ -743,6 +775,8 @@
           } else {
             const input = document.createElement('input');
             input.type = 'number';
+            input.inputMode = 'numeric';
+            input.pattern = '[0-9]*';
             input.min = '0';
             input.step = 'any';
             input.placeholder = '0';
