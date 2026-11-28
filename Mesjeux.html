@@ -14,7 +14,7 @@
       margin: 0;
     }
     header {
-      max-width: 420px;
+      max-width: 440px;
       margin: 0 auto 20px auto;
       display: flex;
       justify-content: space-between;
@@ -39,24 +39,47 @@
     }
     .btn-params:hover { background: #cbd5e1; }
     p.sous-titre { color: #64748b; margin-bottom: 25px; }
+
     .choix {
       display: flex;
       flex-direction: column;
-      gap: 15px;
-      max-width: 360px;
+      gap: 20px;
+      max-width: 380px;
       margin: 0 auto;
+    }
+    .dossier-bloc {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      text-align: left;
+    }
+    .dossier-titre {
+      margin: 0 0 12px 0;
+      font-size: 1.1em;
+      color: #2b547e;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dossier-liste {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
     button.bouton {
       display: block;
       width: 100%;
-      padding: 16px 20px;
+      padding: 14px 18px;
       background: #2b547e;
       color: #ffffff;
       border: none;
       border-radius: 10px;
-      font-size: 1.15em;
+      font-size: 1.1em;
       font-weight: 600;
       cursor: pointer;
+      text-align: left;
       box-shadow: 0 4px 10px rgba(43, 84, 126, 0.15);
       transition: transform 0.15s ease, background 0.15s ease;
     }
@@ -110,8 +133,10 @@
       background: #ffffff;
       border-radius: 12px;
       padding: 24px;
-      max-width: 400px;
+      max-width: 460px;
       width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
       text-align: left;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
     }
@@ -125,13 +150,15 @@
     .btn-fermer { background: none; border: none; font-size: 1.3em; cursor: pointer; color: #64748b; }
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 0.9em; font-weight: 600; margin-bottom: 4px; color: #334155; }
-    .form-group input {
+    .form-group input,
+    .form-group select {
       width: 100%;
       padding: 10px;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
       font-size: 1em;
       box-sizing: border-box;
+      background: #fff;
     }
     .btn-ajouter {
       width: 100%;
@@ -147,12 +174,16 @@
     }
     .btn-ajouter:hover { background: #15803d; }
     #erreur { color: #dc2626; font-size: 0.9em; font-weight: 600; min-height: 1.2em; margin-top: 6px; }
+
     .liste-gestion {
       margin-top: 20px;
       border-top: 1px solid #e2e8f0;
-      padding-top: 12px;
-      max-height: 180px;
-      overflow-y: auto;
+      padding-top: 14px;
+    }
+    .liste-gestion-titre {
+      display: block;
+      margin-bottom: 10px;
+      color: #1e293b;
     }
     .item-jeu {
       display: flex;
@@ -161,9 +192,47 @@
       gap: 8px;
       padding: 8px 0;
       border-bottom: 1px solid #f1f5f9;
-      font-size: 0.95em;
+      font-size: 0.92em;
     }
-    .item-jeu small { color: #64748b; word-break: break-all; }
+    .item-gauche {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+    .item-gauche input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .item-infos {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .item-nom {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .item-jeu small { color: #64748b; word-break: break-all; font-size: 0.8em; }
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .select-dossier {
+      padding: 4px 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.85em;
+      background: #f8fafc;
+      cursor: pointer;
+    }
     .btn-suppr {
       background: #fee2e2;
       color: #dc2626;
@@ -185,7 +254,7 @@
     </div>
   </header>
 
-  <p class="sous-titre">Choisis le jeu auquel tu veux jouer :</p>
+  <p class="sous-titre">Choisis ce que tu veux lancer :</p>
 
   <div class="choix" id="liste-jeux">Chargement...</div>
 
@@ -197,7 +266,7 @@
   <div class="modal-overlay" id="modal-params">
     <div class="modal">
       <div class="modal-header">
-        <h2>⚙️ Ajouter un jeu</h2>
+        <h2>⚙️ Paramètres &amp; Organisation</h2>
         <button class="btn-fermer" type="button" onclick="fermerParams()">✖</button>
       </div>
 
@@ -206,12 +275,19 @@
         <input type="text" id="icone-jeu" placeholder="Ex: 🧩" value="🎯">
       </div>
       <div class="form-group">
-        <label for="nom-jeu">Nom du jeu</label>
-        <input type="text" id="nom-jeu" placeholder="Ex: Mots croisés">
+        <label for="nom-jeu">Nom</label>
+        <input type="text" id="nom-jeu" placeholder="Ex: Mots croisés ou Tableur">
       </div>
       <div class="form-group">
         <label for="fichier-jeu">Nom du fichier HTML (ou lien)</label>
         <input type="text" id="fichier-jeu" placeholder="Ex: motscroises.html ou https://…">
+      </div>
+      <div class="form-group">
+        <label for="dossier-jeu">Dossier</label>
+        <select id="dossier-jeu">
+          <option value="jeux">🎮 Jeux</option>
+          <option value="boulot">💼 Boulot</option>
+        </select>
       </div>
 
       <button class="btn-ajouter" type="button" onclick="ajouterJeu()">➕ Ajouter à la liste</button>
@@ -233,9 +309,24 @@
     ];
 
     let jeuxManuels = [];
+    let preferences = {}; // { [id]: { visible: boolean, dossier: "jeux" | "boulot" } }
+    let dernierCatalogue = [];
+
     try {
       jeuxManuels = JSON.parse(localStorage.getItem("mesJeuxListe")) || [];
     } catch (e) {}
+
+    try {
+      preferences = JSON.parse(localStorage.getItem("mesJeuxPrefs")) || {};
+    } catch (e) {}
+
+    function sauvegarderManuels() {
+      try { localStorage.setItem("mesJeuxListe", JSON.stringify(jeuxManuels)); } catch (e) {}
+    }
+
+    function sauvegarderPreferences() {
+      try { localStorage.setItem("mesJeuxPrefs", JSON.stringify(preferences)); } catch (e) {}
+    }
 
     function formaterTitre(nomFichier) {
       const propre = nomFichier
@@ -254,6 +345,27 @@
       if (n.includes("navette")) return "🚀";
       if (n.includes("classique")) return "🕹️";
       return "🎮";
+    }
+
+    function getPref(item) {
+      const pref = preferences[item.id] || {};
+      return {
+        visible: pref.visible !== undefined ? Boolean(pref.visible) : true,
+        dossier: pref.dossier === "boulot" ? "boulot" : "jeux"
+      };
+    }
+
+    function setVisibilite(id, visible) {
+      preferences[id] = { ...getPref({ id }), visible };
+      sauvegarderPreferences();
+      rendreAccueil();
+    }
+
+    function setDossier(id, dossier) {
+      const dossierValide = dossier === "boulot" ? "boulot" : "jeux";
+      preferences[id] = { ...getPref({ id }), dossier: dossierValide };
+      sauvegarderPreferences();
+      rendreAccueil();
     }
 
     async function lancerJeuPleinEcran(url) {
@@ -282,6 +394,55 @@
       frame.src = "";
     }
 
+    function creerBlocDossier(titre, items) {
+      const bloc = document.createElement("div");
+      bloc.className = "dossier-bloc";
+
+      const h2 = document.createElement("h2");
+      h2.className = "dossier-titre";
+      h2.textContent = titre;
+      bloc.appendChild(h2);
+
+      const liste = document.createElement("div");
+      liste.className = "dossier-liste";
+
+      if (items.length === 0) {
+        const vide = document.createElement("small");
+        vide.style.color = "#94a3b8";
+        vide.textContent = "Aucun élément affiché ici.";
+        liste.appendChild(vide);
+      } else {
+        items.forEach(jeu => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "bouton";
+          btn.textContent = `${jeu.icone} ${jeu.nom}`;
+          btn.onclick = () => lancerJeuPleinEcran(jeu.fichier);
+          liste.appendChild(btn);
+        });
+      }
+
+      bloc.appendChild(liste);
+      return bloc;
+    }
+
+    function rendreAccueil() {
+      const conteneur = document.getElementById("liste-jeux");
+      conteneur.innerHTML = "";
+
+      const visibles = dernierCatalogue.filter(item => getPref(item).visible);
+      const jeux = visibles.filter(item => getPref(item).dossier === "jeux");
+      const boulot = visibles.filter(item => getPref(item).dossier === "boulot");
+
+      if (visibles.length === 0) {
+        conteneur.textContent = "Aucun élément coché à afficher. Ouvre les Paramètres pour en activer.";
+        return;
+      }
+
+      conteneur.appendChild(creerBlocDossier("🎮 Jeux", jeux));
+      conteneur.appendChild(creerBlocDossier("💼 Boulot", boulot));
+    }
+
     async function chargerEtAfficher() {
       const conteneur = document.getElementById("liste-jeux");
       conteneur.textContent = "Actualisation...";
@@ -301,9 +462,11 @@
             .map(f => {
               const titre = formaterTitre(f.name);
               return {
+                id: `auto:${f.name.toLowerCase()}`,
                 icone: devinerIcone(titre),
                 nom: titre,
-                fichier: `./${encodeURIComponent(f.name)}`
+                fichier: `./${encodeURIComponent(f.name)}`,
+                manuel: false
               };
             });
         }
@@ -311,45 +474,81 @@
         console.warn("Lecture GitHub impossible :", e);
       }
 
-      const tousLesJeux = [...jeuxAuto, ...jeuxManuels];
-      conteneur.innerHTML = "";
+      const manuelsNormalises = jeuxManuels.map((jeu, idx) => ({
+        ...jeu,
+        id: jeu.id || `manuel:${idx}:${jeu.fichier}`,
+        manuel: true,
+        indexManuel: idx
+      }));
 
-      if (tousLesJeux.length === 0) {
-        conteneur.textContent = "Aucun jeu trouvé.";
-        return;
+      dernierCatalogue = [...jeuxAuto, ...manuelsNormalises];
+      rendreAccueil();
+      if (document.getElementById("modal-params").classList.contains("actif")) {
+        afficherGestion();
       }
-
-      tousLesJeux.forEach(jeu => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "bouton";
-        btn.textContent = `${jeu.icone} ${jeu.nom}`;
-        btn.onclick = () => lancerJeuPleinEcran(jeu.fichier);
-        conteneur.appendChild(btn);
-      });
     }
 
     function afficherGestion() {
       const conteneur = document.getElementById("liste-gestion");
-      conteneur.innerHTML = "<strong>Jeux ajoutés manuellement :</strong>";
-      if (jeuxManuels.length === 0) {
-        conteneur.innerHTML += "<p><small>Aucun jeu manuel.</small></p>";
+      conteneur.innerHTML = "<strong class='liste-gestion-titre'>Affichage &amp; Dossiers :</strong>";
+
+      if (dernierCatalogue.length === 0) {
+        conteneur.innerHTML += "<p><small>Aucun élément disponible.</small></p>";
         return;
       }
-      jeuxManuels.forEach((jeu, index) => {
+
+      dernierCatalogue.forEach(item => {
+        const pref = getPref(item);
         const div = document.createElement("div");
         div.className = "item-jeu";
-        const span = document.createElement("span");
-        span.textContent = `${jeu.icone} ${jeu.nom} `;
+
+        const gauche = document.createElement("div");
+        gauche.className = "item-gauche";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = pref.visible;
+        checkbox.title = "Afficher sur l'accueil";
+        checkbox.onchange = () => setVisibilite(item.id, checkbox.checked);
+
+        const infos = document.createElement("div");
+        infos.className = "item-infos";
+
+        const nomSpan = document.createElement("span");
+        nomSpan.className = "item-nom";
+        nomSpan.textContent = `${item.icone} ${item.nom}`;
+
         const small = document.createElement("small");
-        small.textContent = `(${jeu.fichier})`;
-        span.appendChild(small);
-        const btn = document.createElement("button");
-        btn.className = "btn-suppr";
-        btn.title = "Supprimer";
-        btn.textContent = "✖";
-        btn.onclick = () => supprimerJeu(index);
-        div.append(span, btn);
+        small.textContent = item.fichier;
+
+        infos.append(nomSpan, small);
+        gauche.append(checkbox, infos);
+
+        const actions = document.createElement("div");
+        actions.className = "item-actions";
+
+        const select = document.createElement("select");
+        select.className = "select-dossier";
+        select.title = "Choisir le dossier";
+        select.innerHTML = `
+          <option value="jeux" ${pref.dossier === "jeux" ? "selected" : ""}>🎮 Jeux</option>
+          <option value="boulot" ${pref.dossier === "boulot" ? "selected" : ""}>💼 Boulot</option>
+        `;
+        select.onchange = () => setDossier(item.id, select.value);
+
+        actions.appendChild(select);
+
+        if (item.manuel) {
+          const btnSuppr = document.createElement("button");
+          btnSuppr.type = "button";
+          btnSuppr.className = "btn-suppr";
+          btnSuppr.title = "Supprimer";
+          btnSuppr.textContent = "✖";
+          btnSuppr.onclick = () => supprimerJeu(item.indexManuel, item.id);
+          actions.appendChild(btnSuppr);
+        }
+
+        div.append(gauche, actions);
         conteneur.appendChild(div);
       });
     }
@@ -358,23 +557,34 @@
       const icone = document.getElementById("icone-jeu").value.trim() || "🎮";
       const nom = document.getElementById("nom-jeu").value.trim();
       const fichier = document.getElementById("fichier-jeu").value.trim();
+      const dossier = document.getElementById("dossier-jeu").value === "boulot" ? "boulot" : "jeux";
 
       if (!nom || !fichier) {
-        document.getElementById("erreur").textContent = "Merci d’indiquer le nom du jeu et son fichier HTML.";
+        document.getElementById("erreur").textContent = "Merci d’indiquer le nom et le fichier HTML.";
         return;
       }
+
       document.getElementById("erreur").textContent = "";
-      jeuxManuels.push({ icone, nom, fichier });
-      try { localStorage.setItem("mesJeuxListe", JSON.stringify(jeuxManuels)); } catch (e) {}
+      const id = `manuel:${Date.now()}:${Math.random().toString(36).slice(2, 7)}`;
+
+      jeuxManuels.push({ id, icone, nom, fichier });
+      preferences[id] = { visible: true, dossier };
+
+      sauvegarderManuels();
+      sauvegarderPreferences();
+
       document.getElementById("nom-jeu").value = "";
       document.getElementById("fichier-jeu").value = "";
+
       chargerEtAfficher();
       afficherGestion();
     }
 
-    function supprimerJeu(index) {
+    function supprimerJeu(index, id) {
       jeuxManuels.splice(index, 1);
-      try { localStorage.setItem("mesJeuxListe", JSON.stringify(jeuxManuels)); } catch (e) {}
+      delete preferences[id];
+      sauvegarderManuels();
+      sauvegarderPreferences();
       chargerEtAfficher();
       afficherGestion();
     }
