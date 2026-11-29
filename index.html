@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Suivi 4 Index & Coût Énergie (2026 - Juin 2027)</title>
+  <style>
+    :root {
+      --bg: #f4f6f5;
+      --card: #ffffff;
+      --primary: #1f7a3e;
+      --primary-light: #e8f5ec;
+      --text: #1c2420;
+      --muted: #5d6b64;
+      --border: #dce3df;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .container { max-width: 1340px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    .subtitle { color: var(--muted); margin: 0 0 18px; font-size: 0.95rem; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px; margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.1rem; color: var(--primary); }
+    .grid-tarifs {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px;
+    }
+    label { display: flex; flex-direction: column; font-size: 0.82rem; color: var(--muted); gap: 4px; }
+    input {
+      padding: 7px 8px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 0.9rem; color: var(--text); background: #fff; width: 100%;
+    }
+    input[type="number"] { text-align: right; min-width: 82px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 7px 5px; white-space: nowrap; }
+    th { background: var(--primary-light); color: var(--text); text-align: left; font-weight: 600; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .calc { font-weight: 600; color: var(--text); }
+    .euro { font-weight: 700; color: var(--primary); }
+    .warn { color: #b42318; font-weight: 600; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    button {
+      border: none; border-radius: 8px; padding: 10px 14px; font-size: 0.9rem;
+      font-weight: 600; cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: #e6ece8; color: var(--text); }
+    .summary {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;
+    }
+    .kpi { background: var(--primary-light); border-radius: 10px; padding: 12px; }
+    .kpi .lbl { font-size: 0.8rem; color: var(--muted); }
+    .kpi .val { font-size: 1.2rem; font-weight: 700; color: var(--primary); margin-top: 4px; }
+    .note { font-size: 0.82rem; color: var(--muted); margin-top: 10px; line-height: 1.45; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>Suivi des 4 Index & Estimation en Euros (2026 – Juin 2027)</h1>
+  <p class="subtitle">Relevés à date fixe (chaque 1er du mois) — 2 index Prélèvement + 2 index Injection + Production solaire</p>
+
+  <div class="card">
+    <h2>1. Libellés de vos 4 index et paramètres tarifaires (€ / kWh)</h2>
+    <div class="grid-tarifs">
+      <label>
+        Nom Index 1 (ex. Prélèv. Jour)
+        <input type="text" id="lblIdx1" value="Prélèv. 1" />
+      </label>
+      <label>
+        Nom Index 2 (ex. Prélèv. Nuit)
+        <input type="text" id="lblIdx2" value="Prélèv. 2" />
+      </label>
+      <label>
+        Nom Index 3 (ex. Inject. Jour)
+        <input type="text" id="lblIdx3" value="Inject. 1" />
+      </label>
+      <label>
+        Nom Index 4 (ex. Inject. Nuit)
+        <input type="text" id="lblIdx4" value="Inject. 2" />
+      </label>
+      <label>
+        Prix prélèvement Index 1 (€/kWh)
+        <input type="number" step="0.001" id="prix1" value="0.330" />
+      </label>
+      <label>
+        Prix prélèvement Index 2 (€/kWh)
+        <input type="number" step="0.001" id="prix2" value="0.330" />
+      </label>
+      <label>
+        Tarif injection (€/kWh)
+        <input type="number" step="0.001" id="prixInj" value="0.040" />
+      </label>
+      <label>
+        Abonnement / fixe mensuel (€/mois)
+        <input type="number" step="0.01" id="aboMensuel" value="15.00" />
+      </label>
+      <label>
+        Base conso hors clim (kWh/mois, optionnel)
+        <input type="number" step="1" id="baseHorsClim" value="0" />
+      </label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Synthèse sur les mois complets calculés</h2>
+    <div class="summary" id="kpiBox"></div>
+  </div>
+
+  <div class="card">
+    <h2>3. Saisie à date fixe (1er du mois) et calculs automatiques</h2>
+    <div class="table-wrap" id="tableContainer"></div>
+    <div class="actions">
+      <button class="btn-primary" onclick="exportCsv()">Exporter en CSV (Excel / Sheets)</button>
+      <button class="btn-secondary" onclick="resetAll()">Réinitialiser les saisies</button>
+    </div>
+    <p class="note">
+      • Pour calculer un mois complet (ex. Décembre), encodez les 4 index au <strong>1er décembre</strong> ET au <strong>1er janvier</strong>.<br>
+      • <strong>Prélèvement mois</strong> = somme des variations de l'Index 1 et de l'Index 2.<br>
+      • <strong>Injection mois</strong> = somme des variations de l'Index 3 et de l'Index 4.<br>
+      • <strong>Autoconso estimée</strong> = <code>Production solaire du mois − Injection du mois</code> (bornée entre 0 et Production).
+    </p>
+  </div>
+</div>
+
+<script>
+const MONTHS = [
+  { key: "2026-01", label: "Janvier 2026", date: "2026-01-01", prod: "" },
+  { key: "2026-02", label: "Février 2026", date: "2026-02-01", prod: "" },
+  { key: "2026-03", label: "Mars 2026", date: "2026-03-01", prod: "" },
+  { key: "2026-04", label: "Avril 2026", date: "2026-04-01", prod: "" },
+  { key: "2026-05", label: "Mai 2026", date: "2026-05-01", prod: "" },
+  { key: "2026-06", label: "Juin 2026", date: "2026-06-01", prod: "" },
+  { key: "2026-07", label: "Juillet 2026", date: "2026-07-01", prod: "" },
+  { key: "2026-08", label: "Août 2026", date: "2026-08-01", prod: "" },
+  { key: "2026-09", label: "Septembre 2026", date: "2026-09-01", prod: "" },
+  { key: "2026-10", label: "Octobre 2026", date: "2026-10-01", prod: "" },
+  { key: "2026-11", label: "Novembre 2026", date: "2026-11-01", prod: "281.0" },
+  { key: "2026-12", label: "Décembre 2026", date: "2026-12-01", prod: "" },
+  { key: "2027-01", label: "Janvier 2027", date: "2027-01-01", prod: "" },
+  { key: "2027-02", label: "Février 2027", date: "2027-02-01", prod: "" },
+  { key: "2027-03", label: "Mars 2027", date: "2027-03-01", prod: "" },
+  { key: "2027-04", label: "Avril 2027", date: "2027-04-01", prod: "" },
+  { key: "2027-05", label: "Mai 2027", date: "2027-05-01", prod: "" },
+  { key: "2027-06", label: "Juin 2027", date: "2027-06-01", prod: "" },
+  { key: "2027-07", label: "Juillet 2027 (fin Juin)", date: "2027-07-01", prod: "" }
+];
+
+const STORAGE_KEY = "suivi_4index_2026_2027_v1";
+
+function defaultState() {
+  return {
+    lblIdx1: "Prélèv. 1",
+    lblIdx2: "Prélèv. 2",
+    lblIdx3: "Inject. 1",
+    lblIdx4: "Inject. 2",
+    prix1: 0.330,
+    prix2: 0.330,
+    prixInj: 0.040,
+    aboMensuel: 15.00,
+    baseHorsClim: 0,
+    rows: MONTHS.map(m => ({
+      date: m.date,
+      idx1: "",
+      idx2: "",
+      idx3: "",
+      idx4: "",
+      prod: m.prod
+    }))
+  };
+}
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    const base = defaultState();
+    const mergedRows = base.rows.map((r, i) => (parsed.rows && parsed.rows[i]) ? { ...r, ...parsed.rows[i] } : r);
+    return { ...base, ...parsed, rows: mergedRows };
+  } catch (e) {
+    return defaultState();
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function resetAll() {
+  if (!confirm("Effacer toutes vos saisies des 4 index ?")) return;
+  state = defaultState();
+  saveState();
+  renderAll();
+}
+
+function numOrNull(v) {
+  if (v === "" || v === null || v === undefined) return null;
+  const n = parseFloat(v);
+  return Number.isNaN(n) ? null : n;
+}
+
+function diffOrNull(a, b) {
+  return (a !== null && b !== null) ? (b - a) : null;
+}
+
+function fmt(n, dec = 1) {
+  if (n === null || n === undefined || Number.isNaN(n)) return "—";
+  return n.toLocaleString("fr-BE", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+}
+
+function fmtEur(n) {
+  if (n === null || n === undefined || Number.isNaN(n)) return "—";
+  return n.toLocaleString("fr-BE", { style: "currency", currency: "EUR" });
+}
+
+function renderAll() {
+  ["lblIdx1", "lblIdx2", "lblIdx3", "lblIdx4", "prix1", "prix2", "prixInj", "aboMensuel", "baseHorsClim"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && document.activeElement !== el) el.value = state[id];
+  });
+
+  const p1 = parseFloat(state.prix1) || 0;
+  const p2 = parseFloat(state.prix2) || 0;
+  const pInj = parseFloat(state.prixInj) || 0;
+  const abo = parseFloat(state.aboMensuel) || 0;
+  const baseClim = parseFloat(state.baseHorsClim) || 0;
+
+  let totPrel = 0, totInj = 0, totAuto = 0, totCout = 0, monthsCounted = 0;
+
+  let html = `<table><thead><tr>
+    <th>Mois</th>
+    <th>Date relevé</th>
+    <th class="num">${state.lblIdx1}</th>
+    <th class="num">${state.lblIdx2}</th>
+    <th class="num">${state.lblIdx3}</th>
+    <th class="num">${state.lblIdx4}</th>
+    <th class="num">Prod. Solaire<br>(kWh)</th>
+    <th class="num">Prélèv. mois<br>(kWh)</th>
+    <th class="num">Inject. mois<br>(kWh)</th>
+    <th class="num">Autoconso est.<br>(kWh)</th>
+    <th class="num">Coût Prélèv.<br>(€)</th>
+    <th class="num">Gain Inject.<br>(€)</th>
+    <th class="num">Total estimé<br>(€)</th>
+    <th class="num">Est. Clim<br>(€)</th>
+  </tr></thead><tbody>`;
+
+  for (let i = 0; i < MONTHS.length; i++) {
+    const m = MONTHS[i];
+    const r = state.rows[i];
+    const next = state.rows[i + 1];
+
+    const d1 = diffOrNull(numOrNull(r.idx1), next ? numOrNull(next.idx1) : null);
+    const d2 = diffOrNull(numOrNull(r.idx2), next ? numOrNull(next.idx2) : null);
+    const d3 = diffOrNull(numOrNull(r.idx3), next ? numOrNull(next.idx3) : null);
+    const d4 = diffOrNull(numOrNull(r.idx4), next ? numOrNull(next.idx4) : null);
+
+    const prelMois = (d1 !== null || d2 !== null) ? ((d1 || 0) + (d2 || 0)) : null;
+    const injMois  = (d3 !== null || d4 !== null) ? ((d3 || 0) + (d4 || 0)) : null;
+    const prodVal  = numOrNull(r.prod);
+
+    let autoEst = null;
+    if (prodVal !== null && injMois !== null) {
+      autoEst = Math.max(0, Math.min(prodVal, prodVal - injMois));
+    }
+
+    const coutPrel = (d1 !== null || d2 !== null) ? ((d1 || 0) * p1 + (d2 || 0) * p2) : null;
+    const gainInj  = injMois !== null ? injMois * pInj : null;
+    const totalEst = coutPrel !== null ? (coutPrel - (gainInj || 0) + abo) : null;
+    const climSeule = (prelMois !== null && baseClim > 0)
+      ? Math.max(0, (prelMois - baseClim) * ((p1 + p2) / 2))
+      : null;
+
+    if (prelMois !== null) {
+      monthsCounted += 1;
+      totPrel += prelMois;
+      if (injMois !== null) totInj += injMois;
+      if (autoEst !== null) totAuto += autoEst;
+      if (totalEst !== null) totCout += totalEst;
+    }
+
+    html += `<tr>
+      <td><strong>${m.label}</strong></td>
+      <td><input type="date" value="${r.date || ""}" onchange="updateRow(${i}, 'date', this.value)" /></td>
+      <td><input type="number" step="0.1" value="${r.idx1}" onchange="updateRow(${i}, 'idx1', this.value)" /></td>
+      <td><input type="number" step="0.1" value="${r.idx2}" onchange="updateRow(${i}, 'idx2', this.value)" /></td>
+      <td><input type="number" step="0.1" value="${r.idx3}" onchange="updateRow(${i}, 'idx3', this.value)" /></td>
+      <td><input type="number" step="0.1" value="${r.idx4}" onchange="updateRow(${i}, 'idx4', this.value)" /></td>
+      <td><input type="number" step="0.1" value="${r.prod}" onchange="updateRow(${i}, 'prod', this.value)" /></td>
+      <td class="num calc ${prelMois !== null && prelMois < 0 ? 'warn' : ''}">${fmt(prelMois, 1)}</td>
+      <td class="num calc ${injMois !== null && injMois < 0 ? 'warn' : ''}">${fmt(injMois, 1)}</td>
+      <td class="num">${fmt(autoEst, 1)}</td>
+      <td class="num">${fmtEur(coutPrel)}</td>
+      <td class="num">${gainInj !== null ? "+" + fmtEur(gainInj) : "—"}</td>
+      <td class="num euro">${fmtEur(totalEst)}</td>
+      <td class="num">${baseClim > 0 ? fmtEur(climSeule) : "—"}</td>
+    </tr>`;
+  }
+
+  html += `</tbody></table>`;
+  document.getElementById("tableContainer").innerHTML = html;
+
+  document.getElementById("kpiBox").innerHTML = `
+    <div class="kpi"><div class="lbl">Mois complets calculés</div><div class="val">${monthsCounted}</div></div>
+    <div class="kpi"><div class="lbl">Prélèvement cumulé</div><div class="val">${fmt(totPrel, 1)} kWh</div></div>
+    <div class="kpi"><div class="lbl">Injection cumulée</div><div class="val">${fmt(totInj, 1)} kWh</div></div>
+    <div class="kpi"><div class="lbl">Autoconso estimée</div><div class="val">${fmt(totAuto, 1)} kWh</div></div>
+    <div class="kpi"><div class="lbl">Budget total estimé</div><div class="val">${fmtEur(totCout)}</div></div>
+  `;
+}
+
+function updateRow(idx, field, val) {
+  state.rows[idx][field] = val;
+  saveState();
+  renderAll();
+}
+
+["lblIdx1", "lblIdx2", "lblIdx3", "lblIdx4"].forEach(id => {
+  document.getElementById(id).addEventListener("input", (e) => {
+    state[id] = e.target.value;
+    saveState();
+    renderAll();
+  });
+});
+
+["prix1", "prix2", "prixInj", "aboMensuel", "baseHorsClim"].forEach(id => {
+  document.getElementById(id).addEventListener("input", (e) => {
+    state[id] = parseFloat(e.target.value) || 0;
+    saveState();
+    renderAll();
+  });
+});
+
+function exportCsv() {
+  const p1 = parseFloat(state.prix1) || 0;
+  const p2 = parseFloat(state.prix2) || 0;
+  const pInj = parseFloat(state.prixInj) || 0;
+  const abo = parseFloat(state.aboMensuel) || 0;
+
+  let csv = `Mois;Date;${state.lblIdx1};${state.lblIdx2};${state.lblIdx3};${state.lblIdx4};Prod_Solaire_kWh;Prelev_Mois_kWh;Inject_Mois_kWh;Total_Estime_EUR\n`;
+  for (let i = 0; i < MONTHS.length; i++) {
+    const r = state.rows[i];
+    const next = state.rows[i + 1];
+    const d1 = diffOrNull(numOrNull(r.idx1), next ? numOrNull(next.idx1) : null);
+    const d2 = diffOrNull(numOrNull(r.idx2), next ? numOrNull(next.idx2) : null);
+    const d3 = diffOrNull(numOrNull(r.idx3), next ? numOrNull(next.idx3) : null);
+    const d4 = diffOrNull(numOrNull(r.idx4), next ? numOrNull(next.idx4) : null);
+
+    const prel = (d1 !== null || d2 !== null) ? ((d1 || 0) + (d2 || 0)).toFixed(1) : "";
+    const inj  = (d3 !== null || d4 !== null) ? ((d3 || 0) + (d4 || 0)).toFixed(1) : "";
+    const tot  = (d1 !== null || d2 !== null)
+      ? (((d1 || 0) * p1 + (d2 || 0) * p2) - (((d3 || 0) + (d4 || 0)) * pInj) + abo).toFixed(2)
+      : "";
+
+    csv += `${MONTHS[i].label};${r.date};${r.idx1};${r.idx2};${r.idx3};${r.idx4};${r.prod};${prel};${inj};${tot}\n`;
+  }
+
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "suivi_4index_2026_2027.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+renderAll();
+</script>
+</body>
+</html>
