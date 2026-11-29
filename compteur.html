@@ -37,6 +37,14 @@
       margin: 0 auto;
     }
 
+    body.detail-mode {
+      padding-top: 64px;
+    }
+
+    body.detail-mode header {
+      display: none;
+    }
+
     header {
       position: relative;
       text-align: center;
@@ -126,13 +134,14 @@
     .counter-card.card-ref {
       border-color: var(--primary);
       background-color: #eff6ff;
+      grid-column: 1 / -1;
     }
 
     .card-header {
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
     }
 
     .card-emoji {
@@ -141,25 +150,81 @@
     }
 
     .card-title {
-      font-size: 1.1rem;
+      font-size: 1.15rem;
       font-weight: 700;
-    }
-
-    .card-subtitle {
-      font-size: 0.8rem;
-      color: var(--text-muted);
     }
 
     .card-total {
-      font-size: 1.6rem;
+      font-size: 1.55rem;
       font-weight: 800;
-      margin: 8px 0;
+      margin: 4px 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-total-emoji {
+      font-size: 1.9rem;
+      line-height: 1;
+    }
+
+    /* Contrôle rapide +/- sur la carte Produit Fini */
+    .ref-card-body {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 6px 0;
+    }
+
+    .app-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 6px 10px;
+    }
+
+    .app-stepper-btn {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    .app-stepper-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .app-stepper-info {
+      text-align: center;
+      min-width: 84px;
+    }
+
+    .app-stepper-val {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .app-stepper-lbl {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
     }
 
     .alert-badge {
-      font-size: 0.85rem;
+      font-size: 0.9rem;
       font-weight: 700;
-      padding: 6px 10px;
+      padding: 7px 10px;
       border-radius: 6px;
       margin-top: 6px;
     }
@@ -247,8 +312,8 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 16px;
-      padding-bottom: 14px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
 
@@ -261,8 +326,8 @@
     }
 
     .summary-banner {
-      padding: 14px 16px;
-      border-radius: 8px;
+      padding: 16px 18px;
+      border-radius: 10px;
       margin-bottom: 18px;
       display: flex;
       justify-content: space-between;
@@ -270,7 +335,8 @@
       flex-wrap: wrap;
       gap: 8px;
       background: #f8fafc;
-      border: 1px solid var(--border);
+      border: 2px solid var(--border);
+      font-size: 1.05rem;
     }
 
     .summary-banner.error {
@@ -281,11 +347,16 @@
 
     .summary-banner.ok {
       background: var(--success-bg);
-      border-color: var(--success-border);
+      border-color: var(--success);
       color: var(--success);
     }
 
-    /* Rows - Correction responsive mobile */
+    .banner-missing-highlight {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    /* Rows */
     .row-item {
       background: #f8fafc;
       border: 1px solid var(--border);
@@ -336,7 +407,6 @@
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
     }
 
-    /* Montant grisé en attente de validation ou d'écrasement */
     .input-group input.numeric-step-input.greyed-value {
       color: #94a3b8;
       font-weight: 500;
@@ -488,7 +558,6 @@
       font-size: 1rem;
     }
 
-    /* Sur grand écran (ordinateur / tablette), garder la disposition alignée */
     @media (min-width: 680px) {
       .input-group.ref-group {
         flex: 1 1 180px;
@@ -658,12 +727,25 @@
     }
 
     const COUNTER_CONFIG = {
+      produitFini: {
+        id: 'produitFini',
+        num: 5,
+        emoji: '✅',
+        name: 'Produit fini',
+        unitLabel: 'produits finis',
+        isReference: true,
+        fields: [
+          { key: 'nbApp', label: 'Nb app' },
+          { key: 'nbPerApp', label: 'Nb par app' }
+        ],
+        calc: (row) => parseNum(row.nbApp) * parseNum(row.nbPerApp)
+      },
       bocaux: {
         id: 'bocaux',
         num: 1,
         emoji: '🫙',
-        name: 'Compteur de bocaux',
-        formulaText: 'Nb bocaux / palette × Nb palettes',
+        name: 'Bocaux',
+        unitLabel: 'bocaux',
         fields: [
           { key: 'perPallet', label: 'Nb bocaux sur 1 palette' },
           { key: 'pallets', label: 'Nb palettes' }
@@ -674,8 +756,8 @@
         id: 'capsules',
         num: 2,
         emoji: '🔘',
-        name: 'Compteur de capsules',
-        formulaText: 'Nb capsules / boîte × Nb boîtes / palette × Nb palettes',
+        name: 'Capsules',
+        unitLabel: 'capsules',
         fields: [
           { key: 'perBox', label: 'Nb capsules dans 1 boîte' },
           { key: 'boxesPerPallet', label: 'Nb boîtes sur 1 palette' },
@@ -687,8 +769,8 @@
         id: 'etiquettes',
         num: 3,
         emoji: '🏷️',
-        name: 'Compteur d’étiquettes',
-        formulaText: 'Nb étiquettes / paquet × Nb paquets',
+        name: 'Étiquettes',
+        unitLabel: 'étiquettes',
         fields: [
           { key: 'perPack', label: 'Nb étiquettes par paquet' },
           { key: 'packs', label: 'Nombre de paquets' }
@@ -699,30 +781,18 @@
         id: 'trays',
         num: 4,
         emoji: '📦',
-        name: 'Compteur de trays',
-        formulaText: 'Nb trays / palette × Nb palettes × (6, 8 ou 12)',
+        name: 'Trays',
+        unitLabel: 'trays',
         fields: [
           { key: 'perPallet', label: 'Nb trays par palette' },
           { key: 'pallets', label: 'Nb palettes' },
           { key: 'packSize', label: 'Format (6, 8 ou 12)', type: 'radio', options: [6, 8, 12] }
         ],
         calc: (row) => parseNum(row.perPallet) * parseNum(row.pallets) * (parseNum(row.packSize) || 6)
-      },
-      produitFini: {
-        id: 'produitFini',
-        num: 5,
-        emoji: '✅',
-        name: 'Compteur de produit fini',
-        formulaText: 'Nb app × Nb par app (Référence minimale)',
-        isReference: true,
-        fields: [
-          { key: 'nbApp', label: 'Nb app' },
-          { key: 'nbPerApp', label: 'Nb par app' }
-        ],
-        calc: (row) => parseNum(row.nbApp) * parseNum(row.nbPerApp)
       }
     };
 
+    const MENU_ORDER = ['produitFini', 'bocaux', 'capsules', 'etiquettes', 'trays'];
     const STORAGE_KEY = 'inventaire_compteurs_v1';
     let state = {};
     let currentCounterId = null;
@@ -774,6 +844,132 @@
       return n.toLocaleString('fr-FR', { maximumFractionDigits: 4 });
     }
 
+    /**
+     * Calcule le manque en contenants (boîtes ou palettes) sur le total de toutes les lignes.
+     */
+    function getMissingContainerText(id, missingUnits) {
+      const rows = state[id] || [];
+
+      if (id === 'capsules') {
+        let totalCapsules = 0;
+        let totalBoxes = 0;
+        rows.forEach(r => {
+          const perBox = parseNum(r.perBox);
+          const boxesPerPallet = parseNum(r.boxesPerPallet);
+          const pallets = parseNum(r.pallets);
+          const rowBoxes = boxesPerPallet * pallets;
+          if (perBox > 0 && rowBoxes > 0) {
+            totalBoxes += rowBoxes;
+            totalCapsules += perBox * rowBoxes;
+          }
+        });
+        let unitPerBox = totalBoxes > 0 ? (totalCapsules / totalBoxes) : 0;
+        if (unitPerBox <= 0) {
+          const validPerBox = rows.map(r => parseNum(r.perBox)).filter(v => v > 0);
+          if (validPerBox.length > 0) {
+            unitPerBox = validPerBox.reduce((a, b) => a + b, 0) / validPerBox.length;
+          }
+        }
+        if (unitPerBox > 0) {
+          const missingBoxes = Math.ceil(missingUnits / unitPerBox);
+          return `Manque ${formatNum(missingBoxes)} boîte${missingBoxes > 1 ? 's' : ''} de capsules`;
+        }
+        return `Manque ${formatNum(missingUnits)} capsules`;
+      }
+
+      if (id === 'bocaux') {
+        let totalBocaux = 0;
+        let totalPallets = 0;
+        rows.forEach(r => {
+          const perPallet = parseNum(r.perPallet);
+          const pallets = parseNum(r.pallets);
+          if (perPallet > 0 && pallets > 0) {
+            totalPallets += pallets;
+            totalBocaux += perPallet * pallets;
+          }
+        });
+        let unitPerPallet = totalPallets > 0 ? (totalBocaux / totalPallets) : 0;
+        if (unitPerPallet <= 0) {
+          const validPerPallet = rows.map(r => parseNum(r.perPallet)).filter(v => v > 0);
+          if (validPerPallet.length > 0) {
+            unitPerPallet = validPerPallet.reduce((a, b) => a + b, 0) / validPerPallet.length;
+          }
+        }
+        if (unitPerPallet > 0) {
+          const missingPallets = Math.ceil(missingUnits / unitPerPallet);
+          return `Manque ${formatNum(missingPallets)} palette${missingPallets > 1 ? 's' : ''} de verre`;
+        }
+        return `Manque ${formatNum(missingUnits)} bocaux`;
+      }
+
+      if (id === 'trays') {
+        let totalUnits = 0;
+        let totalPallets = 0;
+        rows.forEach(r => {
+          const perPallet = parseNum(r.perPallet);
+          const pallets = parseNum(r.pallets);
+          const packSize = parseNum(r.packSize) || 6;
+          if (perPallet > 0 && pallets > 0) {
+            totalPallets += pallets;
+            totalUnits += perPallet * pallets * packSize;
+          }
+        });
+        let unitPerPallet = totalPallets > 0 ? (totalUnits / totalPallets) : 0;
+        if (unitPerPallet <= 0) {
+          const validCaps = rows
+            .map(r => parseNum(r.perPallet) * (parseNum(r.packSize) || 6))
+            .filter(v => v > 0);
+          if (validCaps.length > 0) {
+            unitPerPallet = validCaps.reduce((a, b) => a + b, 0) / validCaps.length;
+          }
+        }
+        if (unitPerPallet > 0) {
+          const missingPallets = Math.ceil(missingUnits / unitPerPallet);
+          return `Manque ${formatNum(missingPallets)} palette${missingPallets > 1 ? 's' : ''} de trays`;
+        }
+        return `Manque ${formatNum(missingUnits)} unités de trays`;
+      }
+
+      if (id === 'etiquettes') {
+        let totalEtiq = 0;
+        let totalPacks = 0;
+        rows.forEach(r => {
+          const perPack = parseNum(r.perPack);
+          const packs = parseNum(r.packs);
+          if (perPack > 0 && packs > 0) {
+            totalPacks += packs;
+            totalEtiq += perPack * packs;
+          }
+        });
+        let unitPerPack = totalPacks > 0 ? (totalEtiq / totalPacks) : 0;
+        if (unitPerPack <= 0) {
+          const validPerPack = rows.map(r => parseNum(r.perPack)).filter(v => v > 0);
+          if (validPerPack.length > 0) {
+            unitPerPack = validPerPack.reduce((a, b) => a + b, 0) / validPerPack.length;
+          }
+        }
+        if (unitPerPack > 0) {
+          const missingPacks = Math.ceil(missingUnits / unitPerPack);
+          return `Manque ${formatNum(missingPacks)} paquet${missingPacks > 1 ? 's' : ''} d'étiquettes`;
+        }
+        return `Manque ${formatNum(missingUnits)} étiquettes`;
+      }
+
+      return `Manque ${formatNum(missingUnits)} unités`;
+    }
+
+    function changeAppCount(event, delta) {
+      event.stopPropagation();
+      if (!state.produitFini || state.produitFini.length === 0) {
+        state.produitFini = [{ ref: '', nbApp: '', nbPerApp: '' }];
+      }
+      const current = parseNum(state.produitFini[0].nbApp);
+      const next = Math.max(0, Math.round((current + delta) * 10000) / 10000);
+      state.produitFini[0].nbApp = next === 0 ? '' : String(next).replace('.', ',');
+      saveState();
+      renderMenu();
+    }
+
     function refreshNumericVisualStates(inputs) {
       inputs.forEach((el, i) => {
         const isActive = i === activeNumericIndex;
@@ -799,9 +995,6 @@
       activeNumericIndex = Math.max(0, Math.min(idx, inputs.length - 1));
       const currentInput = inputs[activeNumericIndex];
 
-      // Si la case contient déjà un montant, on le grise :
-      // - "Suivant" validera tel quel
-      // - taper un chiffre l'effacera pour le remplacer
       isGreyedOverwritePending = String(currentInput.value || '').trim() !== '';
       refreshNumericVisualStates(inputs);
 
@@ -882,7 +1075,6 @@
 
     function confirmCurrentNumeric() {
       const inputs = Array.from(document.querySelectorAll('#rows-container input.numeric-step-input'));
-      // Valide le montant en cours (il repasse en couleur normale)
       isGreyedOverwritePending = false;
       refreshNumericVisualStates(inputs);
 
@@ -901,40 +1093,60 @@
 
       const finishedTotal = getCounterTotal('produitFini');
 
-      Object.values(COUNTER_CONFIG).forEach(cfg => {
+      MENU_ORDER.forEach(id => {
+        const cfg = COUNTER_CONFIG[id];
         const total = getCounterTotal(cfg.id);
         const card = document.createElement('div');
         card.className = 'counter-card';
         card.onclick = () => openCounter(cfg.id);
 
-        let statusHtml = '';
         if (cfg.isReference) {
           card.classList.add('card-ref');
-          statusHtml = `<div class="alert-badge info">🎯 Objectif minimal à dépasser</div>`;
+          const totalApps = (state.produitFini || []).reduce((sum, r) => sum + parseNum(r.nbApp), 0);
+
+          card.innerHTML = `
+            <div>
+              <div class="card-header">
+                <span class="card-emoji">${cfg.emoji}</span>
+                <div class="card-title">${cfg.num}. ${cfg.name}</div>
+              </div>
+              <div class="ref-card-body">
+                <div class="card-total">${formatNum(total)}</div>
+                <div class="app-stepper" onclick="event.stopPropagation()">
+                  <button type="button" class="app-stepper-btn" onclick="changeAppCount(event, -1)" aria-label="Diminuer appareils">−</button>
+                  <div class="app-stepper-info">
+                    <div class="app-stepper-val">${formatNum(totalApps)}</div>
+                    <div class="app-stepper-lbl">appareils</div>
+                  </div>
+                  <button type="button" class="app-stepper-btn" onclick="changeAppCount(event, 1)" aria-label="Augmenter appareils">+</button>
+                </div>
+              </div>
+            </div>
+            <div class="alert-badge info">🎯 Objectif minimal à dépasser</div>
+          `;
         } else {
           const diff = total - finishedTotal;
+          let statusHtml = '';
           if (diff < 0) {
             card.classList.add('card-error');
-            statusHtml = `<div class="alert-badge danger">⚠️ Il manque ${formatNum(Math.abs(diff))} unités !</div>`;
+            const missingText = getMissingContainerText(cfg.id, Math.abs(diff));
+            statusHtml = `<div class="alert-badge danger">⚠️ ${missingText}</div>`;
           } else {
             card.classList.add('card-ok');
             statusHtml = `<div class="alert-badge success">✔️ Stock suffisant (+${formatNum(diff)})</div>`;
           }
-        }
 
-        card.innerHTML = `
-          <div>
-            <div class="card-header">
-              <span class="card-emoji">${cfg.emoji}</span>
-              <div>
-                <div class="card-title">${cfg.num}. ${cfg.name}</div>
-                <div class="card-subtitle">${cfg.formulaText}</div>
+          card.innerHTML = `
+            <div>
+              <div class="card-total">
+                <span class="card-total-emoji">${cfg.emoji}</span>
+                <span>${formatNum(total)} ${cfg.unitLabel}</span>
               </div>
             </div>
-            <div class="card-total">${formatNum(total)}</div>
-          </div>
-          ${statusHtml}
-        `;
+            ${statusHtml}
+          `;
+        }
+
         grid.appendChild(card);
       });
     }
@@ -942,6 +1154,7 @@
     function showMenu() {
       hideNumpad();
       currentCounterId = null;
+      document.body.classList.remove('detail-mode');
       document.getElementById('top-back-btn').classList.remove('visible');
       document.getElementById('detail-view').classList.remove('active');
       document.getElementById('menu-view').classList.add('active');
@@ -950,6 +1163,7 @@
 
     function openCounter(id) {
       currentCounterId = id;
+      document.body.classList.add('detail-mode');
       document.getElementById('menu-view').classList.remove('active');
       document.getElementById('detail-view').classList.add('active');
       document.getElementById('top-back-btn').classList.add('visible');
@@ -968,21 +1182,22 @@
       if (cfg.isReference) {
         banner.innerHTML = `
           <div><strong>Total Produit Fini :</strong> <span style="font-size:1.3rem; font-weight:800;">${formatNum(total)}</span></div>
-          <div>Les compteurs 1, 2, 3 et 4 doivent dépasser ce total.</div>
+          <div>Les autres compteurs doivent dépasser ce total.</div>
         `;
       } else {
         const diff = total - finishedTotal;
         if (diff < 0) {
           banner.classList.add('error');
+          const missingText = getMissingContainerText(currentCounterId, Math.abs(diff));
           banner.innerHTML = `
-            <div><strong>Total actuel :</strong> <span style="font-size:1.3rem; font-weight:800;">${formatNum(total)}</span> / ${formatNum(finishedTotal)} requis</div>
-            <div><strong>⚠️ ALERTE : Il manque ${formatNum(Math.abs(diff))} unités !</strong></div>
+            <div><strong>Total :</strong> <span style="font-size:1.3rem; font-weight:800;">${formatNum(total)}</span> / ${formatNum(finishedTotal)}</div>
+            <div class="banner-missing-highlight">⚠️ ${missingText}</div>
           `;
         } else {
           banner.classList.add('ok');
           banner.innerHTML = `
-            <div><strong>Total actuel :</strong> <span style="font-size:1.3rem; font-weight:800;">${formatNum(total)}</span> / ${formatNum(finishedTotal)} requis</div>
-            <div><strong>✔️ Stock OK (+${formatNum(diff)} d'avance)</strong></div>
+            <div><strong>Total :</strong> <span style="font-size:1.3rem; font-weight:800;">${formatNum(total)}</span> / ${formatNum(finishedTotal)}</div>
+            <div class="banner-missing-highlight">✔️ Stock OK (+${formatNum(diff)})</div>
           `;
         }
       }
@@ -990,7 +1205,7 @@
 
     function renderDetail() {
       const cfg = COUNTER_CONFIG[currentCounterId];
-      document.getElementById('detail-title').innerHTML = `<span>${cfg.emoji}</span> <span>${cfg.num}. ${cfg.name}</span>`;
+      document.getElementById('detail-title').innerHTML = `<span>${cfg.emoji}</span> <span>${cfg.name}</span>`;
 
       updateDetailBanner();
 
@@ -1139,14 +1354,15 @@
       let html = `
         <div class="print-header">
           <div>
-            <h2>📊 Résumé des Compteurs - Production</h2>
+            <h2>📊 Résumé de Production</h2>
             <p>Comparaison des composants par rapport aux produits finis</p>
           </div>
           <div><strong>Date :</strong> ${now}</div>
         </div>
       `;
 
-      Object.values(COUNTER_CONFIG).forEach(cfg => {
+      MENU_ORDER.forEach(id => {
+        const cfg = COUNTER_CONFIG[id];
         const rows = state[cfg.id];
         const total = getCounterTotal(cfg.id);
 
@@ -1163,15 +1379,16 @@
         } else {
           const diff = total - finishedTotal;
           if (diff < 0) {
-            statusLine = `<div class="print-alert">⚠️ ALERTE : Il manque ${formatNum(Math.abs(diff))} unités pour couvrir les ${formatNum(finishedTotal)} produits finis !</div>`;
+            const missingText = getMissingContainerText(cfg.id, Math.abs(diff));
+            statusLine = `<div class="print-alert">⚠️ ALERTE : ${missingText} (${formatNum(Math.abs(diff))} unités manquantes)</div>`;
           } else {
-            statusLine = `<div class="print-ok">✔️ Stock suffisant (+${formatNum(diff)} unités d'avance par rapport aux ${formatNum(finishedTotal)} produits finis)</div>`;
+            statusLine = `<div class="print-ok">✔️ Stock suffisant (+${formatNum(diff)} unités d'avance)</div>`;
           }
         }
 
         html += `
           <div class="print-section">
-            <h3>${cfg.emoji} ${cfg.num}. ${cfg.name}</h3>
+            <h3>${cfg.emoji} ${cfg.name}</h3>
             <table class="print-table">
               <thead><tr>${tableHeaders}</tr></thead>
               <tbody>${tableRows}</tbody>
