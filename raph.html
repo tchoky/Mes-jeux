@@ -12,6 +12,9 @@
       --muted: #6b7280;
       --primary: #2563eb;
       --border: #e5e7eb;
+      --flow-bg: #fffbeb;
+      --flow-border: #f59e0b;
+      --flow-accent: #b45309;
     }
 
     * {
@@ -41,9 +44,23 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
 
+    .card-flow {
+      background: var(--flow-bg);
+      border: 1px solid var(--flow-border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.08);
+    }
+
     h1 {
       margin: 0 0 6px;
       font-size: 1.5rem;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.15rem;
+      color: var(--flow-accent);
     }
 
     .subtitle {
@@ -56,6 +73,12 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
     }
 
     .field {
@@ -110,6 +133,13 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       font-size: 1rem;
+      background: #ffffff;
+    }
+
+    input.readonly-neg {
+      background: #fef3c7;
+      color: #991b1b;
+      font-weight: 700;
     }
 
     input[type="range"] {
@@ -192,6 +222,13 @@
       background: #f9fafb;
     }
 
+    .flow-result-box {
+      border: 1px solid #fcd34d;
+      border-radius: 12px;
+      padding: 14px;
+      background: #ffffff;
+    }
+
     .result-title {
       font-size: 0.85rem;
       color: var(--muted);
@@ -202,6 +239,12 @@
       font-size: 1.35rem;
       font-weight: 700;
       color: var(--primary);
+    }
+
+    .flow-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--flow-accent);
     }
   </style>
 </head>
@@ -306,6 +349,43 @@
         </div>
       </div>
     </div>
+
+    <div class="card-flow">
+      <h2>💶 Flux mensuels & annuels</h2>
+      <div class="grid-3" style="margin-bottom: 16px;">
+        <div class="field">
+          <label for="sortiePret">Sortie prêt (€/mois)</label>
+          <input type="number" id="sortiePret" class="readonly-neg" value="-700" readonly />
+        </div>
+
+        <div class="field">
+          <label for="locChalet">Loc chalet (€/mois)</label>
+          <input type="number" id="locChalet" value="700" step="10" />
+        </div>
+
+        <div class="field">
+          <label for="locMaison">Maison (€/mois)</label>
+          <input type="number" id="locMaison" value="1000" step="10" />
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="flow-result-box">
+          <div class="result-title">Total rentrée mensuelle</div>
+          <div class="flow-value" id="totalMensuel">0 €</div>
+        </div>
+
+        <div class="flow-result-box">
+          <div class="result-title">Rentrée annuelle (× 12)</div>
+          <div class="flow-value" id="totalAnnuel">0 €</div>
+        </div>
+
+        <div class="flow-result-box">
+          <div class="result-title">Rentrée annuelle fin de crédit</div>
+          <div class="flow-value" id="totalAnnuelFinCredit">0 €</div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -386,6 +466,21 @@
       el("resCash").textContent = fmtEur(cash);
       el("resCreditNet").textContent = fmtEur(creditNet);
       el("resInteret").textContent = fmtEur(interet);
+
+      // Bloc flux mensuels & annuels
+      const sortiePret = -mensualite;
+      const locChalet = parseFloat(el("locChalet").value) || 0;
+      const locMaison = parseFloat(el("locMaison").value) || 0;
+
+      el("sortiePret").value = sortiePret;
+
+      const totalMensuel = sortiePret + locChalet + locMaison;
+      const totalAnnuel = totalMensuel * 12;
+      const totalAnnuelFinCredit = (locChalet + locMaison) * 12;
+
+      el("totalMensuel").textContent = fmtEur(totalMensuel);
+      el("totalAnnuel").textContent = fmtEur(totalAnnuel);
+      el("totalAnnuelFinCredit").textContent = fmtEur(totalAnnuelFinCredit);
     }
 
     el("chkImmo").addEventListener("change", () => {
@@ -418,7 +513,7 @@
       calculer();
     });
 
-    ["maison", "curseur", "mensualite", "annees", "tauxImmo", "tauxTravaux"].forEach((id) => {
+    ["maison", "curseur", "mensualite", "annees", "tauxImmo", "tauxTravaux", "locChalet", "locMaison"].forEach((id) => {
       el(id).addEventListener("input", calculer);
       el(id).addEventListener("change", calculer);
     });
