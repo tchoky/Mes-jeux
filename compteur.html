@@ -124,7 +124,7 @@
       border-color: var(--primary);
       background-color: #eff6ff;
       grid-column: 1 / -1;
-      padding: 16px 18px;
+      padding: 14px 16px;
     }
 
     .card-total {
@@ -147,14 +147,14 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
     .ref-main-value {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      font-size: 1.65rem;
+      gap: 8px;
+      font-size: 1.55rem;
       font-weight: 800;
       color: var(--text);
     }
@@ -162,22 +162,23 @@
     .app-stepper {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 6px;
       background: #ffffff;
       border: 1px solid #bfdbfe;
       border-radius: 10px;
-      padding: 6px 10px;
+      padding: 5px 8px;
     }
 
     .app-stepper-btn {
-      width: 38px;
-      height: 38px;
+      width: 34px;
+      height: 34px;
       padding: 0;
       border-radius: 8px;
       background: var(--primary);
       color: #ffffff;
-      font-size: 1.35rem;
+      font-size: 1.25rem;
       font-weight: 800;
+      line-height: 1;
     }
 
     .app-stepper-btn:hover {
@@ -185,21 +186,25 @@
     }
 
     .app-stepper-info {
-      text-align: center;
-      min-width: 84px;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      padding: 0 4px;
+      white-space: nowrap;
     }
 
     .app-stepper-val {
-      font-size: 1.2rem;
+      font-size: 1.1rem;
       font-weight: 800;
       color: var(--text);
-      line-height: 1.1;
+      line-height: 1;
     }
 
     .app-stepper-lbl {
-      font-size: 0.72rem;
+      font-size: 0.8rem;
       font-weight: 600;
       color: var(--text-muted);
+      line-height: 1;
     }
 
     .alert-badge {
@@ -1100,12 +1105,12 @@
                 <span>${formatNum(total)}</span>
               </div>
               <div class="app-stepper" onclick="event.stopPropagation()">
-                <button type="button" class="app-stepper-btn" onclick="changeAppCount(event, -1)" aria-label="Diminuer appareils">−</button>
+                <button type="button" class="app-stepper-btn" onclick="changeAppCount(event, -1)" aria-label="Diminuer app">−</button>
                 <div class="app-stepper-info">
-                  <div class="app-stepper-val">${formatNum(totalApps)}</div>
-                  <div class="app-stepper-lbl">appareils</div>
+                  <span class="app-stepper-val">${formatNum(totalApps)}</span>
+                  <span class="app-stepper-lbl">app</span>
                 </div>
-                <button type="button" class="app-stepper-btn" onclick="changeAppCount(event, 1)" aria-label="Augmenter appareils">+</button>
+                <button type="button" class="app-stepper-btn" onclick="changeAppCount(event, 1)" aria-label="Augmenter app">+</button>
               </div>
             </div>
           `;
