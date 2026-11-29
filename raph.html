@@ -62,6 +62,41 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      transition: opacity 0.2s ease;
+    }
+
+    .field.disabled {
+      opacity: 0.45;
+    }
+
+    .field.disabled input {
+      background: #f3f4f6;
+      color: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .check-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+      font-size: 0.88rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .check-wrap input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      cursor: pointer;
+      accent-color: var(--primary);
     }
 
     label {
@@ -120,6 +155,30 @@
       color: var(--muted);
     }
 
+    .fees-box {
+      margin-top: 8px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      display: grid;
+      gap: 6px;
+      font-size: 0.92rem;
+    }
+
+    .fees-line {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .fees-total {
+      display: flex;
+      justify-content: space-between;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      font-weight: 700;
+    }
+
     .results {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -150,7 +209,7 @@
   <div class="container">
     <div class="card">
       <h1>Simulateur Maison — Raph & Élo</h1>
-      <p class="subtitle">Maison de base : 310 000 € • Références : Raph 1 % / Élo 12,5 %</p>
+      <p class="subtitle">Maison de base : 310 000 € • Taux propres : Raph 1 % / Élo 12,5 %</p>
     </div>
 
     <div class="card grid-2">
@@ -166,7 +225,22 @@
           <span id="labelElo">Élo : 50 %</span>
         </div>
         <input type="range" id="curseur" min="0" max="100" value="50" />
-        <span class="hint">Taux de référence indiqués : Raph = 1 % | Élo = 12,5 %</span>
+        <span class="hint">Règle : 1 % sur la part de Raph | 12,5 % sur la part d'Élo</span>
+
+        <div class="fees-box">
+          <div class="fees-line">
+            <span id="detailFraisRaph">Frais Raph (1 % sur 50 %) :</span>
+            <strong id="fraisRaph">0 €</strong>
+          </div>
+          <div class="fees-line">
+            <span id="detailFraisElo">Frais Élo (12,5 % sur 50 %) :</span>
+            <strong id="fraisElo">0 €</strong>
+          </div>
+          <div class="fees-total">
+            <span>Total frais en plus :</span>
+            <span id="totalFrais">0 €</span>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -191,32 +265,44 @@
     </div>
 
     <div class="card grid-2">
-      <div class="field">
-        <label for="tauxImmo">Taux banque — Crédit immo (% annuel)</label>
+      <div class="field" id="blocImmo">
+        <div class="label-row">
+          <label for="tauxImmo">Crédit immobilier (% annuel)</label>
+          <label class="check-wrap">
+            <input type="checkbox" id="chkImmo" checked />
+            Actif
+          </label>
+        </div>
         <input type="number" id="tauxImmo" value="3.5" step="0.1" min="0" max="20" />
       </div>
 
-      <div class="field">
-        <label for="tauxTravaux">Taux banque — Crédit travaux (% annuel)</label>
-        <input type="number" id="tauxTravaux" value="4.2" step="0.1" min="0" max="20" />
+      <div class="field disabled" id="blocTravaux">
+        <div class="label-row">
+          <label for="tauxTravaux">Crédit travaux (% annuel)</label>
+          <label class="check-wrap">
+            <input type="checkbox" id="chkTravaux" />
+            Actif
+          </label>
+        </div>
+        <input type="number" id="tauxTravaux" value="4.2" step="0.1" min="0" max="20" disabled />
       </div>
     </div>
 
     <div class="card">
       <div class="results">
         <div class="result-box">
-          <div class="result-title">Cash à sortir</div>
-          <div class="result-value" id="cashSortir">0 €</div>
+          <div class="result-title">Cash</div>
+          <div class="result-value" id="resCash">0 €</div>
         </div>
 
         <div class="result-box">
-          <div class="result-title">Montant net emprunté</div>
-          <div class="result-value" id="netEmprunte">0 €</div>
+          <div class="result-title">Crédit net</div>
+          <div class="result-value" id="resCreditNet">0 €</div>
         </div>
 
         <div class="result-box">
-          <div class="result-title">Montant net</div>
-          <div class="result-value" id="montantNet">0 €</div>
+          <div class="result-title">Intérêt</div>
+          <div class="result-value" id="resInteret">0 €</div>
         </div>
       </div>
     </div>
@@ -232,13 +318,34 @@
         maximumFractionDigits: 0
       }).format(n);
 
-    // Capital empruntable à partir d'une mensualité M, taux annuel r (%) et durée en années a
     function capitalDepuisMensualite(mensualite, tauxAnnuelPct, annees) {
       const n = annees * 12;
       const r = (tauxAnnuelPct / 100) / 12;
       if (mensualite <= 0 || n <= 0) return 0;
       if (r === 0) return mensualite * n;
       return mensualite * ((1 - Math.pow(1 + r, -n)) / r);
+    }
+
+    function mettreAJourEtatCases(source) {
+      const chkImmo = el("chkImmo");
+      const chkTravaux = el("chkTravaux");
+
+      if (source === "immo") {
+        chkTravaux.checked = !chkImmo.checked;
+      } else if (source === "travaux") {
+        chkImmo.checked = !chkTravaux.checked;
+      } else if (!chkImmo.checked && !chkTravaux.checked) {
+        chkImmo.checked = true;
+      }
+
+      const immoActif = chkImmo.checked;
+      const travauxActif = chkTravaux.checked;
+
+      el("tauxImmo").disabled = !immoActif;
+      el("tauxTravaux").disabled = !travauxActif;
+
+      el("blocImmo").classList.toggle("disabled", !immoActif);
+      el("blocTravaux").classList.toggle("disabled", !travauxActif);
     }
 
     function calculer() {
@@ -249,25 +356,47 @@
       const mensualite = parseFloat(el("mensualite").value) || 0;
       const annees = Math.max(1, parseInt(el("annees").value, 10) || 1);
 
-      const tauxImmo = parseFloat(el("tauxImmo").value) || 0;
-      const tauxTravaux = parseFloat(el("tauxTravaux").value) || 0;
+      const immoActif = el("chkImmo").checked;
+      const tauxChoisi = immoActif
+        ? (parseFloat(el("tauxImmo").value) || 0)
+        : (parseFloat(el("tauxTravaux").value) || 0);
 
       el("labelRaph").textContent = `Raph : ${partRaph} %`;
       el("labelElo").textContent = `Élo : ${partElo} %`;
 
-      // Formule indicative à ajuster selon votre règle exacte
-      const capImmo = capitalDepuisMensualite(mensualite, tauxImmo, annees);
-      const capTravaux = capitalDepuisMensualite(mensualite, tauxTravaux, annees);
-      const montantNetEmprunte = (capImmo + capTravaux) / 2;
+      const partMaisonRaph = maison * (partRaph / 100);
+      const partMaisonElo = maison * (partElo / 100);
 
-      const fraisPctPondérés = (partRaph / 100) * 0.01 + (partElo / 100) * 0.125;
-      const cashASortir = Math.max(0, maison * fraisPctPondérés - montantNetEmprunte * 0.05);
-      const montantNet = maison - cashASortir;
+      const fraisRaph = partMaisonRaph * 0.01;
+      const fraisElo = partMaisonElo * 0.125;
+      const totalFrais = fraisRaph + fraisElo;
 
-      el("cashSortir").textContent = fmtEur(cashASortir);
-      el("netEmprunte").textContent = fmtEur(montantNetEmprunte);
-      el("montantNet").textContent = fmtEur(montantNet);
+      el("detailFraisRaph").textContent = `Frais Raph (1 % sur ${partRaph} %) :`;
+      el("detailFraisElo").textContent = `Frais Élo (12,5 % sur ${partElo} %) :`;
+      el("fraisRaph").textContent = fmtEur(fraisRaph);
+      el("fraisElo").textContent = fmtEur(fraisElo);
+      el("totalFrais").textContent = fmtEur(totalFrais);
+
+      const totalMaisonEtFrais = maison + totalFrais;
+      const creditNet = capitalDepuisMensualite(mensualite, tauxChoisi, annees);
+      const totalRembourse = mensualite * annees * 12;
+      const interet = Math.max(0, totalRembourse - creditNet);
+      const cash = totalMaisonEtFrais - creditNet;
+
+      el("resCash").textContent = fmtEur(cash);
+      el("resCreditNet").textContent = fmtEur(creditNet);
+      el("resInteret").textContent = fmtEur(interet);
     }
+
+    el("chkImmo").addEventListener("change", () => {
+      mettreAJourEtatCases("immo");
+      calculer();
+    });
+
+    el("chkTravaux").addEventListener("change", () => {
+      mettreAJourEtatCases("travaux");
+      calculer();
+    });
 
     el("moinsMensualite").addEventListener("click", () => {
       el("mensualite").value = Math.max(0, (parseFloat(el("mensualite").value) || 0) - 10);
@@ -294,6 +423,7 @@
       el(id).addEventListener("change", calculer);
     });
 
+    mettreAJourEtatCases("immo");
     calculer();
   </script>
 </body>
