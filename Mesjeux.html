@@ -47,6 +47,15 @@
       max-width: 380px;
       margin: 0 auto;
     }
+    .alerte-api {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.88em;
+      text-align: left;
+    }
     .dossier-bloc {
       background: #ffffff;
       border: 1px solid #e2e8f0;
@@ -309,8 +318,9 @@
     ];
 
     let jeuxManuels = [];
-    let preferences = {}; // { [id]: { visible: boolean, dossier: "jeux" | "boulot" } }
+    let preferences = {};
     let dernierCatalogue = [];
+    let messageAlerteApi = "";
 
     try {
       jeuxManuels = JSON.parse(localStorage.getItem("mesJeuxListe")) || [];
@@ -345,6 +355,14 @@
       if (n.includes("navette")) return "🚀";
       if (n.includes("classique")) return "🕹️";
       return "🎮";
+    }
+
+    function normaliserUrl(fichier) {
+      const f = fichier.trim();
+      if (/^https?:\/\//i.test(f) || f.startsWith("./") || f.startsWith("/")) {
+        return f;
+      }
+      return "./" + f.split("/").map(encodeURIComponent).join("/");
     }
 
     function getPref(item) {
@@ -417,7 +435,7 @@
           btn.type = "button";
           btn.className = "bouton";
           btn.textContent = `${jeu.icone} ${jeu.nom}`;
-          btn.onclick = () => lancerJeuPleinEcran(jeu.fichier);
+          btn.onclick = () => lancerJeuPleinEcran(normaliserUrl(jeu.fichier));
           liste.appendChild(btn);
         });
       }
@@ -430,12 +448,22 @@
       const conteneur = document.getElementById("liste-jeux");
       conteneur.innerHTML = "";
 
+      if (messageAlerteApi) {
+        const alerte = document.createElement("div");
+        alerte.className = "alerte-api";
+        alerte.textContent = messageAlerteApi;
+        conteneur.appendChild(alerte);
+      }
+
       const visibles = dernierCatalogue.filter(item => getPref(item).visible);
       const jeux = visibles.filter(item => getPref(item).dossier === "jeux");
       const boulot = visibles.filter(item => getPref(item).dossier === "boulot");
 
       if (visibles.length === 0) {
-        conteneur.textContent = "Aucun élément coché à afficher. Ouvre les Paramètres pour en activer.";
+        const msg = document.createElement("p");
+        msg.style.color = "#64748b";
+        msg.textContent = "Aucun élément coché à afficher. Ouvre les Paramètres pour en activer ou ajouter un fichier.";
+        conteneur.appendChild(msg);
         return;
       }
 
@@ -447,6 +475,7 @@
       const conteneur = document.getElementById("liste-jeux");
       conteneur.textContent = "Actualisation...";
       let jeuxAuto = [];
+      messageAlerteApi = "";
 
       try {
         const urlApi = `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/?t=${Date.now()}`;
@@ -469,9 +498,14 @@
                 manuel: false
               };
             });
+        } else if (res.status === 403 || res.status === 429) {
+          messageAlerteApi = "Limite temporaire de l'API GitHub atteinte : la détection auto est en pause. Tu peux ajouter tes nouvelles pages via ⚙️ Paramètres.";
+        } else {
+          messageAlerteApi = `GitHub a répondu (${res.status}) lors de la recherche des pages.`;
         }
       } catch (e) {
         console.warn("Lecture GitHub impossible :", e);
+        messageAlerteApi = "Impossible de joindre GitHub pour scanner les pages. Les éléments enregistrés restent accessibles.";
       }
 
       const manuelsNormalises = jeuxManuels.map((jeu, idx) => ({
