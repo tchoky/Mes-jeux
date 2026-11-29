@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>📊</title>
+  <title>Compteurs</title>
   <style>
     :root {
       --primary: #2563eb;
@@ -48,16 +48,8 @@
     header {
       position: relative;
       text-align: center;
-      margin-bottom: 20px;
-      min-height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .header-logo {
-      font-size: 2.2rem;
-      line-height: 1;
+      margin-bottom: 12px;
+      min-height: 12px;
     }
 
     .top-back-btn {
@@ -132,23 +124,7 @@
       border-color: var(--primary);
       background-color: #eff6ff;
       grid-column: 1 / -1;
-    }
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 8px;
-    }
-
-    .card-emoji {
-      font-size: 2.2rem;
-      line-height: 1;
-    }
-
-    .card-title {
-      font-size: 1.15rem;
-      font-weight: 700;
+      padding: 16px 18px;
     }
 
     .card-total {
@@ -165,14 +141,22 @@
       line-height: 1;
     }
 
-    /* Contrôle rapide +/- sur la carte Produit Fini */
-    .ref-card-body {
+    /* Ligne unique sur la carte Produit Fini */
+    .ref-single-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin: 6px 0;
+    }
+
+    .ref-main-value {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--text);
     }
 
     .app-stepper {
@@ -236,11 +220,6 @@
       background: var(--success-bg);
       color: var(--success);
       border: 1px solid var(--success-border);
-    }
-
-    .alert-badge.info {
-      background: #dbeafe;
-      color: #1e40af;
     }
 
     /* Action Buttons */
@@ -672,9 +651,7 @@
 
   <button id="top-back-btn" class="top-back-btn" onclick="showMenu()" title="Retour au menu" aria-label="Retour au menu">⬅️</button>
 
-  <header>
-    <span class="header-logo" aria-hidden="true">📊</span>
-  </header>
+  <header></header>
 
   <!-- MENU PRINCIPAL -->
   <div id="menu-view" class="view active">
@@ -859,9 +836,6 @@
       return n.toLocaleString('fr-FR', { maximumFractionDigits: 4 });
     }
 
-    /**
-     * Calcule le manque en contenants (boîtes ou palettes) sur le total de toutes les lignes.
-     */
     function getMissingContainerText(id, missingUnits) {
       const rows = state[id] || [];
 
@@ -1120,27 +1094,20 @@
           const totalApps = (state.produitFini || []).reduce((sum, r) => sum + parseNum(r.nbApp), 0);
 
           card.innerHTML = `
-            <div>
-              <div class="card-header">
-                <span class="card-emoji">${cfg.emoji}</span>
-                <div class="card-title">${cfg.num}. ${cfg.name}</div>
+            <div class="ref-single-row">
+              <div class="ref-main-value">
+                <span class="card-total-emoji">${cfg.emoji}</span>
+                <span>${formatNum(total)}</span>
               </div>
-              <div class="ref-card-body">
-                <div class="card-total">
-                  <span class="card-total-emoji">🏭</span>
-                  <span>${formatNum(total)}</span>
+              <div class="app-stepper" onclick="event.stopPropagation()">
+                <button type="button" class="app-stepper-btn" onclick="changeAppCount(event, -1)" aria-label="Diminuer appareils">−</button>
+                <div class="app-stepper-info">
+                  <div class="app-stepper-val">${formatNum(totalApps)}</div>
+                  <div class="app-stepper-lbl">appareils</div>
                 </div>
-                <div class="app-stepper" onclick="event.stopPropagation()">
-                  <button type="button" class="app-stepper-btn" onclick="changeAppCount(event, -1)" aria-label="Diminuer appareils">−</button>
-                  <div class="app-stepper-info">
-                    <div class="app-stepper-val">${formatNum(totalApps)}</div>
-                    <div class="app-stepper-lbl">appareils</div>
-                  </div>
-                  <button type="button" class="app-stepper-btn" onclick="changeAppCount(event, 1)" aria-label="Augmenter appareils">+</button>
-                </div>
+                <button type="button" class="app-stepper-btn" onclick="changeAppCount(event, 1)" aria-label="Augmenter appareils">+</button>
               </div>
             </div>
-            <div class="alert-badge info">🎯 Objectif minimal à dépasser</div>
           `;
         } else {
           const diff = total - finishedTotal;
@@ -1384,7 +1351,7 @@
       let html = `
         <div class="print-header">
           <div>
-            <h2>📊</h2>
+            <h2>🏭</h2>
           </div>
           <div><strong>Date :</strong> ${now}</div>
         </div>
