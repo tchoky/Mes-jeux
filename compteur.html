@@ -327,12 +327,19 @@
       font-size: 1rem;
       width: 100%;
       background: #ffffff;
+      color: var(--text);
     }
 
     .input-group input.numeric-step-input.active-num {
       border: 2px solid var(--primary);
       background: #eff6ff;
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    /* Montant grisé en attente de validation ou d'écrasement */
+    .input-group input.numeric-step-input.greyed-value {
+      color: #94a3b8;
+      font-weight: 500;
     }
 
     .radio-group {
@@ -720,6 +727,7 @@
     let state = {};
     let currentCounterId = null;
     let activeNumericIndex = 0;
+    let isGreyedOverwritePending = false;
 
     function getDefaultState() {
       return {
@@ -766,10 +774,21 @@
       return n.toLocaleString('fr-FR', { maximumFractionDigits: 4 });
     }
 
+    function refreshNumericVisualStates(inputs) {
+      inputs.forEach((el, i) => {
+        const isActive = i === activeNumericIndex;
+        el.classList.toggle('active-num', isActive);
+        el.classList.toggle('greyed-value', isActive && isGreyedOverwritePending && String(el.value || '') !== '');
+      });
+    }
+
     function hideNumpad() {
+      isGreyedOverwritePending = false;
       document.getElementById('numpad').classList.remove('visible');
-      document.querySelectorAll('#rows-container input.numeric-step-input').forEach(el => {
+      const inputs = Array.from(document.querySelectorAll('#rows-container input.numeric-step-input'));
+      inputs.forEach(el => {
         el.classList.remove('active-num');
+        el.classList.remove('greyed-value');
       });
     }
 
@@ -778,11 +797,14 @@
       if (inputs.length === 0) return;
 
       activeNumericIndex = Math.max(0, Math.min(idx, inputs.length - 1));
-      inputs.forEach((el, i) => {
-        el.classList.toggle('active-num', i === activeNumericIndex);
-      });
-
       const currentInput = inputs[activeNumericIndex];
+
+      // Si la case contient déjà un montant, on le grise :
+      // - "Suivant" validera tel quel
+      // - taper un chiffre l'effacera pour le remplacer
+      isGreyedOverwritePending = String(currentInput.value || '').trim() !== '';
+      refreshNumericVisualStates(inputs);
+
       currentInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
       const isLast = activeNumericIndex === inputs.length - 1;
@@ -811,13 +833,21 @@
       if (!inputEl) return;
 
       let current = String(inputEl.value || '').replace('.', ',');
+
+      if (isGreyedOverwritePending) {
+        current = '';
+        isGreyedOverwritePending = false;
+      }
+
       if (ch === ',') {
         if (current.includes(',')) return;
         current = current === '' ? '0,' : current + ',';
       } else {
         current = current + ch;
       }
+
       syncInputValue(inputEl, current);
+      refreshNumericVisualStates(inputs);
     }
 
     function adjustValue(delta) {
@@ -825,10 +855,12 @@
       const inputEl = inputs[activeNumericIndex];
       if (!inputEl) return;
 
+      isGreyedOverwritePending = false;
       const currentNum = parseNum(inputEl.value);
       const nextNum = Math.max(0, Math.round((currentNum + delta) * 10000) / 10000);
       const formatted = nextNum === 0 ? '' : String(nextNum).replace('.', ',');
       syncInputValue(inputEl, formatted);
+      refreshNumericVisualStates(inputs);
     }
 
     function pressBackspace() {
@@ -836,12 +868,24 @@
       const inputEl = inputs[activeNumericIndex];
       if (!inputEl) return;
 
+      if (isGreyedOverwritePending) {
+        isGreyedOverwritePending = false;
+        syncInputValue(inputEl, '');
+        refreshNumericVisualStates(inputs);
+        return;
+      }
+
       const current = String(inputEl.value || '');
       syncInputValue(inputEl, current.slice(0, -1));
+      refreshNumericVisualStates(inputs);
     }
 
     function confirmCurrentNumeric() {
       const inputs = Array.from(document.querySelectorAll('#rows-container input.numeric-step-input'));
+      // Valide le montant en cours (il repasse en couleur normale)
+      isGreyedOverwritePending = false;
+      refreshNumericVisualStates(inputs);
+
       if (activeNumericIndex < inputs.length - 1) {
         selectNumericField(activeNumericIndex + 1);
       } else {
@@ -960,7 +1004,6 @@
         const rowEl = document.createElement('div');
         rowEl.className = 'row-item';
 
-        // Champ Réf : sur chaque ligne (hors séquence numérique automatique)
         const refGroup = document.createElement('div');
         refGroup.className = 'input-group ref-group';
         const refLabel = document.createElement('label');
