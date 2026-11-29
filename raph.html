@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulateur Maison - Raph & Élo</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin: 0;
+      font-size: 0.95rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stepper button {
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #f9fafb;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .stepper button:hover {
+      background: #eef2ff;
+    }
+
+    .stepper input {
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .split-labels {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .results {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .result-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #f9fafb;
+    }
+
+    .result-title {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .result-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Simulateur Maison — Raph & Élo</h1>
+      <p class="subtitle">Maison de base : 310 000 € • Références : Raph 1 % / Élo 12,5 %</p>
+    </div>
+
+    <div class="card grid-2">
+      <div class="field">
+        <label for="maison">Valeur de la maison (€)</label>
+        <input type="number" id="maison" value="310000" step="1000" />
+      </div>
+
+      <div class="field">
+        <label for="curseur">Répartition curseur Raph / Élo</label>
+        <div class="split-labels">
+          <span id="labelRaph">Raph : 50 %</span>
+          <span id="labelElo">Élo : 50 %</span>
+        </div>
+        <input type="range" id="curseur" min="0" max="100" value="50" />
+        <span class="hint">Taux de référence indiqués : Raph = 1 % | Élo = 12,5 %</span>
+      </div>
+    </div>
+
+    <div class="card grid-2">
+      <div class="field">
+        <label for="mensualite">Crédit — Montant mensuel (€, pas de 10 €)</label>
+        <div class="stepper">
+          <button type="button" id="moinsMensualite">−</button>
+          <input type="number" id="mensualite" value="700" step="10" min="0" />
+          <button type="button" id="plusMensualite">+</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="annees">Durée (années, pas de 1 an)</label>
+        <div class="stepper">
+          <button type="button" id="moinsAnnees">−</button>
+          <input type="number" id="annees" value="10" step="1" min="1" max="40" />
+          <button type="button" id="plusAnnees">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card grid-2">
+      <div class="field">
+        <label for="tauxImmo">Taux banque — Crédit immo (% annuel)</label>
+        <input type="number" id="tauxImmo" value="3.5" step="0.1" min="0" max="20" />
+      </div>
+
+      <div class="field">
+        <label for="tauxTravaux">Taux banque — Crédit travaux (% annuel)</label>
+        <input type="number" id="tauxTravaux" value="4.2" step="0.1" min="0" max="20" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="results">
+        <div class="result-box">
+          <div class="result-title">Cash à sortir</div>
+          <div class="result-value" id="cashSortir">0 €</div>
+        </div>
+
+        <div class="result-box">
+          <div class="result-title">Montant net emprunté</div>
+          <div class="result-value" id="netEmprunte">0 €</div>
+        </div>
+
+        <div class="result-box">
+          <div class="result-title">Montant net</div>
+          <div class="result-value" id="montantNet">0 €</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const el = (id) => document.getElementById(id);
+
+    const fmtEur = (n) =>
+      new Intl.NumberFormat("fr-BE", {
+        style: "currency",
+        currency: "EUR",
+        maximumFractionDigits: 0
+      }).format(n);
+
+    // Capital empruntable à partir d'une mensualité M, taux annuel r (%) et durée en années a
+    function capitalDepuisMensualite(mensualite, tauxAnnuelPct, annees) {
+      const n = annees * 12;
+      const r = (tauxAnnuelPct / 100) / 12;
+      if (mensualite <= 0 || n <= 0) return 0;
+      if (r === 0) return mensualite * n;
+      return mensualite * ((1 - Math.pow(1 + r, -n)) / r);
+    }
+
+    function calculer() {
+      const maison = parseFloat(el("maison").value) || 0;
+      const partRaph = parseFloat(el("curseur").value) || 0;
+      const partElo = 100 - partRaph;
+
+      const mensualite = parseFloat(el("mensualite").value) || 0;
+      const annees = Math.max(1, parseInt(el("annees").value, 10) || 1);
+
+      const tauxImmo = parseFloat(el("tauxImmo").value) || 0;
+      const tauxTravaux = parseFloat(el("tauxTravaux").value) || 0;
+
+      el("labelRaph").textContent = `Raph : ${partRaph} %`;
+      el("labelElo").textContent = `Élo : ${partElo} %`;
+
+      // Formule indicative à ajuster selon votre règle exacte
+      const capImmo = capitalDepuisMensualite(mensualite, tauxImmo, annees);
+      const capTravaux = capitalDepuisMensualite(mensualite, tauxTravaux, annees);
+      const montantNetEmprunte = (capImmo + capTravaux) / 2;
+
+      const fraisPctPondérés = (partRaph / 100) * 0.01 + (partElo / 100) * 0.125;
+      const cashASortir = Math.max(0, maison * fraisPctPondérés - montantNetEmprunte * 0.05);
+      const montantNet = maison - cashASortir;
+
+      el("cashSortir").textContent = fmtEur(cashASortir);
+      el("netEmprunte").textContent = fmtEur(montantNetEmprunte);
+      el("montantNet").textContent = fmtEur(montantNet);
+    }
+
+    el("moinsMensualite").addEventListener("click", () => {
+      el("mensualite").value = Math.max(0, (parseFloat(el("mensualite").value) || 0) - 10);
+      calculer();
+    });
+
+    el("plusMensualite").addEventListener("click", () => {
+      el("mensualite").value = (parseFloat(el("mensualite").value) || 0) + 10;
+      calculer();
+    });
+
+    el("moinsAnnees").addEventListener("click", () => {
+      el("annees").value = Math.max(1, (parseInt(el("annees").value, 10) || 1) - 1);
+      calculer();
+    });
+
+    el("plusAnnees").addEventListener("click", () => {
+      el("annees").value = Math.min(40, (parseInt(el("annees").value, 10) || 1) + 1);
+      calculer();
+    });
+
+    ["maison", "curseur", "mensualite", "annees", "tauxImmo", "tauxTravaux"].forEach((id) => {
+      el(id).addEventListener("input", calculer);
+      el(id).addEventListener("change", calculer);
+    });
+
+    calculer();
+  </script>
+</body>
+</html>
