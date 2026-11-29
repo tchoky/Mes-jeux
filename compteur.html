@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gestionnaire de Compteurs - Production & Stock</title>
+  <title>📊</title>
   <style>
     :root {
       --primary: #2563eb;
@@ -48,19 +48,16 @@
     header {
       position: relative;
       text-align: center;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
       min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    header h1 {
-      font-size: 1.6rem;
-      margin-bottom: 6px;
-      padding: 0 44px;
-    }
-
-    header p {
-      color: var(--text-muted);
-      font-size: 0.95rem;
+    .header-logo {
+      font-size: 2.2rem;
+      line-height: 1;
     }
 
     .top-back-btn {
@@ -676,8 +673,7 @@
   <button id="top-back-btn" class="top-back-btn" onclick="showMenu()" title="Retour au menu" aria-label="Retour au menu">⬅️</button>
 
   <header>
-    <h1>📊 Gestionnaire de Compteurs</h1>
-    <p>Suivi des composants par rapport aux produits finis</p>
+    <span class="header-logo" aria-hidden="true">📊</span>
   </header>
 
   <!-- MENU PRINCIPAL -->
@@ -1021,4 +1017,423 @@
 
       const isLast = activeNumericIndex === inputs.length - 1;
       const actionBtn = document.getElementById('numpad-action-btn');
-      actionBtn.textContent = isLast ? 'OK ✓' : 'Su
+      actionBtn.textContent = isLast ? 'OK ✓' : 'Suivant ➡️';
+      actionBtn.className = `numpad-btn ${isLast ? 'btn-ok' : 'btn-next'}`;
+
+      document.getElementById('numpad-label').textContent =
+        currentInput.dataset.label || `Case ${activeNumericIndex + 1} / ${inputs.length}`;
+      document.getElementById('numpad').classList.add('visible');
+    }
+
+    function syncInputValue(inputEl, newVal) {
+      inputEl.value = newVal;
+      const rowIdx = Number(inputEl.dataset.rowIdx);
+      const fieldKey = inputEl.dataset.fieldKey;
+      state[currentCounterId][rowIdx][fieldKey] = newVal;
+      saveState();
+      updateRowSubtotal(rowIdx);
+      updateDetailBanner();
+    }
+
+    function pressDigit(ch) {
+      const inputs = Array.from(document.querySelectorAll('#rows-container input.numeric-step-input'));
+      const inputEl = inputs[activeNumericIndex];
+      if (!inputEl) return;
+
+      let current = String(inputEl.value || '').replace('.', ',');
+
+      if (isGreyedOverwritePending) {
+        current = '';
+        isGreyedOverwritePending = false;
+      }
+
+      if (ch === ',') {
+        if (current.includes(',')) return;
+        current = current === '' ? '0,' : current + ',';
+      } else {
+        current = current + ch;
+      }
+
+      syncInputValue(inputEl, current);
+      refreshNumericVisualStates(inputs);
+    }
+
+    function adjustValue(delta) {
+      const inputs = Array.from(document.querySelectorAll('#rows-container input.numeric-step-input'));
+      const inputEl = inputs[activeNumericIndex];
+      if (!inputEl) return;
+
+      isGreyedOverwritePending = false;
+      const currentNum = parseNum(inputEl.value);
+      const nextNum = Math.max(0, Math.round((currentNum + delta) * 10000) / 10000);
+      const formatted = nextNum === 0 ? '' : String(nextNum).replace('.', ',');
+      syncInputValue(inputEl, formatted);
+      refreshNumericVisualStates(inputs);
+    }
+
+    function pressBackspace() {
+      const inputs = Array.from(document.querySelectorAll('#rows-container input.numeric-step-input'));
+      const inputEl = inputs[activeNumericIndex];
+      if (!inputEl) return;
+
+      if (isGreyedOverwritePending) {
+        isGreyedOverwritePending = false;
+        syncInputValue(inputEl, '');
+        refreshNumericVisualStates(inputs);
+        return;
+      }
+
+      const current = String(inputEl.value || '');
+      syncInputValue(inputEl, current.slice(0, -1));
+      refreshNumericVisualStates(inputs);
+    }
+
+    function confirmCurrentNumeric() {
+      const inputs = Array.from(document.querySelectorAll('#rows-container input.numeric-step-input'));
+      isGreyedOverwritePending = false;
+      refreshNumericVisualStates(inputs);
+
+      if (activeNumericIndex < inputs.length - 1) {
+        selectNumericField(activeNumericIndex + 1);
+      } else {
+        hideNumpad();
+        showMenu();
+      }
+    }
+
+    function renderMenu() {
+      hideNumpad();
+      const grid = document.getElementById('menu-grid');
+      grid.innerHTML = '';
+
+      const finishedTotal = getCounterTotal('produitFini');
+
+      MENU_ORDER.forEach(id => {
+        const cfg = COUNTER_CONFIG[id];
+        const total = getCounterTotal(cfg.id);
+        const card = document.createElement('div');
+        card.className = 'counter-card';
+        card.onclick = () => openCounter(cfg.id);
+
+        if (cfg.isReference) {
+          card.classList.add('card-ref');
+          const totalApps = (state.produitFini || []).reduce((sum, r) => sum + parseNum(r.nbApp), 0);
+
+          card.innerHTML = `
+            <div>
+              <div class="card-header">
+                <span class="card-emoji">${cfg.emoji}</span>
+                <div class="card-title">${cfg.num}. ${cfg.name}</div>
+              </div>
+              <div class="ref-card-body">
+                <div class="card-total">
+                  <span class="card-total-emoji">🏭</span>
+                  <span>${formatNum(total)}</span>
+                </div>
+                <div class="app-stepper" onclick="event.stopPropagation()">
+                  <button type="button" class="app-stepper-btn" onclick="changeAppCount(event, -1)" aria-label="Diminuer appareils">−</button>
+                  <div class="app-stepper-info">
+                    <div class="app-stepper-val">${formatNum(totalApps)}</div>
+                    <div class="app-stepper-lbl">appareils</div>
+                  </div>
+                  <button type="button" class="app-stepper-btn" onclick="changeAppCount(event, 1)" aria-label="Augmenter appareils">+</button>
+                </div>
+              </div>
+            </div>
+            <div class="alert-badge info">🎯 Objectif minimal à dépasser</div>
+          `;
+        } else {
+          const diff = total - finishedTotal;
+          let statusHtml = '';
+          if (diff < 0) {
+            card.classList.add('card-error');
+            const missingText = getMissingContainerText(cfg.id, Math.abs(diff));
+            statusHtml = `<div class="alert-badge danger">⚠️ ${missingText}</div>`;
+          } else {
+            card.classList.add('card-ok');
+            statusHtml = `<div class="alert-badge success">✔️ Stock suffisant (+${formatNum(diff)})</div>`;
+          }
+
+          card.innerHTML = `
+            <div>
+              <div class="card-total">
+                <span class="card-total-emoji">${cfg.emoji}</span>
+                <span>${formatNum(total)} ${cfg.unitLabel}</span>
+              </div>
+            </div>
+            ${statusHtml}
+          `;
+        }
+
+        grid.appendChild(card);
+      });
+    }
+
+    function showMenu() {
+      hideNumpad();
+      currentCounterId = null;
+      document.body.classList.remove('detail-mode');
+      document.getElementById('top-back-btn').classList.remove('visible');
+      document.getElementById('detail-view').classList.remove('active');
+      document.getElementById('menu-view').classList.add('active');
+      renderMenu();
+    }
+
+    function openCounter(id) {
+      currentCounterId = id;
+      document.body.classList.add('detail-mode');
+      document.getElementById('menu-view').classList.remove('active');
+      document.getElementById('detail-view').classList.add('active');
+      document.getElementById('top-back-btn').classList.add('visible');
+      renderDetail();
+      selectNumericField(0);
+    }
+
+    function updateDetailBanner() {
+      const cfg = COUNTER_CONFIG[currentCounterId];
+      const total = getCounterTotal(currentCounterId);
+      const finishedTotal = getCounterTotal('produitFini');
+      const banner = document.getElementById('detail-banner');
+
+      banner.className = 'summary-banner';
+
+      if (cfg.isReference) {
+        banner.classList.add('ref-only');
+        banner.innerHTML = `
+          <div class="ref-total-display">
+            <span class="ref-total-icon">🏭</span>
+            <span>${formatNum(total)}</span>
+          </div>
+        `;
+      } else {
+        const diff = total - finishedTotal;
+        if (diff < 0) {
+          banner.classList.add('error');
+          const missingText = getMissingContainerText(currentCounterId, Math.abs(diff));
+          banner.innerHTML = `
+            <div><strong>Total :</strong> <span style="font-size:1.3rem; font-weight:800;">${formatNum(total)}</span> / ${formatNum(finishedTotal)}</div>
+            <div class="banner-missing-highlight">⚠️ ${missingText}</div>
+          `;
+        } else {
+          banner.classList.add('ok');
+          banner.innerHTML = `
+            <div><strong>Total :</strong> <span style="font-size:1.3rem; font-weight:800;">${formatNum(total)}</span> / ${formatNum(finishedTotal)}</div>
+            <div class="banner-missing-highlight">✔️ Stock OK (+${formatNum(diff)})</div>
+          `;
+        }
+      }
+    }
+
+    function renderDetail() {
+      const cfg = COUNTER_CONFIG[currentCounterId];
+      document.getElementById('detail-title').innerHTML = `<span>${cfg.emoji}</span> <span>${cfg.name}</span>`;
+
+      updateDetailBanner();
+
+      const container = document.getElementById('rows-container');
+      container.innerHTML = '';
+
+      const rows = state[currentCounterId];
+      let numericCounter = 0;
+
+      rows.forEach((row, index) => {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'row-item';
+
+        const refGroup = document.createElement('div');
+        refGroup.className = 'input-group ref-group';
+        const refLabel = document.createElement('label');
+        refLabel.textContent = 'Réf :';
+        const refInput = document.createElement('input');
+        refInput.type = 'text';
+        refInput.placeholder = 'Ex. REF-001';
+        refInput.value = row.ref || '';
+        refInput.onfocus = () => hideNumpad();
+        refInput.oninput = (e) => {
+          state[currentCounterId][index].ref = e.target.value;
+          saveState();
+        };
+        refGroup.appendChild(refLabel);
+        refGroup.appendChild(refInput);
+        rowEl.appendChild(refGroup);
+
+        cfg.fields.forEach(field => {
+          const group = document.createElement('div');
+          group.className = field.type === 'radio' ? 'input-group radio-container' : 'input-group';
+
+          const label = document.createElement('label');
+          label.textContent = field.label;
+          group.appendChild(label);
+
+          if (field.type === 'radio') {
+            const radioDiv = document.createElement('div');
+            radioDiv.className = 'radio-group';
+            field.options.forEach(opt => {
+              const rLabel = document.createElement('label');
+              const radio = document.createElement('input');
+              radio.type = 'radio';
+              radio.name = `radio_${currentCounterId}_${index}`;
+              radio.value = opt;
+              radio.checked = Number(row[field.key]) === opt;
+              radio.onchange = () => {
+                state[currentCounterId][index][field.key] = opt;
+                saveState();
+                updateRowSubtotal(index);
+                updateDetailBanner();
+              };
+              const span = document.createElement('span');
+              span.textContent = opt;
+              rLabel.appendChild(radio);
+              rLabel.appendChild(span);
+              radioDiv.appendChild(rLabel);
+            });
+            group.appendChild(radioDiv);
+          } else {
+            const currentNumIdx = numericCounter++;
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.inputMode = 'none';
+            input.readOnly = true;
+            input.placeholder = '0';
+            input.className = 'numeric-step-input';
+            input.dataset.rowIdx = index;
+            input.dataset.fieldKey = field.key;
+            input.dataset.label = field.label;
+            input.value = String(row[field.key] ?? '').replace('.', ',');
+            input.onclick = () => selectNumericField(currentNumIdx);
+            input.onfocus = () => selectNumericField(currentNumIdx);
+            group.appendChild(input);
+          }
+
+          rowEl.appendChild(group);
+        });
+
+        const footer = document.createElement('div');
+        footer.className = 'row-footer';
+
+        const sub = document.createElement('div');
+        sub.className = 'row-subtotal';
+        sub.id = `subtotal_${index}`;
+        sub.textContent = `= ${formatNum(cfg.calc(row))}`;
+        footer.appendChild(sub);
+
+        if (rows.length > 1) {
+          const delBtn = document.createElement('button');
+          delBtn.className = 'btn-remove';
+          delBtn.title = 'Supprimer cette ligne';
+          delBtn.textContent = '🗑️';
+          delBtn.onclick = () => removeRow(index);
+          footer.appendChild(delBtn);
+        }
+
+        rowEl.appendChild(footer);
+        container.appendChild(rowEl);
+      });
+    }
+
+    function updateRowSubtotal(index) {
+      const cfg = COUNTER_CONFIG[currentCounterId];
+      const row = state[currentCounterId][index];
+      const el = document.getElementById(`subtotal_${index}`);
+      if (el) {
+        el.textContent = `= ${formatNum(cfg.calc(row))}`;
+      }
+    }
+
+    function addRow() {
+      const def = { ...getDefaultState()[currentCounterId][0] };
+
+      if (currentCounterId === 'produitFini') {
+        const rows = state.produitFini || [];
+        const lastWithPerApp = [...rows].reverse().find(r => String(r.nbPerApp ?? '').trim() !== '');
+        if (lastWithPerApp) {
+          def.nbPerApp = lastWithPerApp.nbPerApp;
+        }
+      }
+
+      state[currentCounterId].push(def);
+      saveState();
+      renderDetail();
+      const inputs = document.querySelectorAll('#rows-container input.numeric-step-input');
+      const fieldsPerRow = COUNTER_CONFIG[currentCounterId].fields.filter(f => f.type !== 'radio').length;
+      selectNumericField(Math.max(0, inputs.length - fieldsPerRow));
+    }
+
+    function removeRow(index) {
+      state[currentCounterId].splice(index, 1);
+      saveState();
+      renderDetail();
+      selectNumericField(0);
+    }
+
+    function resetAll() {
+      if (confirm('Voulez-vous vraiment remettre tous les compteurs à zéro ?')) {
+        state = getDefaultState();
+        saveState();
+        renderMenu();
+      }
+    }
+
+    function printSummary() {
+      hideNumpad();
+      const report = document.getElementById('print-report');
+      const now = new Date().toLocaleString('fr-FR');
+      const finishedTotal = getCounterTotal('produitFini');
+
+      let html = `
+        <div class="print-header">
+          <div>
+            <h2>📊</h2>
+          </div>
+          <div><strong>Date :</strong> ${now}</div>
+        </div>
+      `;
+
+      MENU_ORDER.forEach(id => {
+        const cfg = COUNTER_CONFIG[id];
+        const rows = state[cfg.id];
+        const total = getCounterTotal(cfg.id);
+
+        let tableHeaders = '<th>Réf :</th>' + cfg.fields.map(f => `<th>${f.label}</th>`).join('') + '<th>Sous-total</th>';
+        let tableRows = rows.map(row => {
+          const refCell = `<td>${row.ref || '-'}</td>`;
+          const cells = cfg.fields.map(f => `<td>${row[f.key] || 0}</td>`).join('');
+          return `<tr>${refCell}${cells}<td><strong>${formatNum(cfg.calc(row))}</strong></td></tr>`;
+        }).join('');
+
+        let statusLine = '';
+        if (cfg.isReference) {
+          statusLine = `<div style="margin-top:4px; color:#1e40af; font-weight:bold;">🏭 ${formatNum(total)}</div>`;
+        } else {
+          const diff = total - finishedTotal;
+          if (diff < 0) {
+            const missingText = getMissingContainerText(cfg.id, Math.abs(diff));
+            statusLine = `<div class="print-alert">⚠️ ALERTE : ${missingText} (${formatNum(Math.abs(diff))} unités manquantes)</div>`;
+          } else {
+            statusLine = `<div class="print-ok">✔️ Stock suffisant (+${formatNum(diff)} unités d'avance)</div>`;
+          }
+        }
+
+        html += `
+          <div class="print-section">
+            <h3>${cfg.emoji} ${cfg.name}</h3>
+            <table class="print-table">
+              <thead><tr>${tableHeaders}</tr></thead>
+              <tbody>${tableRows}</tbody>
+            </table>
+            <div class="print-total-line">Total ${cfg.name} : ${formatNum(total)}</div>
+            ${statusLine}
+          </div>
+        `;
+      });
+
+      report.innerHTML = html;
+      window.print();
+    }
+
+    loadState();
+    renderMenu();
+  </script>
+</body>
+</html>
