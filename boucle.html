@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suivi Piercing & Ballons Magiques</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --pink-light: #fff0f5;
+            --pink-pastel: #ffc2d1;
+            --pink-medium: #ff8fab;
+            --pink-hot: #fb6f92;
+            --purple-soft: #e0aaff;
+            --gold: #ffd166;
+            --text-dark: #590d22;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #fff0f5 0%, #ffe5ec 50%, #f3d5ff 100%);
+            min-height: 100vh;
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        /* Décor d'arrière-plan */
+        .bg-sparkle {
+            position: fixed;
+            font-size: 24px;
+            opacity: 0.4;
+            pointer-events: none;
+            animation: floatBg 6s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        @keyframes floatBg {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(15deg); }
+        }
+
+        /* Bouton Musique */
+        .music-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            background: white;
+            border: 3px solid var(--pink-hot);
+            color: var(--pink-hot);
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(251, 111, 146, 0.3);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .music-control:hover {
+            transform: scale(1.05);
+            background: var(--pink-hot);
+            color: white;
+        }
+
+        /* Conteneur Principal */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 35px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(251, 111, 146, 0.2);
+            border: 4px solid white;
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        h1 {
+            font-family: 'Fredoka', sans-serif;
+            color: var(--pink-hot);
+            font-size: 2.3rem;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 0px #ffe5ec;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #800f2f;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        /* Section Personnage (Petite fille aux grandes boucles d'oreilles) */
+        .character-wrapper {
+            position: relative;
+            width: 190px;
+            height: 190px;
+            margin: 0 auto 15px;
+            background: radial-gradient(circle, #ffe5ec 0%, #ffc2d1 100%);
+            border-radius: 50%;
+            border: 5px solid white;
+            box-shadow: 0 8px 20px rgba(251, 111, 146, 0.25);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: bounceGentle 3s ease-in-out infinite;
+        }
+
+        @keyframes bounceGentle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .earring-swing {
+            transform-origin: top center;
+            animation: swing 2.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes swing {
+            0% { transform: rotate(-6deg); }
+            100% { transform: rotate(6deg); }
+        }
+
+        /* Boîte de dialogue / Notification */
+        .speech-bubble {
+            background: white;
+            border: 3px solid var(--pink-medium);
+            border-radius: 25px;
+            padding: 15px 25px;
+            margin: 0 auto 25px;
+            max-width: 600px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.2rem;
+            color: var(--text-dark);
+            box-shadow: 0 6px 15px rgba(255, 143, 171, 0.2);
+            position: relative;
+            min-height: 65px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .speech-bubble::before {
+            content: '';
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 0 14px 14px;
+            border-style: solid;
+            border-color: transparent transparent var(--pink-medium);
+        }
+
+        .speech-bubble.alert {
+            background: #fff0f3;
+            border-color: #ff4d6d;
+            color: #c9184a;
+            animation: shake 0.4s ease-in-out;
+        }
+
+        .speech-bubble.success {
+            background: #f0fff4;
+            border-color: #52b788;
+            color: #1b4332;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            50% { transform: translateX(8px); }
+            75% { transform: translateX(-5px); }
+        }
+
+        /* Grille des 15 Ballons */
+        .balloons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 20px 15px;
+            padding: 15px;
+        }
+
+        .balloon-slot {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            height: 145px;
+            justify-content: flex-end;
+        }
+
+        .balloon {
+            width: 82px;
+            height: 98px;
+            border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%;
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            box-shadow: inset -8px -8px 15px rgba(0,0,0,0.12), inset 8px 8px 15px rgba(255,255,255,0.5), 0 8px 15px rgba(0,0,0,0.1);
+            transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.3s;
+            animation: floatBalloon 3s ease-in-out infinite;
+        }
+
+        /* Reflet brillant sur le ballon */
+        .balloon::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 16px;
+            width: 14px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.55);
+            transform: rotate(25deg);
+        }
+
+        /* Nœud du ballon */
+        .balloon::after {
+            content: '';
+            position: absolute;
+            bottom: -7px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 14px;
+            height: 10px;
+            background: inherit;
+            clip-path: polygon(20% 0%, 80% 0%, 100% 100%, 0% 100%);
+        }
+
+        /* Ficelle du ballon */
+        .string {
+            width: 2px;
+            height: 32px;
+            background: rgba(180, 140, 160, 0.6);
+            margin-top: 6px;
+        }
+
+        @keyframes floatBalloon {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-8px) rotate(2deg); }
+        }
+
+        .balloon:hover:not(.locked) {
+            transform: scale(1.12) translateY(-5px);
+        }
+
+        .balloon.locked {
+            filter: grayscale(0.35) opacity(0.75);
+            cursor: not-allowed;
+        }
+
+        .balloon-day {
+            font-size: 1.1rem;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.25);
+        }
+
+        .balloon-status {
+            font-size: 0.9rem;
+            margin-top: 2px;
+        }
+
+        /* État éclaté */
+        .popped-badge {
+            width: 82px;
+            height: 98px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.7);
+            border: 3px dashed var(--pink-medium);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--pink-hot);
+            font-family: 'Fredoka', sans-serif;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            80% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Modal Checklist Désinfection */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(89, 13, 34, 0.45);
+            backdrop-filter: blur(5px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-card {
+            background: white;
+            border-radius: 30px;
+            padding: 30px;
+            max-width: 430px;
+            width: 100%;
+            border: 5px solid var(--pink-pastel);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            text-align: center;
+            animation: popIn 0.3s ease-out;
+        }
+
+        .modal-card h2 {
+            font-family: 'Fredoka', sans-serif;
+            color: var(--pink-hot);
+            font-size: 1.7rem;
+            margin-bottom: 10px;
+        }
+
+        .modal-card p {
+            color: #6c757d;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: center;
+            background: var(--pink-light);
+            padding: 15px 20px;
+            border-radius: 18px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+            text-align: left;
+        }
+
+        .check-item:hover {
+            border-color: var(--pink-medium);
+            transform: translateY(-2px);
+        }
+
+        .check-item input[type="checkbox"] {
+            width: 24px;
+            height: 24px;
+            accent-color: var(--pink-hot);
+            margin-right: 15px;
+            cursor: pointer;
+        }
+
+        .check-item label {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.15rem;
+            color: var(--text-dark);
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 50px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-cancel {
+            background: #f1f3f5;
+            color: #495057;
+        }
+
+        .btn-cancel:hover {
+            background: #e9ecef;
+        }
+
+        .btn-pop {
+            background: linear-gradient(45deg, var(--pink-hot), #ff8fab);
+            color: white;
+            box-shadow: 0 5px 15px rgba(251, 111, 146, 0.4);
+        }
+
+        .btn-pop:disabled {
+            background: #dee2e6;
+            color: #adb5bd;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        .btn-pop:not(:disabled):hover {
+            transform: scale(1.05);
+        }
+
+        /* Barre d'info bas de page */
+        .footer-info {
+            margin-top: 25px;
+            font-size: 0.9rem;
+            color: #a4133c;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .reset-btn {
+            background: none;
+            border: 1px solid #ffb3c1;
+            color: #a4133c;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .reset-btn:hover {
+            opacity: 1;
+            background: #ffe5ec;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Décors flottants -->
+    <div class="bg-sparkle" style="top: 10%; left: 8%;">✨</div>
+    <div class="bg-sparkle" style="top: 25%; right: 10%; animation-delay: 1s;">💖</div>
+    <div class="bg-sparkle" style="bottom: 15%; left: 12%; animation-delay: 2s;">🌸</div>
+    <div class="bg-sparkle" style="bottom: 20%; right: 8%; animation-delay: 1.5s;">🦋</div>
+
+    <!-- Contrôle Musique -->
+    <button class="music-control" id="musicBtn" onclick="toggleMusic()">
+        <span id="musicIcon">🎵</span> <span id="musicText">Musique : OFF</span>
+    </button>
+
+    <div class="container">
+        <h1>✨ Mission Petites Boucles ✨</h1>
+        <p class="subtitle">15 jours de soins tout en douceur pour tes jolies oreilles !</p>
+
+        <!-- Illustration SVG : Petite fille aux grandes boucles d'oreilles -->
+        <div class="character-wrapper">
+            <svg viewBox="0 0 200 200" width="170" height="170">
+                <!-- Cheveux arrière -->
+                <circle cx="100" cy="95" r="62" fill="#5c3a21"/>
+                <circle cx="52" cy="125" r="26" fill="#5c3a21"/>
+                <circle cx="148" cy="125" r="26" fill="#5c3a21"/>
+                
+                <!-- Cou et Épaules (Robe rose) -->
+                <rect x="88" y="135" width="24" height="25" rx="8" fill="#ffcdb2"/>
+                <path d="M 45 190 Q 100 150 155 190 Z" fill="#ff758f"/>
+                <path d="M 75 162 Q 100 175 125 162" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+
+                <!-- Oreilles -->
+                <circle cx="46" cy="105" r="11" fill="#ffcdb2"/>
+                <circle cx="154" cy="105" r="11" fill="#ffcdb2"/>
+
+                <!-- GRANDES BOUCLES D'OREILLES (Créoles dorées avec cœur rose) -->
+                <g class="earring-swing" style="transform-origin: 46px 112px;">
+                    <circle cx="46" cy="130" r="18" fill="none" stroke="#ffd166" stroke-width="4.5"/>
+                    <path d="M 46 153 C 46 153 38 146 38 142 C 38 139 42 138 46 142 C 50 138 54 139 54 142 C 54 146 46 153 46 153 Z" fill="#fb6f92"/>
+                </g>
+                <g class="earring-swing" style="transform-origin: 154px 112px;">
+                    <circle cx="154" cy="130" r="18" fill="none" stroke="#ffd166" stroke-width="4.5"/>
+                    <path d="M 154 153 C 154 153 146 146 146 142 C 146 139 150 138 154 142 C 158 138 162 139 162 142 C 162 146 154 153 154 153 Z" fill="#fb6f92"/>
+                </g>
+
+                <!-- Visage -->
+                <circle cx="100" cy="100" r="50" fill="#ffcdb2"/>
+
+                <!-- Frange / Cheveux avant -->
+                <path d="M 50 92 C 50 45 150 45 150 92 C 135 72 115 78 100 68 C 85 78 65 72 50 92 Z" fill="#5c3a21"/>
+                
+                <!-- Gros nœud papillon girly sur la tête -->
+                <g transform="translate(132, 52) rotate(22)">
+                    <path d="M 0 0 L -22 -14 C -26 -5 -26 5 -22 14 Z" fill="#fb6f92"/>
+                    <path d="M 0 0 L 22 -14 C 26 -5 26 5 22 14 Z" fill="#fb6f92"/>
+                    <circle cx="0" cy="0" r="6" fill="#ffd166"/>
+                </g>
+
+                <!-- Yeux pétillants -->
+                <circle cx="80" cy="102" r="6.5" fill="#2b2d42"/>
+                <circle cx="82" cy="100" r="2.2" fill="#ffffff"/>
+                <circle cx="120" cy="102" r="6.5" fill="#2b2d42"/>
+                <circle cx="122" cy="100" r="2.2" fill="#ffffff"/>
+
+                <!-- Cils -->
+                <path d="M 73 98 L 69 95" stroke="#2b2d42" stroke-width="2" stroke-linecap="round"/>
+                <path d="M 127 98 L 131 95" stroke="#2b2d42" stroke-width="2" stroke-linecap="round"/>
+
+                <!-- Joues roses -->
+                <ellipse cx="70" cy="114" rx="8" ry="5" fill="#ff8fab" opacity="0.6"/>
+                <ellipse cx="130" cy="114" rx="8" ry="5" fill="#ff8fab" opacity="0.6"/>
+
+                <!-- Sourire mignon -->
+                <path d="M 91 118 Q 100 128 109 118" fill="none" stroke="#c9184a" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+        </div>
+
+        <!-- Bulle de message interactive -->
+        <div class="speech-bubble" id="speechBubble">
+            Coucou Mademoiselle ! Clique sur le ballon du jour pour valider tes soins 💖
+        </div>
+
+        <!-- Grille des 15 ballons -->
+        <div class="balloons-grid" id="balloonsGrid"></div>
+
+        <div class="footer-info">
+            <span id="dayCounterText">Jour actuel : Jour 1 / 15</span>
+            <button class="reset-btn" onclick="resetProgress()" title="Recommencer depuis le début">🔄 Réinitialiser</button>
+        </div>
+    </div>
+
+    <!-- Fenêtre Modale de Désinfection -->
+    <div class="modal-overlay" id="careModal">
+        <div class="modal-card">
+            <h2 id="modalTitle">Soins du Jour 1 🌸</h2>
+            <p>Coche tes deux soins avant d'éclater ton ballon !</p>
+            
+            <div class="check-item" onclick="toggleCheckbox('checkMatin')">
+                <input type="checkbox" id="checkMatin" onchange="checkValidation()">
+                <label for="checkMatin">☀️ Désinfection du matin</label>
+            </div>
+
+            <div class="check-item" onclick="toggleCheckbox('checkSoir')">
+                <input type="checkbox" id="checkSoir" onchange="checkValidation()">
+                <label for="checkSoir">🌙 Check désinfection du soir</label>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-cancel" onclick="closeModal()">Plus tard</button>
+                <button class="btn btn-pop" id="popConfirmBtn" disabled onclick="popCurrentBalloon()">💥 Éclater !</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- CONFIGURATION & ÉTAT ---
+        const TOTAL_DAYS = 15;
+        const STORAGE_KEY = 'girly_earring_tracker_v1';
+
+        // Couleurs pastel/girly pour les 15 ballons
+        const balloonColors = [
+            '#ff758f', '#ff85a1', '#fbb1bd', '#f7cad0', '#c77dff',
+            '#e0aaff', '#ff9e00', '#ffbe0b', '#ff70a6', '#ff9770',
+            '#e56b6f', '#b56576', '#f28482', '#f6bd60', '#fb6f92'
+        ];
+
+        let state = {
+            startDate: null, // Date YYYY-MM-DD du premier jour
+            poppedDays: []   // Liste des numéros de jours éclatés [1, 2, ...]
+        };
+
+        let selectedDayToPop = null;
+
+        // Obtenir la date locale au format YYYY-MM-DD (minuit)
+        function getTodayString() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // Calculer le numéro du jour actuel (1 = aujourd'hui à la 1ère connexion)
+        function getCurrentDayNumber() {
+            if (!state.startDate) return 1;
+            const start = new Date(state.startDate + 'T00:00:00');
+            const today = new Date(getTodayString() + 'T00:00:00');
+            const diffTime = today - start;
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+            return Math.min(Math.max(1, diffDays + 1), TOTAL_DAYS);
+        }
+
+        // Charger ou initialiser les données
+        function loadState() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                state = JSON.parse(saved);
+            } else {
+                state.startDate = getTodayString();
+                state.poppedDays = [];
+                saveState();
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        // --- AFFICHAGE & INTERACTION ---
+        function setSpeech(text, type = 'normal') {
+            const bubble = document.getElementById('speechBubble');
+            bubble.textContent = text;
+            bubble.className = 'speech-bubble';
+            if (type === 'alert') bubble.classList.add('alert');
+            if (type === 'success') bubble.classList.add('success');
+        }
+
+        function renderBalloons() {
+            const grid = document.getElementById('balloonsGrid');
+            grid.innerHTML = '';
+            const currentDay = getCurrentDayNumber();
+            
+            document.getElementById('dayCounterText').textContent = 
+                `Nous sommes au Jour ${currentDay} sur ${TOTAL_DAYS} ✨`;
+
+            for (let day = 1; day <= TOTAL_DAYS; day++) {
+                const slot = document.createElement('div');
+                slot.className = 'balloon-slot';
+
+                const isPopped = state.poppedDays.includes(day);
+                const isFuture = day > currentDay;
+
+                if (isPopped) {
+                    slot.innerHTML = `
+                        <div class="popped-badge">
+                            <span style="font-size: 1.5rem;">💖</span>
+                            <span style="font-size: 0.85rem;">Jour ${day}</span>
+                            <span style="font-size: 0.7rem;">Validé !</span>
+                        </div>
+                    `;
+                } else {
+                    const balloon = document.createElement('div');
+                    balloon.className = 'balloon' + (isFuture ? ' locked' : '');
+                    balloon.style.backgroundColor = balloonColors[(day - 1) % balloonColors.length];
+                    balloon.style.animationDelay = `${(day * 0.2) % 2}s`;
+
+                    balloon.innerHTML = `
+                        <span class="balloon-day">Jour ${day}</span>
+                        <span class="balloon-status">${isFuture ? '🔒' : '✨'}</span>
+                    `;
+
+                    balloon.onclick = () => handleBalloonClick(day, currentDay);
+
+                    const string = document.createElement('div');
+                    string.className = 'string';
+
+                    slot.appendChild(balloon);
+                    slot.appendChild(string);
+                }
+
+                grid.appendChild(slot);
+            }
+        }
+
+        function handleBalloonClick(day, currentDay) {
+            playSoftClickSound();
+
+            // 1. Si c'est un jour après aujourd'hui -> Bloqué !
+            if (day > currentDay) {
+                playLockedSound();
+                setSpeech("Reviens demain mademoiselle ! 🌸 Ce ballon est encore secret.", "alert");
+                return;
+            }
+
+            // 2. Si l'utilisateur saute un jour précédent non éclaté (optionnel mais logique pour "ballon par ballon")
+            const firstUnpopped = Array.from({length: currentDay}, (_, i) => i + 1)
+                                       .find(d => !state.poppedDays.includes(d));
+            
+            if (firstUnpopped && day > firstUnpopped) {
+                playLockedSound();
+                setSpeech(`Éclate d'abord le ballon du Jour ${firstUnpopped} mademoiselle ! 💕`, "alert");
+                return;
+            }
+
+            // 3. Ouvrir la checklist de désinfection pour ce jour
+            selectedDayToPop = day;
+            document.getElementById('modalTitle').textContent = `Soins du Jour ${day} 🌸`;
+            document.getElementById('checkMatin').checked = false;
+            document.getElementById('checkSoir').checked = false;
+            document.getElementById('popConfirmBtn').disabled = true;
+            document.getElementById('careModal').style.display = 'flex';
+        }
+
+        // Gestion de la modale et des cases à cocher
+        function toggleCheckbox(id) {
+            // Évite le double déclenchement si on clique directement sur l'input
+            if (event.target.tagName !== 'INPUT') {
+                const cb = document.getElementById(id);
+                cb.checked = !cb.checked;
+                checkValidation();
+            }
+        }
+
+        function checkValidation() {
+            const matin = document.getElementById('checkMatin').checked;
+            const soir = document.getElementById('checkSoir').checked;
+            const btn = document.getElementById('popConfirmBtn');
+
+            if (matin || soir) {
+                playTickSound();
+                setSpeech("Super tech ! ✨ Continue comme ça !", "success");
+            }
+
+            btn.disabled = !(matin && soir);
+        }
+
+        function closeModal() {
+            document.getElementById('careModal').style.display = 'none';
+            selectedDayToPop = null;
+        }
+
+        function popCurrentBalloon() {
+            if (!selectedDayToPop) return;
+
+            const day = selectedDayToPop;
+            closeModal();
+
+            // Enregistrer le ballon éclaté
+            if (!state.poppedDays.includes(day)) {
+                state.poppedDays.push(day);
+                saveState();
+            }
+
+            // Effets sonores et visuels
+            playPopSound();
+            triggerConfetti();
+            renderBalloons();
+
+            if (state.poppedDays.length === TOTAL_DAYS) {
+                setSpeech("FÉLICITATIONS MADEMOISELLE ! 🎉 Tes 15 jours sont terminés, tes oreilles sont toutes belles ! 👑💖", "success");
+                setTimeout(triggerConfetti, 600);
+            } else {
+                setSpeech(`Super tech ! 💥 Ballon du Jour ${day} éclaté ! À demain mademoiselle 💖`, "success");
+            }
+        }
+
+        function triggerConfetti() {
+            confetti({
+                particleCount: 90,
+                spread: 75,
+                origin: { y: 0.6 },
+                colors: ['#ff758f', '#ff8fab', '#ffd166', '#e0aaff', '#ffffff']
+            });
+        }
+
+        function resetProgress() {
+            if (confirm("Veux-tu vraiment remettre tous les ballons à zéro ?")) {
+                localStorage.removeItem(STORAGE_KEY);
+                loadState();
+                renderBalloons();
+                setSpeech("Tout est prêt ! Clique sur le ballon du Jour 1 💖");
+            }
+        }
+
+        // --- SYNTHÉTISEUR AUDIO & MUSIQUE DOUCE (Web Audio API - 100% autonome sans fichier externe) ---
+        let audioCtx = null;
+        let isMusicPlaying = false;
+        let musicInterval = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // Son "Super tech" / coche
+        function playTickSound() {
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(587.33, audioCtx.currentTime); // Ré5
+            osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.12); // La5
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.15);
+        }
+
+        // Son clic doux
+        function playSoftClickSound() {
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.08);
+        }
+
+        // Son ballon bloqué
+        function playLockedSound() {
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+            osc.frequency.linearRampToValueAtTime(220, audioCtx.currentTime + 0.2);
+            gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.22);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.22);
+        }
+
+        // Son explosion de ballon + carillon magique
+        function playPopSound() {
+            initAudio();
+            // Bruit blanc court pour le "POP"
+            const bufferSize = audioCtx.sampleRate * 0.1;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 1000;
+
+            const noiseGain = audioCtx.createGain();
+            noiseGain.gain.setValueAtTime(0.4, audioCtx.currentTime);
+            noiseGain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+
+            noise.connect(filter);
+            filter.connect(noiseGain);
+            noiseGain.connect(audioCtx.destination);
+            noise.start();
+
+            // Arpège magique de réussite
+            const notes = [523.25, 659.25, 783.99, 1046.50]; // Do Mi Sol Do
+            notes.forEach((freq, idx) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = freq;
+                const startTime = audioCtx.currentTime + 0.05 + (idx * 0.07);
+                gain.gain.setValueAtTime(0.12, startTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.35);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(startTime);
+                osc.stop(startTime + 0.35);
+            });
+        }
+
+        // Mélodie boîte à musique mignonne en boucle
+        function toggleMusic() {
+            initAudio();
+            const btnText = document.getElementById('musicText');
+            const btnIcon = document.getElementById('musicIcon');
+
+            if (isMusicPlaying) {
+                clearInterval(musicInterval);
+                isMusicPlaying = false;
+                btnText.textContent = "Musique : OFF";
+                btnIcon.textContent = "🎵";
+            } else {
+                isMusicPlaying = true;
+                btnText.textContent = "Musique : ON";
+                btnIcon.textContent = "🎶";
+                startMusicBoxLoop();
+            }
+        }
+
+        function startMusicBoxLoop() {
+            // Petite mélodie douce façon boîte à musique
+            const melody = [
+                523.25, 659.25, 783.99, 659.25, 
+                587.33, 698.46, 880.00, 698.46,
+                523.25, 659.25, 783.99, 1046.50,
+                987.77, 783.99, 659.25, 587.33
+            ];
+            let step = 0;
+
+            const playNextNote = () => {
+                if (!isMusicPlaying) return;
+                const freq = melody[step % melody.length];
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+                gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 0.55);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.55);
+                step++;
+            };
+
+            playNextNote();
+            musicInterval = setInterval(playNextNote, 450);
+        }
+
+        // Initialisation au chargement
+        loadState();
+        renderBalloons();
+    </script>
+</body>
+</html>
