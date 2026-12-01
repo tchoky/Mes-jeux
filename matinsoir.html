@@ -9,27 +9,34 @@
             --bg: #f4f6f9;
             --card-bg: #ffffff;
             --text: #1f2937;
+            --muted: #6b7280;
             --border: #e5e7eb;
             --primary: #2563eb;
-            --matin: #bbf7d0;       /* Vert clair */
+
+            --matin: #bbf7d0;
             --matin-text: #14532d;
-            --soir: #fed7aa;        /* Orange clair */
+            --soir: #fed7aa;
             --soir-text: #7c2d12;
-            --mercredi-soir: #fef08a; /* Jaune clair */
+            --mercredi-soir: #fef08a;
             --mercredi-text: #713f12;
+
+            --color-CA: #3b82f6;
+            --color-AC: #8b5cf6;
+            --color-RE: #ec4899;
+            --color-FER: #14b8a6;
         }
 
         * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
         body { margin: 0; background: var(--bg); color: var(--text); }
 
-        /* Navigation & Header */
+        /* En-tête fixe principal */
         header {
             background: var(--card-bg);
-            padding: 1rem 2rem;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            padding: 0.9rem 1.5rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
             position: sticky;
             top: 0;
-            z-index: 100;
+            z-index: 120;
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
@@ -37,15 +44,15 @@
             gap: 1rem;
         }
 
-        .nav-tabs { display: flex; gap: 0.5rem; }
+        .nav-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; }
         .tab-btn {
-            padding: 0.6rem 1.2rem;
+            padding: 0.55rem 1rem;
             border: 1px solid var(--border);
             background: #f9fafb;
             border-radius: 6px;
             cursor: pointer;
             font-weight: 600;
-            transition: all 0.2s;
+            transition: all 0.15s;
         }
         .tab-btn.active {
             background: var(--primary);
@@ -53,147 +60,338 @@
             border-color: var(--primary);
         }
 
-        .legend { display: flex; gap: 1rem; font-size: 0.85rem; flex-wrap: wrap; }
-        .legend-item { display: flex; align-items: center; gap: 0.4rem; }
-        .dot { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.1); }
+        /* Compteurs en direct */
+        .counters-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            align-items: center;
+        }
+        .counter-pill {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 0.35rem 0.8rem;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        .counter-pill strong { color: var(--primary); font-size: 0.95rem; }
 
-        /* Conteneurs principaux */
-        .container { max-width: 1100px; margin: 1.5rem auto; padding: 0 1rem; }
+        .container { max-width: 1140px; margin: 1.25rem auto; padding: 0 1rem 3rem; }
         .view { display: none; }
         .view.active { display: block; }
 
-        /* Barre d'outils (Filtre mois / raccourci) */
-        .toolbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1rem;
+        /* Bandeau fixe Mois & Année + Modes d'encodage */
+        .sticky-controls {
+            position: sticky;
+            top: 68px;
+            z-index: 100;
             background: var(--card-bg);
-            padding: 0.8rem 1rem;
-            border-radius: 8px;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-        }
-        select, input, button {
-            padding: 0.5rem 0.8rem;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
             border: 1px solid var(--border);
-            border-radius: 6px;
-            font-size: 0.95rem;
-        }
-
-        /* Grille du Semainier */
-        .schedule-wrapper {
-            background: var(--card-bg);
-            border-radius: 8px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 1rem;
             overflow: hidden;
         }
 
-        .grid-header, .week-row {
+        .fixed-month-banner {
+            background: #111827;
+            color: #ffffff;
+            padding: 0.65rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .current-month-year {
+            font-size: 1.25rem;
+            font-weight: 800;
+            text-transform: capitalize;
+            letter-spacing: 0.3px;
+        }
+
+        .toolbar-row {
+            padding: 0.7rem 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .mode-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .mode-btn {
+            padding: 0.45rem 0.85rem;
+            border: 1px solid var(--border);
+            background: #f9fafb;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: all 0.15s;
+        }
+        .mode-btn.active {
+            outline: 2px solid #111827;
+            transform: translateY(-1px);
+        }
+        .mode-btn[data-mode="view"].active { background: #1f2937; color: #fff; }
+        .mode-btn[data-mode="CA"].active { background: var(--color-CA); color: var(--text-CA, #fff); border-color: var(--color-CA); }
+        .mode-btn[data-mode="AC"].active { background: var(--color-AC); color: var(--text-AC, #fff); border-color: var(--color-AC); }
+        .mode-btn[data-mode="RE"].active { background: var(--color-RE); color: var(--text-RE, #fff); border-color: var(--color-RE); }
+        .mode-btn[data-mode="FER"].active { background: var(--color-FER); color: var(--text-FER, #fff); border-color: var(--color-FER); }
+        .mode-btn[data-mode="eraser"].active { background: #ef4444; color: #fff; border-color: #ef4444; }
+
+        .swatch {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            display: inline-block;
+            border: 1px solid rgba(0,0,0,0.25);
+            flex-shrink: 0;
+        }
+
+        .nav-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        select, input, button {
+            padding: 0.48rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        button { cursor: pointer; background: #fff; }
+        button:hover { filter: brightness(0.97); }
+
+        /* Grille du semainier */
+        .schedule-wrapper {
+            background: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .week-row {
             display: grid;
-            grid-template-columns: repeat(5, 1fr) 160px;
+            grid-template-columns: repeat(5, 1fr) 85px;
             border-bottom: 1px solid var(--border);
         }
-
-        .grid-header {
-            background: #1f2937;
-            color: white;
-            font-weight: 600;
-            text-align: center;
-            position: sticky;
-            top: 72px;
-            z-index: 90;
-        }
-        .grid-header div { padding: 0.8rem 0.5rem; border-right: 1px solid #374151; }
+        .week-row:last-child { border-bottom: none; }
 
         .day-cell {
-            padding: 0.75rem 0.5rem;
+            padding: 0.7rem 0.4rem;
             border-right: 1px solid var(--border);
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             text-align: center;
-            min-height: 75px;
-            transition: transform 0.1s;
+            min-height: 72px;
+            user-select: none;
+            transition: transform 0.08s, filter 0.12s;
+        }
+        .day-cell.interactive:hover { filter: brightness(0.95); }
+        .day-cell.interactive:active { transform: scale(0.98); }
+
+        .day-num {
+            font-weight: 800;
+            font-size: 1.15rem;
+            line-height: 1.1;
+        }
+        .day-tag {
+            margin-top: 4px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.22);
         }
 
-        .day-date { font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; }
-        .day-shift { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
-        .day-note { font-size: 0.75rem; margin-top: 3px; font-style: italic; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-        /* Couleurs par défaut */
         .shift-matin { background-color: var(--matin); color: var(--matin-text); }
         .shift-soir { background-color: var(--soir); color: var(--soir-text); }
         .shift-mercredi-soir { background-color: var(--mercredi-soir); color: var(--mercredi-text); }
 
-        .today-marker { outline: 3px solid #2563eb; outline-offset: -3px; }
+        .coded-CA { background-color: var(--color-CA) !important; color: var(--text-CA, #fff) !important; }
+        .coded-AC { background-color: var(--color-AC) !important; color: var(--text-AC, #fff) !important; }
+        .coded-RE { background-color: var(--color-RE) !important; color: var(--text-RE, #fff) !important; }
+        .coded-FER { background-color: var(--color-FER) !important; color: var(--text-FER, #fff) !important; }
 
-        /* Colonne de droite (Semaine & Mois) */
-        .week-meta {
+        .today-marker {
+            outline: 3px solid #1d4ed8;
+            outline-offset: -3px;
+        }
+
+        /* Colonne numéro de semaine sans texte */
+        .week-num-cell {
             background: #f8fafc;
-            padding: 0.5rem;
             display: flex;
-            flex-direction: column;
             justify-content: center;
             align-items: center;
-            text-align: center;
-            font-size: 0.85rem;
+            font-weight: 800;
+            font-size: 1.05rem;
+            color: var(--primary);
         }
-        .week-num { font-weight: 800; font-size: 1rem; color: var(--primary); }
-        .week-month { color: #4b5563; text-transform: capitalize; font-weight: 500; margin-top: 2px; }
 
-        /* Formulaire Congés */
-        .form-card {
+        /* Paramètres & Résumé */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+            align-items: start;
+        }
+        @media (max-width: 860px) {
+            .settings-grid { grid-template-columns: 1fr; }
+        }
+
+        .card {
             background: var(--card-bg);
-            padding: 1.5rem;
-            border-radius: 8px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-            max-width: 600px;
-            margin: 0 auto;
+            padding: 1.4rem;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            border: 1px solid var(--border);
         }
-        .form-group { margin-bottom: 1rem; }
-        .form-group label { display: block; font-weight: 600; margin-bottom: 0.4rem; }
-        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-        .btn-submit {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 0.75rem 1.5rem;
-            font-weight: 600;
-            cursor: pointer;
-            width: 100%;
-            margin-top: 0.5rem;
-        }
-        .btn-submit:hover { background: #1d4ed8; }
+        .card h2, .card h3 { margin-top: 0; }
 
-        /* Liste des congés enregistrés */
-        .leave-list { margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1rem; }
-        .leave-item {
+        .section-divider {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 1.25rem 0;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.9rem;
+        }
+        .colors-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+        }
+        @media (max-width: 520px) {
+            .colors-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .color-box {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.55rem;
+            background: #f9fafb;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        .color-box label {
+            font-weight: 800;
+            font-size: 0.85rem;
+            margin: 0;
+        }
+        .color-box input[type="color"] {
+            width: 100%;
+            height: 34px;
+            padding: 2px;
+            cursor: pointer;
+            background: #fff;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.88rem;
+            margin-bottom: 0.35rem;
+        }
+        .form-group input { width: 100%; }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            font-weight: 700;
+            padding: 0.65rem 1.1rem;
+        }
+        .btn-secondary {
+            background: #f3f4f6;
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .summary-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 0.6rem 0.8rem;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            margin-bottom: 0.5rem;
-            background: #f9fafb;
-        }
-        .btn-del {
-            background: #ef4444;
-            color: white;
-            border: none;
-            padding: 0.3rem 0.6rem;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 0.8rem;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
         }
 
-        @media (max-width: 768px) {
-            .grid-header, .week-row { grid-template-columns: repeat(5, 1fr) 90px; }
-            .grid-header { top: 115px; font-size: 0.8rem; }
-            .day-cell { padding: 0.4rem 0.2rem; }
-            .day-date { font-size: 0.8rem; }
-            .day-shift { font-size: 0.65rem; }
+        .summary-group { margin-bottom: 1.1rem; }
+        .summary-group-title {
+            font-weight: 800;
+            font-size: 0.95rem;
+            margin-bottom: 0.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+        .summary-list {
+            margin: 0;
+            padding-left: 1.2rem;
+            font-size: 0.92rem;
+        }
+        .summary-list li { margin-bottom: 0.25rem; }
+
+        .toast {
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            background: #111827;
+            color: #fff;
+            padding: 0.65rem 1rem;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(8px);
+            transition: all 0.2s;
+            z-index: 300;
+        }
+        .toast.show { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 640px) {
+            .week-row { grid-template-columns: repeat(5, 1fr) 56px; }
+            .sticky-controls { top: 112px; }
+            .day-cell { min-height: 62px; padding: 0.45rem 0.2rem; }
+            .day-num { font-size: 1rem; }
+        }
+
+        /* Impression / Export PDF */
+        @media print {
+            body { background: #fff; }
+            header, .sticky-controls, .no-print { display: none !important; }
+            .container { max-width: 100%; margin: 0; padding: 0; }
+            .settings-grid { grid-template-columns: 1fr; }
+            .card { box-shadow: none; border: 1px solid #ccc; }
         }
     </style>
 </head>
@@ -201,87 +399,208 @@
 
 <header>
     <div class="nav-tabs">
-        <button class="tab-btn active" onclick="switchTab('consulter')">📅 Consulter le planning</button>
-        <button class="tab-btn" onclick="switchTab('conges')">🏖️ Encoder des congés</button>
+        <button class="tab-btn active" data-tab="planning" onclick="switchTab('planning', this)">📅 Semainier</button>
+        <button class="tab-btn" data-tab="parametres" onclick="switchTab('parametres', this)">⚙️ Paramètres & Résumé</button>
     </div>
-    <div class="legend">
-        <div class="legend-item"><span class="dot" style="background: var(--matin);"></span> Matin</div>
-        <div class="legend-item"><span class="dot" style="background: var(--soir);"></span> Soir</div>
-        <div class="legend-item"><span class="dot" style="background: var(--mercredi-soir);"></span> Mercredi Soir</div>
-    </div>
+
+    <div class="counters-bar" id="counters-bar"></div>
 </header>
 
 <div class="container">
-    <!-- ONGLET 1 : CONSULTER -->
-    <div id="view-consulter" class="view active">
-        <div class="toolbar">
-            <div>
-                <label for="month-jump"><strong>Aller au mois :</strong></label>
-                <select id="month-jump" onchange="jumpToMonth(this.value)"></select>
+    <!-- VUE 1 : SEMAINIER -->
+    <div id="view-planning" class="view active">
+        <div class="sticky-controls">
+            <div class="fixed-month-banner">
+                <div class="current-month-year" id="fixed-month-year">Décembre 2026</div>
+                <div style="font-size: 0.82rem; color: #d1d5db;">
+                    RE : <strong>-8h</strong> (Lun–Jeu) · <strong>-5h</strong> (Ven)
+                </div>
             </div>
-            <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})">⬆️ Semaine actuelle</button>
+
+            <div class="toolbar-row">
+                <div class="mode-group" role="group" aria-label="Modes d'encodage">
+                    <button class="mode-btn active" data-mode="view" onclick="setMode('view')">👁️ Vue</button>
+                    <button class="mode-btn" data-mode="CA" onclick="setMode('CA')"><span class="swatch" data-swatch="CA"></span> CA</button>
+                    <button class="mode-btn" data-mode="AC" onclick="setMode('AC')"><span class="swatch" data-swatch="AC"></span> AC</button>
+                    <button class="mode-btn" data-mode="RE" onclick="setMode('RE')"><span class="swatch" data-swatch="RE"></span> RE</button>
+                    <button class="mode-btn" data-mode="FER" onclick="setMode('FER')"><span class="swatch" data-swatch="FER"></span> Férié</button>
+                    <button class="mode-btn" data-mode="eraser" onclick="setMode('eraser')">🧽 Gomme</button>
+                </div>
+
+                <div class="nav-controls">
+                    <select id="month-jump" onchange="jumpToMonth(this.value)"></select>
+                    <button onclick="scrollToCurrentWeek()">⬆️ Semaine actuelle</button>
+                </div>
+            </div>
         </div>
 
         <div class="schedule-wrapper">
-            <div class="grid-header">
-                <div>Lundi</div>
-                <div>Mardi</div>
-                <div>Mercredi</div>
-                <div>Jeudi</div>
-                <div>Vendredi</div>
-                <div>Semaine / Mois</div>
-            </div>
             <div id="calendar-body"></div>
         </div>
     </div>
 
-    <!-- ONGLET 2 : ENCODER DES CONGÉS -->
-    <div id="view-conges" class="view">
-        <div class="form-card">
-            <h2 style="margin-top: 0;">Ajouter une période de congé</h2>
-            <form id="leave-form" onsubmit="addLeave(event)">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="start-date">Date de début</label>
-                        <input type="date" id="start-date" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="end-date">Date de fin</label>
-                        <input type="date" id="end-date" required>
-                    </div>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="leave-label">Libellé (ex: Congé, Récup, Maladie)</label>
-                        <input type="text" id="leave-label" value="Congé" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="leave-color">Couleur d'affichage</label>
-                        <input type="color" id="leave-color" value="#3b82f6" style="width: 100%; height: 38px; padding: 2px;">
-                    </div>
-                </div>
-                <button type="submit" class="btn-submit">Enregistrer le congé</button>
-            </form>
+    <!-- VUE 2 : PARAMÈTRES & RÉSUMÉ -->
+    <div id="view-parametres" class="view">
+        <div class="settings-grid">
+            <div class="card no-print">
+                <h2>Soldes & Couleurs</h2>
+                <p style="color: var(--muted); font-size: 0.88rem; margin-top: -0.4rem; margin-bottom: 1rem;">
+                    Définis tes soldes et la couleur de chaque type d’encodage (les jours <strong>Férié</strong> n’impactent pas les compteurs).
+                </p>
 
-            <div class="leave-list">
-                <h3>Congés encodés</h3>
-                <div id="saved-leaves-container"></div>
+                <form id="settings-form" onsubmit="saveSettings(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="bal-ca-2026">CA 2026 (jours)</label>
+                            <input type="number" step="0.5" id="bal-ca-2026" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="bal-ca-2027">CA 2027 (jours)</label>
+                            <input type="number" step="0.5" id="bal-ca-2027" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="bal-ac">AC (jours)</label>
+                            <input type="number" step="0.5" id="bal-ac" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="bal-re">RE / Heures sup (heures)</label>
+                            <input type="number" step="0.5" id="bal-re" required>
+                        </div>
+                    </div>
+
+                    <hr class="section-divider">
+
+                    <h3 style="margin-bottom: 0.65rem;">Couleurs des encodages</h3>
+                    <div class="colors-grid">
+                        <div class="color-box">
+                            <label for="col-CA">CA</label>
+                            <input type="color" id="col-CA">
+                        </div>
+                        <div class="color-box">
+                            <label for="col-AC">AC</label>
+                            <input type="color" id="col-AC">
+                        </div>
+                        <div class="color-box">
+                            <label for="col-RE">RE</label>
+                            <input type="color" id="col-RE">
+                        </div>
+                        <div class="color-box">
+                            <label for="col-FER">Férié</label>
+                            <input type="color" id="col-FER">
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 0.6rem; margin-top: 1.15rem; flex-wrap: wrap;">
+                        <button type="submit" class="btn-primary">Enregistrer</button>
+                        <button type="button" class="btn-secondary" onclick="resetDefaultColors()">Couleurs par défaut</button>
+                        <button type="button" class="btn-secondary" onclick="resetAllCodings()">Effacer les encodages</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card" id="summary-card">
+                <div class="summary-header">
+                    <div>
+                        <h2 style="margin-bottom: 0.2rem;">Résumé des encodages</h2>
+                        <div style="font-size: 0.82rem; color: var(--muted);" id="summary-subtitle"></div>
+                    </div>
+                    <button class="btn-primary no-print" onclick="exportSummaryPDF()">📄 Exporter en PDF</button>
+                </div>
+
+                <div id="summary-content"></div>
             </div>
         </div>
     </div>
 </div>
 
+<div class="toast" id="toast"></div>
+
 <script>
-    // Gestion des onglets
-    function switchTab(tabName) {
+    const STORAGE_KEY_BALANCES = 'semainier_soldes_v1';
+    const STORAGE_KEY_CODINGS = 'semainier_encodages_v1';
+    const STORAGE_KEY_COLORS = 'semainier_couleurs_v1';
+
+    const DEFAULT_COLORS = {
+        CA: '#3b82f6',
+        AC: '#8b5cf6',
+        RE: '#ec4899',
+        FER: '#14b8a6'
+    };
+
+    let balances = JSON.parse(localStorage.getItem(STORAGE_KEY_BALANCES) || 'null') || {
+        ca2026: 20,
+        ca2027: 20,
+        ac: 10,
+        reHours: 40
+    };
+
+    let colors = Object.assign(
+        {},
+        DEFAULT_COLORS,
+        JSON.parse(localStorage.getItem(STORAGE_KEY_COLORS) || '{}')
+    );
+
+    // codings[isoDate] = { type: 'CA' | 'AC' | 'RE' | 'FER', reHoursUsed?: number }
+    let codings = JSON.parse(localStorage.getItem(STORAGE_KEY_CODINGS) || '{}');
+
+    let currentMode = 'view';
+
+    function getContrastYIQ(hexcolor) {
+        const clean = (hexcolor || '#3b82f6').replace('#', '');
+        const r = parseInt(clean.substr(0, 2), 16) || 0;
+        const g = parseInt(clean.substr(2, 2), 16) || 0;
+        const b = parseInt(clean.substr(4, 2), 16) || 0;
+        const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
+        return (yiq >= 140) ? '#111827' : '#ffffff';
+    }
+
+    function applyColorsToDOM() {
+        const root = document.documentElement;
+        for (const [type, hex] of Object.entries(colors)) {
+            root.style.setProperty(`--color-${type}`, hex);
+            root.style.setProperty(`--text-${type}`, getContrastYIQ(hex));
+        }
+        document.querySelectorAll('.swatch[data-swatch]').forEach(el => {
+            const t = el.dataset.swatch;
+            if (colors[t]) el.style.backgroundColor = colors[t];
+        });
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function switchTab(tabName, btnEl) {
         document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         document.getElementById('view-' + tabName).classList.add('active');
-        event.target.classList.add('active');
-        if (tabName === 'consulter') renderSchedule();
+        if (btnEl) btnEl.classList.add('active');
+
+        if (tabName === 'parametres') {
+            populateSettingsForm();
+            renderSummary();
+        } else {
+            applyColorsToDOM();
+            renderSchedule();
+            updateFixedMonthBanner();
+        }
     }
 
-    // Utilitaires de dates
+    function setMode(mode) {
+        currentMode = mode;
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.mode === mode);
+        });
+        document.querySelectorAll('.day-cell').forEach(cell => {
+            cell.classList.toggle('interactive', mode !== 'view');
+        });
+    }
+
+    // Dates
     function getMonday(d) {
         const date = new Date(d);
         date.setHours(0, 0, 0, 0);
@@ -297,6 +616,11 @@
         return `${y}-${m}-${d}`;
     }
 
+    function formatDateFR(iso) {
+        const [y, m, d] = iso.split('-');
+        return `${d}/${m}/${y}`;
+    }
+
     function getISOWeek(date) {
         const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
         const dayNum = d.getUTCDay() || 7;
@@ -305,103 +629,106 @@
         return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
     }
 
-    // Calcul de couleur de texte lisible selon le fond choisi
-    function getContrastYIQ(hexcolor) {
-        hexcolor = hexcolor.replace("#", "");
-        const r = parseInt(hexcolor.substr(0, 2), 16);
-        const g = parseInt(hexcolor.substr(2, 2), 16);
-        const b = parseInt(hexcolor.substr(4, 2), 16);
-        const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
-        return (yiq >= 128) ? '#111827' : '#ffffff';
-    }
+    // Calcul des compteurs restants
+    function computeRemainingCounters() {
+        let ca2026 = Number(balances.ca2026) || 0;
+        let ca2027 = Number(balances.ca2027) || 0;
+        let ac = Number(balances.ac) || 0;
+        let reHours = Number(balances.reHours) || 0;
 
-    // Stockage local des congés
-    let leaves = JSON.parse(localStorage.getItem('semainier_conges') || '[]');
+        for (const [iso, entry] of Object.entries(codings)) {
+            if (!entry || !entry.type) continue;
+            const year = Number(iso.slice(0, 4));
 
-    function saveLeaves() {
-        localStorage.setItem('semainier_conges', JSON.stringify(leaves));
-        renderLeavesList();
-        renderSchedule();
-    }
-
-    function addLeave(e) {
-        e.preventDefault();
-        const start = document.getElementById('start-date').value;
-        const end = document.getElementById('end-date').value;
-        const label = document.getElementById('leave-label').value.trim();
-        const color = document.getElementById('leave-color').value;
-
-        if (start > end) {
-            alert("La date de début doit être antérieure ou égale à la date de fin.");
-            return;
-        }
-
-        leaves.push({ id: Date.now(), start, end, label, color });
-        saveLeaves();
-        document.getElementById('leave-form').reset();
-        document.getElementById('leave-label').value = "Congé";
-        document.getElementById('leave-color').value = "#3b82f6";
-    }
-
-    function deleteLeave(id) {
-        leaves = leaves.filter(l => l.id !== id);
-        saveLeaves();
-    }
-
-    function getLeaveForDate(isoDate) {
-        // Retourne le dernier congé encodé correspondant à cette date
-        for (let i = leaves.length - 1; i >= 0; i--) {
-            if (isoDate >= leaves[i].start && isoDate <= leaves[i].end) {
-                return leaves[i];
+            if (entry.type === 'CA') {
+                if (year === 2026) ca2026 -= 1;
+                else if (year === 2027) ca2027 -= 1;
+            } else if (entry.type === 'AC') {
+                ac -= 1;
+            } else if (entry.type === 'RE') {
+                reHours -= Number(entry.reHoursUsed || 0);
             }
         }
-        return null;
+
+        return { ca2026, ca2027, ac, reHours };
     }
 
-    function renderLeavesList() {
-        const container = document.getElementById('saved-leaves-container');
-        if (leaves.length === 0) {
-            container.innerHTML = '<p style="color:#6b7280; font-size:0.9rem;">Aucun congé encodé pour le moment.</p>';
+    function renderCountersBar() {
+        const rem = computeRemainingCounters();
+        document.getElementById('counters-bar').innerHTML = `
+            <div class="counter-pill">CA 2026 : <strong>${rem.ca2026}j</strong></div>
+            <div class="counter-pill">CA 2027 : <strong>${rem.ca2027}j</strong></div>
+            <div class="counter-pill">AC : <strong>${rem.ac}j</strong></div>
+            <div class="counter-pill">RE : <strong>${rem.reHours}h</strong></div>
+        `;
+    }
+
+    function saveCodings() {
+        localStorage.setItem(STORAGE_KEY_CODINGS, JSON.stringify(codings));
+        renderCountersBar();
+        if (document.getElementById('view-parametres').classList.contains('active')) {
+            renderSummary();
+        }
+    }
+
+    // Clic sur un jour (dayIndex: 0 = Lun ... 4 = Ven)
+    function handleDayClick(iso, dayIndex) {
+        if (currentMode === 'view') return;
+
+        if (currentMode === 'eraser') {
+            if (codings[iso]) {
+                delete codings[iso];
+                saveCodings();
+                renderSchedule();
+                showToast('Jour effacé');
+            }
             return;
         }
-        container.innerHTML = leaves.map(l => `
-            <div class="leave-item">
-                <div style="display:flex; align-items:center; gap:10px;">
-                    <span class="dot" style="background:${l.color}; width:18px; height:18px;"></span>
-                    <div>
-                        <strong>${l.label}</strong><br>
-                        <small>Du ${l.start.split('-').reverse().join('/')} au ${l.end.split('-').reverse().join('/')}</small>
-                    </div>
-                </div>
-                <button class="btn-del" onclick="deleteLeave(${l.id})">Supprimer</button>
-            </div>
-        `).join('');
+
+        if (codings[iso] && codings[iso].type === currentMode) {
+            delete codings[iso];
+            saveCodings();
+            renderSchedule();
+            showToast('Encodage retiré');
+            return;
+        }
+
+        const entry = { type: currentMode };
+        if (currentMode === 'RE') {
+            entry.reHoursUsed = (dayIndex === 4) ? 5 : 8;
+        }
+
+        codings[iso] = entry;
+        saveCodings();
+        renderSchedule();
+        const label = currentMode === 'FER' ? 'Férié' : currentMode;
+        showToast(`${label} enregistré le ${formatDateFR(iso)}`);
     }
 
-    // Génération du Semainier
+    // Rendu du semainier
     function renderSchedule() {
         const tbody = document.getElementById('calendar-body');
         const monthSelect = document.getElementById('month-jump');
+        const previousSelection = monthSelect.value;
+
         tbody.innerHTML = '';
         monthSelect.innerHTML = '';
 
         const today = new Date();
         const todayISO = formatDateISO(today);
         const startMonday = getMonday(today);
-        const endDate = new Date(2028, 11, 31); // Jusqu'à fin 2028
+        const endDate = new Date(2028, 11, 31);
 
         let currentMonday = new Date(startMonday);
-        let weekIndex = 0; // 0 = cette semaine (Vert Matin), 1 = semaine prochaine (Orange Soir), etc.
+        let weekIndex = 0;
         const addedMonths = new Set();
 
         const monthFormatter = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' });
-        const dayFormatter = new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: '2-digit' });
 
         while (currentMonday <= endDate) {
             const isMatinWeek = (weekIndex % 2 === 0);
             const weekNumber = getISOWeek(currentMonday);
-            
-            // Mois affiché (basé sur le jeudi de la semaine pour refléter le mois majoritaire)
+
             const thursday = new Date(currentMonday);
             thursday.setDate(currentMonday.getDate() + 3);
             const monthLabel = monthFormatter.format(thursday);
@@ -409,6 +736,7 @@
 
             const row = document.createElement('div');
             row.className = 'week-row';
+            row.dataset.monthLabel = monthLabel;
 
             if (!addedMonths.has(monthKey)) {
                 addedMonths.add(monthKey);
@@ -419,75 +747,245 @@
                 monthSelect.appendChild(opt);
             }
 
-            // Lundi (0) à Vendredi (4) — pas de week-end
+            // Lundi (0) à Vendredi (4) : uniquement le chiffre du jour (1 à 31)
             for (let d = 0; d < 5; d++) {
                 const cellDate = new Date(currentMonday);
                 cellDate.setDate(currentMonday.getDate() + d);
                 const iso = formatDateISO(cellDate);
-                const leave = getLeaveForDate(iso);
+                const dayNumber = cellDate.getDate();
+                const coded = codings[iso];
 
                 const cell = document.createElement('div');
-                cell.className = 'day-cell';
+                cell.className = 'day-cell' + (currentMode !== 'view' ? ' interactive' : '');
                 if (iso === todayISO) cell.classList.add('today-marker');
 
-                let shiftText = isMatinWeek ? 'Matin' : 'Soir';
+                if (coded) {
+                    cell.classList.add(`coded-${coded.type}`);
+                    let badgeText = coded.type;
+                    if (coded.type === 'RE') badgeText = `RE (-${coded.reHoursUsed}h)`;
+                    else if (coded.type === 'FER') badgeText = 'Férié';
 
-                if (leave) {
-                    cell.style.backgroundColor = leave.color;
-                    cell.style.color = getContrastYIQ(leave.color);
                     cell.innerHTML = `
-                        <span class="day-date">${dayFormatter.format(cellDate)}</span>
-                        <span class="day-shift">${leave.label}</span>
-                        <span class="day-note">(${shiftText})</span>
+                        <span class="day-num">${dayNumber}</span>
+                        <span class="day-tag">${badgeText}</span>
                     `;
                 } else {
                     if (isMatinWeek) {
                         cell.classList.add('shift-matin');
                     } else if (d === 2) {
-                        // Mercredi (index 2) d'une semaine du soir -> Jaune
                         cell.classList.add('shift-mercredi-soir');
                     } else {
                         cell.classList.add('shift-soir');
                     }
-
-                    cell.innerHTML = `
-                        <span class="day-date">${dayFormatter.format(cellDate)}</span>
-                        <span class="day-shift">${shiftText}</span>
-                    `;
+                    cell.innerHTML = `<span class="day-num">${dayNumber}</span>`;
                 }
 
+                cell.addEventListener('click', () => handleDayClick(iso, d));
                 row.appendChild(cell);
             }
 
-            // Colonne de droite : Numéro de semaine + Mois
-            const metaCell = document.createElement('div');
-            metaCell.className = 'week-meta';
-            metaCell.innerHTML = `
-                <span class="week-num">Semaine ${weekNumber}</span>
-                <span class="week-month">${monthLabel}</span>
-            `;
-            row.appendChild(metaCell);
+            // Colonne numéro de semaine sans texte
+            const weekCell = document.createElement('div');
+            weekCell.className = 'week-num-cell';
+            weekCell.textContent = weekNumber;
+            row.appendChild(weekCell);
 
             tbody.appendChild(row);
 
-            // Passer au lundi suivant
             currentMonday.setDate(currentMonday.getDate() + 7);
             weekIndex++;
         }
+
+        if (previousSelection && document.getElementById(previousSelection)) {
+            monthSelect.value = previousSelection;
+        }
+    }
+
+    function updateFixedMonthBanner() {
+        const banner = document.getElementById('fixed-month-year');
+        const rows = Array.from(document.querySelectorAll('.week-row'));
+        if (!rows.length) return;
+
+        const referenceY = 175;
+        let activeRow = rows[0];
+
+        for (const row of rows) {
+            const rect = row.getBoundingClientRect();
+            if (rect.top <= referenceY) {
+                activeRow = row;
+            } else {
+                break;
+            }
+        }
+
+        const label = activeRow.dataset.monthLabel || '';
+        banner.textContent = label.charAt(0).toUpperCase() + label.slice(1);
     }
 
     function jumpToMonth(elementId) {
         const el = document.getElementById(elementId);
         if (el) {
-            const yOffset = -120;
+            const yOffset = -170;
             const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset;
             window.scrollTo({ top: y, behavior: 'smooth' });
         }
     }
 
-    // Initialisation au chargement
-    renderLeavesList();
+    function scrollToCurrentWeek() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Paramètres
+    function populateSettingsForm() {
+        document.getElementById('bal-ca-2026').value = balances.ca2026;
+        document.getElementById('bal-ca-2027').value = balances.ca2027;
+        document.getElementById('bal-ac').value = balances.ac;
+        document.getElementById('bal-re').value = balances.reHours;
+
+        document.getElementById('col-CA').value = colors.CA;
+        document.getElementById('col-AC').value = colors.AC;
+        document.getElementById('col-RE').value = colors.RE;
+        document.getElementById('col-FER').value = colors.FER;
+    }
+
+    function saveSettings(e) {
+        e.preventDefault();
+        balances = {
+            ca2026: Number(document.getElementById('bal-ca-2026').value) || 0,
+            ca2027: Number(document.getElementById('bal-ca-2027').value) || 0,
+            ac: Number(document.getElementById('bal-ac').value) || 0,
+            reHours: Number(document.getElementById('bal-re').value) || 0
+        };
+
+        colors = {
+            CA: document.getElementById('col-CA').value,
+            AC: document.getElementById('col-AC').value,
+            RE: document.getElementById('col-RE').value,
+            FER: document.getElementById('col-FER').value
+        };
+
+        localStorage.setItem(STORAGE_KEY_BALANCES, JSON.stringify(balances));
+        localStorage.setItem(STORAGE_KEY_COLORS, JSON.stringify(colors));
+
+        applyColorsToDOM();
+        renderCountersBar();
+        renderSummary();
+        showToast('Paramètres et couleurs enregistrés');
+    }
+
+    function resetDefaultColors() {
+        colors = Object.assign({}, DEFAULT_COLORS);
+        localStorage.setItem(STORAGE_KEY_COLORS, JSON.stringify(colors));
+        populateSettingsForm();
+        applyColorsToDOM();
+        renderSummary();
+        showToast('Couleurs par défaut restaurées');
+    }
+
+    function resetAllCodings() {
+        if (!Object.keys(codings).length) return;
+        if (confirm('Supprimer tous les encodages (CA, AC, RE, Férié) ?')) {
+            codings = {};
+            saveCodings();
+            renderSchedule();
+            showToast('Tous les encodages ont été effacés');
+        }
+    }
+
+    // Regroupement des jours consécutifs (sans interruption) par type
+    function groupConsecutiveDates(datesISO) {
+        if (!datesISO.length) return [];
+        const sorted = [...datesISO].sort();
+        const ranges = [];
+
+        let start = sorted[0];
+        let prev = sorted[0];
+
+        for (let i = 1; i < sorted.length; i++) {
+            const curr = sorted[i];
+            const prevDate = new Date(prev + 'T00:00:00');
+            const currDate = new Date(curr + 'T00:00:00');
+            const diffDays = Math.round((currDate - prevDate) / 86400000);
+
+            if (diffDays === 1) {
+                prev = curr;
+            } else {
+                ranges.push({ start, end: prev });
+                start = curr;
+                prev = curr;
+            }
+        }
+        ranges.push({ start, end: prev });
+        return ranges;
+    }
+
+    function renderSummary() {
+        const container = document.getElementById('summary-content');
+        const subtitle = document.getElementById('summary-subtitle');
+        const rem = computeRemainingCounters();
+
+        subtitle.textContent = `Restant : CA 2026 (${rem.ca2026}j) · CA 2027 (${rem.ca2027}j) · AC (${rem.ac}j) · RE (${rem.reHours}h)`;
+
+        const types = [
+            { key: 'CA', label: 'CA' },
+            { key: 'AC', label: 'AC' },
+            { key: 'RE', label: 'RE' },
+            { key: 'FER', label: 'Férié' }
+        ];
+
+        const htmlParts = types.map(t => {
+            const matchingDates = Object.entries(codings)
+                .filter(([, v]) => v && v.type === t.key)
+                .map(([iso]) => iso);
+
+            const ranges = groupConsecutiveDates(matchingDates);
+            const swatchColor = colors[t.key] || DEFAULT_COLORS[t.key];
+
+            if (!ranges.length) {
+                return `
+                    <div class="summary-group">
+                        <div class="summary-group-title">
+                            <span class="swatch" style="background:${swatchColor};"></span> ${t.label}
+                        </div>
+                        <div style="color: var(--muted); font-size: 0.88rem;">Aucun encodage</div>
+                    </div>
+                `;
+            }
+
+            const items = ranges.map(r => {
+                if (r.start === r.end) {
+                    return `<li>${t.label} le ${formatDateFR(r.start)}</li>`;
+                }
+                return `<li>${t.label} du ${formatDateFR(r.start)} au ${formatDateFR(r.end)}</li>`;
+            }).join('');
+
+            return `
+                <div class="summary-group">
+                    <div class="summary-group-title">
+                        <span class="swatch" style="background:${swatchColor};"></span> ${t.label}
+                    </div>
+                    <ul class="summary-list">${items}</ul>
+                </div>
+            `;
+        });
+
+        container.innerHTML = htmlParts.join('');
+    }
+
+    function exportSummaryPDF() {
+        renderSummary();
+        window.print();
+    }
+
+    window.addEventListener('scroll', updateFixedMonthBanner, { passive: true });
+
+    // Initialisation
+    applyColorsToDOM();
+    renderCountersBar();
     renderSchedule();
+    updateFixedMonthBanner();
+    populateSettingsForm();
+    renderSummary();
 </script>
 
 </body>
