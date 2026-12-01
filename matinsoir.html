@@ -64,7 +64,7 @@
             border-color: var(--primary);
         }
 
-        /* Compteurs compacts sur une ligne, nombre seul */
+        /* Compteurs compacts sur une ligne */
         .counters-bar {
             display: flex;
             gap: 0.45rem;
@@ -79,7 +79,7 @@
             font-size: 0.82rem;
             display: inline-flex;
             align-items: center;
-            gap: 0.25rem;
+            gap: 0.3rem;
         }
         .counter-pill strong { color: var(--primary); font-size: 0.9rem; }
 
@@ -256,7 +256,6 @@
             outline-offset: -3px;
         }
 
-        /* Colonne numéro de semaine sans texte */
         .week-num-cell {
             background: #f8fafc;
             display: flex;
@@ -297,6 +296,59 @@
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 0.85rem;
+        }
+
+        /* Gestion des types personnalisés */
+        .custom-type-creator {
+            display: grid;
+            grid-template-columns: 1.4fr 54px 1fr auto;
+            gap: 0.5rem;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+        @media (max-width: 520px) {
+            .custom-type-creator { grid-template-columns: 1fr 54px; }
+        }
+        .custom-type-creator input[type="color"] {
+            width: 100%;
+            height: 36px;
+            padding: 2px;
+            cursor: pointer;
+        }
+
+        .custom-types-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .custom-type-item {
+            display: grid;
+            grid-template-columns: 36px 1fr 85px auto;
+            gap: 0.5rem;
+            align-items: center;
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.45rem 0.6rem;
+        }
+        .custom-type-item input[type="color"] {
+            width: 34px;
+            height: 30px;
+            padding: 1px;
+            cursor: pointer;
+        }
+        .custom-type-item input[type="number"] {
+            width: 100%;
+            padding: 0.3rem 0.45rem;
+        }
+        .btn-danger-sm {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+            padding: 0.3rem 0.55rem;
+            font-weight: 700;
+            font-size: 0.8rem;
         }
 
         .tp-week-block {
@@ -380,7 +432,7 @@
             color: #fff;
             border: none;
             font-weight: 700;
-            padding: 0.6rem 1.05rem;
+            padding: 0.55rem 0.95rem;
         }
         .btn-secondary {
             background: #f3f4f6;
@@ -391,10 +443,22 @@
         .summary-header {
             display: flex;
             justify-content: space-between;
-            align-items: center;
+            align-items: flex-start;
             gap: 0.75rem;
             flex-wrap: wrap;
             margin-bottom: 1rem;
+        }
+
+        .export-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            align-items: flex-end;
+        }
+        .annual-export-box {
+            display: inline-flex;
+            gap: 0.35rem;
+            align-items: center;
         }
 
         .summary-group { margin-bottom: 1rem; }
@@ -437,13 +501,128 @@
             .day-num { font-size: 1rem; }
         }
 
+        /* Zone dédiée à l'export du calendrier annuel */
+        #annual-print-container {
+            display: none;
+        }
+
+        .annual-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #111827;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+        .annual-header h1 {
+            margin: 0;
+            font-size: 1.35rem;
+        }
+        .annual-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+        .annual-legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid rgba(0,0,0,0.2);
+        }
+        .annual-months-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        .mini-month {
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            overflow: hidden;
+            background: #fff;
+        }
+        .mini-month-title {
+            background: #111827;
+            color: #fff;
+            text-align: center;
+            font-weight: 800;
+            font-size: 0.78rem;
+            padding: 3px 0;
+            text-transform: capitalize;
+        }
+        .mini-cal-grid {
+            display: grid;
+            grid-template-columns: 20px repeat(7, 1fr);
+            font-size: 0.66rem;
+            text-align: center;
+        }
+        .mini-cal-head {
+            background: #f1f5f9;
+            font-weight: 700;
+            color: #475569;
+            padding: 2px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .mini-wk {
+            background: #f8fafc;
+            color: var(--primary);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-right: 1px solid #e2e8f0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.6rem;
+        }
+        .mini-day {
+            padding: 2px 1px;
+            min-height: 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.05;
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            border-right: 1px solid rgba(0,0,0,0.06);
+            position: relative;
+        }
+        .mini-day.empty {
+            background: #ffffff;
+        }
+        .mini-day.weekend {
+            background: #f3f4f6;
+            color: #9ca3af;
+        }
+        .mini-day-num {
+            font-weight: 800;
+        }
+        .mini-day-code {
+            font-size: 0.52rem;
+            font-weight: 800;
+            letter-spacing: -0.2px;
+        }
+
         /* Impression / Export PDF */
         @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
             body { background: #fff; }
             header, .sticky-controls, .no-print { display: none !important; }
             .container { max-width: 100%; margin: 0; padding: 0; }
             .settings-grid { grid-template-columns: 1fr; }
             .card { box-shadow: none; border: 1px solid #ccc; }
+
+            /* Mode export calendrier annuel uniquement */
+            body.printing-annual .container { display: none !important; }
+            body.printing-annual #annual-print-container {
+                display: block !important;
+                padding: 6mm;
+            }
         }
     </style>
 </head>
@@ -467,15 +646,7 @@
             </div>
 
             <div class="toolbar-row">
-                <div class="mode-group" role="group" aria-label="Modes d'encodage">
-                    <button class="mode-btn active" data-mode="view" onclick="setMode('view')">👁️ Vue</button>
-                    <button class="mode-btn" data-mode="CA" onclick="setMode('CA')"><span class="swatch" data-swatch="CA"></span> CA</button>
-                    <button class="mode-btn" data-mode="AC" onclick="setMode('AC')"><span class="swatch" data-swatch="AC"></span> AC</button>
-                    <button class="mode-btn" data-mode="RE" onclick="setMode('RE')"><span class="swatch" data-swatch="RE"></span> RE</button>
-                    <button class="mode-btn" data-mode="FER" onclick="setMode('FER')"><span class="swatch" data-swatch="FER"></span> Férié</button>
-                    <button class="mode-btn" data-mode="girl" onclick="setMode('girl')" title="Logo fille par-dessus">👧</button>
-                    <button class="mode-btn" data-mode="eraser" onclick="setMode('eraser')">🧽 Gomme</button>
-                </div>
+                <div class="mode-group" id="mode-group" role="group" aria-label="Modes d'encodage"></div>
 
                 <div class="nav-controls">
                     <select id="month-jump" onchange="jumpToMonth(this.value)"></select>
@@ -514,6 +685,22 @@
                             <input type="number" step="0.5" id="bal-re" required>
                         </div>
                     </div>
+
+                    <hr class="section-divider">
+
+                    <h3 style="margin-bottom: 0.45rem;">Types personnalisés</h3>
+                    <div style="font-size: 0.8rem; color: var(--muted); margin-bottom: 0.65rem;">
+                        Ajoutez un type avec choix de couleur et compteur initial (laisser vide si illimité).
+                    </div>
+
+                    <div class="custom-type-creator">
+                        <input type="text" id="new-type-label" placeholder="Nom (ex: MAL, TT...)" maxlength="10">
+                        <input type="color" id="new-type-color" value="#10b981" title="Couleur du type">
+                        <input type="number" step="0.5" id="new-type-balance" placeholder="Compteur (opt.)">
+                        <button type="button" class="btn-primary" onclick="addCustomType()">+ Ajouter</button>
+                    </div>
+
+                    <div class="custom-types-list" id="custom-types-list"></div>
 
                     <hr class="section-divider">
 
@@ -583,7 +770,18 @@
                         <h2 style="margin-bottom: 0.2rem;">Résumé</h2>
                         <div style="font-size: 0.82rem; color: var(--muted);" id="summary-subtitle"></div>
                     </div>
-                    <button class="btn-primary no-print" onclick="exportSummaryPDF()">📄 Exporter PDF</button>
+
+                    <div class="export-actions no-print">
+                        <button class="btn-primary" onclick="exportSummaryPDF()">📄 Exporter Résumé PDF</button>
+                        <div class="annual-export-box">
+                            <select id="export-year-select" aria-label="Année du calendrier">
+                                <option value="2026">2026</option>
+                                <option value="2027">2027</option>
+                                <option value="2028">2028</option>
+                            </select>
+                            <button class="btn-primary" onclick="exportAnnualCalendarPDF()">🗓️ Exporter Calendrier</button>
+                        </div>
+                    </div>
                 </div>
 
                 <div id="summary-content"></div>
@@ -591,6 +789,9 @@
         </div>
     </div>
 </div>
+
+<!-- Conteneur dédié à l'impression du calendrier annuel complet -->
+<div id="annual-print-container"></div>
 
 <div class="toast" id="toast"></div>
 
@@ -600,6 +801,7 @@
     const STORAGE_KEY_COLORS = 'semainier_couleurs_v2';
     const STORAGE_KEY_TP = 'semainier_tp_v1';
     const STORAGE_KEY_GIRLS = 'semainier_filles_v1';
+    const STORAGE_KEY_CUSTOM_TYPES = 'semainier_custom_types_v1';
 
     const DAY_NAMES_SHORT = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven'];
 
@@ -631,13 +833,33 @@
         JSON.parse(localStorage.getItem(STORAGE_KEY_TP) || '{}')
     );
 
-    // codings[isoDate] = { type: 'CA' | 'AC' | 'RE' | 'FER', reHoursUsed?: number }
+    // customTypes = [{ id: 'CUSTOM_123', label: 'MAL', color: '#10b981', hasCounter: true, initialBalance: 5 }]
+    let customTypes = JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM_TYPES) || '[]');
+
+    // codings[isoDate] = { type: 'CA' | 'AC' | 'RE' | 'FER' | 'CUSTOM_...', reHoursUsed?: number }
     let codings = JSON.parse(localStorage.getItem(STORAGE_KEY_CODINGS) || '{}');
 
-    // girlMarks[isoDate] = true (superposition sans incidence sur compteurs)
+    // girlMarks[isoDate] = true
     let girlMarks = JSON.parse(localStorage.getItem(STORAGE_KEY_GIRLS) || '{}');
 
     let currentMode = 'view';
+
+    function getCustomTypeById(id) {
+        return customTypes.find(ct => ct.id === id) || null;
+    }
+
+    function getTypeDisplayInfo(typeKey) {
+        if (typeKey === 'CA') return { label: 'CA', color: colors.CA || DEFAULT_COLORS.CA };
+        if (typeKey === 'AC') return { label: 'AC', color: colors.AC || DEFAULT_COLORS.AC };
+        if (typeKey === 'RE') return { label: 'RE', color: colors.RE || DEFAULT_COLORS.RE };
+        if (typeKey === 'FER') return { label: 'Férié', color: colors.FER || DEFAULT_COLORS.FER };
+        if (typeKey === 'TP') return { label: 'TP', color: colors.TP || DEFAULT_COLORS.TP };
+
+        const ct = getCustomTypeById(typeKey);
+        if (ct) return { label: ct.label, color: ct.color };
+
+        return { label: typeKey, color: '#64748b' };
+    }
 
     function getContrastYIQ(hexcolor) {
         const clean = (hexcolor || '#3b82f6').replace('#', '');
@@ -661,10 +883,49 @@
             root.style.setProperty(`--text-${type}`, getContrastYIQ(hex));
         }
 
-        document.querySelectorAll('.swatch[data-swatch]').forEach(el => {
-            const t = el.dataset.swatch;
-            if (colors[t]) el.style.backgroundColor = colors[t];
-        });
+        renderModeButtons();
+    }
+
+    function renderModeButtons() {
+        const group = document.getElementById('mode-group');
+        if (!group) return;
+
+        const builtInModes = [
+            { mode: 'CA', label: 'CA', color: colors.CA },
+            { mode: 'AC', label: 'AC', color: colors.AC },
+            { mode: 'RE', label: 'RE', color: colors.RE },
+            { mode: 'FER', label: 'Férié', color: colors.FER }
+        ];
+
+        const customModesHtml = customTypes.map(ct => {
+            const isActive = currentMode === ct.id;
+            const activeStyle = isActive
+                ? `style="background:${ct.color}; color:${getContrastYIQ(ct.color)}; border-color:${ct.color};"`
+                : '';
+            return `
+                <button class="mode-btn ${isActive ? 'active' : ''}" data-mode="${ct.id}" ${activeStyle} onclick="setMode('${ct.id}')">
+                    <span class="swatch" style="background:${ct.color};"></span> ${escapeHtml(ct.label)}
+                </button>
+            `;
+        }).join('');
+
+        group.innerHTML = `
+            <button class="mode-btn ${currentMode === 'view' ? 'active' : ''}" data-mode="view" onclick="setMode('view')">👁️ Vue</button>
+            ${builtInModes.map(m => `
+                <button class="mode-btn ${currentMode === m.mode ? 'active' : ''}" data-mode="${m.mode}" onclick="setMode('${m.mode}')">
+                    <span class="swatch" style="background:${m.color};"></span> ${m.label}
+                </button>
+            `).join('')}
+            ${customModesHtml}
+            <button class="mode-btn ${currentMode === 'girl' ? 'active' : ''}" data-mode="girl" onclick="setMode('girl')" title="Logo fille par-dessus">👧</button>
+            <button class="mode-btn ${currentMode === 'eraser' ? 'active' : ''}" data-mode="eraser" onclick="setMode('eraser')">🧽 Gomme</button>
+        `;
+    }
+
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, s => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[s]));
     }
 
     function showToast(msg) {
@@ -693,9 +954,7 @@
 
     function setMode(mode) {
         currentMode = mode;
-        document.querySelectorAll('.mode-btn').forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.mode === mode);
-        });
+        renderModeButtons();
         document.querySelectorAll('.day-cell').forEach(cell => {
             cell.classList.toggle('interactive', mode !== 'view');
         });
@@ -734,11 +993,10 @@
         return Array.isArray(list) && list.includes(dayIndex);
     }
 
-    function getAllEffectiveCodings() {
+    function getAllEffectiveCodings(startDateOverride = null, endDateOverride = null) {
         const effective = {};
-        const today = new Date();
-        const startMonday = getMonday(today);
-        const endDate = new Date(2028, 11, 31);
+        const startMonday = startDateOverride ? getMonday(startDateOverride) : getMonday(new Date());
+        const endDate = endDateOverride || new Date(2028, 11, 31);
 
         let currentMonday = new Date(startMonday);
         while (currentMonday <= endDate) {
@@ -763,12 +1021,23 @@
         return effective;
     }
 
-    // Compteurs : CA 2026, CA 2027, AC, RE (TP et logo fille sans incidence)
     function computeRemainingCounters() {
         let ca2026 = Number(balances.ca2026) || 0;
         let ca2027 = Number(balances.ca2027) || 0;
         let ac = Number(balances.ac) || 0;
         let reHours = Number(balances.reHours) || 0;
+
+        const customCounts = {};
+        customTypes.forEach(ct => {
+            customCounts[ct.id] = {
+                id: ct.id,
+                label: ct.label,
+                color: ct.color,
+                hasCounter: Boolean(ct.hasCounter),
+                remaining: Number(ct.initialBalance) || 0,
+                used: 0
+            };
+        });
 
         for (const [iso, entry] of Object.entries(codings)) {
             if (!entry || !entry.type) continue;
@@ -781,19 +1050,32 @@
                 ac -= 1;
             } else if (entry.type === 'RE') {
                 reHours -= Number(entry.reHoursUsed || 0);
+            } else if (customCounts[entry.type]) {
+                customCounts[entry.type].remaining -= 1;
+                customCounts[entry.type].used += 1;
             }
         }
 
-        return { ca2026, ca2027, ac, reHours };
+        return { ca2026, ca2027, ac, reHours, customCounts };
     }
 
     function renderCountersBar() {
         const rem = computeRemainingCounters();
+        const customPills = Object.values(rem.customCounts)
+            .filter(c => c.hasCounter)
+            .map(c => `
+                <div class="counter-pill">
+                    <span class="swatch" style="background:${c.color};"></span>
+                    ${escapeHtml(c.label)} : <strong>${c.remaining}</strong>
+                </div>
+            `).join('');
+
         document.getElementById('counters-bar').innerHTML = `
             <div class="counter-pill">CA 2026 : <strong>${rem.ca2026}</strong></div>
             <div class="counter-pill">CA 2027 : <strong>${rem.ca2027}</strong></div>
             <div class="counter-pill">AC : <strong>${rem.ac}</strong></div>
             <div class="counter-pill">RE : <strong>${rem.reHours}</strong></div>
+            ${customPills}
         `;
     }
 
@@ -807,6 +1089,10 @@
 
     function saveGirls() {
         localStorage.setItem(STORAGE_KEY_GIRLS, JSON.stringify(girlMarks));
+    }
+
+    function saveCustomTypesStorage() {
+        localStorage.setItem(STORAGE_KEY_CUSTOM_TYPES, JSON.stringify(customTypes));
     }
 
     function handleDayClick(iso, dayIndex) {
@@ -860,8 +1146,8 @@
         codings[iso] = entry;
         saveCodings();
         renderSchedule();
-        const label = currentMode === 'FER' ? 'Férié' : currentMode;
-        showToast(`${label} (${formatDateFR(iso)})`);
+        const info = getTypeDisplayInfo(currentMode);
+        showToast(`${info.label} (${formatDateFR(iso)})`);
     }
 
     function renderSchedule() {
@@ -904,7 +1190,6 @@
                 monthSelect.appendChild(opt);
             }
 
-            // Lundi (0) à Vendredi (4) : uniquement le chiffre du jour (1 à 31)
             for (let d = 0; d < 5; d++) {
                 const cellDate = new Date(currentMonday);
                 cellDate.setDate(currentMonday.getDate() + d);
@@ -921,12 +1206,19 @@
                 if (iso === todayISO) cell.classList.add('today-marker');
 
                 if (coded) {
-                    cell.classList.add(`coded-${coded.type}`);
-                    const badgeText = coded.type === 'FER' ? 'Férié' : coded.type;
+                    const info = getTypeDisplayInfo(coded.type);
+                    const customObj = getCustomTypeById(coded.type);
+                    if (customObj) {
+                        cell.style.backgroundColor = customObj.color;
+                        cell.style.color = getContrastYIQ(customObj.color);
+                    } else {
+                        cell.classList.add(`coded-${coded.type}`);
+                    }
+
                     cell.innerHTML = `
                         ${hasGirl ? '<span class="girl-badge" aria-label="Fille">👧</span>' : ''}
                         <span class="day-num">${dayNumber}</span>
-                        <span class="day-tag">${badgeText}</span>
+                        <span class="day-tag">${escapeHtml(info.label)}</span>
                     `;
                 } else {
                     cell.classList.add(isEvenWeek ? 'week-even' : 'week-odd');
@@ -940,7 +1232,6 @@
                 row.appendChild(cell);
             }
 
-            // Colonne numéro de semaine sans texte
             const weekCell = document.createElement('div');
             weekCell.className = 'week-num-cell';
             weekCell.textContent = weekNumber;
@@ -989,6 +1280,102 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    /* --- GESTION DES TYPES PERSONNALISÉS --- */
+    function addCustomType() {
+        const labelInput = document.getElementById('new-type-label');
+        const colorInput = document.getElementById('new-type-color');
+        const balInput = document.getElementById('new-type-balance');
+
+        const label = labelInput.value.trim();
+        if (!label) {
+            showToast('Entrez un nom pour le type');
+            labelInput.focus();
+            return;
+        }
+
+        const rawBalance = balInput.value.trim();
+        const hasCounter = rawBalance !== '';
+        const initialBalance = hasCounter ? (Number(rawBalance) || 0) : 0;
+
+        const newType = {
+            id: 'CUSTOM_' + Date.now(),
+            label,
+            color: colorInput.value || '#10b981',
+            hasCounter,
+            initialBalance
+        };
+
+        customTypes.push(newType);
+        saveCustomTypesStorage();
+
+        labelInput.value = '';
+        balInput.value = '';
+
+        renderCustomTypesList();
+        applyColorsToDOM();
+        renderCountersBar();
+        renderSummary();
+        showToast(`Type "${label}" ajouté`);
+    }
+
+    function deleteCustomType(id) {
+        const ct = getCustomTypeById(id);
+        if (!ct) return;
+        if (!confirm(`Supprimer le type "${ct.label}" et ses encodages associés ?`)) return;
+
+        customTypes = customTypes.filter(item => item.id !== id);
+        saveCustomTypesStorage();
+
+        for (const [iso, entry] of Object.entries(codings)) {
+            if (entry && entry.type === id) {
+                delete codings[iso];
+            }
+        }
+        saveCodings();
+
+        if (currentMode === id) currentMode = 'view';
+
+        renderCustomTypesList();
+        applyColorsToDOM();
+        renderCountersBar();
+        renderSummary();
+        showToast('Type supprimé');
+    }
+
+    function renderCustomTypesList() {
+        const container = document.getElementById('custom-types-list');
+        if (!customTypes.length) {
+            container.innerHTML = `<div style="font-size:0.82rem; color:var(--muted);">Aucun type personnalisé.</div>`;
+            return;
+        }
+
+        container.innerHTML = customTypes.map(ct => `
+            <div class="custom-type-item" data-ct-id="${ct.id}">
+                <input type="color" class="ct-color-input" value="${ct.color}" title="Couleur">
+                <input type="text" class="ct-label-input" value="${escapeHtml(ct.label)}" maxlength="10" placeholder="Nom">
+                <input type="number" step="0.5" class="ct-bal-input" value="${ct.hasCounter ? ct.initialBalance : ''}" placeholder="Illimité" title="Compteur initial (vide = sans compteur)">
+                <button type="button" class="btn-danger-sm" onclick="deleteCustomType('${ct.id}')" title="Supprimer">✕</button>
+            </div>
+        `).join('');
+    }
+
+    function readCustomTypesFromDOM() {
+        document.querySelectorAll('.custom-type-item').forEach(row => {
+            const id = row.dataset.ctId;
+            const ct = getCustomTypeById(id);
+            if (!ct) return;
+
+            const newLabel = row.querySelector('.ct-label-input').value.trim();
+            const newColor = row.querySelector('.ct-color-input').value;
+            const rawBal = row.querySelector('.ct-bal-input').value.trim();
+
+            if (newLabel) ct.label = newLabel;
+            ct.color = newColor;
+            ct.hasCounter = rawBal !== '';
+            ct.initialBalance = ct.hasCounter ? (Number(rawBal) || 0) : 0;
+        });
+    }
+
     function renderTPCheckboxes() {
         ['even', 'odd'].forEach(parity => {
             const container = document.getElementById(`tp-${parity}-days`);
@@ -1020,6 +1407,7 @@
         document.getElementById('bal-ac').value = balances.ac;
         document.getElementById('bal-re').value = balances.reHours;
 
+        renderCustomTypesList();
         renderTPCheckboxes();
 
         document.getElementById('col-week-even').value = colors.weekEven;
@@ -1041,6 +1429,7 @@
             reHours: Number(document.getElementById('bal-re').value) || 0
         };
 
+        readCustomTypesFromDOM();
         tpSchedule = readTPCheckboxes();
 
         colors = {
@@ -1056,6 +1445,7 @@
         localStorage.setItem(STORAGE_KEY_BALANCES, JSON.stringify(balances));
         localStorage.setItem(STORAGE_KEY_TP, JSON.stringify(tpSchedule));
         localStorage.setItem(STORAGE_KEY_COLORS, JSON.stringify(colors));
+        saveCustomTypesStorage();
 
         applyColorsToDOM();
         renderCountersBar();
@@ -1116,14 +1506,20 @@
         const rem = computeRemainingCounters();
         const effective = getAllEffectiveCodings();
 
-        subtitle.textContent = `CA 2026 : ${rem.ca2026} · CA 2027 : ${rem.ca2027} · AC : ${rem.ac} · RE : ${rem.reHours}`;
+        const customSub = Object.values(rem.customCounts)
+            .filter(c => c.hasCounter)
+            .map(c => ` · ${escapeHtml(c.label)} : ${c.remaining}`)
+            .join('');
+
+        subtitle.textContent = `CA 2026 : ${rem.ca2026} · CA 2027 : ${rem.ca2027} · AC : ${rem.ac} · RE : ${rem.reHours}${customSub}`;
 
         const types = [
-            { key: 'CA', label: 'CA' },
-            { key: 'AC', label: 'AC' },
-            { key: 'RE', label: 'RE' },
-            { key: 'FER', label: 'Férié' },
-            { key: 'TP', label: 'TP' }
+            { key: 'CA', label: 'CA', color: colors.CA || DEFAULT_COLORS.CA },
+            { key: 'AC', label: 'AC', color: colors.AC || DEFAULT_COLORS.AC },
+            { key: 'RE', label: 'RE', color: colors.RE || DEFAULT_COLORS.RE },
+            { key: 'FER', label: 'Férié', color: colors.FER || DEFAULT_COLORS.FER },
+            { key: 'TP', label: 'TP', color: colors.TP || DEFAULT_COLORS.TP },
+            ...customTypes.map(ct => ({ key: ct.id, label: ct.label, color: ct.color }))
         ];
 
         const htmlParts = types.map(t => {
@@ -1132,13 +1528,12 @@
                 .map(([iso]) => iso);
 
             const ranges = groupConsecutiveDates(matchingDates);
-            const swatchColor = colors[t.key] || DEFAULT_COLORS[t.key];
 
             if (!ranges.length) {
                 return `
                     <div class="summary-group">
                         <div class="summary-group-title">
-                            <span class="swatch" style="background:${swatchColor};"></span> ${t.label}
+                            <span class="swatch" style="background:${t.color};"></span> ${escapeHtml(t.label)}
                         </div>
                         <div style="color: var(--muted); font-size: 0.88rem;">Aucun</div>
                     </div>
@@ -1147,15 +1542,15 @@
 
             const items = ranges.map(r => {
                 if (r.start === r.end) {
-                    return `<li>${t.label} le ${formatDateFR(r.start)}</li>`;
+                    return `<li>${escapeHtml(t.label)} le ${formatDateFR(r.start)}</li>`;
                 }
-                return `<li>${t.label} du ${formatDateFR(r.start)} au ${formatDateFR(r.end)}</li>`;
+                return `<li>${escapeHtml(t.label)} du ${formatDateFR(r.start)} au ${formatDateFR(r.end)}</li>`;
             }).join('');
 
             return `
                 <div class="summary-group">
                     <div class="summary-group-title">
-                        <span class="swatch" style="background:${swatchColor};"></span> ${t.label}
+                        <span class="swatch" style="background:${t.color};"></span> ${escapeHtml(t.label)}
                     </div>
                     <ul class="summary-list">${items}</ul>
                 </div>
@@ -1166,8 +1561,127 @@
     }
 
     function exportSummaryPDF() {
+        document.body.classList.remove('printing-annual');
         renderSummary();
         window.print();
+    }
+
+    /* --- DEUXIÈME EXPORT : CALENDRIER ANNUEL COLORÉ --- */
+    function exportAnnualCalendarPDF() {
+        const year = Number(document.getElementById('export-year-select').value) || 2026;
+        const container = document.getElementById('annual-print-container');
+
+        const startOfYear = new Date(year, 0, 1);
+        const endOfYear = new Date(year, 11, 31);
+        const effective = getAllEffectiveCodings(startOfYear, endOfYear);
+
+        const legendItems = [
+            { label: 'Sem. paire', bg: colors.weekEven, fg: getContrastYIQ(colors.weekEven) },
+            { label: 'Sem. impaire', bg: colors.weekOdd, fg: getContrastYIQ(colors.weekOdd) },
+            { label: 'CA', bg: colors.CA, fg: getContrastYIQ(colors.CA) },
+            { label: 'AC', bg: colors.AC, fg: getContrastYIQ(colors.AC) },
+            { label: 'RE', bg: colors.RE, fg: getContrastYIQ(colors.RE) },
+            { label: 'Férié', bg: colors.FER, fg: getContrastYIQ(colors.FER) },
+            { label: 'TP', bg: colors.TP, fg: getContrastYIQ(colors.TP) },
+            ...customTypes.map(ct => ({ label: ct.label, bg: ct.color, fg: getContrastYIQ(ct.color) }))
+        ];
+
+        const legendHtml = legendItems.map(item => `
+            <span class="annual-legend-item" style="background:${item.bg}; color:${item.fg};">
+                ${escapeHtml(item.label)}
+            </span>
+        `).join('');
+
+        const monthFormatter = new Intl.DateTimeFormat('fr-FR', { month: 'long' });
+        let monthsHtml = '';
+
+        for (let m = 0; m < 12; m++) {
+            const monthName = monthFormatter.format(new Date(year, m, 1));
+            const daysInMonth = new Date(year, m + 1, 0).getDate();
+
+            // Lundi = 0 ... Dimanche = 6
+            const firstWeekday = (new Date(year, m, 1).getDay() + 6) % 7;
+
+            let gridCellsHtml = `
+                <div class="mini-cal-head">S</div>
+                <div class="mini-cal-head">L</div>
+                <div class="mini-cal-head">M</div>
+                <div class="mini-cal-head">M</div>
+                <div class="mini-cal-head">J</div>
+                <div class="mini-cal-head">V</div>
+                <div class="mini-cal-head">S</div>
+                <div class="mini-cal-head">D</div>
+            `;
+
+            let currentDay = 1;
+            while (currentDay <= daysInMonth) {
+                // Déterminer le numéro de semaine de la ligne
+                const refDateForWeek = new Date(year, m, currentDay);
+                const weekNum = getISOWeek(refDateForWeek);
+                const isEvenWeek = weekNum % 2 === 0;
+
+                gridCellsHtml += `<div class="mini-wk">${weekNum}</div>`;
+
+                for (let col = 0; col < 7; col++) {
+                    if ((currentDay === 1 && col < firstWeekday) || currentDay > daysInMonth) {
+                        gridCellsHtml += `<div class="mini-day empty"></div>`;
+                    } else {
+                        const dateObj = new Date(year, m, currentDay);
+                        const iso = formatDateISO(dateObj);
+                        const isWeekend = col >= 5;
+                        const coded = effective[iso];
+                        const hasGirl = Boolean(girlMarks[iso]);
+
+                        if (coded) {
+                            const info = getTypeDisplayInfo(coded.type);
+                            const fg = getContrastYIQ(info.color);
+                            gridCellsHtml += `
+                                <div class="mini-day" style="background:${info.color}; color:${fg};">
+                                    <span class="mini-day-num">${currentDay}${hasGirl ? '👧' : ''}</span>
+                                    <span class="mini-day-code">${escapeHtml(info.label)}</span>
+                                </div>
+                            `;
+                        } else if (isWeekend) {
+                            gridCellsHtml += `
+                                <div class="mini-day weekend">
+                                    <span class="mini-day-num">${currentDay}${hasGirl ? '👧' : ''}</span>
+                                </div>
+                            `;
+                        } else {
+                            const bg = isEvenWeek ? colors.weekEven : colors.weekOdd;
+                            const fg = getContrastYIQ(bg);
+                            gridCellsHtml += `
+                                <div class="mini-day" style="background:${bg}; color:${fg};">
+                                    <span class="mini-day-num">${currentDay}${hasGirl ? '👧' : ''}</span>
+                                </div>
+                            `;
+                        }
+                        currentDay++;
+                    }
+                }
+            }
+
+            monthsHtml += `
+                <div class="mini-month">
+                    <div class="mini-month-title">${monthName} ${year}</div>
+                    <div class="mini-cal-grid">${gridCellsHtml}</div>
+                </div>
+            `;
+        }
+
+        container.innerHTML = `
+            <div class="annual-header">
+                <h1>Calendrier ${year}</h1>
+                <div class="annual-legend">${legendHtml}</div>
+            </div>
+            <div class="annual-months-grid">${monthsHtml}</div>
+        `;
+
+        document.body.classList.add('printing-annual');
+        window.print();
+        setTimeout(() => {
+            document.body.classList.remove('printing-annual');
+        }, 500);
     }
 
     window.addEventListener('scroll', updateFixedMonthBanner, { passive: true });
