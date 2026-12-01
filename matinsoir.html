@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Semainier Interactif (2026 - 2028)</title>
+    <style>
+        :root {
+            --bg: #f4f6f9;
+            --card-bg: #ffffff;
+            --text: #1f2937;
+            --border: #e5e7eb;
+            --primary: #2563eb;
+            --matin: #bbf7d0;       /* Vert clair */
+            --matin-text: #14532d;
+            --soir: #fed7aa;        /* Orange clair */
+            --soir-text: #7c2d12;
+            --mercredi-soir: #fef08a; /* Jaune clair */
+            --mercredi-text: #713f12;
+        }
+
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { margin: 0; background: var(--bg); color: var(--text); }
+
+        /* Navigation & Header */
+        header {
+            background: var(--card-bg);
+            padding: 1rem 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .nav-tabs { display: flex; gap: 0.5rem; }
+        .tab-btn {
+            padding: 0.6rem 1.2rem;
+            border: 1px solid var(--border);
+            background: #f9fafb;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .legend { display: flex; gap: 1rem; font-size: 0.85rem; flex-wrap: wrap; }
+        .legend-item { display: flex; align-items: center; gap: 0.4rem; }
+        .dot { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.1); }
+
+        /* Conteneurs principaux */
+        .container { max-width: 1100px; margin: 1.5rem auto; padding: 0 1rem; }
+        .view { display: none; }
+        .view.active { display: block; }
+
+        /* Barre d'outils (Filtre mois / raccourci) */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            background: var(--card-bg);
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        select, input, button {
+            padding: 0.5rem 0.8rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+
+        /* Grille du Semainier */
+        .schedule-wrapper {
+            background: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .grid-header, .week-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr) 160px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .grid-header {
+            background: #1f2937;
+            color: white;
+            font-weight: 600;
+            text-align: center;
+            position: sticky;
+            top: 72px;
+            z-index: 90;
+        }
+        .grid-header div { padding: 0.8rem 0.5rem; border-right: 1px solid #374151; }
+
+        .day-cell {
+            padding: 0.75rem 0.5rem;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            min-height: 75px;
+            transition: transform 0.1s;
+        }
+
+        .day-date { font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; }
+        .day-shift { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .day-note { font-size: 0.75rem; margin-top: 3px; font-style: italic; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        /* Couleurs par défaut */
+        .shift-matin { background-color: var(--matin); color: var(--matin-text); }
+        .shift-soir { background-color: var(--soir); color: var(--soir-text); }
+        .shift-mercredi-soir { background-color: var(--mercredi-soir); color: var(--mercredi-text); }
+
+        .today-marker { outline: 3px solid #2563eb; outline-offset: -3px; }
+
+        /* Colonne de droite (Semaine & Mois) */
+        .week-meta {
+            background: #f8fafc;
+            padding: 0.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+        .week-num { font-weight: 800; font-size: 1rem; color: var(--primary); }
+        .week-month { color: #4b5563; text-transform: capitalize; font-weight: 500; margin-top: 2px; }
+
+        /* Formulaire Congés */
+        .form-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 0.4rem; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .btn-submit {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+        .btn-submit:hover { background: #1d4ed8; }
+
+        /* Liste des congés enregistrés */
+        .leave-list { margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1rem; }
+        .leave-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.6rem 0.8rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+            background: #f9fafb;
+        }
+        .btn-del {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 768px) {
+            .grid-header, .week-row { grid-template-columns: repeat(5, 1fr) 90px; }
+            .grid-header { top: 115px; font-size: 0.8rem; }
+            .day-cell { padding: 0.4rem 0.2rem; }
+            .day-date { font-size: 0.8rem; }
+            .day-shift { font-size: 0.65rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('consulter')">📅 Consulter le planning</button>
+        <button class="tab-btn" onclick="switchTab('conges')">🏖️ Encoder des congés</button>
+    </div>
+    <div class="legend">
+        <div class="legend-item"><span class="dot" style="background: var(--matin);"></span> Matin</div>
+        <div class="legend-item"><span class="dot" style="background: var(--soir);"></span> Soir</div>
+        <div class="legend-item"><span class="dot" style="background: var(--mercredi-soir);"></span> Mercredi Soir</div>
+    </div>
+</header>
+
+<div class="container">
+    <!-- ONGLET 1 : CONSULTER -->
+    <div id="view-consulter" class="view active">
+        <div class="toolbar">
+            <div>
+                <label for="month-jump"><strong>Aller au mois :</strong></label>
+                <select id="month-jump" onchange="jumpToMonth(this.value)"></select>
+            </div>
+            <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})">⬆️ Semaine actuelle</button>
+        </div>
+
+        <div class="schedule-wrapper">
+            <div class="grid-header">
+                <div>Lundi</div>
+                <div>Mardi</div>
+                <div>Mercredi</div>
+                <div>Jeudi</div>
+                <div>Vendredi</div>
+                <div>Semaine / Mois</div>
+            </div>
+            <div id="calendar-body"></div>
+        </div>
+    </div>
+
+    <!-- ONGLET 2 : ENCODER DES CONGÉS -->
+    <div id="view-conges" class="view">
+        <div class="form-card">
+            <h2 style="margin-top: 0;">Ajouter une période de congé</h2>
+            <form id="leave-form" onsubmit="addLeave(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="start-date">Date de début</label>
+                        <input type="date" id="start-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="end-date">Date de fin</label>
+                        <input type="date" id="end-date" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="leave-label">Libellé (ex: Congé, Récup, Maladie)</label>
+                        <input type="text" id="leave-label" value="Congé" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="leave-color">Couleur d'affichage</label>
+                        <input type="color" id="leave-color" value="#3b82f6" style="width: 100%; height: 38px; padding: 2px;">
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit">Enregistrer le congé</button>
+            </form>
+
+            <div class="leave-list">
+                <h3>Congés encodés</h3>
+                <div id="saved-leaves-container"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Gestion des onglets
+    function switchTab(tabName) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('view-' + tabName).classList.add('active');
+        event.target.classList.add('active');
+        if (tabName === 'consulter') renderSchedule();
+    }
+
+    // Utilitaires de dates
+    function getMonday(d) {
+        const date = new Date(d);
+        date.setHours(0, 0, 0, 0);
+        const day = date.getDay();
+        const diff = date.getDate() - day + (day === 0 ? -6 : 1);
+        return new Date(date.setDate(diff));
+    }
+
+    function formatDateISO(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    function getISOWeek(date) {
+        const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+        const dayNum = d.getUTCDay() || 7;
+        d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+        return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+    }
+
+    // Calcul de couleur de texte lisible selon le fond choisi
+    function getContrastYIQ(hexcolor) {
+        hexcolor = hexcolor.replace("#", "");
+        const r = parseInt(hexcolor.substr(0, 2), 16);
+        const g = parseInt(hexcolor.substr(2, 2), 16);
+        const b = parseInt(hexcolor.substr(4, 2), 16);
+        const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
+        return (yiq >= 128) ? '#111827' : '#ffffff';
+    }
+
+    // Stockage local des congés
+    let leaves = JSON.parse(localStorage.getItem('semainier_conges') || '[]');
+
+    function saveLeaves() {
+        localStorage.setItem('semainier_conges', JSON.stringify(leaves));
+        renderLeavesList();
+        renderSchedule();
+    }
+
+    function addLeave(e) {
+        e.preventDefault();
+        const start = document.getElementById('start-date').value;
+        const end = document.getElementById('end-date').value;
+        const label = document.getElementById('leave-label').value.trim();
+        const color = document.getElementById('leave-color').value;
+
+        if (start > end) {
+            alert("La date de début doit être antérieure ou égale à la date de fin.");
+            return;
+        }
+
+        leaves.push({ id: Date.now(), start, end, label, color });
+        saveLeaves();
+        document.getElementById('leave-form').reset();
+        document.getElementById('leave-label').value = "Congé";
+        document.getElementById('leave-color').value = "#3b82f6";
+    }
+
+    function deleteLeave(id) {
+        leaves = leaves.filter(l => l.id !== id);
+        saveLeaves();
+    }
+
+    function getLeaveForDate(isoDate) {
+        // Retourne le dernier congé encodé correspondant à cette date
+        for (let i = leaves.length - 1; i >= 0; i--) {
+            if (isoDate >= leaves[i].start && isoDate <= leaves[i].end) {
+                return leaves[i];
+            }
+        }
+        return null;
+    }
+
+    function renderLeavesList() {
+        const container = document.getElementById('saved-leaves-container');
+        if (leaves.length === 0) {
+            container.innerHTML = '<p style="color:#6b7280; font-size:0.9rem;">Aucun congé encodé pour le moment.</p>';
+            return;
+        }
+        container.innerHTML = leaves.map(l => `
+            <div class="leave-item">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <span class="dot" style="background:${l.color}; width:18px; height:18px;"></span>
+                    <div>
+                        <strong>${l.label}</strong><br>
+                        <small>Du ${l.start.split('-').reverse().join('/')} au ${l.end.split('-').reverse().join('/')}</small>
+                    </div>
+                </div>
+                <button class="btn-del" onclick="deleteLeave(${l.id})">Supprimer</button>
+            </div>
+        `).join('');
+    }
+
+    // Génération du Semainier
+    function renderSchedule() {
+        const tbody = document.getElementById('calendar-body');
+        const monthSelect = document.getElementById('month-jump');
+        tbody.innerHTML = '';
+        monthSelect.innerHTML = '';
+
+        const today = new Date();
+        const todayISO = formatDateISO(today);
+        const startMonday = getMonday(today);
+        const endDate = new Date(2028, 11, 31); // Jusqu'à fin 2028
+
+        let currentMonday = new Date(startMonday);
+        let weekIndex = 0; // 0 = cette semaine (Vert Matin), 1 = semaine prochaine (Orange Soir), etc.
+        const addedMonths = new Set();
+
+        const monthFormatter = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' });
+        const dayFormatter = new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: '2-digit' });
+
+        while (currentMonday <= endDate) {
+            const isMatinWeek = (weekIndex % 2 === 0);
+            const weekNumber = getISOWeek(currentMonday);
+            
+            // Mois affiché (basé sur le jeudi de la semaine pour refléter le mois majoritaire)
+            const thursday = new Date(currentMonday);
+            thursday.setDate(currentMonday.getDate() + 3);
+            const monthLabel = monthFormatter.format(thursday);
+            const monthKey = `${thursday.getFullYear()}-${thursday.getMonth()}`;
+
+            const row = document.createElement('div');
+            row.className = 'week-row';
+
+            if (!addedMonths.has(monthKey)) {
+                addedMonths.add(monthKey);
+                row.id = `month-${monthKey}`;
+                const opt = document.createElement('option');
+                opt.value = `month-${monthKey}`;
+                opt.textContent = monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1);
+                monthSelect.appendChild(opt);
+            }
+
+            // Lundi (0) à Vendredi (4) — pas de week-end
+            for (let d = 0; d < 5; d++) {
+                const cellDate = new Date(currentMonday);
+                cellDate.setDate(currentMonday.getDate() + d);
+                const iso = formatDateISO(cellDate);
+                const leave = getLeaveForDate(iso);
+
+                const cell = document.createElement('div');
+                cell.className = 'day-cell';
+                if (iso === todayISO) cell.classList.add('today-marker');
+
+                let shiftText = isMatinWeek ? 'Matin' : 'Soir';
+
+                if (leave) {
+                    cell.style.backgroundColor = leave.color;
+                    cell.style.color = getContrastYIQ(leave.color);
+                    cell.innerHTML = `
+                        <span class="day-date">${dayFormatter.format(cellDate)}</span>
+                        <span class="day-shift">${leave.label}</span>
+                        <span class="day-note">(${shiftText})</span>
+                    `;
+                } else {
+                    if (isMatinWeek) {
+                        cell.classList.add('shift-matin');
+                    } else if (d === 2) {
+                        // Mercredi (index 2) d'une semaine du soir -> Jaune
+                        cell.classList.add('shift-mercredi-soir');
+                    } else {
+                        cell.classList.add('shift-soir');
+                    }
+
+                    cell.innerHTML = `
+                        <span class="day-date">${dayFormatter.format(cellDate)}</span>
+                        <span class="day-shift">${shiftText}</span>
+                    `;
+                }
+
+                row.appendChild(cell);
+            }
+
+            // Colonne de droite : Numéro de semaine + Mois
+            const metaCell = document.createElement('div');
+            metaCell.className = 'week-meta';
+            metaCell.innerHTML = `
+                <span class="week-num">Semaine ${weekNumber}</span>
+                <span class="week-month">${monthLabel}</span>
+            `;
+            row.appendChild(metaCell);
+
+            tbody.appendChild(row);
+
+            // Passer au lundi suivant
+            currentMonday.setDate(currentMonday.getDate() + 7);
+            weekIndex++;
+        }
+    }
+
+    function jumpToMonth(elementId) {
+        const el = document.getElementById(elementId);
+        if (el) {
+            const yOffset = -120;
+            const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset;
+            window.scrollTo({ top: y, behavior: 'smooth' });
+        }
+    }
+
+    // Initialisation au chargement
+    renderLeavesList();
+    renderSchedule();
+</script>
+
+</body>
+</html>
