@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Codes Palettes & Code Défaut Bleu</title>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --danger: #ef4444;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            padding: 20px 15px 50px;
+        }
+
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        /* En-tête */
+        .header {
+            background: var(--text);
+            color: white;
+            padding: 18px 22px;
+            border-radius: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+        }
+
+        .header h1 {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .btn-reset {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.92rem;
+            transition: opacity 0.2s, transform 0.1s;
+            white-space: nowrap;
+        }
+
+        .btn-reset:hover { opacity: 0.92; }
+        .btn-reset:active { transform: scale(0.96); }
+
+        /* Cartes */
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .card.blue-card {
+            border: 2px solid #93c5fd;
+            background: #f8fbff;
+        }
+
+        .question-label {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .step-badge {
+            background: var(--primary);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .step-badge.dark {
+            background: var(--text);
+        }
+
+        /* Menu déroulant code défaut */
+        .defect-select {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 12px;
+            border: 2px solid var(--primary);
+            background: white;
+            color: var(--text);
+            outline: none;
+            cursor: pointer;
+        }
+
+        .defect-select:focus {
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+        }
+
+        .blue-barcode-box {
+            margin-top: 16px;
+            background: white;
+            padding: 16px 12px;
+            border-radius: 12px;
+            border: 2px solid var(--primary);
+            text-align: center;
+        }
+
+        .blue-barcode-label {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 10px;
+        }
+
+        .barcode-text-blue {
+            font-family: "Courier New", Courier, monospace;
+            font-size: 1.6rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            margin-top: 6px;
+            color: var(--primary-dark);
+        }
+
+        /* Photo & Saisie Palettes */
+        .photo-upload-box {
+            border: 2.5px dashed #94a3b8;
+            background: #f8fafc;
+            border-radius: 14px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .photo-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-photo {
+            background: var(--text);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2);
+            transition: opacity 0.2s, transform 0.1s;
+        }
+
+        .btn-photo:hover { opacity: 0.9; }
+        .btn-photo:active { transform: scale(0.97); }
+
+        .btn-gallery {
+            background: white;
+            color: var(--text);
+            border: 2px solid var(--text);
+            padding: 14px 20px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn-gallery:hover { background: #e2e8f0; }
+        .btn-gallery:active { transform: scale(0.97); }
+
+        .of-hint {
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        .photo-preview {
+            margin-top: 14px;
+            max-width: 100%;
+            max-height: 240px;
+            border-radius: 12px;
+            display: none;
+            margin-left: auto;
+            margin-right: auto;
+            border: 1px solid var(--border);
+        }
+
+        .ocr-status {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text);
+            min-height: 20px;
+        }
+
+        .numbers-textarea {
+            width: 100%;
+            min-height: 140px;
+            margin-top: 10px;
+            padding: 12px;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            font-family: "Courier New", Courier, monospace;
+            font-size: 1.05rem;
+            font-weight: 700;
+            line-height: 1.5;
+            color: var(--text);
+            background: #f8fafc;
+            outline: none;
+        }
+
+        .numbers-textarea:focus {
+            border-color: var(--text);
+            background: white;
+        }
+
+        /* Zone Codes-Barres Palettes */
+        .barcode-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px 14px;
+            text-align: center;
+            border: 2px dashed #cbd5e1;
+            margin-bottom: 16px;
+        }
+
+        .barcode-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 0 6px;
+        }
+
+        .barcode-title {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--text);
+        }
+
+        .barcodes-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .line-barcode-row {
+            background: white;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .line-badge {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .blue-barcode-box svg,
+        .line-barcode-row svg {
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+            height: auto;
+        }
+
+        .barcode-text {
+            font-family: "Courier New", Courier, monospace;
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-top: 6px;
+            color: #000;
+            word-break: break-all;
+        }
+
+        .empty-msg {
+            color: var(--muted);
+            font-size: 0.95rem;
+            font-weight: 600;
+            padding: 18px;
+        }
+
+        .btn-print {
+            margin-top: 16px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-print:hover { background: var(--primary-dark); }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .header, .photo-upload-box, .numbers-textarea, .btn-print { display: none !important; }
+            .barcode-card, .blue-card { border: 2px solid black; box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- En-tête -->
+    <div class="header">
+        <h1>📷 Codes Palettes & Code Défaut</h1>
+        <button class="btn-reset" onclick="resetAll()">🔄 Reset</button>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- ENCART 1 : MENU DÉROULANT CODE-BARRES BLEU -->
+    <!-- ========================================== -->
+    <div class="card blue-card">
+        <div class="question-label">
+            <span class="step-badge">🔵</span>
+            <span>Code-barres Bleu (2 lettres)</span>
+        </div>
+
+        <select id="defectSelect" class="defect-select" onchange="renderBlueBarcode()">
+            <option value="AA">AA — PRODUIT CONFORME</option>
+            <option value="AB">AB — QUARANTAINE</option>
+            <option value="B2">B2 — 2 BACTÉRIO NON CONFORME</option>
+            <option value="CA">CA — REJET D'ANALYSE - CFX</option>
+            <option value="ER">ER — ESSAI REFUSÉ</option>
+            <option value="JC">JC — PROBLÈME TEST CUISSON</option>
+            <option value="L1">L1 — TEMPS PASTO + CONSIGNE</option>
+            <option value="L2">L2 — ATTENTE ANALYSE</option>
+            <option value="L3">L3 — ENVOI FRANCESCAN</option>
+            <option value="L4">L4 — ÉCHANTILLONS MANQUANTS</option>
+            <option value="L5">L5 — COIS SALES / GOURDES SALES</option>
+            <option value="L6">L6 — ERREUR INGRÉDIENT</option>
+            <option value="L7">L7 — ATTENTE DÉCISION LITIGE FOURNI</option>
+            <option value="L8">L8 — AW NOK</option>
+            <option value="LA">LA — ATTENTE DÉCISION QC</option>
+            <option value="LB">LB — ACIDE ASCORBIQUE HORS NORME</option>
+            <option value="LC">LC — MORCEAUX NON CONFORMES</option>
+            <option value="LD">LD — BRIX > NORME</option>
+            <option value="LE">LE — BRIX < NORME</option>
+            <option value="LF">LF — RÉPARTITION FRUITS NON CONFORME</option>
+            <option value="LG">LG — GÉLIFICATION</option>
+            <option value="LH">LH — GOÛT ANORMAL</option>
+            <option value="LI">LI — CORPS ÉTRANGER PROVENANT DU ...</option>
+            <option value="LJ">LJ — COMPACITÉ / VISCOSITÉ NON CONFORME</option>
+            <option value="LK">LK — TEMPÉRATURE < T° EMPLISSAGE</option>
+            <option value="LL">LL — TEMPÉRATURE < PASTO</option>
+            <option value="LM">LM — SURPASTEURISATION</option>
+            <option value="LN">LN — PRÉSENCE DE NOYAUX > NORME</option>
+            <option value="LO">LO — COLORATION NON CONFORME</option>
+            <option value="LP" selected>LP — BRIS DE VERRE</option>
+            <option value="LQ">LQ — HUILE DE VAPEUR</option>
+            <option value="LR">LR — RAZ DU CODE</option>
+            <option value="LS">LS — RAZ DU CONVOI</option>
+            <option value="LT">LT — PIÈCE CASSÉE</option>
+            <option value="LU">LU — ANALYSE EXTÉRIEURE EN COURS</option>
+            <option value="LV">LV — COIN FENDU</option>
+            <option value="LW">LW — VERRE FENDU</option>
+            <option value="LX">LX — PAROI ÉPAISSISSANTE</option>
+            <option value="LY">LY — VERRE ALLONGÉ</option>
+            <option value="LZ">LZ — ATTENTE VALIDATION</option>
+            <option value="M1">M1 — DÉFAUT DE SERTISSAGE PRIMAIRE</option>
+            <option value="M2">M2 — PATTES RABATTUES</option>
+            <option value="M3">M3 — PLIURE CENTRALE</option>
+            <option value="M4">M4 — PRÉSENCE D’AIR</option>
+            <option value="M7">M7 — RABAT NON COUVERT</option>
+            <option value="M8">M8 — SEMELLE D’IMPRESSION</option>
+            <option value="X1">X1 — CAPSULE ABÎMÉE</option>
+            <option value="X2">X2 — COULEUR ANORMALE DU BOCAL</option>
+            <option value="X3">X3 — TRIP / MANQUE INSÉRABLE</option>
+            <option value="X4">X4 — TRIP / MANQUE BOUTON</option>
+            <option value="X5">X5 — TRIP / MANQUE INCORRECT</option>
+            <option value="X6">X6 — TRIP / DÉFAUT TECHNIQUE</option>
+            <option value="XA">XA — TRIP / BRIS DE VERRE</option>
+            <option value="XB">XB — TRIP / MANQUE ÉTIQUETTE</option>
+            <option value="XC">XC — VERRE ANORMAL</option>
+            <option value="XD">XD — TRIP / MANQUE INVIOLABILITÉ</option>
+            <option value="XE">XE — TRIP / MANQUE DATE</option>
+            <option value="XF">XF — VERRE AVEC IMPACT</option>
+            <option value="XG">XG — TRIP / NON CONFORME</option>
+            <option value="XH">XH — MILIEU NON CONFORME</option>
+            <option value="XI">XI — ANOMALIE ÉTIQUETTE BATCH TRY</option>
+            <option value="XJ">XJ — CAPSULE DE TRAVERS</option>
+            <option value="XK">XK — TRIP / DOUBLE MARQUAGE</option>
+            <option value="XL">XL — VERRE À DÉFAUT DE TEMPÉRATURE</option>
+            <option value="XM">XM — À VÉRIFIER AVEC LE LEADER</option>
+            <option value="XN">XN — CAPSULE ABAÎSSÉE</option>
+            <option value="XO">XO — VERRE APPARENT À VÉRIFIER</option>
+            <option value="XP">XP — FILM NON CONFORME</option>
+            <option value="XQ">XQ — FILM COINCÉ</option>
+            <option value="XR">XR — DÉTECTION MÉTALLIQUE</option>
+            <option value="XS">XS — PRÉSENCE DE MANIPULATION</option>
+            <option value="XT">XT — CODE MANQUANT</option>
+            <option value="XU">XU — BOUCHON</option>
+            <option value="XV">XV — ADHÉSIF QUALITÉ</option>
+            <option value="XW">XW — FILM BRUN DE MAINTENIR QUALITÉ</option>
+            <option value="XX">XX — FILM PÂTE TRY DE LA QUALITÉ</option>
+            <option value="XY">XY — MAUVAIS GOÛT</option>
+            <option value="XZ">XZ — ACIDE</option>
+            <option value="Z1">Z1 — FILM À PROBLÈME</option>
+            <option value="Z2">Z2 — RELAT ÉTIQUETTE ALU/ABS</option>
+            <option value="Z3">Z3 — DÉCOLLEMENT</option>
+            <option value="Z4">Z4 — DÉCLASSEMENT QUALITÉ EN COURS</option>
+            <option value="Z5">Z5 — À VÉRIFIER EN PROD</option>
+            <option value="Z6">Z6 — ATTENTE PF</option>
+            <option value="Z7">Z7 — DÉCLASSEMENT</option>
+            <option value="Z8">Z8 — DÉCLASSEMENT LOT EN COURS</option>
+            <option value="Z9">Z9 — À DÉTRUIRE</option>
+        </select>
+
+        <div class="blue-barcode-box">
+            <div class="blue-barcode-label" id="blueBarcodeDesc">BRIS DE VERRE</div>
+            <svg id="blueBarcodeSvg"></svg>
+            <div class="barcode-text-blue" id="blueBarcodeText">LP</div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- ENCART 2 : CODES EN NOIR DES PALETTES      -->
+    <!-- ========================================== -->
+    <div class="card">
+        <div class="question-label">
+            <span class="step-badge dark">⬛</span>
+            <span>Numéros des palettes (Photo ou saisie)</span>
+        </div>
+
+        <div class="photo-upload-box">
+            <input
+                type="file"
+                id="cameraInput"
+                accept="image/*"
+                capture="environment"
+                style="display: none;"
+                onchange="handlePhotoSelected(this)"
+            >
+            <input
+                type="file"
+                id="galleryInput"
+                accept="image/*"
+                style="display: none;"
+                onchange="handlePhotoSelected(this)"
+            >
+
+            <div class="photo-actions">
+                <button type="button" class="btn-photo" onclick="document.getElementById('cameraInput').click()">
+                    📸 Prendre une photo
+                </button>
+                <button type="button" class="btn-gallery" onclick="document.getElementById('galleryInput').click()">
+                    🖼️ Importer depuis la galerie
+                </button>
+            </div>
+
+            <div class="of-hint">Lecture ligne par ligne (ex: <code>EU2610215025</code>)</div>
+            <img id="photoPreview" class="photo-preview" alt="Aperçu photo">
+            <div id="ocrStatus" class="ocr-status"></div>
+        </div>
+
+        <div class="question-label" style="margin-top: 18px; margin-bottom: 6px;">
+            <span>1 numéro de palette par ligne :</span>
+        </div>
+        <textarea
+            id="extractedNumbersInput"
+            class="numbers-textarea"
+            placeholder="Ex:&#10;EU2610215025&#10;EU2610215027&#10;EU2610215023"
+            oninput="renderPaletteBarcodes()"
+        ></textarea>
+    </div>
+
+    <div class="barcode-card">
+        <div class="barcode-header">
+            <span class="barcode-title">Codes-Barres Palettes en Noir (<span id="paletteBarcodeCount">0</span>)</span>
+        </div>
+
+        <div id="paletteBarcodesContainer" class="barcodes-list">
+            <div class="empty-msg">Prenez une photo, importez une image ou saisissez des numéros de palettes pour générer les codes-barres en noir.</div>
+        </div>
+
+        <div>
+            <button class="btn-print" onclick="window.print()">🖨️ Imprimer / PDF</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Table complète Code 128 (Set B)
+    const CODE128_PATTERNS = [
+        "11011001100","11001101100","11001100110","10010011000","10010001100",
+        "10001001100","10011001000","10011000100","10001100100","11001001000",
+        "11001000100","11000100100","10110011100","10011011100","10011001110",
+        "10111001100","10011101100","10011100110","11001110010","11001011100",
+        "11001001110","11011100100","11001110100","11101101110","11101001100",
+        "11100101100","11100100110","11101100100","11100110100","11100110010",
+        "11011011000","11011000110","11000110110","10100011000","10001011000",
+        "10001000110","10110001000","10001101000","10001100010","11010001000",
+        "11000101000","11000100010","10110111000","10110001110","10001101110",
+        "10111011000","10111000110","10001110110","11101110110","11010001110",
+        "11000101110","11011101000","11011100010","11011101110","11101011000",
+        "11101000110","11100010110","11101101000","11101100010","1100011010",
+        "11101111010","11001000010","11110001010","10100110000","10100001100",
+        "10010110000","10010000110","10000101100","10000100110","10110010000",
+        "10110000100","10011010000","10011000010","10000110100","10000110010",
+        "11000010010","11001010000","11110111010","11000010100","10001111010",
+        "10100111100","10010111100","10010011110","10111100100","10011110100",
+        "10011110010","11110100100","11110010100","11110010010","11011011110",
+        "11011110110","11110110110","10101111000","10100011110","10001011110",
+        "10111101000","10111100010","11110101000","11110100010","10111011110",
+        "10111101110","11101011110","11110101110","11010000100","11010010000",
+        "11010011100","1100011101011"
+    ];
+
+    function renderCode128SVG(svgElement, text, barColor = "#000000") {
+        const str = String(text || "0");
+        const START_B = 104;
+        const STOP = 106;
+
+        let codes = [START_B];
+        let checksum = START_B;
+
+        for (let i = 0; i < str.length; i++) {
+            const charCode = str.charCodeAt(i);
+            const val = (charCode >= 32 && charCode <= 126) ? (charCode - 32) : 16;
+            codes.push(val);
+            checksum += val * (i + 1);
+        }
+
+        codes.push(checksum % 103);
+        codes.push(STOP);
+
+        let binary = "";
+        codes.forEach(c => {
+            binary += CODE128_PATTERNS[c];
+        });
+
+        const barWidth = str.length > 7 ? 2 : 3;
+        const height = 80;
+        const quietZone = 8 * barWidth;
+        const totalWidth = binary.length * barWidth + quietZone * 2;
+
+        svgElement.setAttribute("width", totalWidth);
+        svgElement.setAttribute("height", height);
+        svgElement.setAttribute("viewBox", `0 0 ${totalWidth} ${height}`);
+
+        let rects = `<rect x="0" y="0" width="${totalWidth}" height="${height}" fill="#ffffff"/>`;
+        for (let i = 0; i < binary.length; i++) {
+            if (binary[i] === "1") {
+                const x = quietZone + i * barWidth;
+                rects += `<rect x="${x}" y="4" width="${barWidth}" height="${height - 8}" fill="${barColor}"/>`;
+            }
+        }
+        svgElement.innerHTML = rects;
+    }
+
+    // Code-barres bleu à partir des 2 caractères du menu déroulant
+    function renderBlueBarcode() {
+        const select = document.getElementById('defectSelect');
+        const code2Chars = select.value;
+        const fullLabel = select.options[select.selectedIndex].text;
+        const description = fullLabel.includes("—") ? fullLabel.split("—")[1].trim() : fullLabel;
+
+        document.getElementById('blueBarcodeDesc').innerText = description;
+        document.getElementById('blueBarcodeText').innerText = code2Chars;
+        renderCode128SVG(document.getElementById('blueBarcodeSvg'), code2Chars, "#1d4ed8");
+    }
+
+    // OCR local pour la lecture photo des numéros de palettes
+    async function extractWithTesseract(imgElement) {
+        if (typeof Tesseract === "undefined") {
+            return [];
+        }
+        const { data } = await Tesseract.recognize(imgElement, "eng", {
+            tessedit_pageseg_mode: Tesseract.PSM.AUTO,
+            tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+        });
+        return String(data.text || "")
+            .split(/\r?\n/)
+            .map(l => l.trim().toUpperCase().replace(/[^A-Z0-9]/g, ""))
+            .filter(l => l.length >= 6);
+    }
+
+    async function handlePhotoSelected(input) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+
+        const preview = document.getElementById('photoPreview');
+        const statusEl = document.getElementById('ocrStatus');
+        const textarea = document.getElementById('extractedNumbersInput');
+
+        const objectUrl = URL.createObjectURL(file);
+        preview.style.display = "block";
+        statusEl.innerText = "🔍 Lecture des numéros sur la photo en cours...";
+
+        preview.onload = async () => {
+            try {
+                const lines = await extractWithTesseract(preview);
+                if (lines.length > 0) {
+                    textarea.value = lines.join("\n");
+                    statusEl.innerText = `✅ ${lines.length} ligne(s) détectée(s). Vérifie si besoin.`;
+                } else {
+                    statusEl.innerText = "⚠️ Aucun numéro détecté : saisis ou corrige manuellement ci-dessous.";
+                }
+            } catch (_) {
+                statusEl.innerText = "⚠️ Lecture impossible : saisis les numéros manuellement ci-dessous.";
+            }
+            renderPaletteBarcodes();
+        };
+
+        preview.src = objectUrl;
+    }
+
+    // Codes-barres noirs des palettes (1 par ligne)
+    function renderPaletteBarcodes() {
+        const raw = document.getElementById('extractedNumbersInput').value;
+        const lines = raw
+            .split(/\r?\n/)
+            .map(l => l.trim().toUpperCase())
+            .filter(l => l.length > 0);
+
+        const container = document.getElementById('paletteBarcodesContainer');
+        document.getElementById('paletteBarcodeCount').innerText = lines.length;
+
+        if (lines.length === 0) {
+            container.innerHTML = '<div class="empty-msg">Prenez une photo, importez une image ou saisissez des numéros de palettes pour générer les codes-barres en noir.</div>';
+            return;
+        }
+
+        container.innerHTML = "";
+        lines.forEach((lineText, idx) => {
+            const row = document.createElement('div');
+            row.className = 'line-barcode-row';
+
+            const svgId = `paletteBarcodeSvg_${idx}`;
+            row.innerHTML = `
+                <div class="line-badge">Palette ${idx + 1}</div>
+                <svg id="${svgId}"></svg>
+                <div class="barcode-text">${lineText}</div>
+            `;
+            container.appendChild(row);
+            renderCode128SVG(document.getElementById(svgId), lineText, "#000000");
+        });
+    }
+
+    function resetAll() {
+        document.getElementById('defectSelect').value = "LP";
+        renderBlueBarcode();
+
+        document.getElementById('cameraInput').value = "";
+        document.getElementById('galleryInput').value = "";
+        const preview = document.getElementById('photoPreview');
+        preview.src = "";
+        preview.style.display = "none";
+        document.getElementById('ocrStatus').innerText = "";
+        document.getElementById('extractedNumbersInput').value = "";
+        renderPaletteBarcodes();
+    }
+
+    resetAll();
+</script>
+
+</body>
+</html>
