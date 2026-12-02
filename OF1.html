@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Codes Palettes & Code Défaut Bleu</title>
-    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <style>
         :root {
             --primary: #2563eb;
             --primary-dark: #1d4ed8;
             --danger: #ef4444;
+            --success: #16a34a;
             --bg: #f1f5f9;
             --card: #ffffff;
             --text: #0f172a;
@@ -31,7 +31,7 @@
         }
 
         .container {
-            max-width: 720px;
+            max-width: 960px;
             margin: 0 auto;
         }
 
@@ -113,11 +113,17 @@
             background: var(--text);
         }
 
-        /* Menu déroulant code défaut */
+        /* Menu déroulant élargi sur une ligne */
+        .select-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
         .defect-select {
             width: 100%;
+            min-width: 100%;
             padding: 14px 16px;
-            font-size: 1rem;
+            font-size: 0.98rem;
             font-weight: 700;
             border-radius: 12px;
             border: 2px solid var(--primary);
@@ -125,6 +131,8 @@
             color: var(--text);
             outline: none;
             cursor: pointer;
+            white-space: nowrap;
+            text-overflow: ellipsis;
         }
 
         .defect-select:focus {
@@ -141,7 +149,7 @@
         }
 
         .blue-barcode-label {
-            font-size: 0.9rem;
+            font-size: 0.95rem;
             font-weight: 700;
             color: var(--primary-dark);
             margin-bottom: 10px;
@@ -156,90 +164,11 @@
             color: var(--primary-dark);
         }
 
-        /* Photo & Saisie Palettes */
-        .photo-upload-box {
-            border: 2.5px dashed #94a3b8;
-            background: #f8fafc;
-            border-radius: 14px;
-            padding: 20px;
-            text-align: center;
-        }
-
-        .photo-actions {
-            display: flex;
-            justify-content: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .btn-photo {
-            background: var(--text);
-            color: white;
-            border: none;
-            padding: 14px 20px;
-            border-radius: 12px;
-            font-size: 1rem;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2);
-            transition: opacity 0.2s, transform 0.1s;
-        }
-
-        .btn-photo:hover { opacity: 0.9; }
-        .btn-photo:active { transform: scale(0.97); }
-
-        .btn-gallery {
-            background: white;
-            color: var(--text);
-            border: 2px solid var(--text);
-            padding: 14px 20px;
-            border-radius: 12px;
-            font-size: 1rem;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            transition: background 0.2s, transform 0.1s;
-        }
-
-        .btn-gallery:hover { background: #e2e8f0; }
-        .btn-gallery:active { transform: scale(0.97); }
-
-        .of-hint {
-            text-align: center;
-            font-size: 0.85rem;
-            color: var(--muted);
-            margin-top: 10px;
-            font-weight: 600;
-        }
-
-        .photo-preview {
-            margin-top: 14px;
-            max-width: 100%;
-            max-height: 240px;
-            border-radius: 12px;
-            display: none;
-            margin-left: auto;
-            margin-right: auto;
-            border: 1px solid var(--border);
-        }
-
-        .ocr-status {
-            margin-top: 10px;
-            font-size: 0.9rem;
-            font-weight: 700;
-            color: var(--text);
-            min-height: 20px;
-        }
-
+        /* Saisie Palettes & Gestion des séries */
         .numbers-textarea {
             width: 100%;
-            min-height: 140px;
-            margin-top: 10px;
+            min-height: 130px;
+            margin-top: 6px;
             padding: 12px;
             border-radius: 12px;
             border: 2px solid var(--border);
@@ -255,6 +184,115 @@
         .numbers-textarea:focus {
             border-color: var(--text);
             background: white;
+        }
+
+        .series-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+
+        .btn-save-series {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 0.98rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-save-series:hover { opacity: 0.92; }
+
+        .btn-new-series {
+            background: #e2e8f0;
+            color: var(--text);
+            border: none;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-new-series:hover { background: #cbd5e1; }
+
+        /* Liste des séries encodées */
+        .series-list-box {
+            margin-top: 18px;
+            border-top: 1px solid var(--border);
+            padding-top: 14px;
+        }
+
+        .series-list-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+
+        .series-chips {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .series-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8fafc;
+            border: 2px solid var(--border);
+            padding: 10px 14px;
+            border-radius: 10px;
+            gap: 10px;
+        }
+
+        .series-item.active {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .series-info {
+            cursor: pointer;
+            flex: 1;
+            font-size: 0.92rem;
+        }
+
+        .series-info strong {
+            color: var(--primary-dark);
+        }
+
+        .series-item-btns {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-edit-small {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-del-small {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
         }
 
         /* Zone Codes-Barres Palettes */
@@ -284,25 +322,39 @@
         }
 
         .barcodes-list {
-            display: flex;
-            flex-direction: column;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
             gap: 12px;
             margin-top: 10px;
         }
 
         .line-barcode-row {
             background: white;
-            padding: 12px 14px;
+            padding: 12px;
             border-radius: 12px;
-            border: 1px solid var(--border);
+            border: 1.5px solid var(--border);
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 6px;
+            gap: 4px;
+            break-inside: avoid;
+        }
+
+        .palette-grade-header {
+            width: 100%;
+            background: #eff6ff;
+            color: var(--primary-dark);
+            border: 1px solid #bfdbfe;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 4px;
         }
 
         .line-badge {
-            font-size: 0.78rem;
+            font-size: 0.72rem;
             font-weight: 800;
             color: var(--muted);
             text-transform: uppercase;
@@ -319,15 +371,34 @@
 
         .barcode-text {
             font-family: "Courier New", Courier, monospace;
-            font-size: 1.35rem;
+            font-size: 1.15rem;
             font-weight: 800;
-            letter-spacing: 2px;
-            margin-top: 6px;
+            letter-spacing: 1.5px;
+            margin-top: 2px;
             color: #000;
             word-break: break-all;
         }
 
+        .mini-blue-section {
+            margin-top: 4px;
+            padding-top: 4px;
+            border-top: 1px dashed #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .mini-blue-code {
+            font-family: "Courier New", Courier, monospace;
+            font-weight: 900;
+            font-size: 0.95rem;
+            color: var(--primary-dark);
+        }
+
         .empty-msg {
+            grid-column: 1 / -1;
             color: var(--muted);
             font-size: 0.95rem;
             font-weight: 600;
@@ -335,7 +406,7 @@
         }
 
         .btn-print {
-            margin-top: 16px;
+            margin-top: 18px;
             background: var(--primary);
             color: white;
             border: none;
@@ -351,10 +422,71 @@
 
         .btn-print:hover { background: var(--primary-dark); }
 
+        /* Format PDF / Impression compact */
         @media print {
-            body { background: white; padding: 0; }
-            .header, .photo-upload-box, .numbers-textarea, .btn-print { display: none !important; }
-            .barcode-card, .blue-card { border: 2px solid black; box-shadow: none; }
+            @page {
+                margin: 8mm;
+            }
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                max-width: 100%;
+            }
+            .header, .blue-card, .input-card, .btn-print, .barcode-header {
+                display: none !important;
+            }
+            .barcode-card {
+                border: none;
+                padding: 0;
+                margin: 0;
+            }
+            .barcodes-list {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 6px;
+                margin-top: 0;
+            }
+            .line-barcode-row {
+                padding: 6px 8px;
+                border: 1px solid #000;
+                border-radius: 6px;
+                gap: 2px;
+            }
+            .palette-grade-header {
+                font-size: 0.7rem;
+                padding: 2px 4px;
+                margin-bottom: 2px;
+                background: #f1f5f9 !important;
+                color: #000 !important;
+                border: 1px solid #94a3b8;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .line-badge {
+                font-size: 0.62rem;
+            }
+            .line-barcode-row svg.palette-svg {
+                max-height: 42px;
+                width: auto;
+            }
+            .line-barcode-row svg.mini-blue-svg {
+                max-height: 24px;
+                width: auto;
+            }
+            .barcode-text {
+                font-size: 0.85rem;
+                letter-spacing: 1px;
+                margin-top: 1px;
+            }
+            .mini-blue-section {
+                margin-top: 2px;
+                padding-top: 2px;
+            }
+            .mini-blue-code {
+                font-size: 0.78rem;
+            }
         }
     </style>
 </head>
@@ -363,8 +495,8 @@
 <div class="container">
     <!-- En-tête -->
     <div class="header">
-        <h1>📷 Codes Palettes & Code Défaut</h1>
-        <button class="btn-reset" onclick="resetAll()">🔄 Reset</button>
+        <h1>🏷️ Codes Palettes & Code Défaut</h1>
+        <button class="btn-reset" onclick="resetAll()">🔄 Tout effacer</button>
     </div>
 
     <!-- ========================================== -->
@@ -373,98 +505,100 @@
     <div class="card blue-card">
         <div class="question-label">
             <span class="step-badge">🔵</span>
-            <span>Code-barres Bleu (2 lettres)</span>
+            <span>Grade / Code-barres Bleu</span>
         </div>
 
-        <select id="defectSelect" class="defect-select" onchange="renderBlueBarcode()">
-            <option value="AA">AA — PRODUIT CONFORME</option>
-            <option value="AB">AB — QUARANTAINE</option>
-            <option value="B2">B2 — 2 BACTÉRIO NON CONFORME</option>
-            <option value="CA">CA — REJET D'ANALYSE - CFX</option>
-            <option value="ER">ER — ESSAI REFUSÉ</option>
-            <option value="JC">JC — PROBLÈME TEST CUISSON</option>
-            <option value="L1">L1 — TEMPS PASTO + CONSIGNE</option>
-            <option value="L2">L2 — ATTENTE ANALYSE</option>
-            <option value="L3">L3 — ENVOI FRANCESCAN</option>
-            <option value="L4">L4 — ÉCHANTILLONS MANQUANTS</option>
-            <option value="L5">L5 — COIS SALES / GOURDES SALES</option>
-            <option value="L6">L6 — ERREUR INGRÉDIENT</option>
-            <option value="L7">L7 — ATTENTE DÉCISION LITIGE FOURNI</option>
-            <option value="L8">L8 — AW NOK</option>
-            <option value="LA">LA — ATTENTE DÉCISION QC</option>
-            <option value="LB">LB — ACIDE ASCORBIQUE HORS NORME</option>
-            <option value="LC">LC — MORCEAUX NON CONFORMES</option>
-            <option value="LD">LD — BRIX > NORME</option>
-            <option value="LE">LE — BRIX < NORME</option>
-            <option value="LF">LF — RÉPARTITION FRUITS NON CONFORME</option>
-            <option value="LG">LG — GÉLIFICATION</option>
-            <option value="LH">LH — GOÛT ANORMAL</option>
-            <option value="LI">LI — CORPS ÉTRANGER PROVENANT DU ...</option>
-            <option value="LJ">LJ — COMPACITÉ / VISCOSITÉ NON CONFORME</option>
-            <option value="LK">LK — TEMPÉRATURE < T° EMPLISSAGE</option>
-            <option value="LL">LL — TEMPÉRATURE < PASTO</option>
-            <option value="LM">LM — SURPASTEURISATION</option>
-            <option value="LN">LN — PRÉSENCE DE NOYAUX > NORME</option>
-            <option value="LO">LO — COLORATION NON CONFORME</option>
-            <option value="LP" selected>LP — BRIS DE VERRE</option>
-            <option value="LQ">LQ — HUILE DE VAPEUR</option>
-            <option value="LR">LR — RAZ DU CODE</option>
-            <option value="LS">LS — RAZ DU CONVOI</option>
-            <option value="LT">LT — PIÈCE CASSÉE</option>
-            <option value="LU">LU — ANALYSE EXTÉRIEURE EN COURS</option>
-            <option value="LV">LV — COIN FENDU</option>
-            <option value="LW">LW — VERRE FENDU</option>
-            <option value="LX">LX — PAROI ÉPAISSISSANTE</option>
-            <option value="LY">LY — VERRE ALLONGÉ</option>
-            <option value="LZ">LZ — ATTENTE VALIDATION</option>
-            <option value="M1">M1 — DÉFAUT DE SERTISSAGE PRIMAIRE</option>
-            <option value="M2">M2 — PATTES RABATTUES</option>
-            <option value="M3">M3 — PLIURE CENTRALE</option>
-            <option value="M4">M4 — PRÉSENCE D’AIR</option>
-            <option value="M7">M7 — RABAT NON COUVERT</option>
-            <option value="M8">M8 — SEMELLE D’IMPRESSION</option>
-            <option value="X1">X1 — CAPSULE ABÎMÉE</option>
-            <option value="X2">X2 — COULEUR ANORMALE DU BOCAL</option>
-            <option value="X3">X3 — TRIP / MANQUE INSÉRABLE</option>
-            <option value="X4">X4 — TRIP / MANQUE BOUTON</option>
-            <option value="X5">X5 — TRIP / MANQUE INCORRECT</option>
-            <option value="X6">X6 — TRIP / DÉFAUT TECHNIQUE</option>
-            <option value="XA">XA — TRIP / BRIS DE VERRE</option>
-            <option value="XB">XB — TRIP / MANQUE ÉTIQUETTE</option>
-            <option value="XC">XC — VERRE ANORMAL</option>
-            <option value="XD">XD — TRIP / MANQUE INVIOLABILITÉ</option>
-            <option value="XE">XE — TRIP / MANQUE DATE</option>
-            <option value="XF">XF — VERRE AVEC IMPACT</option>
-            <option value="XG">XG — TRIP / NON CONFORME</option>
-            <option value="XH">XH — MILIEU NON CONFORME</option>
-            <option value="XI">XI — ANOMALIE ÉTIQUETTE BATCH TRY</option>
-            <option value="XJ">XJ — CAPSULE DE TRAVERS</option>
-            <option value="XK">XK — TRIP / DOUBLE MARQUAGE</option>
-            <option value="XL">XL — VERRE À DÉFAUT DE TEMPÉRATURE</option>
-            <option value="XM">XM — À VÉRIFIER AVEC LE LEADER</option>
-            <option value="XN">XN — CAPSULE ABAÎSSÉE</option>
-            <option value="XO">XO — VERRE APPARENT À VÉRIFIER</option>
-            <option value="XP">XP — FILM NON CONFORME</option>
-            <option value="XQ">XQ — FILM COINCÉ</option>
-            <option value="XR">XR — DÉTECTION MÉTALLIQUE</option>
-            <option value="XS">XS — PRÉSENCE DE MANIPULATION</option>
-            <option value="XT">XT — CODE MANQUANT</option>
-            <option value="XU">XU — BOUCHON</option>
-            <option value="XV">XV — ADHÉSIF QUALITÉ</option>
-            <option value="XW">XW — FILM BRUN DE MAINTENIR QUALITÉ</option>
-            <option value="XX">XX — FILM PÂTE TRY DE LA QUALITÉ</option>
-            <option value="XY">XY — MAUVAIS GOÛT</option>
-            <option value="XZ">XZ — ACIDE</option>
-            <option value="Z1">Z1 — FILM À PROBLÈME</option>
-            <option value="Z2">Z2 — RELAT ÉTIQUETTE ALU/ABS</option>
-            <option value="Z3">Z3 — DÉCOLLEMENT</option>
-            <option value="Z4">Z4 — DÉCLASSEMENT QUALITÉ EN COURS</option>
-            <option value="Z5">Z5 — À VÉRIFIER EN PROD</option>
-            <option value="Z6">Z6 — ATTENTE PF</option>
-            <option value="Z7">Z7 — DÉCLASSEMENT</option>
-            <option value="Z8">Z8 — DÉCLASSEMENT LOT EN COURS</option>
-            <option value="Z9">Z9 — À DÉTRUIRE</option>
-        </select>
+        <div class="select-wrapper">
+            <select id="defectSelect" class="defect-select" onchange="onGradeChange()">
+                <option value="AA">AA — PRODUIT CONFORME</option>
+                <option value="AB">AB — QUARANTAINE</option>
+                <option value="B2">B2 — 2 BACTÉRIO NON CONFORME</option>
+                <option value="CA">CA — REJET D'ANALYSE - CFX</option>
+                <option value="ER">ER — ESSAI REFUSÉ</option>
+                <option value="JC">JC — PROBLÈME TEST CUISSON</option>
+                <option value="L1">L1 — TEMPS PASTO + CONSIGNE</option>
+                <option value="L2">L2 — ATTENTE ANALYSE</option>
+                <option value="L3">L3 — ENVOI FRANCESCAN</option>
+                <option value="L4">L4 — ÉCHANTILLONS MANQUANTS</option>
+                <option value="L5">L5 — COIS SALES / GOURDES SALES</option>
+                <option value="L6">L6 — ERREUR INGRÉDIENT</option>
+                <option value="L7">L7 — ATTENTE DÉCISION LITIGE FOURNI</option>
+                <option value="L8">L8 — AW NOK</option>
+                <option value="LA">LA — ATTENTE DÉCISION QC</option>
+                <option value="LB">LB — ACIDE ASCORBIQUE HORS NORME</option>
+                <option value="LC">LC — MORCEAUX NON CONFORMES</option>
+                <option value="LD">LD — BRIX > NORME</option>
+                <option value="LE">LE — BRIX < NORME</option>
+                <option value="LF">LF — RÉPARTITION FRUITS NON CONFORME</option>
+                <option value="LG">LG — GÉLIFICATION</option>
+                <option value="LH">LH — GOÛT ANORMAL</option>
+                <option value="LI">LI — CORPS ÉTRANGER PROVENANT DU ...</option>
+                <option value="LJ">LJ — COMPACITÉ / VISCOSITÉ NON CONFORME</option>
+                <option value="LK">LK — TEMPÉRATURE < T° EMPLISSAGE</option>
+                <option value="LL">LL — TEMPÉRATURE < PASTO</option>
+                <option value="LM">LM — SURPASTEURISATION</option>
+                <option value="LN">LN — PRÉSENCE DE NOYAUX > NORME</option>
+                <option value="LO">LO — COLORATION NON CONFORME</option>
+                <option value="LP" selected>LP — BRIS DE VERRE</option>
+                <option value="LQ">LQ — HUILE DE VAPEUR</option>
+                <option value="LR">LR — RAZ DU CODE</option>
+                <option value="LS">LS — RAZ DU CONVOI</option>
+                <option value="LT">LT — PIÈCE CASSÉE</option>
+                <option value="LU">LU — ANALYSE EXTÉRIEURE EN COURS</option>
+                <option value="LV">LV — COIN FENDU</option>
+                <option value="LW">LW — VERRE FENDU</option>
+                <option value="LX">LX — PAROI ÉPAISSISSANTE</option>
+                <option value="LY">LY — VERRE ALLONGÉ</option>
+                <option value="LZ">LZ — ATTENTE VALIDATION</option>
+                <option value="M1">M1 — DÉFAUT DE SERTISSAGE PRIMAIRE</option>
+                <option value="M2">M2 — PATTES RABATTUES</option>
+                <option value="M3">M3 — PLIURE CENTRALE</option>
+                <option value="M4">M4 — PRÉSENCE D’AIR</option>
+                <option value="M7">M7 — RABAT NON COUVERT</option>
+                <option value="M8">M8 — SEMELLE D’IMPRESSION</option>
+                <option value="X1">X1 — CAPSULE ABÎMÉE</option>
+                <option value="X2">X2 — COULEUR ANORMALE DU BOCAL</option>
+                <option value="X3">X3 — TRIP / MANQUE INSÉRABLE</option>
+                <option value="X4">X4 — TRIP / MANQUE BOUTON</option>
+                <option value="X5">X5 — TRIP / MANQUE INCORRECT</option>
+                <option value="X6">X6 — TRIP / DÉFAUT TECHNIQUE</option>
+                <option value="XA">XA — TRIP / BRIS DE VERRE</option>
+                <option value="XB">XB — TRIP / MANQUE ÉTIQUETTE</option>
+                <option value="XC">XC — VERRE ANORMAL</option>
+                <option value="XD">XD — TRIP / MANQUE INVIOLABILITÉ</option>
+                <option value="XE">XE — TRIP / MANQUE DATE</option>
+                <option value="XF">XF — VERRE AVEC IMPACT</option>
+                <option value="XG">XG — TRIP / NON CONFORME</option>
+                <option value="XH">XH — MILIEU NON CONFORME</option>
+                <option value="XI">XI — ANOMALIE ÉTIQUETTE BATCH TRY</option>
+                <option value="XJ">XJ — CAPSULE DE TRAVERS</option>
+                <option value="XK">XK — TRIP / DOUBLE MARQUAGE</option>
+                <option value="XL">XL — VERRE À DÉFAUT DE TEMPÉRATURE</option>
+                <option value="XM">XM — À VÉRIFIER AVEC LE LEADER</option>
+                <option value="XN">XN — CAPSULE ABAÎSSÉE</option>
+                <option value="XO">XO — VERRE APPARENT À VÉRIFIER</option>
+                <option value="XP">XP — FILM NON CONFORME</option>
+                <option value="XQ">XQ — FILM COINCÉ</option>
+                <option value="XR">XR — DÉTECTION MÉTALLIQUE</option>
+                <option value="XS">XS — PRÉSENCE DE MANIPULATION</option>
+                <option value="XT">XT — CODE MANQUANT</option>
+                <option value="XU">XU — BOUCHON</option>
+                <option value="XV">XV — ADHÉSIF QUALITÉ</option>
+                <option value="XW">XW — FILM BRUN DE MAINTENIR QUALITÉ</option>
+                <option value="XX">XX — FILM PÂTE TRY DE LA QUALITÉ</option>
+                <option value="XY">XY — MAUVAIS GOÛT</option>
+                <option value="XZ">XZ — ACIDE</option>
+                <option value="Z1">Z1 — FILM À PROBLÈME</option>
+                <option value="Z2">Z2 — RELAT ÉTIQUETTE ALU/ABS</option>
+                <option value="Z3">Z3 — DÉCOLLEMENT</option>
+                <option value="Z4">Z4 — DÉCLASSEMENT QUALITÉ EN COURS</option>
+                <option value="Z5">Z5 — À VÉRIFIER EN PROD</option>
+                <option value="Z6">Z6 — ATTENTE PF</option>
+                <option value="Z7">Z7 — DÉCLASSEMENT</option>
+                <option value="Z8">Z8 — DÉCLASSEMENT LOT EN COURS</option>
+                <option value="Z9">Z9 — À DÉTRUIRE</option>
+            </select>
+        </div>
 
         <div class="blue-barcode-box">
             <div class="blue-barcode-label" id="blueBarcodeDesc">BRIS DE VERRE</div>
@@ -474,73 +608,55 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- ENCART 2 : CODES EN NOIR DES PALETTES      -->
+    <!-- ENCART 2 : SAISIE DES PALETTES & SÉRIES    -->
     <!-- ========================================== -->
-    <div class="card">
+    <div class="card input-card">
         <div class="question-label">
             <span class="step-badge dark">⬛</span>
-            <span>Numéros des palettes (Photo ou saisie)</span>
+            <span id="formModeTitle">Numéros des palettes (1 par ligne)</span>
         </div>
 
-        <div class="photo-upload-box">
-            <input
-                type="file"
-                id="cameraInput"
-                accept="image/*"
-                capture="environment"
-                style="display: none;"
-                onchange="handlePhotoSelected(this)"
-            >
-            <input
-                type="file"
-                id="galleryInput"
-                accept="image/*"
-                style="display: none;"
-                onchange="handlePhotoSelected(this)"
-            >
-
-            <div class="photo-actions">
-                <button type="button" class="btn-photo" onclick="document.getElementById('cameraInput').click()">
-                    📸 Prendre une photo
-                </button>
-                <button type="button" class="btn-gallery" onclick="document.getElementById('galleryInput').click()">
-                    🖼️ Importer depuis la galerie
-                </button>
-            </div>
-
-            <div class="of-hint">Lecture ligne par ligne (ex: <code>EU2610215025</code>)</div>
-            <img id="photoPreview" class="photo-preview" alt="Aperçu photo">
-            <div id="ocrStatus" class="ocr-status"></div>
-        </div>
-
-        <div class="question-label" style="margin-top: 18px; margin-bottom: 6px;">
-            <span>1 numéro de palette par ligne :</span>
-        </div>
         <textarea
             id="extractedNumbersInput"
             class="numbers-textarea"
             placeholder="Ex:&#10;EU2610215025&#10;EU2610215027&#10;EU2610215023"
-            oninput="renderPaletteBarcodes()"
+            oninput="syncCurrentDraft()"
         ></textarea>
+
+        <div class="series-actions">
+            <button type="button" class="btn-save-series" onclick="validateAndNewSeries()">
+                ➕ Valider cette série et en encoder une autre
+            </button>
+            <button type="button" class="btn-new-series" id="cancelEditBtn" style="display: none;" onclick="startNewSeries()">
+                Nouvelle série vierge
+            </button>
+        </div>
+
+        <div class="series-list-box" id="seriesListBox" style="display: none;">
+            <div class="series-list-title">Séries encodées (cliquer pour modifier ou supprimer) :</div>
+            <div class="series-chips" id="seriesChipsContainer"></div>
+        </div>
     </div>
 
+    <!-- ========================================== -->
+    <!-- ENCART 3 : APERÇU & EXPORT PDF COMPACT     -->
+    <!-- ========================================== -->
     <div class="barcode-card">
         <div class="barcode-header">
-            <span class="barcode-title">Codes-Barres Palettes en Noir (<span id="paletteBarcodeCount">0</span>)</span>
+            <span class="barcode-title">Total palettes prêtes pour PDF (<span id="paletteBarcodeCount">0</span>)</span>
         </div>
 
         <div id="paletteBarcodesContainer" class="barcodes-list">
-            <div class="empty-msg">Prenez une photo, importez une image ou saisissez des numéros de palettes pour générer les codes-barres en noir.</div>
+            <div class="empty-msg">Saisissez des numéros de palettes ci-dessus pour générer les étiquettes avec le grade.</div>
         </div>
 
         <div>
-            <button class="btn-print" onclick="window.print()">🖨️ Imprimer / PDF</button>
+            <button class="btn-print" onclick="window.print()">🖨️ Exporter en PDF (Format compact)</button>
         </div>
     </div>
 </div>
 
 <script>
-    // Table complète Code 128 (Set B)
     const CODE128_PATTERNS = [
         "11011001100","11001101100","11001100110","10010011000","10010001100",
         "10001001100","10011001000","10011000100","10001100100","11001001000",
@@ -566,7 +682,11 @@
         "11010011100","1100011101011"
     ];
 
-    function renderCode128SVG(svgElement, text, barColor = "#000000") {
+    // Stockage des séries : [{ id, code, label, palettes: [...] }]
+    let savedSeries = [];
+    let editingSeriesId = null;
+
+    function renderCode128SVG(svgElement, text, barColor = "#000000", customHeight = 65, customBarWidth = null) {
         const str = String(text || "0");
         const START_B = 104;
         const STOP = 106;
@@ -589,9 +709,9 @@
             binary += CODE128_PATTERNS[c];
         });
 
-        const barWidth = str.length > 7 ? 2 : 3;
-        const height = 80;
-        const quietZone = 8 * barWidth;
+        const barWidth = customBarWidth || (str.length > 7 ? 2 : 3);
+        const height = customHeight;
+        const quietZone = 6 * barWidth;
         const totalWidth = binary.length * barWidth + quietZone * 2;
 
         svgElement.setAttribute("width", totalWidth);
@@ -602,113 +722,220 @@
         for (let i = 0; i < binary.length; i++) {
             if (binary[i] === "1") {
                 const x = quietZone + i * barWidth;
-                rects += `<rect x="${x}" y="4" width="${barWidth}" height="${height - 8}" fill="${barColor}"/>`;
+                rects += `<rect x="${x}" y="2" width="${barWidth}" height="${height - 4}" fill="${barColor}"/>`;
             }
         }
         svgElement.innerHTML = rects;
     }
 
-    // Code-barres bleu à partir des 2 caractères du menu déroulant
-    function renderBlueBarcode() {
+    function getSelectedGradeInfo() {
         const select = document.getElementById('defectSelect');
-        const code2Chars = select.value;
+        const code = select.value;
         const fullLabel = select.options[select.selectedIndex].text;
         const description = fullLabel.includes("—") ? fullLabel.split("—")[1].trim() : fullLabel;
+        return { code, description, fullLabel };
+    }
 
+    function renderBlueBarcode() {
+        const { code, description } = getSelectedGradeInfo();
         document.getElementById('blueBarcodeDesc').innerText = description;
-        document.getElementById('blueBarcodeText').innerText = code2Chars;
-        renderCode128SVG(document.getElementById('blueBarcodeSvg'), code2Chars, "#1d4ed8");
+        document.getElementById('blueBarcodeText').innerText = code;
+        renderCode128SVG(document.getElementById('blueBarcodeSvg'), code, "#1d4ed8", 70, 3);
     }
 
-    // OCR local pour la lecture photo des numéros de palettes
-    async function extractWithTesseract(imgElement) {
-        if (typeof Tesseract === "undefined") {
-            return [];
-        }
-        const { data } = await Tesseract.recognize(imgElement, "eng", {
-            tessedit_pageseg_mode: Tesseract.PSM.AUTO,
-            tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-        });
-        return String(data.text || "")
-            .split(/\r?\n/)
-            .map(l => l.trim().toUpperCase().replace(/[^A-Z0-9]/g, ""))
-            .filter(l => l.length >= 6);
-    }
-
-    async function handlePhotoSelected(input) {
-        const file = input.files && input.files[0];
-        if (!file) return;
-
-        const preview = document.getElementById('photoPreview');
-        const statusEl = document.getElementById('ocrStatus');
-        const textarea = document.getElementById('extractedNumbersInput');
-
-        const objectUrl = URL.createObjectURL(file);
-        preview.style.display = "block";
-        statusEl.innerText = "🔍 Lecture des numéros sur la photo en cours...";
-
-        preview.onload = async () => {
-            try {
-                const lines = await extractWithTesseract(preview);
-                if (lines.length > 0) {
-                    textarea.value = lines.join("\n");
-                    statusEl.innerText = `✅ ${lines.length} ligne(s) détectée(s). Vérifie si besoin.`;
-                } else {
-                    statusEl.innerText = "⚠️ Aucun numéro détecté : saisis ou corrige manuellement ci-dessous.";
-                }
-            } catch (_) {
-                statusEl.innerText = "⚠️ Lecture impossible : saisis les numéros manuellement ci-dessous.";
-            }
-            renderPaletteBarcodes();
-        };
-
-        preview.src = objectUrl;
-    }
-
-    // Codes-barres noirs des palettes (1 par ligne)
-    function renderPaletteBarcodes() {
-        const raw = document.getElementById('extractedNumbersInput').value;
-        const lines = raw
+    function parseLines(rawText) {
+        return rawText
             .split(/\r?\n/)
             .map(l => l.trim().toUpperCase())
             .filter(l => l.length > 0);
+    }
 
+    function onGradeChange() {
+        renderBlueBarcode();
+        syncCurrentDraft();
+    }
+
+    // Met à jour l'aperçu en direct (si on édite une série existante, la met à jour directement)
+    function syncCurrentDraft() {
+        if (editingSeriesId !== null) {
+            const idx = savedSeries.findIndex(s => s.id === editingSeriesId);
+            if (idx !== -1) {
+                const { code, fullLabel } = getSelectedGradeInfo();
+                const palettes = parseLines(document.getElementById('extractedNumbersInput').value);
+                savedSeries[idx].code = code;
+                savedSeries[idx].label = fullLabel;
+                savedSeries[idx].palettes = palettes;
+                renderSeriesList();
+            }
+        }
+        renderAllPaletteBarcodes();
+    }
+
+    // Valide la série en cours et prépare la saisie pour la suivante
+    function validateAndNewSeries() {
+        const palettes = parseLines(document.getElementById('extractedNumbersInput').value);
+        if (palettes.length === 0) {
+            alert("Veuillez saisir au moins un numéro de palette avant de valider la série.");
+            return;
+        }
+
+        const { code, fullLabel } = getSelectedGradeInfo();
+
+        if (editingSeriesId !== null) {
+            const idx = savedSeries.findIndex(s => s.id === editingSeriesId);
+            if (idx !== -1) {
+                savedSeries[idx] = { id: editingSeriesId, code, label: fullLabel, palettes };
+            }
+        } else {
+            savedSeries.push({
+                id: Date.now(),
+                code,
+                label: fullLabel,
+                palettes
+            });
+        }
+
+        startNewSeries();
+    }
+
+    function startNewSeries() {
+        editingSeriesId = null;
+        document.getElementById('extractedNumbersInput').value = "";
+        document.getElementById('formModeTitle').innerText = "Numéros des palettes (Nouvelle série)";
+        document.getElementById('cancelEditBtn').style.display = "none";
+        renderSeriesList();
+        renderAllPaletteBarcodes();
+    }
+
+    function editSeries(id) {
+        const series = savedSeries.find(s => s.id === id);
+        if (!series) return;
+
+        editingSeriesId = id;
+        document.getElementById('defectSelect').value = series.code;
+        renderBlueBarcode();
+        document.getElementById('extractedNumbersInput').value = series.palettes.join("\n");
+        document.getElementById('formModeTitle').innerText = `Modification de la série (${series.code})`;
+        document.getElementById('cancelEditBtn').style.display = "inline-block";
+        renderSeriesList();
+        renderAllPaletteBarcodes();
+    }
+
+    function deleteSeries(id) {
+        savedSeries = savedSeries.filter(s => s.id !== id);
+        if (editingSeriesId === id) {
+            startNewSeries();
+        } else {
+            renderSeriesList();
+            renderAllPaletteBarcodes();
+        }
+    }
+
+    function renderSeriesList() {
+        const box = document.getElementById('seriesListBox');
+        const container = document.getElementById('seriesChipsContainer');
+
+        if (savedSeries.length === 0) {
+            box.style.display = "none";
+            container.innerHTML = "";
+            return;
+        }
+
+        box.style.display = "block";
+        container.innerHTML = "";
+
+        savedSeries.forEach((s, index) => {
+            const item = document.createElement('div');
+            item.className = 'series-item' + (s.id === editingSeriesId ? ' active' : '');
+            item.innerHTML = `
+                <div class="series-info" onclick="editSeries(${s.id})">
+                    <strong>Série ${index + 1} [${s.label}]</strong> — ${s.palettes.length} palette(s)
+                </div>
+                <div class="series-item-btns">
+                    <button type="button" class="btn-edit-small" onclick="editSeries(${s.id})">✏️ Modifier</button>
+                    <button type="button" class="btn-del-small" onclick="deleteSeries(${s.id})">🗑️ Effacer</button>
+                </div>
+            `;
+            container.appendChild(item);
+        });
+    }
+
+    function renderAllPaletteBarcodes() {
         const container = document.getElementById('paletteBarcodesContainer');
-        document.getElementById('paletteBarcodeCount').innerText = lines.length;
+        let allItems = [];
 
-        if (lines.length === 0) {
-            container.innerHTML = '<div class="empty-msg">Prenez une photo, importez une image ou saisissez des numéros de palettes pour générer les codes-barres en noir.</div>';
+        // 1. Ajouter toutes les séries enregistrées
+        savedSeries.forEach((s, sIdx) => {
+            s.palettes.forEach((pal, pIdx) => {
+                allItems.push({
+                    code: s.code,
+                    label: s.label,
+                    palette: pal,
+                    seriesNum: sIdx + 1,
+                    palNum: pIdx + 1
+                });
+            });
+        });
+
+        // 2. Si on est en train de saisir une nouvelle série non encore validée, l'afficher aussi en direct
+        if (editingSeriesId === null) {
+            const draftPalettes = parseLines(document.getElementById('extractedNumbersInput').value);
+            if (draftPalettes.length > 0) {
+                const { code, fullLabel } = getSelectedGradeInfo();
+                const currentSeriesNum = savedSeries.length + 1;
+                draftPalettes.forEach((pal, pIdx) => {
+                    allItems.push({
+                        code,
+                        label: fullLabel,
+                        palette: pal,
+                        seriesNum: currentSeriesNum,
+                        palNum: pIdx + 1
+                    });
+                });
+            }
+        }
+
+        document.getElementById('paletteBarcodeCount').innerText = allItems.length;
+
+        if (allItems.length === 0) {
+            container.innerHTML = '<div class="empty-msg">Saisissez des numéros de palettes ci-dessus pour générer les étiquettes avec le grade.</div>';
             return;
         }
 
         container.innerHTML = "";
-        lines.forEach((lineText, idx) => {
+        allItems.forEach((item, idx) => {
             const row = document.createElement('div');
             row.className = 'line-barcode-row';
 
-            const svgId = `paletteBarcodeSvg_${idx}`;
+            const palSvgId = `paletteBarcodeSvg_${idx}`;
+            const blueSvgId = `miniBlueBarcodeSvg_${idx}`;
+
             row.innerHTML = `
-                <div class="line-badge">Palette ${idx + 1}</div>
-                <svg id="${svgId}"></svg>
-                <div class="barcode-text">${lineText}</div>
+                <div class="palette-grade-header">${item.label}</div>
+                <div class="line-badge">Série ${item.seriesNum} • Palette ${item.palNum}</div>
+                <svg id="${palSvgId}" class="palette-svg"></svg>
+                <div class="barcode-text">${item.palette}</div>
+                <div class="mini-blue-section">
+                    <svg id="${blueSvgId}" class="mini-blue-svg"></svg>
+                    <span class="mini-blue-code">${item.code}</span>
+                </div>
             `;
             container.appendChild(row);
-            renderCode128SVG(document.getElementById(svgId), lineText, "#000000");
+            renderCode128SVG(document.getElementById(palSvgId), item.palette, "#000000", 52, 2);
+            renderCode128SVG(document.getElementById(blueSvgId), item.code, "#1d4ed8", 28, 2);
         });
     }
 
     function resetAll() {
+        savedSeries = [];
+        editingSeriesId = null;
         document.getElementById('defectSelect').value = "LP";
-        renderBlueBarcode();
-
-        document.getElementById('cameraInput').value = "";
-        document.getElementById('galleryInput').value = "";
-        const preview = document.getElementById('photoPreview');
-        preview.src = "";
-        preview.style.display = "none";
-        document.getElementById('ocrStatus').innerText = "";
         document.getElementById('extractedNumbersInput').value = "";
-        renderPaletteBarcodes();
+        document.getElementById('formModeTitle').innerText = "Numéros des palettes (1 par ligne)";
+        document.getElementById('cancelEditBtn').style.display = "none";
+        renderBlueBarcode();
+        renderSeriesList();
+        renderAllPaletteBarcodes();
     }
 
     resetAll();
