@@ -10,6 +10,7 @@
     --primary-hover: #152944;
     --accent-print: #0284c7;
     --accent-del: #d97706;
+    --accent-info: #4f46e5;
     --danger: #dc2626;
     --danger-bg: #fef2f2;
     --success: #16a34a;
@@ -168,6 +169,50 @@
     color: var(--muted);
   }
 
+  /* Bouton rond Info sur le menu principal */
+  .info-circle-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 24px;
+  }
+
+  .btn-round-info {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: var(--accent-info);
+    color: #ffffff;
+    border: none;
+    font-size: 1.9rem;
+    font-weight: 900;
+    font-family: Georgia, serif;
+    font-style: italic;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 0 #312e81, 0 10px 18px rgba(79, 70, 229, 0.25);
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+
+  .btn-round-info:hover {
+    background: #4338ca;
+    transform: translateY(-2px);
+  }
+
+  .btn-round-info:active {
+    transform: translateY(3px);
+    box-shadow: 0 3px 0 #312e81;
+  }
+
+  .info-circle-label {
+    margin-top: 10px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #475569;
+  }
+
   /* Barre de navigation haute */
   .top-nav {
     display: flex;
@@ -214,6 +259,7 @@
 
   .screen-card.print-theme { border-top-color: var(--accent-print); }
   .screen-card.delete-theme { border-top-color: var(--accent-del); }
+  .screen-card.info-theme { border-top-color: var(--accent-info); }
 
   /* Gros chiffre / touche */
   .big-key-wrapper {
@@ -249,6 +295,16 @@
   .screen-card.delete-theme .big-key {
     background: var(--accent-del);
     box-shadow: 0 8px 0 #92400e, 0 14px 20px rgba(217,119,6,0.2);
+  }
+
+  .screen-card.info-theme .big-key {
+    background: var(--accent-info);
+    box-shadow: 0 8px 0 #312e81, 0 14px 20px rgba(79,70,229,0.22);
+    border-radius: 50%;
+    width: 96px;
+    min-width: 96px;
+    height: 96px;
+    font-size: 2.8rem;
   }
 
   /* Couleurs spécifiques des touches 8, 3, 1, 2 (prioritaires dans les 2 modes) */
@@ -315,6 +371,58 @@
   .info-list li {
     margin-bottom: 6px;
     font-weight: 600;
+  }
+
+  /* Étapes chronologiques de la vue Info */
+  .cycle-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .cycle-step-item {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-left: 5px solid var(--accent-info);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+
+  .cycle-step-badge {
+    display: inline-block;
+    background: #e0e7ff;
+    color: #3730a3;
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 6px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .cycle-step-title {
+    font-weight: 800;
+    font-size: 1.02rem;
+    color: #0f172a;
+  }
+
+  .cycle-step-desc {
+    font-size: 0.92rem;
+    color: #475569;
+    margin-top: 2px;
+  }
+
+  .cycle-final-banner {
+    background: #dcfce7;
+    border: 1.5px solid #86efac;
+    color: #14532d;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-weight: 700;
+    margin-top: 14px;
+    font-size: 0.98rem;
+    text-align: center;
   }
 
   .code-pill {
@@ -395,6 +503,9 @@
   .screen-card.delete-theme .btn-next { background: var(--accent-del); }
   .screen-card.delete-theme .btn-next:hover { background: #b45309; }
 
+  .screen-card.info-theme .btn-next { background: var(--accent-info); }
+  .screen-card.info-theme .btn-next:hover { background: #4338ca; }
+
   .btn-finish {
     background: var(--success) !important;
     color: white !important;
@@ -447,6 +558,12 @@
         <div class="mode-desc">Consommer et sortir une fiche palette existante</div>
       </div>
     </div>
+
+    <!-- ROND INFO -->
+    <div class="info-circle-wrapper">
+      <button class="btn-round-info" onclick="openInfo()" title="Info : Qu'est-ce qu'un OF complet ?">i</button>
+      <span class="info-circle-label">Info : Qu'est-ce qu'un OF complet ?</span>
+    </div>
   </section>
 
   <!-- ==========================================
@@ -469,6 +586,56 @@
       <div class="pager-buttons">
         <button id="btn-prev" class="btn-step btn-prev" onclick="prevPage()">⬅️ Précédent</button>
         <button id="btn-next" class="btn-step btn-next" onclick="nextPage()">Suivant ➡️</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       VUE INFO (CYCLE D'UN OF COMPLET)
+       ========================================== -->
+  <section id="view-info" class="view">
+    <div class="top-nav">
+      <button class="btn-nav" onclick="goMenu()">⬅️ Retour</button>
+      <span class="page-indicator">Information</span>
+    </div>
+
+    <div class="screen-card info-theme">
+      <div class="big-key-wrapper">
+        <div class="big-key">i</div>
+        <div class="key-sublabel">Cycle d'un OF complet</div>
+      </div>
+
+      <div class="explanation-box">
+        <h2>📌 Un OF complet, dans l'ordre :</h2>
+        <p>Pour qu'un OF soit complet, les <strong>3 étapes suivantes</strong> doivent être réalisées successivement dans cet ordre précis :</p>
+
+        <div class="cycle-steps">
+          <div class="cycle-step-item">
+            <span class="cycle-step-badge">Étape 1 — Planning</span>
+            <div class="cycle-step-title">Création du numéro d'OF par le planning</div>
+            <div class="cycle-step-desc">Le service Planning crée et génère le numéro d'OF dans le système.</div>
+          </div>
+
+          <div class="cycle-step-item">
+            <span class="cycle-step-badge">Étape 2 — Labo</span>
+            <div class="cycle-step-title">Approbation / libération des palettes par le labo</div>
+            <div class="cycle-step-desc">Le Labo contrôle, approuve et libère les palettes concernées.</div>
+          </div>
+
+          <div class="cycle-step-item">
+            <span class="cycle-step-badge">Étape 3 — Dépôt</span>
+            <div class="cycle-step-title">Intégration des numéros de palettes dans l'OF par le dépôt</div>
+            <div class="cycle-step-desc">Le Dépôt intègre les numéros de palettes dans l'OF.</div>
+          </div>
+        </div>
+
+        <div class="cycle-final-banner">
+          ✅ Et seulement après ces 3 étapes, vous avez un <strong>OF complet</strong> !
+        </div>
+      </div>
+
+      <div class="pager-buttons">
+        <button class="btn-step btn-next" onclick="goMenu()">⬅️ Retour au menu</button>
       </div>
     </div>
   </section>
@@ -677,6 +844,10 @@
     currentFlowKey = null;
     currentIndex = 0;
     showView('view-menu');
+  }
+
+  function openInfo() {
+    showView('view-info');
   }
 
   function startFlow(flowKey) {
