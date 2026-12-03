@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assistant Touches &amp; Étapes — Palettisation &amp; Reconditionnement</title>
+<style>
+  :root {
+    --primary: #1e3a5f;
+    --primary-hover: #152944;
+    --accent-print: #0284c7;
+    --accent-print-bg: #e0f2fe;
+    --accent-del: #d97706;
+    --accent-del-bg: #fef3c7;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --success: #16a34a;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* En-tête */
+  header {
+    background: var(--primary);
+    color: white;
+    padding: 14px 18px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: 1.2rem;
+    letter-spacing: 0.3px;
+  }
+
+  header p {
+    margin: 3px 0 0;
+    font-size: 0.82rem;
+    color: #cbd5e1;
+  }
+
+  main {
+    max-width: 720px;
+    width: 100%;
+    margin: 18px auto;
+    padding: 0 16px;
+    flex: 1;
+  }
+
+  /* Règles impératives */
+  .golden-rules {
+    background: var(--danger-bg);
+    border: 2px solid #fca5a5;
+    border-left: 6px solid var(--danger);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+  }
+
+  .golden-rules h2 {
+    margin: 0 0 6px;
+    font-size: 0.9rem;
+    color: #991b1b;
+    text-transform: uppercase;
+  }
+
+  .golden-rules ul {
+    margin: 0;
+    padding-left: 20px;
+    color: #7f1d1d;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  .golden-rules li {
+    margin-bottom: 3px;
+  }
+
+  /* Vues */
+  .view {
+    display: none;
+    animation: slidePage 0.22s ease-out;
+  }
+
+  .view.active {
+    display: block;
+  }
+
+  @keyframes slidePage {
+    from { opacity: 0; transform: translateX(12px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* Menu Principal */
+  .menu-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  @media (min-width: 540px) {
+    .menu-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .mode-btn {
+    background: var(--card);
+    border: 2px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 24px 18px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.04);
+  }
+
+  .mode-btn:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 18px rgba(0,0,0,0.08);
+  }
+
+  .mode-btn.print:hover { border-color: var(--accent-print); }
+  .mode-btn.delete:hover { border-color: var(--accent-del); }
+
+  .mode-icon {
+    font-size: 2.6rem;
+    margin-bottom: 10px;
+  }
+
+  .mode-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .mode-desc {
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  /* Barre de navigation haute */
+  .top-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .btn-nav {
+    background: #e2e8f0;
+    color: #0f172a;
+    border: none;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .btn-nav:hover {
+    background: #cbd5e1;
+  }
+
+  .page-indicator {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--muted);
+    background: #e2e8f0;
+    padding: 6px 12px;
+    border-radius: 20px;
+  }
+
+  /* Carte d'écran / étape */
+  .screen-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 24px 22px;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.06);
+    border-top: 7px solid var(--primary);
+  }
+
+  .screen-card.print-theme { border-top-color: var(--accent-print); }
+  .screen-card.delete-theme { border-top-color: var(--accent-del); }
+
+  /* Gros chiffre / touche */
+  .big-key-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 8px 0 20px;
+  }
+
+  .big-key {
+    min-width: 112px;
+    height: 112px;
+    padding: 0 22px;
+    border-radius: 22px;
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 4rem;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 0 #0f172a, 0 14px 20px rgba(0,0,0,0.15);
+    line-height: 1;
+    user-select: none;
+  }
+
+  .screen-card.print-theme .big-key {
+    background: var(--accent-print);
+    box-shadow: 0 8px 0 #0369a1, 0 14px 20px rgba(2,132,199,0.2);
+  }
+
+  .screen-card.delete-theme .big-key {
+    background: var(--accent-del);
+    box-shadow: 0 8px 0 #92400e, 0 14px 20px rgba(217,119,6,0.2);
+  }
+
+  .big-key.action-key {
+    font-size: 2rem;
+    min-width: 180px;
+    height: 86px;
+    border-radius: 16px;
+  }
+
+  .key-sublabel {
+    margin-top: 14px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+  }
+
+  .explanation-box {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px 18px;
+    font-size: 1.05rem;
+    line-height: 1.5;
+  }
+
+  .explanation-box h2 {
+    margin: 0 0 8px;
+    font-size: 1.25rem;
+    color: #0f172a;
+  }
+
+  .explanation-box p {
+    margin: 0;
+  }
+
+  .info-list {
+    margin: 8px 0 0;
+    padding-left: 20px;
+  }
+
+  .info-list li {
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+
+  .code-pill {
+    background: #e2e8f0;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-family: monospace;
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  .warn-banner {
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    color: #991b1b;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-weight: 700;
+    margin-top: 10px;
+    font-size: 0.95rem;
+  }
+
+  .tip-banner {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    color: #78350f;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-weight: 600;
+    margin-top: 10px;
+    font-size: 0.95rem;
+  }
+
+  /* Boutons Précédent / Suivant */
+  .pager-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 22px;
+  }
+
+  .btn-step {
+    flex: 1;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: none;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.15s;
+  }
+
+  .btn-step:active {
+    transform: scale(0.98);
+  }
+
+  .btn-prev {
+    background: #e2e8f0;
+    color: #1e293b;
+  }
+
+  .btn-prev:hover:not(:disabled) {
+    background: #cbd5e1;
+  }
+
+  .btn-prev:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .btn-next {
+    background: var(--primary);
+    color: white;
+  }
+
+  .screen-card.print-theme .btn-next { background: var(--accent-print); }
+  .screen-card.print-theme .btn-next:hover { background: #0369a1; }
+
+  .screen-card.delete-theme .btn-next { background: var(--accent-del); }
+  .screen-card.delete-theme .btn-next:hover { background: #b45309; }
+
+  .btn-finish {
+    background: var(--success) !important;
+    color: white !important;
+  }
+
+  footer {
+    text-align: center;
+    padding: 14px;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🏭 Palettisation &amp; Reconditionnement</h1>
+  <p>1 touche / 1 étape = 1 page avec explication</p>
+</header>
+
+<main>
+
+  <!-- RÈGLES IMPÉRATIVES -->
+  <div class="golden-rules">
+    <h2>⚠️ Règles impératives</h2>
+    <ul>
+      <li>Toujours <strong>imprimer la nouvelle fiche</strong> AVANT de supprimer l'ancienne.</li>
+      <li>Ne <strong>jamais fermer les OF</strong> tant que tout n'est pas terminé.</li>
+    </ul>
+  </div>
+
+  <!-- ==========================================
+       MENU PRINCIPAL
+       ========================================== -->
+  <section id="view-menu" class="view active">
+    <h2 style="text-align: center; margin-bottom: 16px; font-size: 1.15rem; color: #334155;">
+      Choisissez votre mode :
+    </h2>
+
+    <div class="menu-grid">
+      <div class="mode-btn print" onclick="startFlow('print')">
+        <div class="mode-icon">🖨️</div>
+        <div class="mode-title">Imprimer une fiche</div>
+        <div class="mode-desc">Créer et éditer une fiche palette sur OF retouche</div>
+      </div>
+
+      <div class="mode-btn delete" onclick="startFlow('delete')">
+        <div class="mode-icon">🗑️</div>
+        <div class="mode-title">Supprimer une fiche</div>
+        <div class="mode-desc">Consommer et sortir une fiche palette existante</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       VUE D'ÉTAPE UNIQUE (CHANGE À CHAQUE FOIS)
+       ========================================== -->
+  <section id="view-step" class="view">
+    <div class="top-nav">
+      <button class="btn-nav" onclick="goMenu()">🏠 Menu principal</button>
+      <span id="page-counter" class="page-indicator">Page 1 / 1</span>
+    </div>
+
+    <div id="step-card" class="screen-card">
+      <div class="big-key-wrapper">
+        <div id="big-key" class="big-key">1</div>
+        <div id="key-sublabel" class="key-sublabel">Étape</div>
+      </div>
+
+      <div id="explanation-box" class="explanation-box"></div>
+
+      <div class="pager-buttons">
+        <button id="btn-prev" class="btn-step btn-prev" onclick="prevPage()">⬅️ Précédent</button>
+        <button id="btn-next" class="btn-step btn-next" onclick="nextPage()">Suivant ➡️</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Assistant pas-à-pas — Palettisation &amp; Reconditionnement
+</footer>
+
+<script>
+  const flows = {
+    print: {
+      themeClass: 'print-theme',
+      pages: [
+        {
+          key: 'INFOS',
+          isAction: true,
+          sublabel: 'À préparer avant de commencer',
+          html: `
+            <h2>📋 Infos à avoir pour imprimer une fiche</h2>
+            <p>Assurez-vous d'avoir ces 3 informations avant de lancer l'impression :</p>
+            <ul class="info-list">
+              <li>🔹 Le <strong>numéro d'OF retouche</strong></li>
+              <li>🔹 Le <strong>type de palette</strong></li>
+              <li>🔹 Le <strong>nombre de verres</strong> sur la palette</li>
+            </ul>
+          `
+        },
+        {
+          key: '8',
+          isAction: false,
+          sublabel: 'Menu Palettisation',
+          html: `
+            <h2>Dans Production ➔ appuyer sur 8</h2>
+            <p>Entrez dans le menu <strong>Palettisation</strong> en tapant <strong>8</strong>.</p>
+          `
+        },
+        {
+          key: '3',
+          isAction: false,
+          sublabel: 'Menu Recondi',
+          html: `
+            <h2>Appuyer sur 3 (Recondi)</h2>
+            <p>Sélectionnez la partie <strong>Recondi</strong> en appuyant sur <strong>3</strong>.</p>
+          `
+        },
+        {
+          key: '2',
+          isAction: false,
+          sublabel: 'Production recondi',
+          html: `
+            <h2>Appuyer sur 2 (Production recondi)</h2>
+            <p>Ouvrez l'écran <strong>Production recondi</strong> en appuyant sur <strong>2</strong>.</p>
+          `
+        },
+        {
+          key: 'OF + 5×0',
+          isAction: true,
+          sublabel: 'Saisie du numéro d’OF + Enter',
+          html: `
+            <h2>Encoder le numéro d'OF retouche</h2>
+            <p>Tapez le numéro d'OF précédé de <strong>5 zéros</strong> (ex. : <span class="code-pill">00000XXXXX</span>), puis appuyez sur <span class="code-pill">Enter</span>.</p>
+          `
+        },
+        {
+          key: 'VERRES',
+          isAction: true,
+          sublabel: 'Quantité sur la palette',
+          html: `
+            <h2>Saisir le nombre de verres</h2>
+            <p>Indiquez le <strong>nombre de verres</strong> présents sur la palette.</p>
+          `
+        },
+        {
+          key: 'SÉLECT',
+          isAction: true,
+          sublabel: 'Parcourir ➔ Type de palette ➔ Valider',
+          html: `
+            <h2>Choisir le type de palette</h2>
+            <p>Allez sur <strong>Parcourir</strong>, sélectionnez le <strong>type de palette</strong> avec <strong>Sélect</strong>, puis <strong>validez</strong>.</p>
+          `
+        },
+        {
+          key: '0',
+          isAction: false,
+          sublabel: 'Zéro ➔ Saisir ➔ Suivant',
+          html: `
+            <h2>Valider et lancer l'impression</h2>
+            <p>Saisissez <span class="code-pill">0</span> (Zéro), cliquez sur <strong>Saisir</strong>, puis sur <strong>Suivant</strong> pour imprimer la fiche.</p>
+          `
+        }
+      ]
+    },
+
+    delete: {
+      themeClass: 'delete-theme',
+      pages: [
+        {
+          key: 'INFOS',
+          isAction: true,
+          sublabel: 'À préparer avant de commencer',
+          html: `
+            <h2>📋 Infos à avoir pour supprimer / consommer</h2>
+            <p>Vérifiez que vous avez bien ces deux éléments :</p>
+            <ul class="info-list">
+              <li>🔸 Le <strong>numéro d'OF retouche</strong></li>
+              <li>🔸 La <strong>fiche physique</strong> avec le <strong>numéro de palette</strong></li>
+            </ul>
+          `
+        },
+        {
+          key: '8',
+          isAction: false,
+          sublabel: 'Menu Palettisation',
+          html: `
+            <h2>Appuyer sur 8 (Palettisation)</h2>
+            <p>Ouvrez le menu <strong>Palettisation</strong> en appuyant sur <strong>8</strong>.</p>
+          `
+        },
+        {
+          key: '3',
+          isAction: false,
+          sublabel: 'Menu Recondi',
+          html: `
+            <h2>Appuyer sur 3 (Recondi)</h2>
+            <p>Entrez dans le menu <strong>Recondi</strong> en appuyant sur <strong>3</strong>.</p>
+          `
+        },
+        {
+          key: '1',
+          isAction: false,
+          sublabel: 'Accès au menu de consommation',
+          html: `
+            <h2>Appuyer sur 1</h2>
+            <p>Validez l'entrée <strong>1</strong> pour accéder au traitement de consommation / suppression.</p>
+          `
+        },
+        {
+          key: 'SUIVANT',
+          isAction: true,
+          sublabel: 'À faire avant tout encodage',
+          html: `
+            <h2>Cliquer d'abord sur Suivant</h2>
+            <p>Avant d'encoder quoi que ce soit, appuyez sur <strong>Suivant</strong>.</p>
+            <div class="warn-banner">⚠️ Attention : ne tapez rien avant d'avoir fait Suivant !</div>
+          `
+        },
+        {
+          key: 'OF + 5×0',
+          isAction: true,
+          sublabel: 'Menu « Liste prélèvement »',
+          html: `
+            <h2>Encoder l'OF dans Liste prélèvement</h2>
+            <p>Dans le menu <strong>Liste prélèvement</strong>, saisissez le numéro d'OF précédé de <strong>5 zéros</strong> (ex. : <span class="code-pill">0000098300</span>).</p>
+          `
+        },
+        {
+          key: 'LISTE',
+          isAction: true,
+          sublabel: 'Tout sélectionner ➔ Suivant',
+          html: `
+            <h2>Sélectionner toute la liste</h2>
+            <p><strong>Sélectionnez toute la liste</strong> affichée, puis appuyez sur <strong>Suivant</strong>.</p>
+          `
+        },
+        {
+          key: 'SCAN',
+          isAction: true,
+          sublabel: 'Fiche numéro de palette',
+          html: `
+            <h2>Scanner la fiche palette</h2>
+            <p><strong>Scannez le numéro de palette</strong> sur la fiche à consommer / supprimer.</p>
+          `
+        },
+        {
+          key: 'VERRES',
+          isAction: true,
+          sublabel: 'Nombre de verres ➔ Suivant',
+          html: `
+            <h2>Écrire le nombre de verres et valider</h2>
+            <p>Écrivez le <strong>nombre de verres</strong> sur la palette, puis cliquez sur <strong>Suivant</strong>.</p>
+            <div class="tip-banner">💡 Le système passe ensuite directement à la palette suivante de l'OF : si vous ne l'avez pas, <strong>revenez en arrière</strong>.</div>
+          `
+        }
+      ]
+    }
+  };
+
+  let currentFlowKey = null;
+  let currentIndex = 0;
+
+  function showView(viewId) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(viewId).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function goMenu() {
+    currentFlowKey = null;
+    currentIndex = 0;
+    showView('view-menu');
+  }
+
+  function startFlow(flowKey) {
+    currentFlowKey = flowKey;
+    currentIndex = 0;
+    renderPage();
+    showView('view-step');
+  }
+
+  function renderPage() {
+    const flow = flows[currentFlowKey];
+    const page = flow.pages[currentIndex];
+    const total = flow.pages.length;
+
+    const card = document.getElementById('step-card');
+    card.className = 'screen-card ' + flow.themeClass;
+
+    const bigKey = document.getElementById('big-key');
+    bigKey.textContent = page.key;
+    bigKey.className = page.isAction ? 'big-key action-key' : 'big-key';
+
+    document.getElementById('key-sublabel').textContent = page.sublabel;
+    document.getElementById('explanation-box').innerHTML = page.html;
+    document.getElementById('page-counter').textContent = `Page ${currentIndex + 1} / ${total}`;
+
+    document.getElementById('btn-prev').disabled = currentIndex === 0;
+
+    const btnNext = document.getElementById('btn-next');
+    if (currentIndex === total - 1) {
+      btnNext.textContent = '✅ Terminer (Retour menu)';
+      btnNext.classList.add('btn-finish');
+    } else {
+      btnNext.textContent = 'Suivant ➡️';
+      btnNext.classList.remove('btn-finish');
+    }
+  }
+
+  function nextPage() {
+    const flow = flows[currentFlowKey];
+    if (currentIndex < flow.pages.length - 1) {
+      currentIndex++;
+      renderPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      goMenu();
+    }
+  }
+
+  function prevPage() {
+    if (currentIndex > 0) {
+      currentIndex--;
+      renderPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+</script>
+
+</body>
+</html>
