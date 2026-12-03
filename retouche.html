@@ -9,9 +9,7 @@
     --primary: #1e3a5f;
     --primary-hover: #152944;
     --accent-print: #0284c7;
-    --accent-print-bg: #e0f2fe;
     --accent-del: #d97706;
-    --accent-del-bg: #fef3c7;
     --danger: #dc2626;
     --danger-bg: #fef2f2;
     --success: #16a34a;
@@ -19,6 +17,16 @@
     --card: #ffffff;
     --text: #1e293b;
     --muted: #64748b;
+
+    /* Couleurs dédiées aux touches */
+    --key-8: #64748b;
+    --key-8-shadow: #334155;
+    --key-3: #ec4899;
+    --key-3-shadow: #9d174d;
+    --key-1: #2563eb;
+    --key-1-shadow: #1e40af;
+    --key-2: #16a34a;
+    --key-2-shadow: #166534;
   }
 
   * {
@@ -241,6 +249,27 @@
   .screen-card.delete-theme .big-key {
     background: var(--accent-del);
     box-shadow: 0 8px 0 #92400e, 0 14px 20px rgba(217,119,6,0.2);
+  }
+
+  /* Couleurs spécifiques des touches 8, 3, 1, 2 (prioritaires dans les 2 modes) */
+  .screen-card .big-key.key-color-8 {
+    background: var(--key-8);
+    box-shadow: 0 8px 0 var(--key-8-shadow), 0 14px 20px rgba(71,85,105,0.22);
+  }
+
+  .screen-card .big-key.key-color-3 {
+    background: var(--key-3);
+    box-shadow: 0 8px 0 var(--key-3-shadow), 0 14px 20px rgba(236,72,153,0.22);
+  }
+
+  .screen-card .big-key.key-color-1 {
+    background: var(--key-1);
+    box-shadow: 0 8px 0 var(--key-1-shadow), 0 14px 20px rgba(37,99,235,0.22);
+  }
+
+  .screen-card .big-key.key-color-2 {
+    background: var(--key-2);
+    box-shadow: 0 8px 0 var(--key-2-shadow), 0 14px 20px rgba(22,163,74,0.22);
   }
 
   .big-key.action-key {
@@ -471,6 +500,7 @@
         },
         {
           key: '8',
+          colorKey: '8',
           isAction: false,
           sublabel: 'Menu Palettisation',
           html: `
@@ -480,6 +510,7 @@
         },
         {
           key: '3',
+          colorKey: '3',
           isAction: false,
           sublabel: 'Menu Recondi',
           html: `
@@ -489,6 +520,7 @@
         },
         {
           key: '2',
+          colorKey: '2',
           isAction: false,
           sublabel: 'Production recondi',
           html: `
@@ -553,6 +585,7 @@
         },
         {
           key: '8',
+          colorKey: '8',
           isAction: false,
           sublabel: 'Menu Palettisation',
           html: `
@@ -562,6 +595,7 @@
         },
         {
           key: '3',
+          colorKey: '3',
           isAction: false,
           sublabel: 'Menu Recondi',
           html: `
@@ -571,6 +605,7 @@
         },
         {
           key: '1',
+          colorKey: '1',
           isAction: false,
           sublabel: 'Accès au menu de consommation',
           html: `
@@ -661,7 +696,10 @@
 
     const bigKey = document.getElementById('big-key');
     bigKey.textContent = page.key;
-    bigKey.className = page.isAction ? 'big-key action-key' : 'big-key';
+    const classes = ['big-key'];
+    if (page.isAction) classes.push('action-key');
+    if (page.colorKey) classes.push('key-color-' + page.colorKey);
+    bigKey.className = classes.join(' ');
 
     document.getElementById('key-sublabel').textContent = page.sublabel;
     document.getElementById('explanation-box').innerHTML = page.html;
