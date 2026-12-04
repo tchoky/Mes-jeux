@@ -189,27 +189,33 @@
       pointer-events: none;
     }
 
-    /* Points verts */
+    /* Points verts dans les groupes */
     .dots {
+      flex: 1;
+      height: 14px;
+      position: relative;
       display: flex;
-      gap: 4px;
       align-items: center;
-      transition: opacity 0.18s ease, transform 0.18s ease;
+      margin: 0 2px;
+      min-width: 24px;
+      transition: opacity 0.18s ease;
     }
 
     .dot {
+      position: absolute;
+      left: 50%;
       width: 10px;
       height: 10px;
       border-radius: 50%;
       background: #84cc16;
       border: 1.5px solid #3f6212;
-      transition: transform 0.15s ease, opacity 0.15s ease;
+      transform: translate(-50%, 0);
+      transition: transform 0.14s ease-out, opacity 0.15s ease;
     }
 
     .dot.is-hidden,
     .pair-row.is-grayed .dot {
       opacity: 0;
-      transform: scale(0);
       pointer-events: none;
     }
 
@@ -472,33 +478,6 @@
     .step-result.neg {
       color: #f87171;
       border-color: #ef4444;
-    }
-
-    /* Petit bouton reset juste le logo 🔄 */
-    .row-reset-btn {
-      width: 20px;
-      height: 17px;
-      border-radius: 4px;
-      border: 1px solid #4b5563;
-      background: #111827;
-      color: #e5e7eb;
-      font-size: 0.66rem;
-      line-height: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .row-reset-btn:hover {
-      background: #1f2937;
-      border-color: #9ca3af;
-    }
-
-    .row-reset-btn:active {
-      transform: rotate(-90deg) scale(0.92);
     }
   </style>
 </head>
@@ -769,6 +748,25 @@
       renderSliderBoxes();
     }
 
+    function syncClusterDotPosition(id, ratio, animate = false) {
+      const dot = document.getElementById(`dot-${id}`);
+      if (!dot || !dot.parentElement) return;
+      const containerWidth = dot.parentElement.clientWidth;
+      const maxOffset = Math.max(4, (containerWidth - dot.offsetWidth) / 2);
+      // ratio 0 = gauche (+5), ratio 0.5 = centre (0), ratio 1 = droite (-5)
+      const offsetX = (ratio - 0.5) * 2 * maxOffset;
+
+      dot.style.transition = animate ? 'transform 0.14s ease-out, opacity 0.15s ease' : 'transform 0s linear, opacity 0.15s ease';
+      dot.style.transform = `translate(calc(-50% + ${offsetX}px), 0)`;
+    }
+
+    function syncAllClusterDots(animate = false) {
+      pointsData.forEach(p => {
+        const ratio = pointScaleIndex[p.id] / (scaleValues.length - 1);
+        syncClusterDotPosition(p.id, ratio, animate);
+      });
+    }
+
     function syncRowVisualByRatio(id, ratio, val, animate = false) {
       const track = document.getElementById(`track-${id}`);
       const thumb = document.getElementById(`thumb-${id}`);
@@ -783,6 +781,8 @@
 
       resEl.textContent = val > 0 ? `+${val}` : `${val}`;
       resEl.className = 'step-result ' + (val > 0 ? 'pos' : (val < 0 ? 'neg' : ''));
+
+      syncClusterDotPosition(id, ratio, animate);
     }
 
     function updateThumbPosition(id, animate = true) {
@@ -790,11 +790,6 @@
       const ratio = idx / (scaleValues.length - 1);
       const val = scaleValues[idx];
       syncRowVisualByRatio(id, ratio, val, animate);
-    }
-
-    function resetPointSlider(id) {
-      pointScaleIndex[id] = DEFAULT_SCALE_INDEX;
-      updateThumbPosition(id, true);
     }
 
     function resetAllSliders() {
@@ -879,7 +874,6 @@
               <div class="v-thumb ${p.groupClass}" id="thumb-${p.id}">${p.id}</div>
             </div>
             <div class="step-result" id="res-${p.id}">${formatted}</div>
-            <button type="button" class="row-reset-btn" title="Réinitialiser ${p.id}" aria-label="Réinitialiser ${p.id}" onclick="event.stopPropagation(); resetPointSlider('${p.id}')">🔄</button>
           </div>
         `;
       }).join('');
@@ -901,6 +895,7 @@
         listBottomSliders,
         document.getElementById("label-bottom-sliders")
       );
+      syncAllClusterDots(false);
     }
 
     function togglePoint(id, clusterIdx) {
@@ -953,6 +948,7 @@
         ...getVisiblePointIdsForCluster(selectedTopCluster),
         ...getVisiblePointIdsForCluster(selectedBottomCluster)
       ].forEach(id => updateThumbPosition(id, false));
+      syncAllClusterDots(false);
     });
 
     renderSliderBoxes();
