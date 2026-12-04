@@ -11,6 +11,7 @@
       padding: 0;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
+      -webkit-user-select: none;
     }
 
     input {
@@ -91,7 +92,7 @@
       min-height: 0;
     }
 
-    /* ==================== ZONE CENTRALE : ENCADREMENT UNIQUE SYMÉTRIQUE SANS LES 4 BOÎTES ==================== */
+    /* ==================== ZONE CENTRALE : ENCADREMENT UNIQUE SYMÉTRIQUE ==================== */
     .middle-stage {
       flex: 1;
       display: flex;
@@ -106,8 +107,8 @@
       position: relative;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      padding: 8px 10px;
+      gap: 8px;
+      padding: 9px 12px;
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.72);
       border: 2px solid rgba(109, 59, 150, 0.65);
@@ -118,11 +119,10 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 18px;
       flex-shrink: 0;
     }
 
-    /* Plus de bordure ni de fond individuel sur les 4 blocs du centre */
     .side-cluster {
       flex: 1;
       background: transparent;
@@ -131,14 +131,14 @@
       padding: 2px 4px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 10px;
     }
 
     .pair-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
     }
 
     .point-item {
@@ -146,7 +146,6 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
       flex-shrink: 0;
     }
 
@@ -161,12 +160,8 @@
       border-radius: 6px;
       border: 1.5px solid rgba(255, 255, 255, 0.65);
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
-      transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
       line-height: 1.15;
-    }
-
-    .point-item:active .v-tag {
-      transform: scale(0.95);
     }
 
     /* 4 couleurs identiques pour les étiquettes V, les ronds mobiles et les curseurs */
@@ -217,7 +212,7 @@
       position: relative;
       display: flex;
       align-items: center;
-      margin: 0 2px;
+      margin: 0 4px;
       min-width: 26px;
       overflow: hidden;
       transition: opacity 0.18s ease;
@@ -400,11 +395,12 @@
       cursor: pointer;
     }
 
+    /* Espace généreux entre EXT et INT */
     .slider-tracks-container {
       display: flex;
       flex-direction: column;
-      gap: 15px;
-      padding: 2px 0;
+      gap: 22px;
+      padding: 3px 0;
     }
 
     /* ==================== PISTES MULTI-CURSEURS + ÉCRAN + ROND QUI ACCOMPAGNE ==================== */
@@ -494,8 +490,13 @@
       z-index: 10;
     }
 
+    /* Quand le point est désactivé, seul le curseur (.v-thumb) reste cliquable pour le réactiver */
     .thumb-unit.is-point-disabled {
-      opacity: 0.28;
+      opacity: 0.35;
+    }
+
+    .thumb-unit.is-point-disabled .thumb-deg-screen,
+    .thumb-unit.is-point-disabled .thumb-companion-dot {
       pointer-events: none;
     }
 
@@ -556,7 +557,9 @@
       line-height: 1;
     }
 
+    /* Curseur interactif (activation / désactivation directe + glisser) */
     .v-thumb {
+      position: relative;
       height: 15px;
       min-width: 26px;
       padding: 0 4px;
@@ -568,8 +571,28 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: grab;
+      cursor: pointer;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .v-thumb.is-off {
+      background-color: rgba(229, 231, 235, 0.95) !important;
+      color: #b91c1c !important;
+      border-color: #ef4444 !important;
+    }
+
+    .v-thumb.is-off::after {
+      content: "✕";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: #dc2626;
+      pointer-events: none;
     }
 
     .thumb-unit.is-dragging .v-thumb {
@@ -628,9 +651,10 @@
         height: 14px;
       }
 
+      /* Espace généreux entre EXT et INT en portrait */
       .slider-tracks-container {
-        gap: 20px;
-        padding: 3px 0;
+        gap: 28px;
+        padding: 4px 0;
       }
 
       .band-tag {
@@ -689,22 +713,22 @@
       }
 
       .center-unified-frame {
-        padding: 10px 8px;
-        gap: 10px;
+        padding: 12px 10px;
+        gap: 12px;
         border-radius: 13px;
       }
 
       .row-zones {
-        gap: 10px;
+        gap: 16px;
       }
 
       .side-cluster {
         padding: 2px;
-        gap: 9px;
+        gap: 14px;
       }
 
       .pair-row {
-        gap: 4px;
+        gap: 6px;
       }
 
       .v-tag {
@@ -717,6 +741,7 @@
       .dots {
         height: 17px;
         min-width: 22px;
+        margin: 0 4px;
       }
 
       .dot {
@@ -778,7 +803,7 @@
           <div id="list-top-sliders" class="slider-tracks-container"></div>
         </div>
 
-        <!-- ZONE CENTRALE : ENCADREMENT UNIQUE SYMÉTRIQUE SANS LES 4 BOÎTES -->
+        <!-- ZONE CENTRALE : ENCADREMENT UNIQUE SYMÉTRIQUE -->
         <div class="middle-stage">
           <div class="center-unified-frame">
 
@@ -787,26 +812,26 @@
               <!-- Haut Gauche (V11, V10 / V3, V2) -->
               <div class="side-cluster">
                 <div class="pair-row top-outer-row">
-                  <div class="point-item" id="item-V11" onclick="togglePoint('V11')">
+                  <div class="point-item" id="item-V11">
                     <span class="v-tag grp-8-11">V11</span>
                   </div>
                   <div class="dots">
                     <span class="dot grp-8-11" id="dot-V11"></span>
                     <span class="dot grp-8-11" id="dot-V10"></span>
                   </div>
-                  <div class="point-item" id="item-V10" onclick="togglePoint('V10')">
+                  <div class="point-item" id="item-V10">
                     <span class="v-tag grp-8-11">V10</span>
                   </div>
                 </div>
                 <div class="pair-row">
-                  <div class="point-item" id="item-V3" onclick="togglePoint('V3')">
+                  <div class="point-item" id="item-V3">
                     <span class="v-tag grp-0-3">V3</span>
                   </div>
                   <div class="dots">
                     <span class="dot grp-0-3" id="dot-V3"></span>
                     <span class="dot grp-0-3" id="dot-V2"></span>
                   </div>
-                  <div class="point-item" id="item-V2" onclick="togglePoint('V2')">
+                  <div class="point-item" id="item-V2">
                     <span class="v-tag grp-0-3">V2</span>
                   </div>
                 </div>
@@ -815,26 +840,26 @@
               <!-- Haut Droit (V9, V8 / V1, V0) -->
               <div class="side-cluster">
                 <div class="pair-row top-outer-row">
-                  <div class="point-item" id="item-V9" onclick="togglePoint('V9')">
+                  <div class="point-item" id="item-V9">
                     <span class="v-tag grp-8-11">V9</span>
                   </div>
                   <div class="dots">
                     <span class="dot grp-8-11" id="dot-V9"></span>
                     <span class="dot grp-8-11" id="dot-V8"></span>
                   </div>
-                  <div class="point-item" id="item-V8" onclick="togglePoint('V8')">
+                  <div class="point-item" id="item-V8">
                     <span class="v-tag grp-8-11">V8</span>
                   </div>
                 </div>
                 <div class="pair-row">
-                  <div class="point-item" id="item-V1" onclick="togglePoint('V1')">
+                  <div class="point-item" id="item-V1">
                     <span class="v-tag grp-0-3">V1</span>
                   </div>
                   <div class="dots">
                     <span class="dot grp-0-3" id="dot-V1"></span>
                     <span class="dot grp-0-3" id="dot-V0"></span>
                   </div>
-                  <div class="point-item" id="item-V0" onclick="togglePoint('V0')">
+                  <div class="point-item" id="item-V0">
                     <span class="v-tag grp-0-3">V0</span>
                   </div>
                 </div>
@@ -858,26 +883,26 @@
               <!-- Bas Gauche (V7, V6 / V15, V14) -->
               <div class="side-cluster">
                 <div class="pair-row">
-                  <div class="point-item" id="item-V7" onclick="togglePoint('V7')">
+                  <div class="point-item" id="item-V7">
                     <span class="v-tag grp-4-7">V7</span>
                   </div>
                   <div class="dots">
                     <span class="dot grp-4-7" id="dot-V7"></span>
                     <span class="dot grp-4-7" id="dot-V6"></span>
                   </div>
-                  <div class="point-item" id="item-V6" onclick="togglePoint('V6')">
+                  <div class="point-item" id="item-V6">
                     <span class="v-tag grp-4-7">V6</span>
                   </div>
                 </div>
                 <div class="pair-row bottom-outer-row">
-                  <div class="point-item" id="item-V15" onclick="togglePoint('V15')">
+                  <div class="point-item" id="item-V15">
                     <span class="v-tag grp-12-15">V15</span>
                   </div>
                   <div class="dots">
                     <span class="dot grp-12-15" id="dot-V15"></span>
                     <span class="dot grp-12-15" id="dot-V14"></span>
                   </div>
-                  <div class="point-item" id="item-V14" onclick="togglePoint('V14')">
+                  <div class="point-item" id="item-V14">
                     <span class="v-tag grp-12-15">V14</span>
                   </div>
                 </div>
@@ -886,26 +911,26 @@
               <!-- Bas Droit (V5, V4 / V13, V12) -->
               <div class="side-cluster">
                 <div class="pair-row">
-                  <div class="point-item" id="item-V5" onclick="togglePoint('V5')">
+                  <div class="point-item" id="item-V5">
                     <span class="v-tag grp-4-7">V5</span>
                   </div>
                   <div class="dots">
                     <span class="dot grp-4-7" id="dot-V5"></span>
                     <span class="dot grp-4-7" id="dot-V4"></span>
                   </div>
-                  <div class="point-item" id="item-V4" onclick="togglePoint('V4')">
+                  <div class="point-item" id="item-V4">
                     <span class="v-tag grp-4-7">V4</span>
                   </div>
                 </div>
                 <div class="pair-row bottom-outer-row">
-                  <div class="point-item" id="item-V13" onclick="togglePoint('V13')">
+                  <div class="point-item" id="item-V13">
                     <span class="v-tag grp-12-15">V13</span>
                   </div>
                   <div class="dots">
                     <span class="dot grp-12-15" id="dot-V13"></span>
                     <span class="dot grp-12-15" id="dot-V12"></span>
                   </div>
-                  <div class="point-item" id="item-V12" onclick="togglePoint('V12')">
+                  <div class="point-item" id="item-V12">
                     <span class="v-tag grp-12-15">V12</span>
                   </div>
                 </div>
@@ -940,6 +965,12 @@
   <script>
     const MIN_VAL = 0;
     const MAX_VAL = 360;
+
+    // Désactive le double clic globalement
+    window.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+    }, { capture: true });
 
     const sliderLinesConfig = {
       top: [
@@ -1036,7 +1067,7 @@
           </div>
         `;
 
-        const thumbHtml = `<div class="v-thumb ${p.groupClass}" id="thumb-${id}">${id}</div>`;
+        const thumbHtml = `<div class="v-thumb ${p.groupClass} ${disabled ? 'is-off' : ''}" id="thumb-${id}" data-id="${id}">${id}</div>`;
         const dotHtml = `<span class="thumb-companion-dot ${p.groupClass}" id="companion-dot-${id}"></span>`;
 
         return `
@@ -1156,11 +1187,34 @@
       });
     }
 
+    function togglePointState(id) {
+      pointActive[id] = !pointActive[id];
+      const active = pointActive[id];
+
+      const itemEl = document.getElementById(`item-${id}`);
+      if (itemEl) itemEl.classList.toggle('is-off', !active);
+
+      const dot = document.getElementById(`dot-${id}`);
+      if (dot) dot.classList.toggle('is-hidden', !active);
+
+      const unit = document.getElementById(`unit-${id}`);
+      if (unit) unit.classList.toggle('is-point-disabled', !active);
+
+      const thumb = document.getElementById(`thumb-${id}`);
+      if (thumb) thumb.classList.toggle('is-off', !active);
+
+      const input = document.getElementById(`input-${id}`);
+      if (input) input.disabled = !active;
+    }
+
+    // Activation / désactivation directe sur le curseur (.v-thumb) + glisser-déposer sans déplacer d'autres curseurs au clic sur la piste
     function attachSharedTrackListeners(line) {
       const track = document.getElementById(`track-${line.id}`);
       if (!track) return;
 
       let activeId = null;
+      let startX = 0;
+      let moved = false;
 
       const getValueFromClientX = (clientX, id) => {
         const unit = document.getElementById(`unit-${id}`);
@@ -1173,59 +1227,50 @@
         return Math.round((1 - ratioFromLeft) * MAX_VAL);
       };
 
-      const findClosestActivePoint = (clientX) => {
-        let bestId = null;
-        let bestDist = Infinity;
-        line.ids.forEach(id => {
-          if (!pointActive[id]) return;
-          const unit = document.getElementById(`unit-${id}`);
-          if (!unit) return;
-          const uRect = unit.getBoundingClientRect();
-          const center = uRect.left + uRect.width / 2;
-          const dist = Math.abs(clientX - center);
-          if (dist < bestDist) {
-            bestDist = dist;
-            bestId = id;
-          }
-        });
-        return bestId;
-      };
-
       const onStart = (e) => {
         if (e.target.closest('.angle-input')) return;
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const targetUnit = e.target.closest('.thumb-unit');
+        const targetThumb = e.target.closest('.v-thumb');
+        if (!targetThumb) return;
 
-        if (targetUnit && pointActive[targetUnit.dataset.id]) {
-          activeId = targetUnit.dataset.id;
-        } else {
-          activeId = findClosestActivePoint(clientX);
-        }
+        const id = targetThumb.dataset.id;
+        activeId = id;
+        startX = e.touches ? e.touches[0].clientX : e.clientX;
+        moved = false;
 
-        if (!activeId) return;
-
-        line.ids.forEach(id => {
-          const el = document.getElementById(`unit-${id}`);
-          if (el) el.classList.toggle('is-dragging', id === activeId);
+        line.ids.forEach(itemId => {
+          const el = document.getElementById(`unit-${itemId}`);
+          if (el) el.classList.toggle('is-dragging', itemId === activeId);
         });
-
-        const val = getValueFromClientX(clientX, activeId);
-        syncPointVisual(activeId, val, false, false);
       };
 
       const onMove = (e) => {
         if (!activeId) return;
+        if (!pointActive[activeId]) return;
+
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const val = getValueFromClientX(clientX, activeId);
-        syncPointVisual(activeId, val, false, false);
+        if (Math.abs(clientX - startX) > 3) {
+          moved = true;
+        }
+        if (moved) {
+          const val = getValueFromClientX(clientX, activeId);
+          syncPointVisual(activeId, val, false, false);
+        }
       };
 
       const onEnd = () => {
         if (!activeId) return;
-        const el = document.getElementById(`unit-${activeId}`);
+        const id = activeId;
+        const el = document.getElementById(`unit-${id}`);
         if (el) el.classList.remove('is-dragging');
-        syncPointVisual(activeId, pointValue[activeId], true, false);
+
+        if (!moved) {
+          togglePointState(id);
+        } else {
+          syncPointVisual(id, pointValue[id], true, false);
+        }
+
         activeId = null;
+        moved = false;
       };
 
       track.addEventListener('touchstart', onStart, { passive: true });
@@ -1235,21 +1280,6 @@
       track.addEventListener('mousedown', onStart);
       window.addEventListener('mousemove', onMove);
       window.addEventListener('mouseup', onEnd);
-    }
-
-    function togglePoint(id) {
-      pointActive[id] = !pointActive[id];
-      const active = pointActive[id];
-
-      document.getElementById(`item-${id}`).classList.toggle('is-off', !active);
-      const dot = document.getElementById(`dot-${id}`);
-      if (dot) dot.classList.toggle('is-hidden', !active);
-
-      const unit = document.getElementById(`unit-${id}`);
-      if (unit) unit.classList.toggle('is-point-disabled', !active);
-
-      const input = document.getElementById(`input-${id}`);
-      if (input) input.disabled = !active;
     }
 
     function toggleOuter(position) {
