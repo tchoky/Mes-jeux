@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Schéma des Points V0 à V15 - Sélection Directe</title>
+  <title>Schéma des Points V0 à V15 - Affichage Global 4 Lignes</title>
   <style>
     * {
       box-sizing: border-box;
@@ -61,14 +61,14 @@
       min-height: 0;
     }
 
-    /* ==================== ZONE CENTRALE : GROUPES + SENS DE LA MARCHE ==================== */
+    /* ==================== ZONE CENTRALE : TOUS LES BLOCS VISIBLES ==================== */
     .middle-stage {
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: center;
       gap: 4px;
-      padding: 0 8%;
+      padding: 0 6%;
       min-height: 0;
     }
 
@@ -88,27 +88,6 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
-      cursor: pointer;
-      transition: transform 0.18s ease, opacity 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
-    }
-
-    .side-cluster.is-selected {
-      border: 2.5px solid #f59e0b;
-      background: #ffffff;
-      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45), 0 3px 8px rgba(0, 0, 0, 0.2);
-      transform: scale(1.01);
-      opacity: 1;
-      filter: none;
-      z-index: 2;
-    }
-
-    .side-cluster.is-dimmed {
-      opacity: 0.45;
-      filter: grayscale(45%);
-      border-color: #9ca3af;
-      background: rgba(229, 231, 235, 0.85);
-      box-shadow: none;
-      transform: scale(0.99);
     }
 
     .pair-row {
@@ -132,7 +111,7 @@
       background: #111827;
       color: #ffffff;
       font-weight: 900;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       min-width: 34px;
       text-align: center;
       padding: 2px 5px;
@@ -182,7 +161,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.02rem;
+      font-size: 1rem;
       font-weight: 900;
       color: #ef4444;
       text-shadow: 0 0 4px rgba(0, 0, 0, 0.9);
@@ -191,7 +170,7 @@
 
     .dots {
       flex: 1;
-      height: 16px;
+      height: 15px;
       position: relative;
       display: flex;
       align-items: center;
@@ -204,13 +183,13 @@
     .dot {
       position: absolute;
       left: 50%;
-      width: 13px;
-      height: 13px;
+      width: 12px;
+      height: 12px;
       border-radius: 50%;
-      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.38);
       transform: translate(-50%, 0);
-      transition: transform 0.14s ease-out, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.14s ease-out, opacity 0.15s ease;
     }
 
     .dot.is-hidden,
@@ -222,7 +201,7 @@
     /* Barre centrale horizontale : Sens de la marche + Reset */
     .walk-direction-bar {
       width: 100%;
-      height: 24px;
+      height: 22px;
       flex-shrink: 0;
       display: flex;
       flex-direction: row;
@@ -247,7 +226,7 @@
     }
 
     .walk-label {
-      font-size: 0.62rem;
+      font-size: 0.6rem;
       font-weight: 900;
       text-transform: uppercase;
       letter-spacing: 0.5px;
@@ -263,13 +242,13 @@
     }
 
     .global-reset-btn {
-      width: 20px;
-      height: 20px;
+      width: 19px;
+      height: 19px;
       border-radius: 5px;
       border: 1.5px solid #374151;
       background: #111827;
       color: #f9fafb;
-      font-size: 0.68rem;
+      font-size: 0.65rem;
       line-height: 1;
       display: inline-flex;
       align-items: center;
@@ -289,7 +268,7 @@
       transform: rotate(-120deg) scale(0.92);
     }
 
-    /* ==================== CURSEURS TOUT EN HAUT ET TOUT EN BAS ==================== */
+    /* ==================== BLOCS CURSEURS TOUT EN HAUT ET TOUT EN BAS ==================== */
     .slider-dock-box {
       width: 100%;
       flex-shrink: 0;
@@ -307,7 +286,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.6rem;
+      font-size: 0.58rem;
       font-weight: 700;
       color: #d1d5db;
       padding-bottom: 2px;
@@ -331,7 +310,7 @@
       border: 1px solid rgba(245, 158, 11, 0.45);
       border-radius: 4px;
       padding: 0 5px;
-      font-size: 0.54rem;
+      font-size: 0.52rem;
       font-weight: 800;
     }
 
@@ -358,13 +337,13 @@
     }
 
     .toggle-title {
-      font-size: 0.58rem;
+      font-size: 0.56rem;
       font-weight: 800;
       color: #f9fafb;
     }
 
     .toggle-status {
-      font-size: 0.54rem;
+      font-size: 0.52rem;
       font-weight: 800;
     }
 
@@ -372,136 +351,87 @@
     .inactive-state .toggle-status { color: #f87171; }
 
     .pistol-toggle-inline input[type="checkbox"] {
-      width: 12px;
-      height: 12px;
+      width: 11px;
+      height: 11px;
       accent-color: #22c55e;
       cursor: pointer;
     }
 
-    /* Grille miroir exacte du schéma (2 rangées : Extérieur / Intérieur, 2 colonnes : Gauche / Droite) */
-    .slider-rows-wrapper {
+    /* ==================== PISTES MULTI-CURSEURS + ÉCRANS DE DEGRÉS ==================== */
+    .multi-track-group {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
+      transition: opacity 0.15s ease;
     }
 
-    .slider-pair-band {
+    .multi-track-group.is-band-disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    /* Écran de degrés au-dessus ou en-dessous de la piste */
+    .deg-screen-row {
       display: flex;
       align-items: center;
       gap: 5px;
-      transition: opacity 0.15s ease;
     }
 
-    .slider-pair-band.is-band-disabled {
-      opacity: 0.35;
-      pointer-events: none;
-    }
-
-    .band-tag {
+    .screen-spacer {
       width: 26px;
-      font-size: 0.5rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      text-align: center;
-      color: #9ca3af;
-      background: rgba(31, 41, 55, 0.9);
-      border: 1px solid #374151;
-      border-radius: 4px;
-      padding: 2px 0;
       flex-shrink: 0;
-      letter-spacing: 0.3px;
+      text-align: center;
+      font-size: 0.46rem;
+      font-weight: 800;
+      color: #6b7280;
     }
 
-    .slider-grid {
+    .deg-screen-grid {
       flex: 1;
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 4px 6px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
     }
 
-    .center-row {
+    .deg-cell {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(31, 41, 55, 0.95);
-      border: 1px solid #374151;
-      border-radius: 5px;
-      padding: 1px 4px;
-      gap: 4px;
-      height: 19px;
-      min-width: 0;
-      transition: opacity 0.15s ease;
-    }
-
-    .center-row.is-point-disabled {
-      opacity: 0.35;
-      pointer-events: none;
-    }
-
-    .slider-track {
-      flex: 1;
-      height: 15px;
-      background: #111827;
+      background: #0b0f19;
       border: 1px solid #374151;
       border-radius: 4px;
-      position: relative;
-      display: flex;
-      align-items: center;
-      padding: 0 3px;
-      touch-action: none;
-      min-width: 0;
+      padding: 1px 4px;
+      height: 17px;
+      gap: 3px;
+      transition: opacity 0.15s ease, border-color 0.15s ease;
     }
 
-    .track-ticks {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 4px;
+    .deg-cell.is-point-disabled {
+      opacity: 0.32;
       pointer-events: none;
-      font-size: 0.45rem;
-      color: #6b7280;
-      font-weight: 700;
     }
 
-    .v-thumb {
-      position: relative;
-      z-index: 2;
-      height: 11px;
-      min-width: 30px;
+    .deg-cell-badge {
+      font-size: 0.55rem;
+      font-weight: 900;
+      color: #ffffff;
       padding: 0 4px;
       border-radius: 3px;
-      border: 1.5px solid rgba(255, 255, 255, 0.55);
-      color: #ffffff;
-      font-size: 0.6rem;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: grab;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
-      transform: translateX(0px);
-      transition: background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .v-thumb:active {
-      cursor: grabbing;
-      filter: brightness(1.12);
+      line-height: 1.25;
+      flex-shrink: 0;
     }
 
     .angle-input {
-      width: 36px;
-      height: 15px;
-      text-align: center;
-      font-size: 0.62rem;
+      width: 100%;
+      min-width: 0;
+      height: 14px;
+      text-align: right;
+      font-size: 0.64rem;
       font-weight: 900;
       padding: 0 2px;
-      border-radius: 4px;
-      background: #111827;
-      border: 1.5px solid #4b5563;
-      color: #f3f4f6;
-      flex-shrink: 0;
+      border: none;
+      background: transparent;
+      color: #9ca3af;
       outline: none;
       -moz-appearance: textfield;
     }
@@ -512,14 +442,111 @@
       margin: 0;
     }
 
-    .angle-input:focus {
+    .deg-cell:focus-within {
       border-color: #f59e0b;
-      background: #1f2937;
+      background: #161e31;
+    }
+
+    .angle-input:focus {
+      color: #fbbf24;
     }
 
     .angle-input.active-val {
       color: #4ade80;
-      border-color: #22c55e;
+    }
+
+    .deg-unit {
+      font-size: 0.55rem;
+      font-weight: 800;
+      color: #6b7280;
+      flex-shrink: 0;
+    }
+
+    /* Ligne piste commune pour 4 curseurs (0° à 360°) */
+    .shared-track-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .band-tag {
+      width: 26px;
+      font-size: 0.48rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      text-align: center;
+      color: #d1d5db;
+      background: rgba(31, 41, 55, 0.95);
+      border: 1px solid #4b5563;
+      border-radius: 4px;
+      padding: 2px 0;
+      flex-shrink: 0;
+      letter-spacing: 0.3px;
+    }
+
+    .shared-slider-track {
+      flex: 1;
+      height: 19px;
+      background: #0f172a;
+      border: 1.5px solid #374151;
+      border-radius: 5px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      touch-action: none;
+      min-width: 0;
+      overflow: visible;
+    }
+
+    .track-ticks {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 6px;
+      pointer-events: none;
+      font-size: 0.48rem;
+      color: #6b7280;
+      font-weight: 800;
+    }
+
+    .v-thumb {
+      position: absolute;
+      left: 3px;
+      top: 50%;
+      height: 14px;
+      min-width: 28px;
+      padding: 0 4px;
+      border-radius: 4px;
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      color: #ffffff;
+      font-size: 0.58rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+      transform: translate(0px, -50%);
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      z-index: 2;
+    }
+
+    .v-thumb:hover,
+    .v-thumb.is-active-drag {
+      z-index: 10;
+      border-color: #fbbf24;
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.45), 0 2px 6px rgba(0, 0, 0, 0.8);
+    }
+
+    .v-thumb:active {
+      cursor: grabbing;
+    }
+
+    .v-thumb.is-point-disabled {
+      opacity: 0.25;
+      pointer-events: none;
     }
   </style>
 </head>
@@ -529,13 +556,13 @@
     <div class="board-container">
       <div class="board-inner">
 
-        <!-- TOUT EN HAUT : CURSEURS DU BLOC HAUT SÉLECTIONNÉ -->
+        <!-- TOUT EN HAUT : 2 LIGNES DE PISTES (EXT: V11..V8 | INT: V3..V0) -->
         <div class="slider-dock-box" id="box-top-sliders">
           <div class="slider-dock-header">
             <span>◀ 360°</span>
             <div class="header-center-info">
               <span class="zone-badge">HAUT</span>
-              <span id="label-top-sliders">Bloc Gauche (V11 · V10 / V3 · V2)</span>
+              <span>V11 · V10 · V9 · V8 / V3 · V2 · V1 · V0</span>
               <label class="pistol-toggle-inline active-state" id="toggle-box-top">
                 <span class="toggle-title">Pistolet ext.</span>
                 <span class="toggle-status" id="status-top">● ACTIF</span>
@@ -544,65 +571,65 @@
             </div>
             <span>0° ▶</span>
           </div>
-          <div class="slider-rows-wrapper" id="list-top-sliders"></div>
+          <div id="list-top-sliders" style="display:flex;flex-direction:column;gap:3px;"></div>
         </div>
 
-        <!-- ZONE CENTRALE : LES 4 GROUPES + SENS DE LA MARCHE -->
+        <!-- ZONE CENTRALE : TOUS LES BLOCS VISIBLES SANS SÉLECTION -->
         <div class="middle-stage">
 
           <!-- RANGÉE DU HAUT -->
           <div class="row-zones">
             <!-- Bloc Haut Gauche (V11, V10 / V3, V2) -->
-            <div class="side-cluster is-selected" id="cluster-0" onclick="selectCluster(0)">
+            <div class="side-cluster">
               <div class="pair-row top-outer-row">
-                <div class="point-item" id="item-V11" onclick="event.stopPropagation(); togglePoint('V11', 0)">
+                <div class="point-item" id="item-V11" onclick="togglePoint('V11')">
                   <span class="v-tag grp-8-11">V11</span>
                 </div>
                 <div class="dots">
                   <span class="dot grp-8-11" id="dot-V11"></span>
                   <span class="dot grp-8-11" id="dot-V10"></span>
                 </div>
-                <div class="point-item" id="item-V10" onclick="event.stopPropagation(); togglePoint('V10', 0)">
+                <div class="point-item" id="item-V10" onclick="togglePoint('V10')">
                   <span class="v-tag grp-8-11">V10</span>
                 </div>
               </div>
               <div class="pair-row">
-                <div class="point-item" id="item-V3" onclick="event.stopPropagation(); togglePoint('V3', 0)">
+                <div class="point-item" id="item-V3" onclick="togglePoint('V3')">
                   <span class="v-tag grp-0-3">V3</span>
                 </div>
                 <div class="dots">
                   <span class="dot grp-0-3" id="dot-V3"></span>
                   <span class="dot grp-0-3" id="dot-V2"></span>
                 </div>
-                <div class="point-item" id="item-V2" onclick="event.stopPropagation(); togglePoint('V2', 0)">
+                <div class="point-item" id="item-V2" onclick="togglePoint('V2')">
                   <span class="v-tag grp-0-3">V2</span>
                 </div>
               </div>
             </div>
 
             <!-- Bloc Haut Droit (V9, V8 / V1, V0) -->
-            <div class="side-cluster is-dimmed" id="cluster-1" onclick="selectCluster(1)">
+            <div class="side-cluster">
               <div class="pair-row top-outer-row">
-                <div class="point-item" id="item-V9" onclick="event.stopPropagation(); togglePoint('V9', 1)">
+                <div class="point-item" id="item-V9" onclick="togglePoint('V9')">
                   <span class="v-tag grp-8-11">V9</span>
                 </div>
                 <div class="dots">
                   <span class="dot grp-8-11" id="dot-V9"></span>
                   <span class="dot grp-8-11" id="dot-V8"></span>
                 </div>
-                <div class="point-item" id="item-V8" onclick="event.stopPropagation(); togglePoint('V8', 1)">
+                <div class="point-item" id="item-V8" onclick="togglePoint('V8')">
                   <span class="v-tag grp-8-11">V8</span>
                 </div>
               </div>
               <div class="pair-row">
-                <div class="point-item" id="item-V1" onclick="event.stopPropagation(); togglePoint('V1', 1)">
+                <div class="point-item" id="item-V1" onclick="togglePoint('V1')">
                   <span class="v-tag grp-0-3">V1</span>
                 </div>
                 <div class="dots">
                   <span class="dot grp-0-3" id="dot-V1"></span>
                   <span class="dot grp-0-3" id="dot-V0"></span>
                 </div>
-                <div class="point-item" id="item-V0" onclick="event.stopPropagation(); togglePoint('V0', 1)">
+                <div class="point-item" id="item-V0" onclick="togglePoint('V0')">
                   <span class="v-tag grp-0-3">V0</span>
                 </div>
               </div>
@@ -624,56 +651,56 @@
           <!-- RANGÉE DU BAS -->
           <div class="row-zones">
             <!-- Bloc Bas Gauche (V7, V6 / V15, V14) -->
-            <div class="side-cluster is-selected" id="cluster-2" onclick="selectCluster(2)">
+            <div class="side-cluster">
               <div class="pair-row">
-                <div class="point-item" id="item-V7" onclick="event.stopPropagation(); togglePoint('V7', 2)">
+                <div class="point-item" id="item-V7" onclick="togglePoint('V7')">
                   <span class="v-tag grp-4-7">V7</span>
                 </div>
                 <div class="dots">
                   <span class="dot grp-4-7" id="dot-V7"></span>
                   <span class="dot grp-4-7" id="dot-V6"></span>
                 </div>
-                <div class="point-item" id="item-V6" onclick="event.stopPropagation(); togglePoint('V6', 2)">
+                <div class="point-item" id="item-V6" onclick="togglePoint('V6')">
                   <span class="v-tag grp-4-7">V6</span>
                 </div>
               </div>
               <div class="pair-row bottom-outer-row">
-                <div class="point-item" id="item-V15" onclick="event.stopPropagation(); togglePoint('V15', 2)">
+                <div class="point-item" id="item-V15" onclick="togglePoint('V15')">
                   <span class="v-tag grp-12-15">V15</span>
                 </div>
                 <div class="dots">
                   <span class="dot grp-12-15" id="dot-V15"></span>
                   <span class="dot grp-12-15" id="dot-V14"></span>
                 </div>
-                <div class="point-item" id="item-V14" onclick="event.stopPropagation(); togglePoint('V14', 2)">
+                <div class="point-item" id="item-V14" onclick="togglePoint('V14')">
                   <span class="v-tag grp-12-15">V14</span>
                 </div>
               </div>
             </div>
 
             <!-- Bloc Bas Droit (V5, V4 / V13, V12) -->
-            <div class="side-cluster is-dimmed" id="cluster-3" onclick="selectCluster(3)">
+            <div class="side-cluster">
               <div class="pair-row">
-                <div class="point-item" id="item-V5" onclick="event.stopPropagation(); togglePoint('V5', 3)">
+                <div class="point-item" id="item-V5" onclick="togglePoint('V5')">
                   <span class="v-tag grp-4-7">V5</span>
                 </div>
                 <div class="dots">
                   <span class="dot grp-4-7" id="dot-V5"></span>
                   <span class="dot grp-4-7" id="dot-V4"></span>
                 </div>
-                <div class="point-item" id="item-V4" onclick="event.stopPropagation(); togglePoint('V4', 3)">
+                <div class="point-item" id="item-V4" onclick="togglePoint('V4')">
                   <span class="v-tag grp-4-7">V4</span>
                 </div>
               </div>
               <div class="pair-row bottom-outer-row">
-                <div class="point-item" id="item-V13" onclick="event.stopPropagation(); togglePoint('V13', 3)">
+                <div class="point-item" id="item-V13" onclick="togglePoint('V13')">
                   <span class="v-tag grp-12-15">V13</span>
                 </div>
                 <div class="dots">
                   <span class="dot grp-12-15" id="dot-V13"></span>
                   <span class="dot grp-12-15" id="dot-V12"></span>
                 </div>
-                <div class="point-item" id="item-V12" onclick="event.stopPropagation(); togglePoint('V12', 3)">
+                <div class="point-item" id="item-V12" onclick="togglePoint('V12')">
                   <span class="v-tag grp-12-15">V12</span>
                 </div>
               </div>
@@ -682,13 +709,13 @@
 
         </div>
 
-        <!-- TOUT EN BAS : CURSEURS DU BLOC BAS SÉLECTIONNÉ -->
+        <!-- TOUT EN BAS : 2 LIGNES DE PISTES (INT: V7..V4 | EXT: V15..V12) -->
         <div class="slider-dock-box" id="box-bottom-sliders">
           <div class="slider-dock-header">
             <span>◀ 360°</span>
             <div class="header-center-info">
               <span class="zone-badge">BAS</span>
-              <span id="label-bottom-sliders">Bloc Gauche (V7 · V6 / V15 · V14)</span>
+              <span>V7 · V6 · V5 · V4 / V15 · V14 · V13 · V12</span>
               <label class="pistol-toggle-inline active-state" id="toggle-box-bottom">
                 <span class="toggle-title">Pistolet ext.</span>
                 <span class="toggle-status" id="status-bottom">● ACTIF</span>
@@ -697,7 +724,7 @@
             </div>
             <span>0° ▶</span>
           </div>
-          <div class="slider-rows-wrapper" id="list-bottom-sliders"></div>
+          <div id="list-bottom-sliders" style="display:flex;flex-direction:column;gap:3px;"></div>
         </div>
 
       </div>
@@ -705,44 +732,54 @@
   </div>
 
   <script>
-    const clusters = [
-      {
-        sideLabel: "Bloc Gauche",
-        outerSide: "top",
-        row: "top",
-        bands: [
-          { tag: "EXT", isOuter: true,  ids: ["V11", "V10"] },
-          { tag: "INT", isOuter: false, ids: ["V3", "V2"] }
-        ]
-      },
-      {
-        sideLabel: "Bloc Droit",
-        outerSide: "top",
-        row: "top",
-        bands: [
-          { tag: "EXT", isOuter: true,  ids: ["V9", "V8"] },
-          { tag: "INT", isOuter: false, ids: ["V1", "V0"] }
-        ]
-      },
-      {
-        sideLabel: "Bloc Gauche",
-        outerSide: "bottom",
-        row: "bottom",
-        bands: [
-          { tag: "INT", isOuter: false, ids: ["V7", "V6"] },
-          { tag: "EXT", isOuter: true,  ids: ["V15", "V14"] }
-        ]
-      },
-      {
-        sideLabel: "Bloc Droit",
-        outerSide: "bottom",
-        row: "bottom",
-        bands: [
-          { tag: "INT", isOuter: false, ids: ["V5", "V4"] },
-          { tag: "EXT", isOuter: true,  ids: ["V13", "V12"] }
-        ]
-      }
-    ];
+    const MIN_VAL = 0;
+    const MAX_VAL = 360;
+
+    // 4 lignes complètes affichées simultanément :
+    // Haut :
+    //   1) EXT (V11, V10, V9, V8) -> écran des degrés AU-DESSUS
+    //   2) INT (V3, V2, V1, V0)   -> écran des degrés EN-DESSOUS
+    // Bas :
+    //   3) INT (V7, V6, V5, V4)     -> écran des degrés AU-DESSUS
+    //   4) EXT (V15, V14, V13, V12) -> écran des degrés EN-DESSOUS
+    const sliderLinesConfig = {
+      top: [
+        {
+          id: "top-ext",
+          tag: "EXT",
+          isOuter: true,
+          outerSide: "top",
+          screenPos: "above",
+          ids: ["V11", "V10", "V9", "V8"]
+        },
+        {
+          id: "top-int",
+          tag: "INT",
+          isOuter: false,
+          outerSide: "top",
+          screenPos: "below",
+          ids: ["V3", "V2", "V1", "V0"]
+        }
+      ],
+      bottom: [
+        {
+          id: "bottom-int",
+          tag: "INT",
+          isOuter: false,
+          outerSide: "bottom",
+          screenPos: "above",
+          ids: ["V7", "V6", "V5", "V4"]
+        },
+        {
+          id: "bottom-ext",
+          tag: "EXT",
+          isOuter: true,
+          outerSide: "bottom",
+          screenPos: "below",
+          ids: ["V15", "V14", "V13", "V12"]
+        }
+      ]
+    };
 
     function getGroupClass(num) {
       if (num <= 3) return "grp-0-3";
@@ -751,79 +788,113 @@
       return "grp-12-15";
     }
 
-    const pointsData = Array.from({ length: 16 }, (_, i) => {
-      const zone = i <= 7 ? "inner" : (i <= 11 ? "top-outer" : "bottom-outer");
-      return {
-        id: `V${i}`,
-        num: i,
-        zone,
-        groupClass: getGroupClass(i)
-      };
-    });
-
-    const GROUP_CLASSES = ["grp-0-3", "grp-4-7", "grp-8-11", "grp-12-15"];
-
-    function applyPointColor(el, id) {
-      const p = pointsData.find(item => item.id === id);
-      if (!el || !p) return;
-      el.classList.remove(...GROUP_CLASSES);
-      el.classList.add(p.groupClass);
-    }
-
-    function syncAllPointColors() {
-      pointsData.forEach(p => {
-        applyPointColor(document.getElementById(`dot-${p.id}`), p.id);
-        applyPointColor(document.getElementById(`thumb-${p.id}`), p.id);
-      });
-    }
-
-    let selectedTopCluster = 0;
-    let selectedBottomCluster = 2;
+    const pointsData = Array.from({ length: 16 }, (_, i) => ({
+      id: `V${i}`,
+      num: i,
+      groupClass: getGroupClass(i)
+    }));
 
     const pointActive = {};
-    pointsData.forEach(p => { pointActive[p.id] = true; });
-
-    const MIN_VAL = 0;
-    const MAX_VAL = 360;
     const pointValue = {};
-    pointsData.forEach(p => { pointValue[p.id] = 0; });
+    const pointTrackMap = {};
 
-    const listTopSliders = document.getElementById('list-top-sliders');
-    const listBottomSliders = document.getElementById('list-bottom-sliders');
+    // Valeurs initiales décalées par série de 4 pour visualiser les 4 curseurs sur la même ligne
+    const defaultOffsets = [0, 90, 180, 270];
+    [...sliderLinesConfig.top, ...sliderLinesConfig.bottom].forEach(line => {
+      line.ids.forEach((id, idx) => {
+        pointActive[id] = true;
+        pointValue[id] = defaultOffsets[idx];
+        pointTrackMap[id] = line.id;
+      });
+    });
 
-    function isOuterEnabled(outerSide) {
-      return outerSide === "top"
-        ? document.getElementById("chk-top").checked
-        : document.getElementById("chk-bottom").checked;
+    function buildScreenRowHtml(line) {
+      const cells = line.ids.map(id => {
+        const p = pointsData.find(item => item.id === id);
+        const val = pointValue[id];
+        const disabled = !pointActive[id];
+        return `
+          <div class="deg-cell ${disabled ? 'is-point-disabled' : ''}" id="deg-cell-${id}">
+            <span class="deg-cell-badge ${p.groupClass}">${id}</span>
+            <input
+              type="number"
+              inputmode="numeric"
+              min="0"
+              max="360"
+              step="1"
+              class="angle-input ${val > 0 ? 'active-val' : ''}"
+              id="input-${id}"
+              value="${val}"
+              ${disabled ? 'disabled' : ''}
+              aria-label="Degré ${id}"
+              onfocus="this.select()"
+              oninput="onAngleInput('${id}', this.value)"
+              onblur="onAngleBlur('${id}')"
+              onkeydown="if(event.key==='Enter') this.blur()"
+            >
+            <span class="deg-unit">°</span>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="deg-screen-row">
+          <span class="screen-spacer">DEG</span>
+          <div class="deg-screen-grid">${cells}</div>
+        </div>
+      `;
     }
 
-    function selectCluster(index) {
-      const targetRow = clusters[index].row;
-      if (targetRow === "top") {
-        selectedTopCluster = index;
-      } else {
-        selectedBottomCluster = index;
-      }
+    function buildTrackRowHtml(line) {
+      const thumbs = line.ids.map(id => {
+        const p = pointsData.find(item => item.id === id);
+        const disabled = !pointActive[id];
+        return `<div class="v-thumb ${p.groupClass} ${disabled ? 'is-point-disabled' : ''}" id="thumb-${id}" data-id="${id}">${id}</div>`;
+      }).join('');
 
-      for (let i = 0; i < 4; i++) {
-        const el = document.getElementById(`cluster-${i}`);
-        const isSelected = clusters[i].row === "top"
-          ? i === selectedTopCluster
-          : i === selectedBottomCluster;
-        el.classList.toggle("is-selected", isSelected);
-        el.classList.toggle("is-dimmed", !isSelected);
-      }
+      return `
+        <div class="shared-track-row">
+          <span class="band-tag">${line.tag}</span>
+          <div class="shared-slider-track" id="track-${line.id}">
+            <div class="track-ticks">
+              <span>360</span>
+              <span>270</span>
+              <span>180</span>
+              <span>90</span>
+              <span>0</span>
+            </div>
+            ${thumbs}
+          </div>
+        </div>
+      `;
+    }
 
-      renderSliderBoxes();
+    function renderAllTracks() {
+      ['top', 'bottom'].forEach(pos => {
+        const container = document.getElementById(`list-${pos}-sliders`);
+        container.innerHTML = sliderLinesConfig[pos].map(line => {
+          const screenHtml = buildScreenRowHtml(line);
+          const trackHtml = buildTrackRowHtml(line);
+          const inner = line.screenPos === 'above'
+            ? screenHtml + trackHtml
+            : trackHtml + screenHtml;
+
+          return `<div class="multi-track-group" id="group-${line.id}">${inner}</div>`;
+        }).join('');
+      });
+
+      [...sliderLinesConfig.top, ...sliderLinesConfig.bottom].forEach(line => {
+        attachSharedTrackListeners(line);
+        line.ids.forEach(id => syncPointVisual(id, pointValue[id], false, false));
+      });
     }
 
     function syncClusterDotPosition(id, ratioFromLeft, animate = false) {
       const dot = document.getElementById(`dot-${id}`);
       if (!dot || !dot.parentElement) return;
-      applyPointColor(dot, id);
       const clampedRatio = Math.max(0, Math.min(1, ratioFromLeft));
       const containerWidth = dot.parentElement.clientWidth;
-      const dotWidth = dot.offsetWidth || 13;
+      const dotWidth = dot.offsetWidth || 12;
       const usableSpan = Math.max(0, containerWidth - dotWidth);
       const offsetX = (clampedRatio - 0.5) * usableSpan;
 
@@ -833,33 +904,23 @@
       dot.style.transform = `translate(calc(-50% + ${offsetX}px), 0)`;
     }
 
-    function syncAllClusterDots(animate = false) {
-      pointsData.forEach(p => {
-        const ratioFromLeft = (MAX_VAL - pointValue[p.id]) / MAX_VAL;
-        syncClusterDotPosition(p.id, ratioFromLeft, animate);
-      });
-    }
-
-    function syncRowVisualByValue(id, val, animate = false, skipInputUpdate = false) {
+    function syncPointVisual(id, val, animate = false, skipInputUpdate = false) {
       const clampedVal = Math.max(MIN_VAL, Math.min(MAX_VAL, Math.round(val)));
       pointValue[id] = clampedVal;
       const ratioFromLeft = (MAX_VAL - clampedVal) / MAX_VAL;
 
-      const track = document.getElementById(`track-${id}`);
+      const trackId = pointTrackMap[id];
+      const track = document.getElementById(`track-${trackId}`);
       const thumb = document.getElementById(`thumb-${id}`);
       const inputEl = document.getElementById(`input-${id}`);
-
-      if (thumb) {
-        applyPointColor(thumb, id);
-      }
 
       if (track && thumb) {
         const usableWidth = Math.max(0, track.clientWidth - thumb.offsetWidth - 6);
         const x = ratioFromLeft * usableWidth;
         thumb.style.transition = animate
-          ? 'transform 0.14s ease-out, background-color 0.15s ease, border-color 0.15s ease'
-          : 'background-color 0.15s ease, border-color 0.15s ease';
-        thumb.style.transform = `translateX(${x}px)`;
+          ? 'transform 0.14s ease-out, opacity 0.15s ease'
+          : 'opacity 0.15s ease';
+        thumb.style.transform = `translate(${x}px, -50%)`;
       }
 
       if (inputEl) {
@@ -874,7 +935,7 @@
 
     function onAngleInput(id, rawValue) {
       if (rawValue === '') {
-        syncRowVisualByValue(id, 0, true, true);
+        syncPointVisual(id, 0, true, true);
         return;
       }
       let num = parseInt(rawValue, 10);
@@ -886,7 +947,7 @@
       if (inputEl && String(num) !== rawValue) {
         inputEl.value = num;
       }
-      syncRowVisualByValue(id, num, true, true);
+      syncPointVisual(id, num, true, true);
     }
 
     function onAngleBlur(id) {
@@ -894,50 +955,86 @@
       let num = parseInt(inputEl ? inputEl.value : '0', 10);
       if (isNaN(num) || num < MIN_VAL) num = MIN_VAL;
       if (num > MAX_VAL) num = MAX_VAL;
-      syncRowVisualByValue(id, num, true, false);
+      syncPointVisual(id, num, true, false);
     }
 
     function resetAllSliders() {
       pointsData.forEach(p => {
-        syncRowVisualByValue(p.id, 0, true, false);
+        syncPointVisual(p.id, 0, true, false);
       });
     }
 
-    function attachDragListeners(id) {
-      const track = document.getElementById(`track-${id}`);
-      const thumb = document.getElementById(`thumb-${id}`);
-      if (!track || !thumb) return;
-      let dragging = false;
+    // Gestion du glisser-déposer pour les 4 curseurs partageant la même piste
+    function attachSharedTrackListeners(line) {
+      const track = document.getElementById(`track-${line.id}`);
+      if (!track) return;
 
-      const setFromClientX = (clientX) => {
+      let activeId = null;
+
+      const getValueFromClientX = (clientX, id) => {
+        const thumb = document.getElementById(`thumb-${id}`);
         const rect = track.getBoundingClientRect();
-        const thumbW = thumb.offsetWidth;
+        const thumbW = thumb ? thumb.offsetWidth : 28;
         const usableWidth = Math.max(1, rect.width - thumbW - 6);
         let relX = clientX - rect.left - 3 - (thumbW / 2);
         relX = Math.max(0, Math.min(usableWidth, relX));
-
         const ratioFromLeft = relX / usableWidth;
-        const val = Math.round((1 - ratioFromLeft) * MAX_VAL);
+        return Math.round((1 - ratioFromLeft) * MAX_VAL);
+      };
 
-        syncRowVisualByValue(id, val, false, false);
+      const findClosestActivePoint = (clientX) => {
+        let bestId = null;
+        let bestDist = Infinity;
+        line.ids.forEach(id => {
+          if (!pointActive[id]) return;
+          const thumb = document.getElementById(`thumb-${id}`);
+          if (!thumb) return;
+          const tRect = thumb.getBoundingClientRect();
+          const center = tRect.left + tRect.width / 2;
+          const dist = Math.abs(clientX - center);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestId = id;
+          }
+        });
+        return bestId;
       };
 
       const onStart = (e) => {
-        dragging = true;
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        setFromClientX(clientX);
+        const targetThumb = e.target.closest('.v-thumb');
+
+        if (targetThumb && pointActive[targetThumb.dataset.id]) {
+          activeId = targetThumb.dataset.id;
+        } else {
+          activeId = findClosestActivePoint(clientX);
+        }
+
+        if (!activeId) return;
+
+        // Met le curseur saisi au premier plan
+        line.ids.forEach(id => {
+          const el = document.getElementById(`thumb-${id}`);
+          if (el) el.classList.toggle('is-active-drag', id === activeId);
+        });
+
+        const val = getValueFromClientX(clientX, activeId);
+        syncPointVisual(activeId, val, false, false);
       };
 
       const onMove = (e) => {
-        if (!dragging) return;
+        if (!activeId) return;
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        setFromClientX(clientX);
+        const val = getValueFromClientX(clientX, activeId);
+        syncPointVisual(activeId, val, false, false);
       };
 
       const onEnd = () => {
-        if (!dragging) return;
-        dragging = false;
-        syncRowVisualByValue(id, pointValue[id], true, false);
+        if (!activeId) return;
+        const el = document.getElementById(`thumb-${activeId}`);
+        if (el) el.classList.remove('is-active-drag');
+        syncPointVisual(activeId, pointValue[activeId], true, false);
+        activeId = null;
       };
 
       track.addEventListener('touchstart', onStart, { passive: true });
@@ -949,100 +1046,22 @@
       window.addEventListener('mouseup', onEnd);
     }
 
-    function renderSingleBox(clusterIdx, containerEl, labelEl) {
-      const c = clusters[clusterIdx];
-      const outerActive = isOuterEnabled(c.outerSide);
-
-      const band0Text = c.bands[0].ids.join(" · ");
-      const band1Text = c.bands[1].ids.join(" · ");
-      labelEl.textContent = `${c.sideLabel} (${band0Text} / ${band1Text})`;
-
-      containerEl.innerHTML = c.bands.map(band => {
-        const bandDisabled = band.isOuter && !outerActive;
-        const cellsHtml = band.ids.map(id => {
-          const p = pointsData.find(item => item.id === id);
-          const val = pointValue[id];
-          const pointDisabled = !pointActive[id] || bandDisabled;
-
-          return `
-            <div class="center-row ${pointDisabled ? 'is-point-disabled' : ''}" id="center-row-${id}">
-              <div class="slider-track" id="track-${id}">
-                <div class="track-ticks">
-                  <span>360</span>
-                  <span>270</span>
-                  <span>180</span>
-                  <span>90</span>
-                  <span>0</span>
-                </div>
-                <div class="v-thumb ${p.groupClass}" id="thumb-${id}">${p.id}</div>
-              </div>
-              <input
-                type="number"
-                inputmode="numeric"
-                min="0"
-                max="360"
-                step="1"
-                class="angle-input ${val > 0 ? 'active-val' : ''}"
-                id="input-${id}"
-                value="${val}"
-                ${pointDisabled ? 'disabled' : ''}
-                aria-label="Valeur ${id} de 0 à 360"
-                onfocus="this.select()"
-                oninput="onAngleInput('${id}', this.value)"
-                onblur="onAngleBlur('${id}')"
-                onkeydown="if(event.key==='Enter') this.blur()"
-              >
-            </div>
-          `;
-        }).join('');
-
-        return `
-          <div class="slider-pair-band ${bandDisabled ? 'is-band-disabled' : ''}">
-            <span class="band-tag">${band.tag}</span>
-            <div class="slider-grid">${cellsHtml}</div>
-          </div>
-        `;
-      }).join('');
-
-      c.bands.forEach(band => {
-        band.ids.forEach(id => {
-          attachDragListeners(id);
-          syncRowVisualByValue(id, pointValue[id], false, false);
-        });
-      });
-    }
-
-    function renderSliderBoxes() {
-      renderSingleBox(
-        selectedTopCluster,
-        listTopSliders,
-        document.getElementById("label-top-sliders")
-      );
-      renderSingleBox(
-        selectedBottomCluster,
-        listBottomSliders,
-        document.getElementById("label-bottom-sliders")
-      );
-      syncAllPointColors();
-      syncAllClusterDots(false);
-    }
-
-    function togglePoint(id, clusterIdx) {
-      if (clusterIdx !== undefined) {
-        const targetRow = clusters[clusterIdx].row;
-        const currentSelected = targetRow === "top" ? selectedTopCluster : selectedBottomCluster;
-        if (clusterIdx !== currentSelected) {
-          selectCluster(clusterIdx);
-        }
-      }
+    function togglePoint(id) {
       pointActive[id] = !pointActive[id];
       const active = pointActive[id];
+
       document.getElementById(`item-${id}`).classList.toggle('is-off', !active);
       const dot = document.getElementById(`dot-${id}`);
-      if (dot) {
-        dot.classList.toggle('is-hidden', !active);
-      }
-      renderSliderBoxes();
+      if (dot) dot.classList.toggle('is-hidden', !active);
+
+      const thumb = document.getElementById(`thumb-${id}`);
+      if (thumb) thumb.classList.toggle('is-point-disabled', !active);
+
+      const cell = document.getElementById(`deg-cell-${id}`);
+      if (cell) cell.classList.toggle('is-point-disabled', !active);
+
+      const input = document.getElementById(`input-${id}`);
+      if (input) input.disabled = !active;
     }
 
     function toggleOuter(position) {
@@ -1050,32 +1069,28 @@
       const box = document.getElementById(`toggle-box-${position}`);
       const status = document.getElementById(`status-${position}`);
       const rows = document.querySelectorAll(`.${position}-outer-row`);
+      const groupEl = document.getElementById(`group-${position}-ext`);
 
       if (isChecked) {
         box.classList.remove('inactive-state');
         box.classList.add('active-state');
         status.textContent = '● ACTIF';
         rows.forEach(r => r.classList.remove('is-grayed'));
+        if (groupEl) groupEl.classList.remove('is-band-disabled');
       } else {
         box.classList.remove('active-state');
         box.classList.add('inactive-state');
         status.textContent = '✕ NON ACTIF';
         rows.forEach(r => r.classList.add('is-grayed'));
+        if (groupEl) groupEl.classList.add('is-band-disabled');
       }
-      renderSliderBoxes();
     }
 
     window.addEventListener('resize', () => {
-      [
-        ...clusters[selectedTopCluster].bands.flatMap(b => b.ids),
-        ...clusters[selectedBottomCluster].bands.flatMap(b => b.ids)
-      ].forEach(id => syncRowVisualByValue(id, pointValue[id], false, false));
-      syncAllPointColors();
-      syncAllClusterDots(false);
+      pointsData.forEach(p => syncPointVisual(p.id, pointValue[p.id], false, false));
     });
 
-    syncAllPointColors();
-    renderSliderBoxes();
+    renderAllTracks();
   </script>
 
 </body>
