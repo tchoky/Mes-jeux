@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Ma Super Caisse Enregistreuse 🛒</title>
+  <style>
+    :root {
+      --bg-app: #f0f4f8;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #f59e0b;
+      --success: #16a34a;
+      --danger: #ef4444;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* En-tête ludique */
+    header {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: white;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-sound {
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      color: white;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.1s;
+    }
+
+    .btn-sound:active {
+      transform: scale(0.94);
+    }
+
+    /* Disposition principale : Rayons à gauche, Caisse / Ticket à droite */
+    .main-layout {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      gap: 12px;
+      padding: 12px;
+    }
+
+    /* Colonne Gauche : Catégories + Grille d'articles */
+    .catalog-section {
+      flex: 1.45;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .categories-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      flex-shrink: 0;
+    }
+
+    .categories-bar::-webkit-scrollbar {
+      height: 6px;
+    }
+    .categories-bar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+
+    .cat-btn {
+      background: white;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 8px 14px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .cat-btn.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .items-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+      gap: 10px;
+      overflow-y: auto;
+      padding: 4px;
+      align-content: start;
+    }
+
+    .item-card {
+      background: var(--card-bg);
+      border-radius: 18px;
+      border: 2.5px solid #e2e8f0;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.04);
+      transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .item-card:hover {
+      border-color: #93c5fd;
+    }
+
+    .item-card:active {
+      transform: scale(0.92);
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .item-emoji {
+      font-size: 2.8rem;
+      line-height: 1.1;
+      margin-bottom: 6px;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.1));
+    }
+
+    .item-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .item-price {
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    /* Colonne Droite : Écran de caisse & Ticket */
+    .register-section {
+      flex: 1;
+      max-width: 390px;
+      min-width: 280px;
+      background: white;
+      border-radius: 20px;
+      border: 3px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Écran LCD du scanner */
+    .scanner-display {
+      background: #0f172a;
+      color: #4ade80;
+      font-family: 'Courier New', Courier, monospace;
+      padding: 12px 14px;
+      border-bottom: 3px solid #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .scanner-last-item {
+      font-size: 0.95rem;
+      font-weight: bold;
+      color: #a7f3d0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-height: 1.2em;
+    }
+
+    .scanner-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .scanner-label {
+      font-size: 0.9rem;
+      color: #94a3b8;
+      font-weight: bold;
+    }
+
+    .scanner-total {
+      font-size: 2.1rem;
+      font-weight: 900;
+      color: #4ade80;
+      text-shadow: 0 0 10px rgba(74, 222, 128, 0.35);
+    }
+
+    /* Liste du ticket de caisse */
+    .receipt-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #fafafa;
+    }
+
+    .receipt-empty {
+      margin: auto;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 1rem;
+      padding: 20px;
+    }
+
+    .receipt-empty span {
+      display: block;
+      font-size: 2.5rem;
+      margin-bottom: 8px;
+    }
+
+    .receipt-row {
+      background: white;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      animation: popIn 0.18s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .receipt-item-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .receipt-item-emoji {
+      font-size: 1.6rem;
+    }
+
+    .receipt-item-details {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .receipt-item-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .receipt-item-unit {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .receipt-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 900;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-minus {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .qty-plus {
+      background: #dcfce7;
+      color: #16a34a;
+    }
+
+    .qty-val {
+      font-weight: 800;
+      min-width: 18px;
+      text-align: center;
+      font-size: 0.95rem;
+    }
+
+    .receipt-row-total {
+      font-weight: 800;
+      font-size: 0.95rem;
+      min-width: 54px;
+      text-align: right;
+      color: var(--text-main);
+    }
+
+    /* Boutons d'action de la caisse */
+    .register-footer {
+      padding: 10px;
+      background: white;
+      border-top: 2px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-clear {
+      flex: 1;
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 2px solid #fca5a5;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-clear:active {
+      transform: scale(0.96);
+    }
+
+    .btn-pay {
+      flex: 2;
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-pay:active {
+      transform: scale(0.96);
+    }
+
+    .btn-pay:disabled {
+      background: #cbd5e1;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* Fenêtre Modale de Paiement */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      backdrop-filter: blur(3px);
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: white;
+      border-radius: 24px;
+      width: 100%;
+      max-width: 440px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      text-align: center;
+      animation: popIn 0.2s ease-out;
+    }
+
+    .modal-title {
+      font-size: 1.4rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .modal-amount {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--primary);
+      margin-bottom: 16px;
+    }
+
+    .pay-methods {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .pay-method-btn {
+      background: #f8fafc;
+      border: 3px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 16px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--text-main);
+      transition: all 0.15s;
+    }
+
+    .pay-method-btn:hover, .pay-method-btn:active {
+      border-color: var(--primary);
+      background: #eff6ff;
+      transform: scale(0.97);
+    }
+
+    .pay-method-btn span.icon {
+      font-size: 2.8rem;
+    }
+
+    /* Zone espèces interactive */
+    .cash-zone {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      background: #f0fdf4;
+      border: 2px solid #86efac;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .cash-zone.visible {
+      display: flex;
+    }
+
+    .bills-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .bill-btn {
+      background: #16a34a;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+    }
+
+    .bill-btn:active {
+      transform: scale(0.93);
+    }
+
+    .cash-status {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #166534;
+    }
+
+    .btn-validate-cash {
+      background: #16a34a;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 1.1rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .btn-validate-cash:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .btn-close-modal {
+      background: #e2e8f0;
+      color: #475569;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 20px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    /* Écran Bravo / Reçu final */
+    .success-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+    }
+
+    .success-screen.visible {
+      display: flex;
+    }
+
+    .success-emoji {
+      font-size: 4rem;
+      animation: bounce 0.6s infinite alternate;
+    }
+
+    @keyframes bounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(-10px); }
+    }
+
+    /* Adaptation mobile portrait */
+    @media (max-width: 720px) {
+      .main-layout {
+        flex-direction: column;
+        padding: 8px;
+        gap: 8px;
+      }
+      .catalog-section {
+        flex: 1.25;
+      }
+      .register-section {
+        flex: 1;
+        max-width: 100%;
+      }
+      .items-grid {
+        grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+        gap: 8px;
+      }
+      .item-emoji {
+        font-size: 2.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span>🏪</span>
+      <span>Mon Petit Supermarché</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn-sound" id="btnSound" onclick="toggleSound()">
+        <span id="soundIcon">🔊</span>
+        <span id="soundLabel">Son Activé</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="main-layout">
+    <!-- RAYONS DU MAGASIN -->
+    <section class="catalog-section">
+      <div class="categories-bar" id="categoriesBar"></div>
+      <div class="items-grid" id="itemsGrid"></div>
+    </section>
+
+    <!-- CAISSE ENREGISTREUSE -->
+    <aside class="register-section">
+      <div class="scanner-display">
+        <div class="scanner-last-item" id="lastScanned">Prêt à scanner...</div>
+        <div class="scanner-total-row">
+          <span class="scanner-label">TOTAL À PAYER</span>
+          <span class="scanner-total" id="totalDisplay">0,00 €</span>
+        </div>
+      </div>
+
+      <div class="receipt-list" id="receiptList">
+        <div class="receipt-empty">
+          <span>🛒</span>
+          Clique sur un article pour faire « Bip ! »
+        </div>
+      </div>
+
+      <div class="register-footer">
+        <div class="action-buttons">
+          <button class="btn-clear" onclick="clearCart()">🗑️ Vider</button>
+          <button class="btn-pay" id="btnPay" onclick="openPaymentModal()" disabled>💳 Payer</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- MODALE DE PAIEMENT -->
+  <div class="modal-overlay" id="paymentModal">
+    <div class="modal-box">
+      <div id="paymentChoiceStep">
+        <div class="modal-title">Comment veux-tu payer ?</div>
+        <div class="modal-amount" id="modalTotalAmount">0,00 €</div>
+
+        <div class="pay-methods">
+          <button class="pay-method-btn" onclick="payByCard()">
+            <span class="icon">💳</span>
+            <span>Carte Bancaire</span>
+          </button>
+          <button class="pay-method-btn" onclick="showCashZone()">
+            <span class="icon">💶</span>
+            <span>Billets & Pièces</span>
+          </button>
+        </div>
+
+        <div class="cash-zone" id="cashZone">
+          <div style="font-weight: 800; color: #15803d;">Clique sur les billets donnés par le client :</div>
+          <div class="bills-row">
+            <button class="bill-btn" onclick="addCash(1)">+ 1 €</button>
+            <button class="bill-btn" onclick="addCash(2)">+ 2 €</button>
+            <button class="bill-btn" onclick="addCash(5)">+ 5 €</button>
+            <button class="bill-btn" onclick="addCash(10)">+ 10 €</button>
+            <button class="bill-btn" onclick="addCash(20)">+ 20 €</button>
+          </div>
+          <div class="cash-status" id="cashGivenText">Donné : 0,00 € — Manque : 0,00 €</div>
+          <button class="btn-validate-cash" id="btnValidateCash" onclick="finishCashPayment()" disabled>
+            ✅ Encaisser et rendre la monnaie
+          </button>
+        </div>
+
+        <button class="btn-close-modal" onclick="closePaymentModal()">Retour aux articles</button>
+      </div>
+
+      <div class="success-screen" id="successStep">
+        <div class="success-emoji">🎉</div>
+        <div class="modal-title" style="color: #16a34a;">Merci pour vos achats !</div>
+        <div id="changeMessage" style="font-size: 1.15rem; font-weight: 800; color: #1e293b;"></div>
+        <div style="font-size: 0.95rem; color: #64748b;">Voici votre ticket de caisse 🧾</div>
+        <button class="btn-pay" style="width: 100%; margin-top: 8px;" onclick="startNewClient()">
+          🛍️ Client suivant !
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== CATALOGUE COMPLET DU MAGASIN ====================
+    const storeData = [
+      {
+        id: 'fruits',
+        name: 'Fruits & Légumes',
+        icon: '🍎',
+        items: [
+          { id: 'pomme', name: 'Pomme', emoji: '🍎', price: 0.80 },
+          { id: 'banane', name: 'Banane', emoji: '🍌', price: 0.60 },
+          { id: 'fraise', name: 'Fraises', emoji: '🍓', price: 2.50 },
+          { id: 'orange', name: 'Orange', emoji: '🍊', price: 0.90 },
+          { id: 'pasteque', name: 'Pastèque', emoji: '🍉', price: 3.50 },
+          { id: 'raisin', name: 'Raisin', emoji: '🍇', price: 2.20 },
+          { id: 'carotte', name: 'Carotte', emoji: '🥕', price: 0.70 },
+          { id: 'tomate', name: 'Tomate', emoji: '🍅', price: 0.85 },
+          { id: 'brocoli', name: 'Brocoli', emoji: '🥦', price: 1.60 },
+          { id: 'mais', name: 'Maïs', emoji: '🌽', price: 1.20 }
+        ]
+      },
+      {
+        id: 'boulangerie',
+        name: 'Boulangerie',
+        icon: '🥐',
+        items: [
+          { id: 'baguette', name: 'Baguette', emoji: '🥖', price: 1.10 },
+          { id: 'croissant', name: 'Croissant', emoji: '🥐', price: 1.20 },
+          { id: 'pain_mie', name: 'Pain de mie', emoji: '🍞', price: 1.80 },
+          { id: 'bretzel', name: 'Bretzel', emoji: '🥨', price: 1.50 },
+          { id: 'pancakes', name: 'Pancakes', emoji: '🥞', price: 2.40 },
+          { id: 'gaufre', name: 'Gaufre', emoji: '🧇', price: 2.00 }
+        ]
+      },
+      {
+        id: 'frais',
+        name: 'Crèmerie & Frais',
+        icon: '🧀',
+        items: [
+          { id: 'lait', name: 'Bouteille de lait', emoji: '🥛', price: 1.30 },
+          { id: 'fromage', name: 'Fromage', emoji: '🧀', price: 2.80 },
+          { id: 'oeufs', name: 'Boîte d’œufs', emoji: '🥚', price: 2.40 },
+          { id: 'beurre', name: 'Beurre', emoji: '🧈', price: 2.10 },
+          { id: 'poulet', name: 'Poulet rôti', emoji: '🍗', price: 5.50 },
+          { id: 'poisson', name: 'Poisson frais', emoji: '🐟', price: 4.20 }
+        ]
+      },
+      {
+        id: 'epicerie',
+        name: 'Épicerie & Plats',
+        icon: '🍝',
+        items: [
+          { id: 'pates', name: 'Pâtes', emoji: '🍝', price: 1.50 },
+          { id: 'riz', name: 'Bol de riz', emoji: '🍚', price: 1.70 },
+          { id: 'pizza', name: 'Pizza', emoji: '🍕', price: 4.50 },
+          { id: 'burger', name: 'Hamburger', emoji: '🍔', price: 3.80 },
+          { id: 'frites', name: 'Frites', emoji: '🍟', price: 2.20 },
+          { id: 'miel', name: 'Pot de miel', emoji: '🍯', price: 3.90 },
+          { id: 'cereales', name: 'Céréales', emoji: '🥣', price: 2.90 }
+        ]
+      },
+      {
+        id: 'gouter',
+        name: 'Goûter & Sucreries',
+        icon: '🍪',
+        items: [
+          { id: 'cookie', name: 'Cookie', emoji: '🍪', price: 1.00 },
+          { id: 'chocolat', name: 'Chocolat', emoji: '🍫', price: 1.90 },
+          { id: 'donut', name: 'Donut', emoji: '🍩', price: 1.50 },
+          { id: 'glace', name: 'Glace', emoji: '🍦', price: 2.30 },
+          { id: 'cupcake', name: 'Cupcake', emoji: '🧁', price: 2.10 },
+          { id: 'bonbons', name: 'Bonbons', emoji: '🍬', price: 1.40 },
+          { id: 'sucette', name: 'Sucette', emoji: '🍭', price: 0.90 }
+        ]
+      },
+      {
+        id: 'boissons',
+        name: 'Boissons',
+        icon: '🧃',
+        items: [
+          { id: 'jus', name: 'Jus de fruits', emoji: '🧃', price: 1.20 },
+          { id: 'eau', name: 'Bouteille d’eau', emoji: '💧', price: 0.80 },
+          { id: 'soda', name: 'Soda', emoji: '🥤', price: 1.60 },
+          { id: 'bubble_tea', name: 'Bubble Tea', emoji: '🧋', price: 3.50 },
+          { id: 'chocolat_chaud', name: 'Chocolat chaud', emoji: '☕', price: 2.00 }
+        ]
+      },
+      {
+        id: 'hygiene',
+        name: 'Maison & Hygiène',
+        icon: '🧼',
+        items: [
+          { id: 'savon', name: 'Savon', emoji: '🧼', price: 1.80 },
+          { id: 'brosse_dents', name: 'Brosse à dents', emoji: '🪥', price: 2.20 },
+          { id: 'papier', name: 'Papier toilette', emoji: '🧻', price: 3.20 },
+          { id: 'eponge', name: 'Éponge', emoji: '🧽', price: 1.10 },
+          { id: 'lessive', name: 'Lessive', emoji: '🧴', price: 4.90 }
+        ]
+      },
+      {
+        id: 'jouets',
+        name: 'Jouets & Papeterie',
+        icon: '🧸',
+        items: [
+          { id: 'ours', name: 'Ours en peluche', emoji: '🧸', price: 6.50 },
+          { id: 'ballon', name: 'Ballon', emoji: '⚽', price: 5.00 },
+          { id: 'livre', name: 'Livre d’histoires', emoji: '📚', price: 4.50 },
+          { id: 'crayons', name: 'Crayons couleur', emoji: '🖍️', price: 2.60 },
+          { id: 'cadeau', name: 'Boîte surprise', emoji: '🎁', price: 3.90 }
+        ]
+      }
+    ];
+
+    // ==================== BRUITAGES (WEB AUDIO API) ====================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('soundLabel').textContent = soundEnabled ? 'Son Activé' : 'Son Coupé';
+      if (soundEnabled) playBeep();
+    }
+
+    // Son "BIP !" de lecteur code-barres
+    function playBeep() {
+      if (!soundEnabled) return;
+      initAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(2150, now);
+      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.11);
+    }
+
+    // Son petit clic doux (changement catégorie / quantité)
+    function playClick() {
+      if (!soundEnabled) return;
+      initAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(600, now);
+      osc.frequency.exponentialRampToValueAtTime(300, now + 0.05);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.05);
+    }
+
+    // Son poubelle / effacer
+    function playTrash() {
+      if (!soundEnabled) return;
+      initAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.linearRampToValueAtTime(140, now + 0.18);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.18);
+    }
+
+    // Son "Tada / Tiroir-caisse Cha-Ching !"
+    function playCashRegister() {
+      if (!soundEnabled) return;
+      initAudio();
+      const now = audioCtx.currentTime;
+
+      // Deux notes brillantes type clochette de caisse
+      const notes = [1046.5, 1318.5, 1567.98, 2093.0];
+      notes.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        const start = now + idx * 0.07;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.22, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 0.45);
+      });
+    }
+
+    // ==================== LOGIQUE DE LA CAISSE ====================
+    let activeCategory = storeData[0].id;
+    let cart = []; // { id, name, emoji, price, qty }
+    let cashGiven = 0;
+
+    function formatPrice(num) {
+      return num.toFixed(2).replace('.', ',') + ' €';
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById('categoriesBar');
+      bar.innerHTML = storeData.map(cat => `
+        <button class="cat-btn ${cat.id === activeCategory ? 'active' : ''}"
+                onclick="selectCategory('${cat.id}')">
+          <span>${cat.icon}</span>
+          <span>${cat.name}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectCategory(catId) {
+      playClick();
+      activeCategory = catId;
+      renderCategories();
+      renderItems();
+    }
+
+    function renderItems() {
+      const grid = document.getElementById('itemsGrid');
+      const category = storeData.find(c => c.id === activeCategory);
+      grid.innerHTML = category.items.map(item => `
+        <div class="item-card" onclick="scanItem('${category.id}', '${item.id}')">
+          <div class="item-emoji">${item.emoji}</div>
+          <div class="item-name">${item.name}</div>
+          <div class="item-price">${formatPrice(item.price)}</div>
+        </div>
+      `).join('');
+    }
+
+    function scanItem(catId, itemId) {
+      playBeep();
+      const category = storeData.find(c => c.id === catId);
+      const product = category.items.find(i => i.id === itemId);
+
+      const existing = cart.find(c => c.id === product.id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...product, qty: 1 });
+      }
+
+      document.getElementById('lastScanned').textContent =
+        `${product.emoji} ${product.name} : +${formatPrice(product.price)}`;
+
+      updateRegister();
+    }
+
+    function changeQty(itemId, delta) {
+      playClick();
+      const index = cart.findIndex(c => c.id === itemId);
+      if (index === -1) return;
+
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) {
+        cart.splice(index, 1);
+      }
+      updateRegister();
+    }
+
+    function clearCart() {
+      if (cart.length === 0) return;
+      playTrash();
+      cart = [];
+      document.getElementById('lastScanned').textContent = 'Ticket effacé — Prêt !';
+      updateRegister();
+    }
+
+    function getCartTotal() {
+      return cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    }
+
+    function updateRegister() {
+      const list = document.getElementById('receiptList');
+      const totalDisplay = document.getElementById('totalDisplay');
+      const btnPay = document.getElementById('btnPay');
+
+      const total = getCartTotal();
+      totalDisplay.textContent = formatPrice(total);
+      btnPay.disabled = cart.length === 0;
+
+      if (cart.length === 0) {
+        list.innerHTML = `
+          <div class="receipt-empty">
+            <span>🛒</span>
+            Clique sur un article pour faire « Bip ! »
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = cart.map(item => `
+        <div class="receipt-row">
+          <div class="receipt-item-info">
+            <span class="receipt-item-emoji">${item.emoji}</span>
+            <div class="receipt-item-details">
+              <span class="receipt-item-name">${item.name}</span>
+              <span class="receipt-item-unit">${formatPrice(item.price)} / unité</span>
+            </div>
+          </div>
+          <div class="receipt-controls">
+            <button class="qty-btn qty-minus" onclick="changeQty('${item.id}', -1)">−</button>
+            <span class="qty-val">${item.qty}</span>
+            <button class="qty-btn qty-plus" onclick="changeQty('${item.id}', 1)">+</button>
+          </div>
+          <div class="receipt-row-total">${formatPrice(item.price * item.qty)}</div>
+        </div>
+      `).join('');
+
+      list.scrollTop = list.scrollHeight;
+    }
+
+    // ==================== PAIEMENT ====================
+    function openPaymentModal() {
+      playClick();
+      const total = getCartTotal();
+      cashGiven = 0;
+      document.getElementById('modalTotalAmount').textContent = formatPrice(total);
+      document.getElementById('paymentChoiceStep').style.display = 'block';
+      document.getElementById('successStep').classList.remove('visible');
+      document.getElementById('cashZone').classList.remove('visible');
+      document.getElementById('paymentModal').classList.add('open');
+    }
+
+    function closePaymentModal() {
+      playClick();
+      document.getElementById('paymentModal').classList.remove('open');
+    }
+
+    function payByCard() {
+      playCashRegister();
+      document.getElementById('paymentChoiceStep').style.display = 'none';
+      document.getElementById('changeMessage').textContent =
+        `Paiement par carte validé (${formatPrice(getCartTotal())}) 💳`;
+      document.getElementById('successStep').classList.add('visible');
+    }
+
+    function showCashZone() {
+      playClick();
+      cashGiven = 0;
+      document.getElementById('cashZone').classList.add('visible');
+      updateCashDisplay();
+    }
+
+    function addCash(amount) {
+      playBeep();
+      cashGiven += amount;
+      updateCashDisplay();
+    }
+
+    function updateCashDisplay() {
+      const total = getCartTotal();
+      const diff = cashGiven - total;
+      const statusEl = document.getElementById('cashGivenText');
+      const btnVal = document.getElementById('btnValidateCash');
+
+      if (diff < -0.001) {
+        statusEl.textContent = `Donné : ${formatPrice(cashGiven)} — Manque : ${formatPrice(Math.abs(diff))}`;
+        btnVal.disabled = true;
+      } else {
+        statusEl.textContent = `Donné : ${formatPrice(cashGiven)} — À rendre : ${formatPrice(diff)}`;
+        btnVal.disabled = false;
+      }
+    }
+
+    function finishCashPayment() {
+      playCashRegister();
+      const total = getCartTotal();
+      const change = Math.max(0, cashGiven - total);
+      document.getElementById('paymentChoiceStep').style.display = 'none';
+      document.getElementById('changeMessage').textContent =
+        change > 0
+          ? `Monnaie à rendre : ${formatPrice(change)} 🪙`
+          : `Compte exact ! Aucune monnaie à rendre 👏`;
+      document.getElementById('successStep').classList.add('visible');
+    }
+
+    function startNewClient() {
+      playClick();
+      cart = [];
+      document.getElementById('lastScanned').textContent = 'Client suivant — Prêt !';
+      updateRegister();
+      document.getElementById('paymentModal').classList.remove('open');
+    }
+
+    // Initialisation
+    renderCategories();
+    renderItems();
+  </script>
+</body>
+</html>
