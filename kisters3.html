@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Schéma des Points V0 à V15</title>
+  <title>Schéma des Points V0 à V15 - Groupes A, B, C, D</title>
   <style>
     * {
       box-sizing: border-box;
@@ -29,7 +29,7 @@
       inset: 0;
       display: flex;
       flex-direction: column;
-      padding: env(safe-area-inset-top, 12px) 12px env(safe-area-inset-bottom, 12px) 12px;
+      padding: env(safe-area-inset-top, 10px) 10px env(safe-area-inset-bottom, 10px) 10px;
       transition: opacity 0.2s ease, transform 0.2s ease;
     }
 
@@ -42,19 +42,18 @@
     /* En-tête compact */
     .header {
       text-align: center;
-      padding: 6px 0 10px 0;
+      padding: 4px 0 8px 0;
       flex-shrink: 0;
     }
 
     .header h1 {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 700;
-      letter-spacing: 0.5px;
       color: #f3f4f6;
     }
 
     .header p {
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       color: #9ca3af;
       margin-top: 2px;
     }
@@ -66,14 +65,13 @@
       align-items: center;
       justify-content: center;
       position: relative;
-      background: #e5d5c0; /* Couleur carton du schéma */
+      background: #e5d5c0;
       border-radius: 16px;
-      border: 4px solid #6d3b96; /* Bordure violette */
-      padding: 10px;
+      border: 4px solid #6d3b96;
+      padding: 8px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     }
 
-    /* Lignes pointillées internes de structure */
     .board-inner {
       width: 100%;
       height: 100%;
@@ -83,55 +81,27 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 8px;
-    }
-
-    /* Flèche centrale orientée vers la droite */
-    .center-arrow {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 55%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-      opacity: 0.75;
-    }
-
-    .arrow-line {
-      height: 3px;
-      background: #1f2937;
-      flex: 1;
-    }
-
-    .arrow-head {
-      width: 0;
-      height: 0;
-      border-top: 9px solid transparent;
-      border-bottom: 9px solid transparent;
-      border-left: 16px solid #1f2937;
+      padding: 6px;
     }
 
     /* Rangées Haut et Bas des 4 groupes */
     .row-zones {
       display: flex;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       z-index: 2;
     }
 
-    /* Chaque groupe de 4 points cliquable */
+    /* Chaque groupe cliquable (A, B, C, D) */
     .group-card {
       flex: 1;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       border: 2.5px solid #2563eb;
       border-radius: 12px;
-      padding: 8px 6px;
+      padding: 6px 5px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
       cursor: pointer;
       transition: transform 0.12s active, background-color 0.12s;
@@ -144,36 +114,37 @@
 
     .group-badge {
       text-align: center;
-      font-size: 0.65rem;
+      font-size: 0.68rem;
       font-weight: 800;
       text-transform: uppercase;
       color: #2563eb;
       background: #dbeafe;
       padding: 2px 4px;
       border-radius: 6px;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
     }
 
-    /* Paire horizontale : Label - 2 points verts - Label */
+    /* Paire horizontale */
     .pair-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
+      gap: 3px;
+      transition: opacity 0.2s ease, filter 0.2s ease;
     }
 
-    /* Étiquette V0..V15 bien entourée et lisible */
+    /* Étiquette V0..V15 */
     .v-tag {
       background: #111827;
       color: #ffffff;
       font-weight: 800;
-      font-size: 0.85rem;
-      min-width: 36px;
+      font-size: 0.82rem;
+      min-width: 34px;
       text-align: center;
-      padding: 4px 4px;
+      padding: 4px 3px;
       border-radius: 7px;
       border: 1.5px solid #374151;
-      letter-spacing: 0.3px;
+      transition: all 0.2s ease;
     }
 
     .v-tag.highlight {
@@ -184,18 +155,126 @@
     /* Les deux pastilles vertes */
     .dots {
       display: flex;
-      gap: 4px;
+      gap: 3px;
       align-items: center;
       justify-content: center;
     }
 
     .dot {
-      width: 11px;
-      height: 11px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
       background: #a3e635;
       border: 1.5px solid #3f6212;
-      box-shadow: inset 0 1px 2px rgba(255,255,255,0.6);
+      transition: all 0.2s ease;
+    }
+
+    /* ÉTAT GRISÉ (Quand pistolet extérieur non actif) */
+    .pair-row.is-grayed .v-tag {
+      background: #9ca3af !important;
+      color: #e5e7eb !important;
+      border-color: #6b7280 !important;
+      opacity: 0.55;
+      text-decoration: line-through;
+    }
+
+    .pair-row.is-grayed .dot {
+      background: #d1d5db !important;
+      border-color: #9ca3af !important;
+      opacity: 0.5;
+    }
+
+    /* ZONE CENTRALE AVEC LES 2 CASES À COCHER + FLÈCHE */
+    .center-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      z-index: 3;
+      margin: auto 0;
+    }
+
+    .pistol-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 92%;
+      max-width: 320px;
+      background: rgba(17, 24, 39, 0.92);
+      border: 2px solid #4b5563;
+      border-radius: 12px;
+      padding: 8px 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .pistol-toggle.active-state {
+      border-color: #22c55e;
+      background: rgba(20, 45, 30, 0.95);
+    }
+
+    .pistol-toggle.inactive-state {
+      border-color: #ef4444;
+      background: rgba(45, 20, 20, 0.95);
+    }
+
+    .toggle-info {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+    }
+
+    .toggle-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #f9fafb;
+    }
+
+    .toggle-status {
+      font-size: 0.7rem;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+
+    .active-state .toggle-status {
+      color: #4ade80;
+    }
+
+    .inactive-state .toggle-status {
+      color: #f87171;
+    }
+
+    .pistol-toggle input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: #22c55e;
+      cursor: pointer;
+    }
+
+    /* Flèche centrale */
+    .center-arrow {
+      width: 55%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.75;
+      padding: 2px 0;
+    }
+
+    .arrow-line {
+      height: 3px;
+      background: #1f2937;
+      flex: 1;
+    }
+
+    .arrow-head {
+      width: 0;
+      height: 0;
+      border-top: 8px solid transparent;
+      border-bottom: 8px solid transparent;
+      border-left: 14px solid #1f2937;
     }
 
     /* ==================== VUE ZOOM (PAGE 2) ==================== */
@@ -228,7 +307,6 @@
 
     .btn-back:active {
       transform: scale(0.95);
-      background: #1d4ed8;
     }
 
     .zoom-title {
@@ -237,7 +315,6 @@
       color: #f9fafb;
     }
 
-    /* Carte zoomée grand format */
     .zoom-stage {
       flex: 1;
       display: flex;
@@ -268,7 +345,23 @@
       align-items: center;
       justify-content: space-between;
       border: 2px solid #cbd5e1;
-      box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+      transition: opacity 0.2s;
+    }
+
+    .zoom-pair.is-grayed {
+      opacity: 0.45;
+      background: #e5e7eb;
+    }
+
+    .zoom-pair.is-grayed .zoom-v-tag {
+      background: #6b7280 !important;
+      border-color: #4b5563 !important;
+      text-decoration: line-through;
+    }
+
+    .zoom-pair.is-grayed .zoom-dot {
+      background: #9ca3af !important;
+      border-color: #6b7280 !important;
     }
 
     .zoom-v-tag {
@@ -281,7 +374,6 @@
       padding: 12px 10px;
       border-radius: 14px;
       border: 3px solid #374151;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
     }
 
     .zoom-v-tag.highlight {
@@ -300,10 +392,18 @@
       border-radius: 50%;
       background: #a3e635;
       border: 3px solid #3f6212;
-      box-shadow: inset 0 2px 4px rgba(255,255,255,0.7), 0 2px 5px rgba(0,0,0,0.15);
     }
 
-    /* Navigation rapide entre les 4 groupes en bas de la page zoom */
+    .zoom-status-banner {
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #fbbf24;
+      margin-top: -16px;
+      min-height: 20px;
+    }
+
+    /* Navigation rapide entre A, B, C, D */
     .zoom-nav {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -317,7 +417,7 @@
       border: 2px solid #374151;
       border-radius: 10px;
       padding: 10px 4px;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 700;
       text-align: center;
       cursor: pointer;
@@ -335,19 +435,20 @@
   <!-- ==================== PAGE 1 : VUE GLOBALE ==================== -->
   <div id="main-view" class="view">
     <div class="header">
-      <h1>Repérage complet (V0 à V15)</h1>
-      <p>Touchez un groupe de 4 points pour zoomer</p>
+      <h1>Repérage Groupes A, B, C, D</h1>
+      <p>Touchez un groupe pour zoomer sur ses 4 points</p>
     </div>
 
     <div class="board-container">
       <div class="board-inner">
         
-        <!-- RANGÉE DU HAUT -->
+        <!-- RANGÉE DU HAUT (GROUPES A & B) -->
         <div class="row-zones">
-          <!-- Groupe 1 : Haut Gauche -->
+          <!-- Groupe A : Haut Gauche -->
           <div class="group-card" onclick="openZoom(0)">
-            <div class="group-badge">Groupe 1 🔍</div>
-            <div class="pair-row">
+            <div class="group-badge">Groupe A 🔍</div>
+            <!-- 4 V tout au-dessus (V11, V10, V9, V8) -->
+            <div class="pair-row top-outer-row">
               <span class="v-tag">V11</span>
               <div class="dots"><span class="dot"></span><span class="dot"></span></div>
               <span class="v-tag">V10</span>
@@ -359,10 +460,11 @@
             </div>
           </div>
 
-          <!-- Groupe 2 : Haut Droite -->
+          <!-- Groupe B : Haut Droite -->
           <div class="group-card" onclick="openZoom(1)">
-            <div class="group-badge">Groupe 2 🔍</div>
-            <div class="pair-row">
+            <div class="group-badge">Groupe B 🔍</div>
+            <!-- 4 V tout au-dessus (suite : V9, V8) -->
+            <div class="pair-row top-outer-row">
               <span class="v-tag">V9</span>
               <div class="dots"><span class="dot"></span><span class="dot"></span></div>
               <span class="v-tag">V8</span>
@@ -375,38 +477,61 @@
           </div>
         </div>
 
-        <!-- FLÈCHE CENTRALE -->
-        <div class="center-arrow">
-          <div class="arrow-line"></div>
-          <div class="arrow-head"></div>
+        <!-- ZONE CENTRALE : CASES À COCHER + FLÈCHE -->
+        <div class="center-controls">
+          <!-- Case du dessus (contrôle les 4 V tout au-dessus : V11, V10, V9, V8) -->
+          <label class="pistol-toggle active-state" id="toggle-box-top">
+            <div class="toggle-info">
+              <span class="toggle-title">Pistolet extérieur HAUT</span>
+              <span class="toggle-status" id="status-top">● ACTIF (V11, V10, V9, V8)</span>
+            </div>
+            <input type="checkbox" id="chk-top" checked onchange="toggleOuter('top')">
+          </label>
+
+          <!-- Flèche centrale -->
+          <div class="center-arrow">
+            <div class="arrow-line"></div>
+            <div class="arrow-head"></div>
+          </div>
+
+          <!-- Case du dessous (contrôle les 4 V tout en dessous : V15, V14, V13, V12) -->
+          <label class="pistol-toggle active-state" id="toggle-box-bottom">
+            <div class="toggle-info">
+              <span class="toggle-title">Pistolet extérieur BAS</span>
+              <span class="toggle-status" id="status-bottom">● ACTIF (V15, V14, V13, V12)</span>
+            </div>
+            <input type="checkbox" id="chk-bottom" checked onchange="toggleOuter('bottom')">
+          </label>
         </div>
 
-        <!-- RANGÉE DU BAS -->
+        <!-- RANGÉE DU BAS (GROUPES C & D) -->
         <div class="row-zones">
-          <!-- Groupe 3 : Bas Gauche -->
+          <!-- Groupe C : Bas Gauche -->
           <div class="group-card" onclick="openZoom(2)">
-            <div class="group-badge">Groupe 3 🔍</div>
+            <div class="group-badge">Groupe C 🔍</div>
             <div class="pair-row">
               <span class="v-tag">V7</span>
               <div class="dots"><span class="dot"></span><span class="dot"></span></div>
               <span class="v-tag">V6</span>
             </div>
-            <div class="pair-row">
+            <!-- 4 V tout en dessous (V15, V14, V13, V12) -->
+            <div class="pair-row bottom-outer-row">
               <span class="v-tag">V15</span>
               <div class="dots"><span class="dot"></span><span class="dot"></span></div>
               <span class="v-tag">V14</span>
             </div>
           </div>
 
-          <!-- Groupe 4 : Bas Droite -->
+          <!-- Groupe D : Bas Droite -->
           <div class="group-card" onclick="openZoom(3)">
-            <div class="group-badge">Groupe 4 🔍</div>
+            <div class="group-badge">Groupe D 🔍</div>
             <div class="pair-row">
               <span class="v-tag">V5</span>
               <div class="dots"><span class="dot"></span><span class="dot"></span></div>
               <span class="v-tag">V4</span>
             </div>
-            <div class="pair-row">
+            <!-- 4 V tout en dessous (suite : V13, V12) -->
+            <div class="pair-row bottom-outer-row">
               <span class="v-tag">V13</span>
               <div class="dots"><span class="dot"></span><span class="dot"></span></div>
               <span class="v-tag">V12</span>
@@ -424,88 +549,130 @@
       <button class="btn-back" onclick="closeZoom()">
         <span>←</span> Retour
       </button>
-      <div id="zoom-title" class="zoom-title">Groupe 1</div>
+      <div id="zoom-title" class="zoom-title">Groupe A</div>
     </div>
 
     <div class="zoom-stage">
-      <div id="zoom-content" class="zoom-box">
-        <!-- Généré dynamiquement en JS -->
-      </div>
+      <div id="zoom-content" class="zoom-box"></div>
+      <div id="zoom-warning" class="zoom-status-banner"></div>
     </div>
 
     <div class="zoom-nav">
-      <button class="nav-pill" id="pill-0" onclick="openZoom(0)">Grp 1</button>
-      <button class="nav-pill" id="pill-1" onclick="openZoom(1)">Grp 2 (V1)</button>
-      <button class="nav-pill" id="pill-2" onclick="openZoom(2)">Grp 3</button>
-      <button class="nav-pill" id="pill-3" onclick="openZoom(3)">Grp 4</button>
+      <button class="nav-pill" id="pill-0" onclick="openZoom(0)">Grp A</button>
+      <button class="nav-pill" id="pill-1" onclick="openZoom(1)">Grp B (V1)</button>
+      <button class="nav-pill" id="pill-2" onclick="openZoom(2)">Grp C</button>
+      <button class="nav-pill" id="pill-3" onclick="openZoom(3)">Grp D</button>
     </div>
   </div>
 
   <script>
-    // Données exactes des 4 groupes selon l'emplacement sur le schéma
+    let currentZoomIndex = null;
+
     const groups = [
       {
-        title: "Groupe 1 (Haut Gauche)",
+        title: "Groupe A (Haut Gauche)",
         rows: [
-          { left: "V11", right: "V10" },
-          { left: "V3",  right: "V2" }
+          { left: "V11", right: "V10", zone: "top-outer" },
+          { left: "V3",  right: "V2",  zone: "inner" }
         ]
       },
       {
-        title: "Groupe 2 (Haut Droite)",
+        title: "Groupe B (Haut Droite)",
         rows: [
-          { left: "V9", right: "V8" },
-          { left: "V1", right: "V0", highlightLeft: true }
+          { left: "V9", right: "V8", zone: "top-outer" },
+          { left: "V1", right: "V0", zone: "inner", highlightLeft: true }
         ]
       },
       {
-        title: "Groupe 3 (Bas Gauche)",
+        title: "Groupe C (Bas Gauche)",
         rows: [
-          { left: "V7",  right: "V6" },
-          { left: "V15", right: "V14" }
+          { left: "V7",  right: "V6",  zone: "inner" },
+          { left: "V15", right: "V14", zone: "bottom-outer" }
         ]
       },
       {
-        title: "Groupe 4 (Bas Droite)",
+        title: "Groupe D (Bas Droite)",
         rows: [
-          { left: "V5",  right: "V4" },
-          { left: "V13", right: "V12" }
+          { left: "V5",  right: "V4",  zone: "inner" },
+          { left: "V13", right: "V12", zone: "bottom-outer" }
         ]
       }
     ];
+
+    function toggleOuter(position) {
+      const isChecked = document.getElementById(`chk-${position}`).checked;
+      const box = document.getElementById(`toggle-box-${position}`);
+      const status = document.getElementById(`status-${position}`);
+      const rows = document.querySelectorAll(`.${position}-outer-row`);
+
+      if (isChecked) {
+        box.classList.remove('inactive-state');
+        box.classList.add('active-state');
+        status.textContent = position === 'top' 
+          ? '● ACTIF (V11, V10, V9, V8)' 
+          : '● ACTIF (V15, V14, V13, V12)';
+        rows.forEach(r => r.classList.remove('is-grayed'));
+      } else {
+        box.classList.remove('active-state');
+        box.classList.add('inactive-state');
+        status.textContent = position === 'top' 
+          ? '✕ NON ACTIF (Grisé)' 
+          : '✕ NON ACTIF (Grisé)';
+        rows.forEach(r => r.classList.add('is-grayed'));
+      }
+
+      // Met à jour aussi la page zoom si elle est ouverte
+      if (currentZoomIndex !== null) {
+        openZoom(currentZoomIndex);
+      }
+    }
 
     const mainView = document.getElementById('main-view');
     const zoomView = document.getElementById('zoom-view');
     const zoomTitle = document.getElementById('zoom-title');
     const zoomContent = document.getElementById('zoom-content');
+    const zoomWarning = document.getElementById('zoom-warning');
 
     function openZoom(index) {
+      currentZoomIndex = index;
       const grp = groups[index];
+      const topActive = document.getElementById('chk-top').checked;
+      const bottomActive = document.getElementById('chk-bottom').checked;
+
       zoomTitle.textContent = grp.title;
+      let hasGrayed = false;
 
-      // Construction des 2 rangées de points zoomés
-      zoomContent.innerHTML = grp.rows.map(row => `
-        <div class="zoom-pair">
-          <div class="zoom-v-tag ${row.highlightLeft ? 'highlight' : ''}">${row.left}</div>
-          <div class="zoom-dots">
-            <span class="zoom-dot"></span>
-            <span class="zoom-dot"></span>
+      zoomContent.innerHTML = grp.rows.map(row => {
+        const isGrayed = (row.zone === 'top-outer' && !topActive) || 
+                         (row.zone === 'bottom-outer' && !bottomActive);
+        if (isGrayed) hasGrayed = true;
+
+        return `
+          <div class="zoom-pair ${isGrayed ? 'is-grayed' : ''}">
+            <div class="zoom-v-tag ${row.highlightLeft ? 'highlight' : ''}">${row.left}</div>
+            <div class="zoom-dots">
+              <span class="zoom-dot"></span>
+              <span class="zoom-dot"></span>
+            </div>
+            <div class="zoom-v-tag">${row.right}</div>
           </div>
-          <div class="zoom-v-tag">${row.right}</div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
-      // Mise à jour de l'onglet actif en bas
+      zoomWarning.textContent = hasGrayed 
+        ? "⚠️ Pistolet extérieur non actif sur la rangée grisée" 
+        : "";
+
       for (let i = 0; i < 4; i++) {
         document.getElementById(`pill-${i}`).classList.toggle('active', i === index);
       }
 
-      // Bascule d'écran
       mainView.classList.add('hidden');
       zoomView.classList.remove('hidden');
     }
 
     function closeZoom() {
+      currentZoomIndex = null;
       zoomView.classList.add('hidden');
       mainView.classList.remove('hidden');
     }
