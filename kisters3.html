@@ -33,7 +33,7 @@
       inset: 0;
       display: flex;
       flex-direction: column;
-      padding: env(safe-area-inset-top, 1px) 1px env(safe-area-inset-bottom, 1px) 1px;
+      padding: env(safe-area-inset-top, 2px) env(safe-area-inset-right, 2px) env(safe-area-inset-bottom, 2px) env(safe-area-inset-left, 2px);
     }
 
     .board-container {
@@ -56,16 +56,27 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 2px 3px;
-      gap: 2px;
+      padding: 3px 4px;
+      gap: 3px;
       min-height: 0;
     }
 
-    /* Rangées Haut et Bas */
+    /* ==================== ZONE CENTRALE : GROUPES + SENS DE LA MARCHE ==================== */
+    .middle-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      padding: 0 10%;
+      min-height: 0;
+    }
+
+    /* Rangées Haut et Bas recentrées */
     .row-zones {
       display: flex;
       justify-content: space-between;
-      gap: 4px;
+      gap: 10px;
       flex-shrink: 0;
     }
 
@@ -74,11 +85,11 @@
       flex: 1;
       background: rgba(255, 255, 255, 0.96);
       border: 2px solid #9ca3af;
-      border-radius: 11px;
-      padding: 5px 6px;
+      border-radius: 10px;
+      padding: 4px 7px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
       cursor: pointer;
       transition: transform 0.18s ease, opacity 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
     }
@@ -86,8 +97,8 @@
     .side-cluster.is-selected {
       border: 2.5px solid #f59e0b;
       background: #ffffff;
-      box-shadow: 0 0 0 2.5px rgba(245, 158, 11, 0.45), 0 4px 10px rgba(0, 0, 0, 0.2);
-      transform: scale(1.012);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45), 0 3px 8px rgba(0, 0, 0, 0.2);
+      transform: scale(1.01);
       opacity: 1;
       filter: none;
       z-index: 2;
@@ -106,7 +117,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
+      gap: 5px;
     }
 
     .point-item {
@@ -123,39 +134,39 @@
       background: #111827;
       color: #ffffff;
       font-weight: 900;
-      font-size: 0.84rem;
-      min-width: 36px;
+      font-size: 0.8rem;
+      min-width: 34px;
       text-align: center;
-      padding: 3px 5px;
+      padding: 2px 5px;
       border-radius: 6px;
       border: 1.5px solid rgba(255, 255, 255, 0.28);
       transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
-      line-height: 1.15;
+      line-height: 1.1;
     }
 
     .point-item:active .v-tag {
       transform: scale(0.95);
     }
 
-    /* 4 couleurs par groupe de points */
+    /* 4 couleurs identiques pour les étiquettes V, les points mobiles et les curseurs */
     .grp-0-3 {
-      background-color: #dc2626;
-      border-color: #991b1b;
+      background-color: #dc2626 !important;
+      border-color: #991b1b !important;
     }
 
     .grp-4-7 {
-      background-color: #16a34a;
-      border-color: #166534;
+      background-color: #16a34a !important;
+      border-color: #166534 !important;
     }
 
     .grp-8-11 {
-      background-color: #7c3aed;
-      border-color: #5b21b6;
+      background-color: #7c3aed !important;
+      border-color: #5b21b6 !important;
     }
 
     .grp-12-15 {
-      background-color: #2563eb;
-      border-color: #1d4ed8;
+      background-color: #2563eb !important;
+      border-color: #1d4ed8 !important;
     }
 
     /* Croix rouge sur le point désactivé */
@@ -173,17 +184,17 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.08rem;
+      font-size: 1.02rem;
       font-weight: 900;
       color: #ef4444;
       text-shadow: 0 0 4px rgba(0, 0, 0, 0.9);
       pointer-events: none;
     }
 
-    /* Points colorés selon le V correspondant entre les 2 V */
+    /* Points colorés strictement identiques aux V */
     .dots {
       flex: 1;
-      height: 18px;
+      height: 16px;
       position: relative;
       display: flex;
       align-items: center;
@@ -196,12 +207,11 @@
     .dot {
       position: absolute;
       left: 50%;
-      width: 14px;
-      height: 14px;
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
-      background-color: #84cc16;
-      border: 2px solid #3f6212;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.38);
       transform: translate(-50%, 0);
       transition: transform 0.14s ease-out, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
@@ -212,121 +222,64 @@
       pointer-events: none;
     }
 
-    /* Interrupteurs Pistolet ext. */
-    .pistol-toggle {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(17, 24, 39, 0.92);
-      border: 1.5px solid #4b5563;
-      border-radius: 7px;
-      padding: 2px 8px;
-      cursor: pointer;
+    /* Barre centrale horizontale : Sens de la marche + Reset */
+    .walk-direction-bar {
+      width: 100%;
+      height: 24px;
       flex-shrink: 0;
-    }
-
-    .pistol-toggle.active-state {
-      border-color: #22c55e;
-      background: rgba(20, 45, 30, 0.92);
-    }
-
-    .pistol-toggle.inactive-state {
-      border-color: #ef4444;
-      background: rgba(45, 20, 20, 0.92);
-    }
-
-    .toggle-title {
-      font-size: 0.7rem;
-      font-weight: 800;
-      color: #f9fafb;
-    }
-
-    .toggle-status {
-      font-size: 0.63rem;
-      font-weight: 700;
-      margin-left: 6px;
-    }
-
-    .active-state .toggle-status { color: #4ade80; }
-    .inactive-state .toggle-status { color: #f87171; }
-
-    .pistol-toggle input[type="checkbox"] {
-      width: 15px;
-      height: 15px;
-      accent-color: #22c55e;
-      cursor: pointer;
-    }
-
-    /* ==================== ZONE CENTRALE : CURSEURS SUR LES EXTÉRIEURS + MARCHE AU CENTRE ==================== */
-    .center-area {
-      flex: 1;
       display: flex;
       flex-direction: row;
-      align-items: stretch;
-      justify-content: space-between;
-      gap: 4px;
-      min-height: 0;
-      z-index: 3;
-    }
-
-    /* Flèche sens de la marche + reset général recentrés à l'intérieur */
-    .walk-direction-bar {
-      width: 58px;
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 2px 2px;
-      gap: 4px;
+      padding: 0 10px;
+      gap: 10px;
       color: #1f2937;
-      background: rgba(255, 255, 255, 0.45);
-      border: 1px dashed rgba(31, 41, 55, 0.35);
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px dashed rgba(31, 41, 55, 0.4);
       border-radius: 8px;
     }
 
     .walk-arrow-block {
       flex: 1;
-      width: 100%;
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      min-height: 0;
+      gap: 8px;
+      min-width: 0;
     }
 
     .walk-label {
-      font-size: 0.48rem;
-      font-weight: 800;
+      font-size: 0.62rem;
+      font-weight: 900;
       text-transform: uppercase;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.5px;
       color: #1f2937;
-      line-height: 1.05;
-      text-align: center;
+      white-space: nowrap;
     }
 
     .walk-arrow-svg {
-      width: 100%;
-      height: 10px;
+      width: 110px;
+      max-width: 45%;
+      height: 12px;
       display: block;
     }
 
     .global-reset-btn {
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
       border: 1.5px solid #374151;
       background: #111827;
       color: #f9fafb;
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       line-height: 1;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
       transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
 
@@ -339,36 +292,40 @@
       transform: rotate(-120deg) scale(0.92);
     }
 
-    /* Encadrés curseurs placés sur les bords extérieurs gauche / droite */
-    .center-list-box {
-      flex: 1;
-      height: 100%;
-      background: rgba(17, 24, 39, 0.96);
+    /* ==================== CURSEURS TOUT EN HAUT ET TOUT EN BAS (PAYSAGE) ==================== */
+    .slider-dock-box {
+      width: 100%;
+      flex-shrink: 0;
+      background: rgba(17, 24, 39, 0.97);
       border: 2px solid #4b5563;
       border-radius: 9px;
-      padding: 3px 5px;
+      padding: 3px 6px;
       display: flex;
       flex-direction: column;
-      min-width: 0;
-      min-height: 0;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+      gap: 2px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
     }
 
-    .center-list-header {
-      font-size: 0.54rem;
-      font-weight: 700;
-      color: #d1d5db;
+    .slider-dock-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0 2px 2px 2px;
+      font-size: 0.6rem;
+      font-weight: 700;
+      color: #d1d5db;
+      padding-bottom: 2px;
       border-bottom: 1px solid #374151;
-      margin-bottom: 2px;
-      flex-shrink: 0;
-      gap: 3px;
-      white-space: nowrap;
+      gap: 6px;
+    }
+
+    .header-center-info {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .zone-badge {
@@ -376,27 +333,68 @@
       color: #fbbf24;
       border: 1px solid rgba(245, 158, 11, 0.45);
       border-radius: 4px;
-      padding: 0 4px;
-      font-size: 0.5rem;
+      padding: 0 5px;
+      font-size: 0.54rem;
       font-weight: 800;
-      margin-right: 3px;
     }
 
-    .center-list-scroll {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-evenly;
-      gap: 2px;
-      overflow-y: auto;
-      min-height: 0;
+    /* Interrupteur Pistolet ext. compact intégré dans la barre du haut / bas */
+    .pistol-toggle-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(31, 41, 55, 0.95);
+      border: 1.5px solid #4b5563;
+      border-radius: 5px;
+      padding: 1px 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .pistol-toggle-inline.active-state {
+      border-color: #22c55e;
+      background: rgba(20, 45, 30, 0.95);
+    }
+
+    .pistol-toggle-inline.inactive-state {
+      border-color: #ef4444;
+      background: rgba(45, 20, 20, 0.95);
+    }
+
+    .toggle-title {
+      font-size: 0.58rem;
+      font-weight: 800;
+      color: #f9fafb;
+    }
+
+    .toggle-status {
+      font-size: 0.54rem;
+      font-weight: 800;
+    }
+
+    .active-state .toggle-status { color: #4ade80; }
+    .inactive-state .toggle-status { color: #f87171; }
+
+    .pistol-toggle-inline input[type="checkbox"] {
+      width: 12px;
+      height: 12px;
+      accent-color: #22c55e;
+      cursor: pointer;
+    }
+
+    /* Grille paysage des curseurs (2 colonnes côte à côte) */
+    .slider-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 3px 6px;
     }
 
     .empty-sliders-msg {
+      grid-column: 1 / -1;
       text-align: center;
       font-size: 0.64rem;
       color: #9ca3af;
-      padding: 4px 2px;
+      padding: 3px 2px;
       font-style: italic;
     }
 
@@ -409,13 +407,13 @@
       border-radius: 5px;
       padding: 1px 4px;
       gap: 4px;
-      height: 20px;
-      flex-shrink: 0;
+      height: 19px;
+      min-width: 0;
     }
 
     .slider-track {
       flex: 1;
-      height: 16px;
+      height: 15px;
       background: #111827;
       border: 1px solid #374151;
       border-radius: 4px;
@@ -435,7 +433,7 @@
       align-items: center;
       padding: 0 4px;
       pointer-events: none;
-      font-size: 0.46rem;
+      font-size: 0.45rem;
       color: #6b7280;
       font-weight: 700;
     }
@@ -443,13 +441,13 @@
     .v-thumb {
       position: relative;
       z-index: 2;
-      height: 12px;
-      min-width: 32px;
+      height: 11px;
+      min-width: 30px;
       padding: 0 4px;
-      border-radius: 4px;
-      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      border-radius: 3px;
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
       color: #ffffff;
-      font-size: 0.64rem;
+      font-size: 0.6rem;
       font-weight: 900;
       display: flex;
       align-items: center;
@@ -467,10 +465,10 @@
 
     /* Champ numérique 0 à 360 à côté du curseur */
     .angle-input {
-      width: 38px;
-      height: 16px;
+      width: 36px;
+      height: 15px;
       text-align: center;
-      font-size: 0.65rem;
+      font-size: 0.62rem;
       font-weight: 900;
       padding: 0 2px;
       border-radius: 4px;
@@ -505,176 +503,176 @@
     <div class="board-container">
       <div class="board-inner">
 
-        <!-- Au-dessus du groupe du haut -->
-        <label class="pistol-toggle active-state" id="toggle-box-top">
-          <div>
-            <span class="toggle-title">Pistolet ext.</span>
-            <span class="toggle-status" id="status-top">● ACTIF</span>
+        <!-- TOUT EN HAUT : CURSEURS DU GROUPE DU HAUT (MODE PAYSAGE) -->
+        <div class="slider-dock-box" id="box-top-sliders">
+          <div class="slider-dock-header">
+            <span>◀ 360°</span>
+            <div class="header-center-info">
+              <span class="zone-badge">GROUPE HAUT</span>
+              <span id="label-top-sliders">V2 · V3 · V10 · V11</span>
+              <label class="pistol-toggle-inline active-state" id="toggle-box-top">
+                <span class="toggle-title">Pistolet ext.</span>
+                <span class="toggle-status" id="status-top">● ACTIF</span>
+                <input type="checkbox" id="chk-top" checked onchange="toggleOuter('top')">
+              </label>
+            </div>
+            <span>0° ▶</span>
           </div>
-          <input type="checkbox" id="chk-top" checked onchange="toggleOuter('top')">
-        </label>
-
-        <!-- RANGÉE DU HAUT -->
-        <div class="row-zones">
-          <!-- Bloc Haut Gauche (V11, V10, V3, V2) -->
-          <div class="side-cluster is-selected" id="cluster-0" onclick="selectCluster(0)">
-            <div class="pair-row top-outer-row">
-              <div class="point-item" id="item-V11" onclick="event.stopPropagation(); togglePoint('V11', 0)">
-                <span class="v-tag grp-8-11">V11</span>
-              </div>
-              <div class="dots">
-                <span class="dot" id="dot-V11"></span>
-                <span class="dot" id="dot-V10"></span>
-              </div>
-              <div class="point-item" id="item-V10" onclick="event.stopPropagation(); togglePoint('V10', 0)">
-                <span class="v-tag grp-8-11">V10</span>
-              </div>
-            </div>
-            <div class="pair-row">
-              <div class="point-item" id="item-V3" onclick="event.stopPropagation(); togglePoint('V3', 0)">
-                <span class="v-tag grp-0-3">V3</span>
-              </div>
-              <div class="dots">
-                <span class="dot" id="dot-V3"></span>
-                <span class="dot" id="dot-V2"></span>
-              </div>
-              <div class="point-item" id="item-V2" onclick="event.stopPropagation(); togglePoint('V2', 0)">
-                <span class="v-tag grp-0-3">V2</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Bloc Haut Droit (V9, V8, V1, V0) -->
-          <div class="side-cluster is-dimmed" id="cluster-1" onclick="selectCluster(1)">
-            <div class="pair-row top-outer-row">
-              <div class="point-item" id="item-V9" onclick="event.stopPropagation(); togglePoint('V9', 1)">
-                <span class="v-tag grp-8-11">V9</span>
-              </div>
-              <div class="dots">
-                <span class="dot" id="dot-V9"></span>
-                <span class="dot" id="dot-V8"></span>
-              </div>
-              <div class="point-item" id="item-V8" onclick="event.stopPropagation(); togglePoint('V8', 1)">
-                <span class="v-tag grp-8-11">V8</span>
-              </div>
-            </div>
-            <div class="pair-row">
-              <div class="point-item" id="item-V1" onclick="event.stopPropagation(); togglePoint('V1', 1)">
-                <span class="v-tag grp-0-3">V1</span>
-              </div>
-              <div class="dots">
-                <span class="dot" id="dot-V1"></span>
-                <span class="dot" id="dot-V0"></span>
-              </div>
-              <div class="point-item" id="item-V0" onclick="event.stopPropagation(); togglePoint('V0', 1)">
-                <span class="v-tag grp-0-3">V0</span>
-              </div>
-            </div>
-          </div>
+          <div class="slider-grid" id="list-top-sliders"></div>
         </div>
 
-        <!-- ZONE CENTRALE : CURSEURS SUR LES EXTÉRIEURS (GAUCHE = HAUT, DROITE = BAS) + MARCHE AU CENTRE -->
-        <div class="center-area">
-          <!-- Écran à curseurs du haut (bord extérieur gauche) -->
-          <div class="center-list-box" id="box-top-sliders">
-            <div class="center-list-header">
-              <span>◀360°</span>
-              <span><span class="zone-badge">HAUT</span><span id="label-top-sliders">V2 · V3 · V10 · V11</span></span>
-              <span>0°▶</span>
+        <!-- ZONE CENTRALE : LES 4 GROUPES PLUS VERS LE CENTRE + SENS DE LA MARCHE -->
+        <div class="middle-stage">
+
+          <!-- RANGÉE DU HAUT -->
+          <div class="row-zones">
+            <!-- Bloc Haut Gauche (V11, V10, V3, V2) -->
+            <div class="side-cluster is-selected" id="cluster-0" onclick="selectCluster(0)">
+              <div class="pair-row top-outer-row">
+                <div class="point-item" id="item-V11" onclick="event.stopPropagation(); togglePoint('V11', 0)">
+                  <span class="v-tag grp-8-11">V11</span>
+                </div>
+                <div class="dots">
+                  <span class="dot grp-8-11" id="dot-V11"></span>
+                  <span class="dot grp-8-11" id="dot-V10"></span>
+                </div>
+                <div class="point-item" id="item-V10" onclick="event.stopPropagation(); togglePoint('V10', 0)">
+                  <span class="v-tag grp-8-11">V10</span>
+                </div>
+              </div>
+              <div class="pair-row">
+                <div class="point-item" id="item-V3" onclick="event.stopPropagation(); togglePoint('V3', 0)">
+                  <span class="v-tag grp-0-3">V3</span>
+                </div>
+                <div class="dots">
+                  <span class="dot grp-0-3" id="dot-V3"></span>
+                  <span class="dot grp-0-3" id="dot-V2"></span>
+                </div>
+                <div class="point-item" id="item-V2" onclick="event.stopPropagation(); togglePoint('V2', 0)">
+                  <span class="v-tag grp-0-3">V2</span>
+                </div>
+              </div>
             </div>
-            <div class="center-list-scroll" id="list-top-sliders"></div>
+
+            <!-- Bloc Haut Droit (V9, V8, V1, V0) -->
+            <div class="side-cluster is-dimmed" id="cluster-1" onclick="selectCluster(1)">
+              <div class="pair-row top-outer-row">
+                <div class="point-item" id="item-V9" onclick="event.stopPropagation(); togglePoint('V9', 1)">
+                  <span class="v-tag grp-8-11">V9</span>
+                </div>
+                <div class="dots">
+                  <span class="dot grp-8-11" id="dot-V9"></span>
+                  <span class="dot grp-8-11" id="dot-V8"></span>
+                </div>
+                <div class="point-item" id="item-V8" onclick="event.stopPropagation(); togglePoint('V8', 1)">
+                  <span class="v-tag grp-8-11">V8</span>
+                </div>
+              </div>
+              <div class="pair-row">
+                <div class="point-item" id="item-V1" onclick="event.stopPropagation(); togglePoint('V1', 1)">
+                  <span class="v-tag grp-0-3">V1</span>
+                </div>
+                <div class="dots">
+                  <span class="dot grp-0-3" id="dot-V1"></span>
+                  <span class="dot grp-0-3" id="dot-V0"></span>
+                </div>
+                <div class="point-item" id="item-V0" onclick="event.stopPropagation(); togglePoint('V0', 1)">
+                  <span class="v-tag grp-0-3">V0</span>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <!-- Flèche sens de la marche + reset général recentrés à l'intérieur -->
+          <!-- SENS DE LA MARCHE AU MILIEU -->
           <div class="walk-direction-bar" aria-label="Sens de la marche">
             <div class="walk-arrow-block">
-              <span class="walk-label">Sens marche</span>
-              <svg class="walk-arrow-svg" viewBox="0 0 60 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <line x1="4" y1="6" x2="46" y2="6" stroke="#1f2937" stroke-width="2.4" stroke-linecap="round"/>
-                <polygon points="44,1.5 56,6 44,10.5" fill="#1f2937"/>
+              <span class="walk-label">Sens de la marche</span>
+              <svg class="walk-arrow-svg" viewBox="0 0 110 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line x1="4" y1="6" x2="96" y2="6" stroke="#1f2937" stroke-width="2.4" stroke-linecap="round"/>
+                <polygon points="94,1.5 106,6 94,10.5" fill="#1f2937"/>
               </svg>
             </div>
             <button type="button" class="global-reset-btn" title="Réinitialiser tous les curseurs" aria-label="Réinitialiser tous les curseurs" onclick="resetAllSliders()">🔄</button>
           </div>
 
-          <!-- Écran à curseurs du bas (bord extérieur droit) -->
-          <div class="center-list-box" id="box-bottom-sliders">
-            <div class="center-list-header">
-              <span>◀360°</span>
-              <span><span class="zone-badge">BAS</span><span id="label-bottom-sliders">V6 · V7 · V14 · V15</span></span>
-              <span>0°▶</span>
+          <!-- RANGÉE DU BAS -->
+          <div class="row-zones">
+            <!-- Bloc Bas Gauche (V7, V6, V15, V14) -->
+            <div class="side-cluster is-selected" id="cluster-2" onclick="selectCluster(2)">
+              <div class="pair-row">
+                <div class="point-item" id="item-V7" onclick="event.stopPropagation(); togglePoint('V7', 2)">
+                  <span class="v-tag grp-4-7">V7</span>
+                </div>
+                <div class="dots">
+                  <span class="dot grp-4-7" id="dot-V7"></span>
+                  <span class="dot grp-4-7" id="dot-V6"></span>
+                </div>
+                <div class="point-item" id="item-V6" onclick="event.stopPropagation(); togglePoint('V6', 2)">
+                  <span class="v-tag grp-4-7">V6</span>
+                </div>
+              </div>
+              <div class="pair-row bottom-outer-row">
+                <div class="point-item" id="item-V15" onclick="event.stopPropagation(); togglePoint('V15', 2)">
+                  <span class="v-tag grp-12-15">V15</span>
+                </div>
+                <div class="dots">
+                  <span class="dot grp-12-15" id="dot-V15"></span>
+                  <span class="dot grp-12-15" id="dot-V14"></span>
+                </div>
+                <div class="point-item" id="item-V14" onclick="event.stopPropagation(); togglePoint('V14', 2)">
+                  <span class="v-tag grp-12-15">V14</span>
+                </div>
+              </div>
             </div>
-            <div class="center-list-scroll" id="list-bottom-sliders"></div>
+
+            <!-- Bloc Bas Droit (V5, V4, V13, V12) -->
+            <div class="side-cluster is-dimmed" id="cluster-3" onclick="selectCluster(3)">
+              <div class="pair-row">
+                <div class="point-item" id="item-V5" onclick="event.stopPropagation(); togglePoint('V5', 3)">
+                  <span class="v-tag grp-4-7">V5</span>
+                </div>
+                <div class="dots">
+                  <span class="dot grp-4-7" id="dot-V5"></span>
+                  <span class="dot grp-4-7" id="dot-V4"></span>
+                </div>
+                <div class="point-item" id="item-V4" onclick="event.stopPropagation(); togglePoint('V4', 3)">
+                  <span class="v-tag grp-4-7">V4</span>
+                </div>
+              </div>
+              <div class="pair-row bottom-outer-row">
+                <div class="point-item" id="item-V13" onclick="event.stopPropagation(); togglePoint('V13', 3)">
+                  <span class="v-tag grp-12-15">V13</span>
+                </div>
+                <div class="dots">
+                  <span class="dot grp-12-15" id="dot-V13"></span>
+                  <span class="dot grp-12-15" id="dot-V12"></span>
+                </div>
+                <div class="point-item" id="item-V12" onclick="event.stopPropagation(); togglePoint('V12', 3)">
+                  <span class="v-tag grp-12-15">V12</span>
+                </div>
+              </div>
+            </div>
           </div>
+
         </div>
 
-        <!-- RANGÉE DU BAS -->
-        <div class="row-zones">
-          <!-- Bloc Bas Gauche (V7, V6, V15, V14) -->
-          <div class="side-cluster is-selected" id="cluster-2" onclick="selectCluster(2)">
-            <div class="pair-row">
-              <div class="point-item" id="item-V7" onclick="event.stopPropagation(); togglePoint('V7', 2)">
-                <span class="v-tag grp-4-7">V7</span>
-              </div>
-              <div class="dots">
-                <span class="dot" id="dot-V7"></span>
-                <span class="dot" id="dot-V6"></span>
-              </div>
-              <div class="point-item" id="item-V6" onclick="event.stopPropagation(); togglePoint('V6', 2)">
-                <span class="v-tag grp-4-7">V6</span>
-              </div>
+        <!-- TOUT EN BAS : CURSEURS DU GROUPE DU BAS (MODE PAYSAGE) -->
+        <div class="slider-dock-box" id="box-bottom-sliders">
+          <div class="slider-dock-header">
+            <span>◀ 360°</span>
+            <div class="header-center-info">
+              <span class="zone-badge">GROUPE BAS</span>
+              <span id="label-bottom-sliders">V6 · V7 · V14 · V15</span>
+              <label class="pistol-toggle-inline active-state" id="toggle-box-bottom">
+                <span class="toggle-title">Pistolet ext.</span>
+                <span class="toggle-status" id="status-bottom">● ACTIF</span>
+                <input type="checkbox" id="chk-bottom" checked onchange="toggleOuter('bottom')">
+              </label>
             </div>
-            <div class="pair-row bottom-outer-row">
-              <div class="point-item" id="item-V15" onclick="event.stopPropagation(); togglePoint('V15', 2)">
-                <span class="v-tag grp-12-15">V15</span>
-              </div>
-              <div class="dots">
-                <span class="dot" id="dot-V15"></span>
-                <span class="dot" id="dot-V14"></span>
-              </div>
-              <div class="point-item" id="item-V14" onclick="event.stopPropagation(); togglePoint('V14', 2)">
-                <span class="v-tag grp-12-15">V14</span>
-              </div>
-            </div>
+            <span>0° ▶</span>
           </div>
-
-          <!-- Bloc Bas Droit (V5, V4, V13, V12) -->
-          <div class="side-cluster is-dimmed" id="cluster-3" onclick="selectCluster(3)">
-            <div class="pair-row">
-              <div class="point-item" id="item-V5" onclick="event.stopPropagation(); togglePoint('V5', 3)">
-                <span class="v-tag grp-4-7">V5</span>
-              </div>
-              <div class="dots">
-                <span class="dot" id="dot-V5"></span>
-                <span class="dot" id="dot-V4"></span>
-              </div>
-              <div class="point-item" id="item-V4" onclick="event.stopPropagation(); togglePoint('V4', 3)">
-                <span class="v-tag grp-4-7">V4</span>
-              </div>
-            </div>
-            <div class="pair-row bottom-outer-row">
-              <div class="point-item" id="item-V13" onclick="event.stopPropagation(); togglePoint('V13', 3)">
-                <span class="v-tag grp-12-15">V13</span>
-              </div>
-              <div class="dots">
-                <span class="dot" id="dot-V13"></span>
-                <span class="dot" id="dot-V12"></span>
-              </div>
-              <div class="point-item" id="item-V12" onclick="event.stopPropagation(); togglePoint('V12', 3)">
-                <span class="v-tag grp-12-15">V12</span>
-              </div>
-            </div>
-          </div>
+          <div class="slider-grid" id="list-bottom-sliders"></div>
         </div>
-
-        <!-- En dessous du groupe du bas -->
-        <label class="pistol-toggle active-state" id="toggle-box-bottom">
-          <div>
-            <span class="toggle-title">Pistolet ext.</span>
-            <span class="toggle-status" id="status-bottom">● ACTIF</span>
-          </div>
-          <input type="checkbox" id="chk-bottom" checked onchange="toggleOuter('bottom')">
-        </label>
 
       </div>
     </div>
@@ -729,7 +727,6 @@
     const pointActive = {};
     pointsData.forEach(p => { pointActive[p.id] = true; });
 
-    // Valeurs de 0 à 360 (0 par défaut) ; gauche = 360, droite = 0
     const MIN_VAL = 0;
     const MAX_VAL = 360;
     const pointValue = {};
@@ -780,14 +777,13 @@
       renderSliderBoxes();
     }
 
-    /* Positionne le point coloré (selon le V) strictement entre les 2 V : 360 = bord gauche, 0 = bord droit */
     function syncClusterDotPosition(id, ratioFromLeft, animate = false) {
       const dot = document.getElementById(`dot-${id}`);
       if (!dot || !dot.parentElement) return;
       applyPointColor(dot, id);
       const clampedRatio = Math.max(0, Math.min(1, ratioFromLeft));
       const containerWidth = dot.parentElement.clientWidth;
-      const dotWidth = dot.offsetWidth || 14;
+      const dotWidth = dot.offsetWidth || 13;
       const usableSpan = Math.max(0, containerWidth - dotWidth);
       const offsetX = (clampedRatio - 0.5) * usableSpan;
 
