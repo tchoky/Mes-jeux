@@ -353,6 +353,12 @@
       cursor: pointer;
     }
 
+    .slider-tracks-container {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
     /* ==================== PISTES MULTI-CURSEURS + ÉCRAN QUI ACCOMPAGNE ==================== */
     .multi-track-group {
       display: flex;
@@ -493,7 +499,7 @@
       line-height: 1;
     }
 
-    /* Curseur compact (plus petit) */
+    /* Curseur compact */
     .v-thumb {
       height: 15px;
       min-width: 26px;
@@ -514,6 +520,168 @@
       cursor: grabbing;
       box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.45), 0 2px 5px rgba(0, 0, 0, 0.3);
     }
+
+    /* ==================== ADAPTATION MODE PORTRAIT : ÉQUILIBRE & LISIBILITÉ ==================== */
+    @media (orientation: portrait) {
+      .board-inner {
+        padding: 8px 6px;
+        gap: 8px;
+        justify-content: space-between;
+      }
+
+      /* 1. Zone de curseurs du haut & du bas : plus haute, aérée et lisible au doigt */
+      .slider-dock-box {
+        padding: 7px 7px;
+        gap: 7px;
+        border-radius: 11px;
+      }
+
+      .slider-dock-header {
+        font-size: 0.68rem;
+        padding-bottom: 4px;
+        gap: 4px;
+      }
+
+      .header-center-info {
+        gap: 5px;
+      }
+
+      /* Masque la longue liste textuelle des V en portrait pour garder un en-tête net et lisible */
+      .header-v-summary {
+        display: none;
+      }
+
+      .zone-badge {
+        font-size: 0.62rem;
+        padding: 1px 6px;
+      }
+
+      .pistol-toggle-inline {
+        padding: 3px 7px;
+        gap: 5px;
+      }
+
+      .toggle-title {
+        font-size: 0.64rem;
+      }
+
+      .toggle-status {
+        font-size: 0.6rem;
+      }
+
+      .pistol-toggle-inline input[type="checkbox"] {
+        width: 14px;
+        height: 14px;
+      }
+
+      .slider-tracks-container {
+        gap: 7px;
+      }
+
+      .band-tag {
+        width: 30px;
+        font-size: 0.58rem;
+        padding: 4px 0;
+      }
+
+      .shared-slider-track {
+        height: 48px;
+        border-radius: 8px;
+      }
+
+      .track-ticks {
+        font-size: 0.58rem;
+        padding: 0 7px;
+      }
+
+      .thumb-unit {
+        gap: 2px;
+      }
+
+      .thumb-deg-screen {
+        height: 16px;
+        padding: 0 3px;
+        border-radius: 4px;
+      }
+
+      .angle-input {
+        width: 26px;
+        height: 14px;
+        font-size: 0.64rem;
+      }
+
+      .deg-unit {
+        font-size: 0.56rem;
+      }
+
+      .v-thumb {
+        height: 21px;
+        min-width: 32px;
+        padding: 0 5px;
+        font-size: 0.68rem;
+        border-radius: 5px;
+      }
+
+      /* 2. Zone centrale : utilise toute la largeur et occupe harmonieusement le centre */
+      .middle-stage {
+        padding: 2px 0;
+        gap: 10px;
+        justify-content: space-evenly;
+      }
+
+      .row-zones {
+        gap: 7px;
+      }
+
+      .side-cluster {
+        padding: 8px 6px;
+        gap: 9px;
+        border-radius: 11px;
+      }
+
+      .pair-row {
+        gap: 4px;
+      }
+
+      .v-tag {
+        font-size: 0.82rem;
+        min-width: 34px;
+        padding: 4px 4px;
+        border-radius: 7px;
+      }
+
+      .dots {
+        height: 18px;
+        min-width: 22px;
+      }
+
+      .dot {
+        width: 13px;
+        height: 13px;
+      }
+
+      .walk-direction-bar {
+        height: 30px;
+        padding: 0 10px;
+      }
+
+      .walk-label {
+        font-size: 0.68rem;
+        letter-spacing: 0.6px;
+      }
+
+      .walk-arrow-svg {
+        width: 96px;
+        height: 14px;
+      }
+
+      .global-reset-btn {
+        width: 25px;
+        height: 25px;
+        font-size: 0.8rem;
+        border-radius: 6px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -528,7 +696,7 @@
             <span>◀ 360°</span>
             <div class="header-center-info">
               <span class="zone-badge">HAUT</span>
-              <span>V11 · V10 · V9 · V8 / V3 · V2 · V1 · V0</span>
+              <span class="header-v-summary">V11 · V10 · V9 · V8 / V3 · V2 · V1 · V0</span>
               <label class="pistol-toggle-inline active-state" id="toggle-box-top">
                 <span class="toggle-title">Pistolet ext.</span>
                 <span class="toggle-status" id="status-top">● ACTIF</span>
@@ -537,7 +705,7 @@
             </div>
             <span>0° ▶</span>
           </div>
-          <div id="list-top-sliders" style="display:flex;flex-direction:column;gap:4px;"></div>
+          <div id="list-top-sliders" class="slider-tracks-container"></div>
         </div>
 
         <!-- ZONE CENTRALE : TOUS LES BLOCS VISIBLES -->
@@ -681,7 +849,7 @@
             <span>◀ 360°</span>
             <div class="header-center-info">
               <span class="zone-badge">BAS</span>
-              <span>V7 · V6 · V5 · V4 / V15 · V14 · V13 · V12</span>
+              <span class="header-v-summary">V7 · V6 · V5 · V4 / V15 · V14 · V13 · V12</span>
               <label class="pistol-toggle-inline active-state" id="toggle-box-bottom">
                 <span class="toggle-title">Pistolet ext.</span>
                 <span class="toggle-status" id="status-bottom">● ACTIF</span>
@@ -690,7 +858,7 @@
             </div>
             <span>0° ▶</span>
           </div>
-          <div id="list-bottom-sliders" style="display:flex;flex-direction:column;gap:4px;"></div>
+          <div id="list-bottom-sliders" class="slider-tracks-container"></div>
         </div>
 
       </div>
@@ -701,11 +869,6 @@
     const MIN_VAL = 0;
     const MAX_VAL = 360;
 
-    // Ordre identique au milieu de l'écran de gauche à droite :
-    // Haut EXT : V11, V10, V9, V8 (écran au-dessus)
-    // Haut INT : V3, V2, V1, V0     (écran en-dessous)
-    // Bas INT  : V7, V6, V5, V4     (écran au-dessus)
-    // Bas EXT  : V15, V14, V13, V12 (écran en-dessous)
     const sliderLinesConfig = {
       top: [
         {
@@ -758,7 +921,6 @@
       groupClass: getGroupClass(i)
     }));
 
-    // Espacement par défaut régulier dans l'ordre gauche -> droite (288° -> 216° -> 144° -> 72°)
     const defaultSpacedValues = [288, 216, 144, 72];
 
     const pointActive = {};
@@ -1038,8 +1200,13 @@
       }
     }
 
-    window.addEventListener('resize', () => {
+    function refreshAllPositions() {
       pointsData.forEach(p => syncPointVisual(p.id, pointValue[p.id], false, false));
+    }
+
+    window.addEventListener('resize', refreshAllPositions);
+    window.addEventListener('orientationchange', () => {
+      setTimeout(refreshAllPositions, 60);
     });
 
     renderAllTracks();
