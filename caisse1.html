@@ -503,7 +503,7 @@
       padding: 16px;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
       text-align: center;
-      animation: popIn 0.15s ease-out;
+      animation: popIn 0.14s ease-out;
       max-height: 96dvh;
       overflow-y: auto;
     }
@@ -515,7 +515,7 @@
       color: var(--text-main);
     }
 
-    /* ================= SCANNER ULTRA-RAPIDE ================= */
+    /* ================= SCANNER AUTO SUR MOUVEMENT ================= */
     .camera-viewport {
       position: relative;
       width: 100%;
@@ -525,12 +525,12 @@
       overflow: hidden;
       border: 4px solid #3b82f6;
       margin-bottom: 10px;
-      transition: border-color 0.1s ease;
+      transition: border-color 0.08s ease;
     }
 
     .camera-viewport.detecting {
       border-color: #22c55e;
-      box-shadow: 0 0 20px rgba(34, 197, 94, 0.65);
+      box-shadow: 0 0 22px rgba(34, 197, 94, 0.75);
     }
 
     .camera-viewport video {
@@ -555,7 +555,7 @@
       height: 4px;
       background: #ef4444;
       box-shadow: 0 0 12px #ef4444, 0 0 24px #ef4444;
-      animation: scanMove 0.75s infinite alternate ease-in-out;
+      animation: scanMove 0.65s infinite alternate ease-in-out;
     }
 
     @keyframes scanMove {
@@ -563,25 +563,9 @@
       to { transform: translateY(42px); }
     }
 
-    .auto-scan-bar-wrap {
-      width: 100%;
-      height: 10px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 10px;
-    }
-
-    .auto-scan-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #f59e0b, #22c55e);
-      transition: width 0.06s linear;
-    }
-
     .auto-scan-status {
-      font-size: 0.95rem;
-      font-weight: 800;
+      font-size: 1rem;
+      font-weight: 900;
       color: #1d4ed8;
       margin-bottom: 10px;
       min-height: 1.4em;
@@ -617,17 +601,28 @@
       cursor: pointer;
     }
 
-    /* En-tête compact avec mini logo + bandeau vocal */
+    /* En-tête logo + badge article */
     .scanned-header-row {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
       margin-bottom: 10px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 8px 12px;
+    }
+
+    .scanned-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
     .logo-preview-img {
-      width: 68px;
-      height: 68px;
+      width: 64px;
+      height: 64px;
       border-radius: 50%;
       object-fit: cover;
       border: 3.5px solid #f59e0b;
@@ -636,104 +631,21 @@
       flex-shrink: 0;
     }
 
-    .voice-assistant-box {
-      flex: 1;
-      background: #eff6ff;
-      border: 2px solid #60a5fa;
-      border-radius: 16px;
-      padding: 8px 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      text-align: left;
-      min-width: 0;
-    }
-
-    .voice-assistant-box.listening {
-      background: #fef2f2;
-      border-color: #ef4444;
-      box-shadow: 0 0 12px rgba(239, 68, 68, 0.25);
-    }
-
-    .mic-indicator {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      background: #2563eb;
-      color: white;
-      font-size: 1.3rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      border: none;
-      flex-shrink: 0;
-    }
-
-    .voice-assistant-box.listening .mic-indicator {
-      background: #ef4444;
-      animation: micPulse 0.7s infinite alternate;
-    }
-
-    @keyframes micPulse {
-      from { transform: scale(1); }
-      to { transform: scale(1.14); }
-    }
-
-    .voice-texts {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .voice-prompt-text {
-      font-size: 0.95rem;
+    .scanned-badge-title {
+      font-size: 1.05rem;
       font-weight: 900;
-      color: #1e3a8a;
-      line-height: 1.2;
-    }
-
-    .voice-heard-text {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: #475569;
-      font-style: italic;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin-top: 2px;
-    }
-
-    .scan-form-group {
+      color: #0f172a;
       text-align: left;
-      margin-bottom: 8px;
     }
 
-    .scan-form-group label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: #475569;
-      margin-bottom: 3px;
-    }
-
-    .scan-input {
-      width: 100%;
-      padding: 9px 12px;
-      border: 2px solid #cbd5e1;
-      border-radius: 12px;
-      font-size: 1rem;
+    .scanned-badge-sub {
+      font-size: 0.85rem;
       font-weight: 700;
-      color: #1e293b;
-      user-select: text;
+      color: #16a34a;
+      text-align: left;
     }
 
-    .scan-input:focus {
-      outline: none;
-      border-color: #2563eb;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
-    }
-
-    /* Affichage LCD du prix */
+    /* Écran LCD du prix */
     .price-lcd-box {
       background: #0f172a;
       border: 3px solid #22c55e;
@@ -743,19 +655,18 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      cursor: pointer;
     }
 
     .price-lcd-label {
       color: #94a3b8;
-      font-size: 0.85rem;
+      font-size: 0.9rem;
       font-weight: 800;
       letter-spacing: 0.5px;
     }
 
     .price-lcd-value {
       font-family: 'Courier New', Courier, monospace;
-      font-size: 2.1rem;
+      font-size: 2.2rem;
       font-weight: 900;
       color: #4ade80;
       text-shadow: 0 0 10px rgba(74, 222, 128, 0.35);
@@ -781,8 +692,8 @@
       border: 2px solid #cbd5e1;
       border-bottom-width: 4px;
       border-radius: 14px;
-      height: 56px;
-      font-size: 1.55rem;
+      height: 58px;
+      font-size: 1.6rem;
       font-weight: 900;
       color: #0f172a;
       cursor: pointer;
@@ -802,19 +713,19 @@
       background: #fef3c7;
       border-color: #f59e0b;
       color: #b45309;
-      font-size: 1.4rem;
+      font-size: 1.45rem;
     }
 
     .numpad-key.key-clear {
       background: #fee2e2;
       border-color: #ef4444;
       color: #b91c1c;
-      font-size: 1.3rem;
+      font-size: 1.35rem;
     }
 
     .numpad-key.key-enter {
       grid-row: span 2;
-      height: 120px;
+      height: 124px;
       background: linear-gradient(135deg, #16a34a, #22c55e);
       border-color: #15803d;
       color: #ffffff;
@@ -830,6 +741,46 @@
 
     .numpad-key.key-zero {
       grid-column: span 2;
+    }
+
+    /* Boutons SUIVANT (scan suivant) et GROS TERMINER */
+    .post-scan-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-next-scan {
+      flex: 1;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: white;
+      border: none;
+      border-radius: 16px;
+      padding: 13px 10px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.3);
+    }
+
+    .btn-next-scan:active {
+      transform: scale(0.96);
+    }
+
+    .btn-finish-xxl {
+      flex: 1.35;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: white;
+      border: none;
+      border-radius: 16px;
+      padding: 13px 14px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-finish-xxl:active {
+      transform: scale(0.96);
     }
 
     /* ================= PAIEMENT ================= */
@@ -998,11 +949,11 @@
         height: 48px;
       }
       .numpad-key {
-        height: 52px;
-        font-size: 1.45rem;
+        height: 54px;
+        font-size: 1.5rem;
       }
       .numpad-key.key-enter {
-        height: 112px;
+        height: 116px;
       }
     }
   </style>
@@ -1060,13 +1011,14 @@
     </aside>
   </div>
 
-  <!-- MODALE SCANNER ULTRA-RAPIDE + GRAND CLAVIER NUMÉRIQUE -->
+  <!-- MODALE SCAN AUTO SUR MOUVEMENT + CLAVIER CHIFFRES -->
   <div class="modal-overlay" id="cameraModal">
     <div class="modal-box">
+      <!-- ÉTAPE 1 : SCAN AUTO DÈS QUE L'IMAGE BOUGE -->
       <div id="cameraCaptureStep">
-        <div class="modal-title">⚡ Scan Express !</div>
+        <div class="modal-title">⚡ Scan Mouvement Auto</div>
         <div class="auto-scan-status" id="autoScanStatus">
-          Passe l'article devant la caméra...
+          Bouge un article devant la caméra...
         </div>
 
         <div class="camera-viewport" id="cameraViewport">
@@ -1076,49 +1028,38 @@
           </div>
         </div>
 
-        <div class="auto-scan-bar-wrap">
-          <div class="auto-scan-bar-fill" id="autoScanProgress"></div>
-        </div>
-
         <div id="cameraErrorMsg" style="display:none; color:#dc2626; font-weight:700; font-size:0.9rem; margin-bottom:10px;"></div>
 
         <div class="camera-controls">
           <button class="btn-switch-cam" onclick="switchCamera()" title="Changer de caméra">🔄</button>
           <button class="btn-capture" id="btnCapturePhoto" onclick="captureScannedPhoto()">
-            📸 Capturer direct
+            📸 Scanner maintenant
           </button>
         </div>
 
         <button class="btn-close-modal" onclick="closeCameraScanner()">Annuler</button>
       </div>
 
+      <!-- ÉTAPE 2 : CLAVIER CHIFFRES DIRECT + SUIVANT / TERMINER -->
       <div id="cameraPriceStep" style="display: none;">
-        <!-- Logo + Assistant vocal côte à côte pour laisser toute la place au grand clavier -->
         <div class="scanned-header-row">
-          <img id="generatedLogoImg" class="logo-preview-img" src="" alt="Logo article scanné">
-          <div class="voice-assistant-box" id="voiceBox">
-            <button type="button" class="mic-indicator" id="micBtn" onclick="restartCurrentVoiceStep()" title="Relancer le micro">
-              🎙️
-            </button>
-            <div class="voice-texts">
-              <div class="voice-prompt-text" id="voicePromptText">🗣️ Nom de l'article ?</div>
-              <div class="voice-heard-text" id="voiceHeardText">🎙️ Parle ou écris...</div>
+          <div class="scanned-left">
+            <img id="generatedLogoImg" class="logo-preview-img" src="" alt="Logo article scanné">
+            <div>
+              <div class="scanned-badge-title" id="autoItemLabel">Article #1</div>
+              <div class="scanned-badge-sub" id="priceSavedBadge">Tape le prix puis ENTER</div>
             </div>
           </div>
-        </div>
-
-        <div class="scan-form-group">
-          <label for="scannedNameInput">Nom de l'article :</label>
-          <input type="text" id="scannedNameInput" class="scan-input" placeholder="Ex : Jus de pomme...">
+          <button type="button" class="btn-close-modal" onclick="captureScannedPhoto()">🔄 Photo</button>
         </div>
 
         <!-- ÉCRAN LCD DU PRIX -->
-        <div class="price-lcd-box" onclick="switchToPriceStep()">
+        <div class="price-lcd-box">
           <span class="price-lcd-label">PRIX (€)</span>
           <span class="price-lcd-value" id="priceLcdDisplay">0,00 €</span>
         </div>
 
-        <!-- GRAND CLAVIER NUMÉRIQUE TACTILE AVEC BOUTON ENTER -->
+        <!-- GRAND CLAVIER NUMÉRIQUE + ENTER -->
         <div class="numpad-container" id="priceNumpad">
           <div class="numpad-grid">
             <button type="button" class="numpad-key" onclick="numpadPress('7')">7</button>
@@ -1134,7 +1075,7 @@
             <button type="button" class="numpad-key" onclick="numpadPress('1')">1</button>
             <button type="button" class="numpad-key" onclick="numpadPress('2')">2</button>
             <button type="button" class="numpad-key" onclick="numpadPress('3')">3</button>
-            <button type="button" class="numpad-key key-enter" onclick="confirmScannedItem(false)">
+            <button type="button" class="numpad-key key-enter" onclick="submitPriceAndAdd(false)">
               <span style="font-size: 1.5rem;">✅</span>
               <span>ENTER</span>
             </button>
@@ -1144,9 +1085,14 @@
           </div>
         </div>
 
-        <div style="display: flex; gap: 8px;">
-          <button class="btn-close-modal" style="flex: 1;" onclick="retakePhoto()">🔄 Rescanner</button>
-          <button class="btn-close-modal" style="flex: 1;" onclick="closeCameraScanner()">✖ Fermer</button>
+        <!-- BOUTON SUIVANT (SCAN SUIVANT) & GROS BOUTON TERMINER -->
+        <div class="post-scan-actions">
+          <button type="button" class="btn-next-scan" onclick="submitPriceAndAdd(true)">
+            📷 Suivant
+          </button>
+          <button type="button" class="btn-finish-xxl" onclick="finishScanningSession()">
+            ✅ TERMINER
+          </button>
         </div>
       </div>
     </div>
@@ -1393,6 +1339,7 @@
 
     // ==================== CLAVIER NUMÉRIQUE TACTILE PRIX ====================
     let priceInputBuffer = '';
+    let currentDraftItem = null; // Stocke l'article scanné en attente ou déjà ajouté
 
     function updatePriceLcd() {
       const lcd = document.getElementById('priceLcdDisplay');
@@ -1400,8 +1347,7 @@
         lcd.textContent = '0,00 €';
         return;
       }
-      const displayStr = priceInputBuffer.replace('.', ',');
-      lcd.textContent = displayStr + ' €';
+      lcd.textContent = priceInputBuffer.replace('.', ',') + ' €';
     }
 
     function numpadPress(char) {
@@ -1410,18 +1356,13 @@
         if (priceInputBuffer.includes('.')) return;
         priceInputBuffer = priceInputBuffer === '' ? '0.' : priceInputBuffer + '.';
       } else {
-        // Limite à 2 décimales après la virgule et 6 chiffres max
         if (priceInputBuffer.includes('.')) {
           const decimals = priceInputBuffer.split('.')[1];
           if (decimals.length >= 2) return;
         } else if (priceInputBuffer.length >= 4) {
           return;
         }
-        if (priceInputBuffer === '0') {
-          priceInputBuffer = char;
-        } else {
-          priceInputBuffer += char;
-        }
+        priceInputBuffer = priceInputBuffer === '0' ? char : priceInputBuffer + char;
       }
       updatePriceLcd();
     }
@@ -1438,19 +1379,11 @@
       updatePriceLcd();
     }
 
-    function switchToPriceStep() {
-      const name = document.getElementById('scannedNameInput').value.trim() || "cet article";
-      document.getElementById('scannedNameInput').blur();
-      askPriceByVoice(name);
-    }
-
-    // Support du clavier physique (chiffres + Entrée + Retour arrière) quand l'écran prix est ouvert
     document.addEventListener('keydown', (e) => {
       const modalOpen = document.getElementById('cameraModal').classList.contains('open');
       const priceStepVisible = document.getElementById('cameraPriceStep').style.display !== 'none';
-      const nameFocused = document.activeElement === document.getElementById('scannedNameInput');
 
-      if (!modalOpen || !priceStepVisible || nameFocused) return;
+      if (!modalOpen || !priceStepVisible) return;
 
       if (/^[0-9]$/.test(e.key)) {
         e.preventDefault();
@@ -1466,214 +1399,28 @@
         numpadClear();
       } else if (e.key === 'Enter') {
         e.preventDefault();
-        confirmScannedItem(false);
+        submitPriceAndAdd(false);
       }
     });
 
-    // ==================== MICRO VOCAL AUTO ====================
-    let activeRecognition = null;
-    let currentVoiceStep = null;
-
-    function speakText(text) {
-      if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'fr-FR';
-      utterance.rate = 1.25;
-      utterance.pitch = 1.08;
-      window.speechSynthesis.speak(utterance);
-    }
-
-    function stopVoiceRecognition() {
-      if (activeRecognition) {
-        try { activeRecognition.abort(); } catch (e) {}
-        activeRecognition = null;
-      }
-      document.getElementById('voiceBox').classList.remove('listening');
-    }
-
-    function listenVoice(onResultCallback) {
-      stopVoiceRecognition();
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-      if (!SpeechRecognition) {
-        document.getElementById('voiceHeardText').textContent =
-          "Micro vocal indisponible — utilise le clavier.";
-        return;
-      }
-
-      const recognition = new SpeechRecognition();
-      activeRecognition = recognition;
-      recognition.lang = 'fr-FR';
-      recognition.interimResults = true;
-      recognition.maxAlternatives = 1;
-
-      const voiceBox = document.getElementById('voiceBox');
-      const heardEl = document.getElementById('voiceHeardText');
-
-      recognition.onstart = () => {
-        voiceBox.classList.add('listening');
-        heardEl.textContent = "🎙️ Parle maintenant...";
-      };
-
-      recognition.onresult = (event) => {
-        let interim = '';
-        let finalTranscript = '';
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const transcript = event.results[i][0].transcript;
-          if (event.results[i].isFinal) {
-            finalTranscript += transcript;
-          } else {
-            interim += transcript;
-          }
-        }
-        heardEl.textContent = `« ${finalTranscript || interim} »`;
-        if (finalTranscript.trim()) {
-          voiceBox.classList.remove('listening');
-          window.speechSynthesis?.cancel();
-          onResultCallback(finalTranscript.trim());
-        }
-      };
-
-      recognition.onerror = (event) => {
-        voiceBox.classList.remove('listening');
-        if (event.error !== 'aborted') {
-          heardEl.textContent = "Appuie sur 🎙️ ou tape le prix.";
-        }
-      };
-
-      recognition.onend = () => {
-        voiceBox.classList.remove('listening');
-      };
-
-      try {
-        recognition.start();
-      } catch (e) {}
-    }
-
-    function parseSpokenPrice(text) {
-      let clean = text.toLowerCase()
-        .replace(/euros?/g, '.')
-        .replace(/€|virgule|point/g, '.')
-        .replace(/centimes?/g, '')
-        .trim();
-
-      const wordsMap = {
-        'zéro': '0', 'un': '1', 'une': '1', 'deux': '2', 'trois': '3',
-        'quatre': '4', 'cinq': '5', 'six': '6', 'sept': '7', 'huit': '8',
-        'neuf': '9', 'dix': '10', 'onze': '11', 'douze': '12', 'treize': '13',
-        'quatorze': '14', 'quinze': '15', 'seize': '16', 'vingt': '20',
-        'trente': '30', 'quarante': '40', 'cinquante': '50', 'soixante': '60',
-        'cent': '100'
-      };
-
-      Object.keys(wordsMap).forEach(word => {
-        const regex = new RegExp(`\\b${word}\\b`, 'g');
-        clean = clean.replace(regex, wordsMap[word]);
-      });
-
-      const numbers = clean.match(/\d+/g);
-      if (!numbers || numbers.length === 0) return NaN;
-
-      if (numbers.length === 1) {
-        return parseFloat(numbers[0]);
-      }
-
-      const euros = parseInt(numbers[0], 10);
-      const centsStr = numbers[1].padEnd(2, '0').slice(0, 2);
-      return parseFloat(`${euros}.${centsStr}`);
-    }
-
-    function startVoiceFlowForScannedItem() {
-      currentVoiceStep = 'name';
-      const promptEl = document.getElementById('voicePromptText');
-      const heardEl = document.getElementById('voiceHeardText');
-
-      promptEl.textContent = "🗣️ Nom de l'article ?";
-      heardEl.textContent = "🎙️ Écoute immédiate...";
-
-      const nameInput = document.getElementById('scannedNameInput');
-      nameInput.focus();
-      speakText("Nom de l'article ?");
-
-      listenVoice((spokenName) => {
-        if (currentVoiceStep !== 'name') return;
-        const formattedName = spokenName.charAt(0).toUpperCase() + spokenName.slice(1);
-        nameInput.value = formattedName;
-        nameInput.blur();
-        askPriceByVoice(formattedName);
-      });
-    }
-
-    function askPriceByVoice(itemName) {
-      currentVoiceStep = 'price';
-      const promptEl = document.getElementById('voicePromptText');
-      const heardEl = document.getElementById('voiceHeardText');
-
-      promptEl.textContent = `💰 Prix de « ${itemName} » ?`;
-      heardEl.textContent = "🎙️ Dis le prix ou tape-le...";
-
-      speakText("Quel prix ?");
-
-      listenVoice((spokenPriceText) => {
-        if (currentVoiceStep !== 'price') return;
-        const parsedPrice = parseSpokenPrice(spokenPriceText);
-        if (!isNaN(parsedPrice) && parsedPrice > 0) {
-          priceInputBuffer = parsedPrice.toFixed(2);
-          updatePriceLcd();
-          setTimeout(() => confirmScannedItem(true), 120);
-        } else {
-          promptEl.textContent = "❌ Tape le prix sur le clavier !";
-          speakText("Répète le prix ?");
-          setTimeout(() => {
-            if (currentVoiceStep === 'price') askPriceByVoice(itemName);
-          }, 400);
-        }
-      });
-    }
-
-    function restartCurrentVoiceStep() {
-      playClick();
-      if (currentVoiceStep === 'price') {
-        const name = document.getElementById('scannedNameInput').value.trim() || "cet article";
-        askPriceByVoice(name);
-      } else {
-        startVoiceFlowForScannedItem();
-      }
-    }
-
-    document.getElementById('scannedNameInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        e.target.blur();
-        const name = e.target.value.trim() || "cet article";
-        askPriceByVoice(name);
-      }
-    });
-
-    // ==================== SCANNER CAMÉRA ULTRA-RAPIDE ====================
+    // ==================== SCAN AUTO DÈS QUE L'IMAGE BOUGE ====================
     let cameraStream = null;
     let useFrontCamera = false;
     let capturedLogoDataUrl = '';
     let scanCounter = 1;
-    let autoScanInterval = null;
-    let baselineFrame = null;
-    let lastFrame = null;
-    let objectPresentFrames = 0;
+    let motionInterval = null;
+    let prevMotionFrame = null;
     let isCapturing = false;
 
     async function openCameraScanner() {
       playClick();
       isCapturing = false;
-      currentVoiceStep = null;
-      stopVoiceRecognition();
-      window.speechSynthesis?.cancel();
+      currentDraftItem = null;
 
       document.getElementById('cameraCaptureStep').style.display = 'block';
       document.getElementById('cameraPriceStep').style.display = 'none';
       document.getElementById('cameraErrorMsg').style.display = 'none';
-      document.getElementById('autoScanProgress').style.width = '0%';
-      document.getElementById('autoScanStatus').textContent = "Passe l'article devant la caméra...";
+      document.getElementById('autoScanStatus').textContent = "Bouge un article devant la caméra...";
       document.getElementById('cameraViewport').classList.remove('detecting');
       document.getElementById('cameraModal').classList.add('open');
 
@@ -1703,7 +1450,7 @@
         video.srcObject = cameraStream;
         video.onloadedmetadata = () => {
           video.play().catch(() => {});
-          startAutoScanDetection();
+          startMotionAutoScan();
         };
       } catch (err) {
         errorEl.textContent = "Impossible d'ouvrir l'appareil photo. Vérifie les permissions !";
@@ -1711,11 +1458,10 @@
       }
     }
 
-    function startAutoScanDetection() {
-      stopAutoScanDetection();
-      baselineFrame = null;
-      lastFrame = null;
-      objectPresentFrames = 0;
+    // Déclenche le scan dès qu'un mouvement est détecté dans l'image
+    function startMotionAutoScan() {
+      stopMotionAutoScan();
+      prevMotionFrame = null;
 
       const video = document.getElementById('cameraVideo');
       const canvas = document.getElementById('motionCanvas');
@@ -1725,82 +1471,56 @@
 
       setTimeout(() => {
         if (!cameraStream || isCapturing) return;
-        ctx.drawImage(video, 0, 0, w, h);
-        baselineFrame = new Uint8ClampedArray(ctx.getImageData(0, 0, w, h).data);
-        lastFrame = new Uint8ClampedArray(baselineFrame);
 
-        autoScanInterval = setInterval(() => {
+        motionInterval = setInterval(() => {
           if (!cameraStream || isCapturing || !video.videoWidth) return;
 
           ctx.drawImage(video, 0, 0, w, h);
           const currentData = ctx.getImageData(0, 0, w, h).data;
 
-          let diffFromBackground = 0;
-          let frameToFrameMotion = 0;
-          let sampledPixels = 0;
+          if (!prevMotionFrame) {
+            prevMotionFrame = new Uint8ClampedArray(currentData);
+            return;
+          }
 
-          for (let y = 4; y < h - 4; y++) {
-            for (let x = 6; x < w - 6; x++) {
+          let movingPixels = 0;
+          let sampled = 0;
+
+          for (let y = 2; y < h - 2; y++) {
+            for (let x = 3; x < w - 3; x++) {
               const idx = (y * w + x) * 4;
-              const bgDiff =
-                Math.abs(currentData[idx] - baselineFrame[idx]) +
-                Math.abs(currentData[idx + 1] - baselineFrame[idx + 1]) +
-                Math.abs(currentData[idx + 2] - baselineFrame[idx + 2]);
+              const diff =
+                Math.abs(currentData[idx] - prevMotionFrame[idx]) +
+                Math.abs(currentData[idx + 1] - prevMotionFrame[idx + 1]) +
+                Math.abs(currentData[idx + 2] - prevMotionFrame[idx + 2]);
 
-              const motionDiff =
-                Math.abs(currentData[idx] - lastFrame[idx]) +
-                Math.abs(currentData[idx + 1] - lastFrame[idx + 1]) +
-                Math.abs(currentData[idx + 2] - lastFrame[idx + 2]);
-
-              if (bgDiff > 55) diffFromBackground++;
-              if (motionDiff > 45) frameToFrameMotion++;
-              sampledPixels++;
+              if (diff > 50) movingPixels++;
+              sampled++;
             }
           }
 
-          lastFrame.set(currentData);
+          prevMotionFrame.set(currentData);
+          const motionRatio = movingPixels / sampled;
 
-          const objectRatio = diffFromBackground / sampledPixels;
-          const motionRatio = frameToFrameMotion / sampledPixels;
-          const viewportEl = document.getElementById('cameraViewport');
-          const statusEl = document.getElementById('autoScanStatus');
-          const progressEl = document.getElementById('autoScanProgress');
-
-          if (objectRatio > 0.13) {
-            viewportEl.classList.add('detecting');
-            if (motionRatio < 0.22) {
-              objectPresentFrames += 1;
-              statusEl.textContent = "⚡ Scan en cours...";
-            } else {
-              objectPresentFrames = Math.max(1, objectPresentFrames - 0.3);
-              statusEl.textContent = "🎯 Article détecté...";
-            }
-
-            const pct = Math.min(100, Math.round((objectPresentFrames / 3) * 100));
-            progressEl.style.width = pct + '%';
-
-            if (objectPresentFrames >= 3) {
-              captureScannedPhoto();
-            }
-          } else {
-            viewportEl.classList.remove('detecting');
-            objectPresentFrames = Math.max(0, objectPresentFrames - 1);
-            progressEl.style.width = Math.round((objectPresentFrames / 3) * 100) + '%';
-            statusEl.textContent = "Passe l'article devant la caméra...";
+          // Dès que l'image bouge (> 11% des pixels modifiés), scan automatique immédiat !
+          if (motionRatio > 0.11) {
+            document.getElementById('cameraViewport').classList.add('detecting');
+            document.getElementById('autoScanStatus').textContent = "⚡ Mouvement détecté — Scan !";
+            captureScannedPhoto();
           }
-        }, 60);
-      }, 200);
+        }, 55);
+      }, 180);
     }
 
-    function stopAutoScanDetection() {
-      if (autoScanInterval) {
-        clearInterval(autoScanInterval);
-        autoScanInterval = null;
+    function stopMotionAutoScan() {
+      if (motionInterval) {
+        clearInterval(motionInterval);
+        motionInterval = null;
       }
     }
 
     function stopCameraStream() {
-      stopAutoScanDetection();
+      stopMotionAutoScan();
       if (cameraStream) {
         cameraStream.getTracks().forEach(track => track.stop());
         cameraStream = null;
@@ -1815,9 +1535,6 @@
 
     function closeCameraScanner() {
       playClick();
-      currentVoiceStep = null;
-      stopVoiceRecognition();
-      window.speechSynthesis?.cancel();
       stopCameraStream();
       document.getElementById('cameraModal').classList.remove('open');
     }
@@ -1869,75 +1586,94 @@
       capturedLogoDataUrl = canvas.toDataURL('image/jpeg', 0.85);
       stopCameraStream();
 
+      const itemName = `Scan #${scanCounter}`;
+      currentDraftItem = {
+        id: 'scan_' + Date.now(),
+        name: itemName,
+        emoji: '📸',
+        logoUrl: capturedLogoDataUrl,
+        price: 0
+      };
+
       priceInputBuffer = '';
       updatePriceLcd();
 
       document.getElementById('generatedLogoImg').src = capturedLogoDataUrl;
-      document.getElementById('scannedNameInput').value = '';
+      document.getElementById('autoItemLabel').textContent = itemName;
+      document.getElementById('priceSavedBadge').textContent = "Tape le prix puis ENTER";
       document.getElementById('cameraCaptureStep').style.display = 'none';
       document.getElementById('cameraPriceStep').style.display = 'block';
-
-      startVoiceFlowForScannedItem();
     }
 
-    async function retakePhoto() {
-      playClick();
-      isCapturing = false;
-      currentVoiceStep = null;
-      stopVoiceRecognition();
-      window.speechSynthesis?.cancel();
-      document.getElementById('cameraPriceStep').style.display = 'none';
-      document.getElementById('cameraCaptureStep').style.display = 'block';
-      document.getElementById('autoScanProgress').style.width = '0%';
-      await startCameraStream();
-    }
-
-    function confirmScannedItem(fromVoice = false) {
+    function saveCurrentPriceToCart() {
       const rawPrice = parseFloat(priceInputBuffer);
       if (isNaN(rawPrice) || rawPrice <= 0) {
         playTrash();
         const lcdBox = document.querySelector('.price-lcd-box');
         lcdBox.style.borderColor = '#ef4444';
-        setTimeout(() => lcdBox.style.borderColor = '#22c55e', 400);
-        return;
+        setTimeout(() => lcdBox.style.borderColor = '#22c55e', 350);
+        return false;
       }
 
-      currentVoiceStep = null;
-      stopVoiceRecognition();
-
-      const customName = document.getElementById('scannedNameInput').value.trim();
-      const itemName = customName || `Article scanné #${scanCounter}`;
       const finalPrice = Math.round(rawPrice * 100) / 100;
+      currentDraftItem.price = finalPrice;
 
-      const newItem = {
-        id: 'scan_' + Date.now(),
-        name: itemName,
-        emoji: '📸',
-        logoUrl: capturedLogoDataUrl,
-        price: finalPrice
-      };
+      // Si cet article n'a pas encore été ajouté au catalogue/panier, on l'ajoute
+      if (!currentDraftItem.added) {
+        currentDraftItem.added = true;
+        scanCounter += 1;
 
-      scanCounter += 1;
+        const scansCategory = storeData.find(c => c.id === 'mes_scans');
+        scansCategory.items.unshift(currentDraftItem);
 
-      const scansCategory = storeData.find(c => c.id === 'mes_scans');
-      scansCategory.items.unshift(newItem);
+        cart.push({ ...currentDraftItem, qty: 1 });
+      } else {
+        // Sinon mise à jour de son prix si modifié
+        const catItem = storeData.find(c => c.id === 'mes_scans').items.find(i => i.id === currentDraftItem.id);
+        if (catItem) catItem.price = finalPrice;
+        const cartItem = cart.find(c => c.id === currentDraftItem.id);
+        if (cartItem) cartItem.price = finalPrice;
+      }
 
-      cart.push({ ...newItem, qty: 1 });
       playBeep();
-
       document.getElementById('lastScanned').textContent =
-        `📸 ${newItem.name} : +${formatPrice(newItem.price)}`;
+        `📸 ${currentDraftItem.name} : +${formatPrice(finalPrice)}`;
+      document.getElementById('priceSavedBadge').textContent =
+        `✅ Ajouté : ${formatPrice(finalPrice)}`;
 
       activeCategory = 'mes_scans';
       renderCategories();
       renderItems();
       updateRegister();
+      return true;
+    }
 
-      document.getElementById('cameraModal').classList.remove('open');
+    // Bouton ENTER ou SUIVANT : enregistre le prix ; si goToNextScan = true, relance direct la caméra
+    async function submitPriceAndAdd(goToNextScan) {
+      const ok = saveCurrentPriceToCart();
+      if (!ok) return;
 
-      if (fromVoice) {
-        speakText(`${itemName}, ${formatPrice(finalPrice)}`);
+      if (goToNextScan) {
+        isCapturing = false;
+        currentDraftItem = null;
+        document.getElementById('cameraPriceStep').style.display = 'none';
+        document.getElementById('cameraCaptureStep').style.display = 'block';
+        document.getElementById('cameraViewport').classList.remove('detecting');
+        document.getElementById('autoScanStatus').textContent = "Bouge l'article suivant...";
+        await startCameraStream();
       }
+    }
+
+    // Gros bouton TERMINER : enregistre le prix si saisi puis ferme la modale
+    function finishScanningSession() {
+      const rawPrice = parseFloat(priceInputBuffer);
+      if (!isNaN(rawPrice) && rawPrice > 0) {
+        saveCurrentPriceToCart();
+      } else {
+        playClick();
+      }
+      stopCameraStream();
+      document.getElementById('cameraModal').classList.remove('open');
     }
 
     // ==================== LOGIQUE DE LA CAISSE ====================
