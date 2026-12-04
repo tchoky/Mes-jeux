@@ -12,11 +12,7 @@
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       -webkit-user-select: none;
-    }
-
-    input {
-      user-select: text;
-      -webkit-user-select: text;
+      -webkit-touch-callout: none;
     }
 
     html, body {
@@ -87,8 +83,8 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 3px 5px;
-      gap: 3px;
+      padding: 4px 6px;
+      gap: 4px;
       min-height: 0;
     }
 
@@ -164,7 +160,6 @@
       line-height: 1.15;
     }
 
-    /* 4 couleurs identiques pour les étiquettes V, les ronds mobiles et les curseurs */
     .grp-0-3 {
       background-color: #dc2626 !important;
       border-color: #991b1b !important;
@@ -185,7 +180,6 @@
       border-color: #1d4ed8 !important;
     }
 
-    /* Croix rouge sur le point désactivé */
     .point-item.is-off .v-tag {
       background-color: rgba(229, 231, 235, 0.92) !important;
       color: #b91c1c !important;
@@ -306,18 +300,18 @@
       transform: rotate(-120deg) scale(0.92);
     }
 
-    /* ==================== BLOCS CURSEURS SANS FOND NOIR ==================== */
+    /* ==================== RECTANGLES BLANCS AVEC POURTOUR BLANC (HAUT & BAS) ==================== */
     .slider-dock-box {
       width: 100%;
       flex-shrink: 0;
-      background: rgba(255, 255, 255, 0.68);
-      border: 1.5px solid rgba(75, 85, 99, 0.5);
-      border-radius: 9px;
-      padding: 3px 6px;
+      background-color: #ffffff;
+      border: 2.5px solid #ffffff;
+      border-radius: 10px;
+      padding: 5px 8px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+      gap: 5px;
+      box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9), 0 3px 10px rgba(0, 0, 0, 0.18);
     }
 
     .slider-dock-header {
@@ -328,7 +322,7 @@
       font-weight: 800;
       color: #1f2937;
       padding-bottom: 2px;
-      border-bottom: 1px solid rgba(75, 85, 99, 0.25);
+      border-bottom: 1px solid #e5e7eb;
       gap: 6px;
     }
 
@@ -343,16 +337,15 @@
     }
 
     .zone-badge {
-      background: rgba(245, 158, 11, 0.28);
+      background: #fef3c7;
       color: #78350f;
-      border: 1px solid rgba(217, 119, 6, 0.55);
+      border: 1px solid #f59e0b;
       border-radius: 4px;
       padding: 0 5px;
       font-size: 0.52rem;
       font-weight: 900;
     }
 
-    /* Espace généreux entre EXT et INT */
     .slider-tracks-container {
       display: flex;
       flex-direction: column;
@@ -360,7 +353,7 @@
       padding: 3px 0;
     }
 
-    /* ==================== PISTES MULTI-CURSEURS + ÉCRAN + ROND QUI ACCOMPAGNE ==================== */
+    /* ==================== PISTES MULTI-CURSEURS (SANS ÉCHELLE 360/0) ==================== */
     .multi-track-group {
       display: flex;
       flex-direction: column;
@@ -375,10 +368,9 @@
     .shared-track-row {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
     }
 
-    /* Bouton EXT cliquable : VERT quand actif, ROUGE quand désactivé */
     .band-tag {
       width: 30px;
       font-size: 0.52rem;
@@ -410,15 +402,16 @@
 
     .band-tag:not(.is-toggle-ext) {
       color: #1f2937;
-      background: rgba(255, 255, 255, 0.9);
-      border: 1px solid rgba(75, 85, 99, 0.45);
+      background: #f9fafb;
+      border: 1px solid #d1d5db;
     }
 
     .shared-slider-track {
       flex: 1;
       height: 36px;
-      background: rgba(255, 255, 255, 0.55);
-      border: 1.5px solid rgba(75, 85, 99, 0.5);
+      background-color: #ffffff;
+      border: 2px solid #ffffff;
+      box-shadow: inset 0 0 0 1px #d1d5db;
       border-radius: 6px;
       position: relative;
       display: flex;
@@ -426,19 +419,6 @@
       touch-action: none;
       min-width: 0;
       overflow: visible;
-    }
-
-    .track-ticks {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 6px;
-      pointer-events: none;
-      font-size: 0.48rem;
-      color: #374151;
-      font-weight: 800;
     }
 
     .thumb-unit {
@@ -486,45 +466,36 @@
       pointer-events: none;
     }
 
+    /* Affichage des degrés : sélection uniquement au double-tap */
     .thumb-deg-screen {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       min-width: 36px;
-      background: rgba(255, 255, 255, 0.96);
-      border: 1px solid rgba(55, 65, 81, 0.65);
+      background-color: #ffffff;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 0 0 1px #9ca3af, 0 1px 2px rgba(0, 0, 0, 0.14);
       border-radius: 3px;
       padding: 0 3px;
       height: 13px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+      cursor: pointer;
     }
 
-    .thumb-deg-screen:focus-within {
+    .thumb-deg-screen.is-selected {
       border-color: #d97706;
-      background: #fffbeb;
+      background-color: #fffbeb;
+      box-shadow: 0 0 0 1.5px #f59e0b, 0 1px 3px rgba(0, 0, 0, 0.2);
     }
 
-    .angle-input {
-      width: 24px;
-      height: 11px;
-      text-align: center;
+    .deg-readout {
       font-size: 0.54rem;
       font-weight: 900;
-      padding: 0;
-      border: none;
-      background: transparent;
       color: #1f2937;
-      outline: none;
-      -moz-appearance: textfield;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
     }
 
-    .angle-input::-webkit-outer-spin-button,
-    .angle-input::-webkit-inner-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-
-    .angle-input.active-val {
+    .deg-readout.active-val {
       color: #15803d;
     }
 
@@ -535,7 +506,7 @@
       line-height: 1;
     }
 
-    /* Curseur aussi large que l'affichage des degrés pour faciliter la désactivation */
+    /* Curseur aussi large que l'affichage des degrés */
     .v-thumb {
       position: relative;
       height: 17px;
@@ -578,7 +549,7 @@
       box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.45), 0 2px 5px rgba(0, 0, 0, 0.35);
     }
 
-    /* ==================== ADAPTATION MODE PORTRAIT : SYMÉTRIE & LISIBILITÉ ==================== */
+    /* ==================== ADAPTATION MODE PORTRAIT ==================== */
     @media (orientation: portrait) {
       .board-inner {
         padding: 7px 6px;
@@ -587,9 +558,10 @@
       }
 
       .slider-dock-box {
-        padding: 6px 7px;
+        padding: 7px 8px;
         gap: 6px;
-        border-radius: 11px;
+        border-width: 2.5px;
+        border-radius: 12px;
       }
 
       .slider-dock-header {
@@ -627,11 +599,6 @@
         border-radius: 8px;
       }
 
-      .track-ticks {
-        font-size: 0.58rem;
-        padding: 0 7px;
-      }
-
       .thumb-unit {
         gap: 2px;
       }
@@ -648,9 +615,7 @@
         border-radius: 4px;
       }
 
-      .angle-input {
-        width: 28px;
-        height: 14px;
+      .deg-readout {
         font-size: 0.64rem;
       }
 
@@ -658,7 +623,6 @@
         font-size: 0.56rem;
       }
 
-      /* Curseur aussi large que l'écran des degrés en portrait */
       .v-thumb {
         height: 22px;
         min-width: 44px;
@@ -746,7 +710,7 @@
     <div class="board-container">
       <div class="board-inner">
 
-        <!-- TOUT EN HAUT : 2 LIGNES DE PISTES (EXT: V11..V8 | INT: V3..V0) -->
+        <!-- RECTANGLE BLANC DU HAUT (EXT: V11..V8 | INT: V3..V0) -->
         <div class="slider-dock-box" id="box-top-sliders">
           <div class="slider-dock-header">
             <span>◀ 360°</span>
@@ -765,7 +729,6 @@
 
             <!-- RANGÉE DU HAUT -->
             <div class="row-zones">
-              <!-- Haut Gauche (V11, V10 / V3, V2) -->
               <div class="side-cluster">
                 <div class="pair-row top-outer-row">
                   <div class="point-item" id="item-V11">
@@ -793,7 +756,6 @@
                 </div>
               </div>
 
-              <!-- Haut Droit (V9, V8 / V1, V0) -->
               <div class="side-cluster">
                 <div class="pair-row top-outer-row">
                   <div class="point-item" id="item-V9">
@@ -836,7 +798,6 @@
 
             <!-- RANGÉE DU BAS -->
             <div class="row-zones">
-              <!-- Bas Gauche (V7, V6 / V15, V14) -->
               <div class="side-cluster">
                 <div class="pair-row">
                   <div class="point-item" id="item-V7">
@@ -864,7 +825,6 @@
                 </div>
               </div>
 
-              <!-- Bas Droit (V5, V4 / V13, V12) -->
               <div class="side-cluster">
                 <div class="pair-row">
                   <div class="point-item" id="item-V5">
@@ -896,7 +856,7 @@
           </div>
         </div>
 
-        <!-- TOUT EN BAS : 2 LIGNES DE PISTES (INT: V7..V4 | EXT: V15..V12) -->
+        <!-- RECTANGLE BLANC DU BAS (INT: V7..V4 | EXT: V15..V12) -->
         <div class="slider-dock-box" id="box-bottom-sliders">
           <div class="slider-dock-header">
             <span>◀ 360°</span>
@@ -917,11 +877,13 @@
     const MIN_VAL = 0;
     const MAX_VAL = 360;
 
-    // Désactive le double clic globalement
-    window.addEventListener('dblclick', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-    }, { capture: true });
+    // Désactive copier / coller / couper / menu contextuel
+    ['copy', 'cut', 'paste', 'contextmenu', 'selectstart'].forEach(evt => {
+      window.addEventListener(evt, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      }, { capture: true });
+    });
 
     const sliderLinesConfig = {
       top: [
@@ -984,15 +946,39 @@
 
     const pointActive = {};
     const pointValue = {};
+    const pointSelected = {};
     const pointTrackMap = {};
+    const lastScreenTap = {};
 
     [...sliderLinesConfig.top, ...sliderLinesConfig.bottom].forEach(line => {
       line.ids.forEach((id, idx) => {
         pointActive[id] = true;
         pointValue[id] = defaultSpacedValues[idx];
+        pointSelected[id] = false;
         pointTrackMap[id] = line.id;
+        lastScreenTap[id] = 0;
       });
     });
+
+    function toggleScreenSelection(id) {
+      if (!pointActive[id]) return;
+      pointSelected[id] = !pointSelected[id];
+      const screenEl = document.getElementById(`screen-${id}`);
+      if (screenEl) {
+        screenEl.classList.toggle('is-selected', pointSelected[id]);
+      }
+    }
+
+    function onScreenTap(e, id) {
+      e.stopPropagation();
+      const now = Date.now();
+      if (now - (lastScreenTap[id] || 0) <= 320) {
+        lastScreenTap[id] = 0;
+        toggleScreenSelection(id);
+      } else {
+        lastScreenTap[id] = now;
+      }
+    }
 
     function buildTrackRowHtml(line) {
       const posClass = line.screenPos === 'above' ? 'screen-above' : 'screen-below';
@@ -1006,25 +992,17 @@
         const p = pointsData.find(item => item.id === id);
         const val = pointValue[id];
         const disabled = !pointActive[id];
+        const selected = !!pointSelected[id];
 
         const screenHtml = `
-          <div class="thumb-deg-screen">
-            <input
-              type="number"
-              inputmode="numeric"
-              min="0"
-              max="360"
-              step="1"
-              class="angle-input ${val > 0 ? 'active-val' : ''}"
-              id="input-${id}"
-              value="${val}"
-              ${disabled ? 'disabled' : ''}
-              aria-label="Degré ${id}"
-              onfocus="this.select()"
-              oninput="onAngleInput('${id}', this.value)"
-              onblur="onAngleBlur('${id}')"
-              onkeydown="if(event.key==='Enter') this.blur()"
-            >
+          <div
+            class="thumb-deg-screen ${selected ? 'is-selected' : ''}"
+            id="screen-${id}"
+            data-id="${id}"
+            ontouchend="onScreenTap(event, '${id}')"
+            onclick="onScreenTap(event, '${id}')"
+          >
+            <span class="deg-readout ${val > 0 ? 'active-val' : ''}" id="input-${id}">${val}</span>
             <span class="deg-unit">°</span>
           </div>
         `;
@@ -1045,13 +1023,6 @@
         <div class="shared-track-row">
           <button type="button" class="band-tag ${extClass}" ${clickAttr} ${titleAttr}>${line.tag}</button>
           <div class="shared-slider-track" id="track-${line.id}">
-            <div class="track-ticks">
-              <span>360</span>
-              <span>270</span>
-              <span>180</span>
-              <span>90</span>
-              <span>0</span>
-            </div>
             ${units}
           </div>
         </div>
@@ -1095,7 +1066,7 @@
       const trackId = pointTrackMap[id];
       const track = document.getElementById(`track-${trackId}`);
       const unit = document.getElementById(`unit-${id}`);
-      const inputEl = document.getElementById(`input-${id}`);
+      const readoutEl = document.getElementById(`input-${id}`);
 
       if (track && unit) {
         const usableWidth = Math.max(0, track.clientWidth - unit.offsetWidth - 6);
@@ -1106,39 +1077,14 @@
         unit.style.transform = `translate(${x}px, -50%)`;
       }
 
-      if (inputEl) {
+      if (readoutEl) {
         if (!skipInputUpdate) {
-          inputEl.value = clampedVal;
+          readoutEl.textContent = clampedVal;
         }
-        inputEl.classList.toggle('active-val', clampedVal > 0);
+        readoutEl.classList.toggle('active-val', clampedVal > 0);
       }
 
       syncClusterDotPosition(id, ratioFromLeft, animate);
-    }
-
-    function onAngleInput(id, rawValue) {
-      if (rawValue === '') {
-        syncPointVisual(id, 0, true, true);
-        return;
-      }
-      let num = parseInt(rawValue, 10);
-      if (isNaN(num)) num = 0;
-      if (num < MIN_VAL) num = MIN_VAL;
-      if (num > MAX_VAL) num = MAX_VAL;
-
-      const inputEl = document.getElementById(`input-${id}`);
-      if (inputEl && String(num) !== rawValue) {
-        inputEl.value = num;
-      }
-      syncPointVisual(id, num, true, true);
-    }
-
-    function onAngleBlur(id) {
-      const inputEl = document.getElementById(`input-${id}`);
-      let num = parseInt(inputEl ? inputEl.value : '0', 10);
-      if (isNaN(num) || num < MIN_VAL) num = MIN_VAL;
-      if (num > MAX_VAL) num = MAX_VAL;
-      syncPointVisual(id, num, true, false);
     }
 
     function resetAllSliders() {
@@ -1153,6 +1099,12 @@
       pointActive[id] = !pointActive[id];
       const active = pointActive[id];
 
+      if (!active && pointSelected[id]) {
+        pointSelected[id] = false;
+        const screenEl = document.getElementById(`screen-${id}`);
+        if (screenEl) screenEl.classList.remove('is-selected');
+      }
+
       const itemEl = document.getElementById(`item-${id}`);
       if (itemEl) itemEl.classList.toggle('is-off', !active);
 
@@ -1164,9 +1116,6 @@
 
       const thumb = document.getElementById(`thumb-${id}`);
       if (thumb) thumb.classList.toggle('is-off', !active);
-
-      const input = document.getElementById(`input-${id}`);
-      if (input) input.disabled = !active;
     }
 
     function attachSharedTrackListeners(line) {
@@ -1189,7 +1138,7 @@
       };
 
       const onStart = (e) => {
-        if (e.target.closest('.angle-input')) return;
+        if (e.target.closest('.thumb-deg-screen')) return;
         const targetThumb = e.target.closest('.v-thumb');
         if (!targetThumb) return;
 
