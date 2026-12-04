@@ -13,6 +13,11 @@
       user-select: none;
     }
 
+    input {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
     html, body {
       width: 100%;
       height: 100%;
@@ -28,19 +33,19 @@
       inset: 0;
       display: flex;
       flex-direction: column;
-      padding: env(safe-area-inset-top, 6px) 8px env(safe-area-inset-bottom, 6px) 8px;
-      gap: 4px;
+      padding: env(safe-area-inset-top, 4px) 6px env(safe-area-inset-bottom, 4px) 6px;
+      gap: 3px;
     }
 
     /* Titre tout en haut */
     .header {
       text-align: center;
-      padding: 1px 0;
+      padding: 0;
       flex-shrink: 0;
     }
 
     .header h1 {
-      font-size: 1.02rem;
+      font-size: 0.96rem;
       font-weight: 800;
       color: #f9fafb;
       letter-spacing: 0.2px;
@@ -51,9 +56,9 @@
       display: flex;
       flex-direction: column;
       background: #e5d5c0;
-      border-radius: 16px;
-      border: 4px solid #6d3b96;
-      padding: 6px;
+      border-radius: 14px;
+      border: 3px solid #6d3b96;
+      padding: 4px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
       min-height: 0;
     }
@@ -66,7 +71,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 4px 6px;
+      padding: 4px 5px;
       gap: 4px;
       min-height: 0;
     }
@@ -75,7 +80,7 @@
     .row-zones {
       display: flex;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
@@ -83,21 +88,21 @@
     .side-cluster {
       flex: 1;
       background: rgba(255, 255, 255, 0.96);
-      border: 2.5px solid #9ca3af;
-      border-radius: 11px;
-      padding: 4px 7px;
+      border: 2px solid #9ca3af;
+      border-radius: 10px;
+      padding: 3px 6px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
       cursor: pointer;
       transition: transform 0.18s ease, opacity 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
     }
 
     .side-cluster.is-selected {
-      border: 3px solid #f59e0b;
+      border: 2.5px solid #f59e0b;
       background: #ffffff;
-      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.45), 0 5px 14px rgba(0, 0, 0, 0.22);
-      transform: scale(1.015);
+      box-shadow: 0 0 0 2.5px rgba(245, 158, 11, 0.45), 0 4px 10px rgba(0, 0, 0, 0.2);
+      transform: scale(1.01);
       opacity: 1;
       filter: none;
       z-index: 2;
@@ -109,7 +114,7 @@
       border-color: #9ca3af;
       background: rgba(229, 231, 235, 0.85);
       box-shadow: none;
-      transform: scale(0.985);
+      transform: scale(0.99);
     }
 
     .pair-row {
@@ -125,6 +130,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .v-tag {
@@ -132,10 +138,10 @@
       background: #111827;
       color: #ffffff;
       font-weight: 900;
-      font-size: 0.82rem;
-      min-width: 35px;
+      font-size: 0.78rem;
+      min-width: 33px;
       text-align: center;
-      padding: 3px 5px;
+      padding: 2px 4px;
       border-radius: 6px;
       border: 1.5px solid rgba(255, 255, 255, 0.28);
       transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
@@ -182,14 +188,14 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.08rem;
+      font-size: 1.02rem;
       font-weight: 900;
       color: #ef4444;
       text-shadow: 0 0 4px rgba(0, 0, 0, 0.9);
       pointer-events: none;
     }
 
-    /* Points verts dans les groupes */
+    /* Points verts strictement entre les 2 V */
     .dots {
       flex: 1;
       height: 14px;
@@ -198,14 +204,15 @@
       align-items: center;
       margin: 0 2px;
       min-width: 24px;
+      overflow: hidden;
       transition: opacity 0.18s ease;
     }
 
     .dot {
       position: absolute;
       left: 50%;
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background: #84cc16;
       border: 1.5px solid #3f6212;
@@ -226,8 +233,8 @@
       justify-content: space-between;
       background: rgba(17, 24, 39, 0.92);
       border: 1.5px solid #4b5563;
-      border-radius: 8px;
-      padding: 3px 9px;
+      border-radius: 7px;
+      padding: 2px 8px;
       cursor: pointer;
       flex-shrink: 0;
     }
@@ -243,13 +250,13 @@
     }
 
     .toggle-title {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 800;
       color: #f9fafb;
     }
 
     .toggle-status {
-      font-size: 0.65rem;
+      font-size: 0.63rem;
       font-weight: 700;
       margin-left: 6px;
     }
@@ -258,21 +265,22 @@
     .inactive-state .toggle-status { color: #f87171; }
 
     .pistol-toggle input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       accent-color: #22c55e;
       cursor: pointer;
     }
 
-    /* ==================== ZONE CENTRALE : CURSEUR HAUT + SENS MARCHE + CURSEUR BAS ==================== */
+    /* ==================== ZONE CENTRALE ÉLARGIE : CURSEUR HAUT + SENS MARCHE + CURSEUR BAS ==================== */
     .center-area {
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 3px;
+      gap: 4px;
       min-height: 0;
       z-index: 3;
+      margin: 0 -2px;
     }
 
     /* Flèche sens de la marche + reset général en plein milieu */
@@ -280,7 +288,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 8px;
+      padding: 0 6px;
       gap: 8px;
       flex-shrink: 0;
       color: #1f2937;
@@ -296,7 +304,7 @@
     }
 
     .walk-label {
-      font-size: 0.6rem;
+      font-size: 0.58rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.5px;
@@ -307,7 +315,7 @@
     .walk-arrow-svg {
       width: 100%;
       max-width: 260px;
-      height: 11px;
+      height: 10px;
       display: block;
     }
 
@@ -338,30 +346,29 @@
       transform: rotate(-120deg) scale(0.92);
     }
 
-    /* Écrans à curseurs compacts */
+    /* Encadrés des curseurs élargis */
     .center-list-box {
-      flex: 0 1 auto;
-      max-height: 44%;
-      background: rgba(17, 24, 39, 0.94);
-      border: 1.5px solid #374151;
-      border-radius: 8px;
-      padding: 2px 5px;
+      flex: 1;
+      background: rgba(17, 24, 39, 0.96);
+      border: 2px solid #4b5563;
+      border-radius: 10px;
+      padding: 4px 6px;
       display: flex;
       flex-direction: column;
       min-height: 0;
-      box-shadow: 0 2px 7px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
     }
 
     .center-list-header {
-      font-size: 0.56rem;
+      font-size: 0.58rem;
       font-weight: 700;
       color: #d1d5db;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0 3px 1px 3px;
+      padding: 0 3px 3px 3px;
       border-bottom: 1px solid #374151;
-      margin-bottom: 2px;
+      margin-bottom: 3px;
       flex-shrink: 0;
       gap: 4px;
     }
@@ -372,24 +379,26 @@
       border: 1px solid rgba(245, 158, 11, 0.45);
       border-radius: 4px;
       padding: 0 4px;
-      font-size: 0.52rem;
+      font-size: 0.54rem;
       font-weight: 800;
       margin-right: 4px;
     }
 
     .center-list-scroll {
+      flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      justify-content: space-evenly;
+      gap: 3px;
       overflow-y: auto;
       min-height: 0;
     }
 
     .empty-sliders-msg {
       text-align: center;
-      font-size: 0.62rem;
+      font-size: 0.65rem;
       color: #9ca3af;
-      padding: 4px 2px;
+      padding: 6px 2px;
       font-style: italic;
     }
 
@@ -397,20 +406,23 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(31, 41, 55, 0.92);
+      background: rgba(31, 41, 55, 0.95);
       border: 1px solid #374151;
-      border-radius: 5px;
-      padding: 1px 4px;
-      gap: 4px;
-      flex-shrink: 0;
+      border-radius: 6px;
+      padding: 2px 5px;
+      gap: 6px;
+      flex: 1;
+      min-height: 22px;
+      max-height: 32px;
     }
 
     .slider-track {
       flex: 1;
-      height: 17px;
+      height: 100%;
+      min-height: 19px;
       background: #111827;
       border: 1px solid #374151;
-      border-radius: 4px;
+      border-radius: 5px;
       position: relative;
       display: flex;
       align-items: center;
@@ -427,7 +439,7 @@
       align-items: center;
       padding: 0 6px;
       pointer-events: none;
-      font-size: 0.5rem;
+      font-size: 0.52rem;
       color: #6b7280;
       font-weight: 700;
     }
@@ -435,14 +447,14 @@
     .v-thumb {
       position: relative;
       z-index: 2;
-      height: 13px;
-      min-width: 32px;
-      padding: 0 4px;
+      height: 15px;
+      min-width: 34px;
+      padding: 0 5px;
       border-radius: 4px;
       background: #2563eb;
       border: 1.5px solid rgba(255, 255, 255, 0.45);
       color: #ffffff;
-      font-size: 0.65rem;
+      font-size: 0.68rem;
       font-weight: 900;
       display: flex;
       align-items: center;
@@ -457,27 +469,37 @@
       filter: brightness(1.12);
     }
 
-    .step-result {
-      min-width: 28px;
+    /* Champ numérique 0 à 360 à côté du curseur */
+    .angle-input {
+      width: 44px;
+      height: 19px;
       text-align: center;
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 900;
-      padding: 1px 3px;
+      padding: 0 3px;
       border-radius: 4px;
       background: #111827;
-      border: 1px solid #4b5563;
+      border: 1.5px solid #4b5563;
       color: #f3f4f6;
       flex-shrink: 0;
+      outline: none;
+      -moz-appearance: textfield;
     }
 
-    .step-result.pos {
+    .angle-input::-webkit-outer-spin-button,
+    .angle-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .angle-input:focus {
+      border-color: #f59e0b;
+      background: #1f2937;
+    }
+
+    .angle-input.active-val {
       color: #4ade80;
       border-color: #22c55e;
-    }
-
-    .step-result.neg {
-      color: #f87171;
-      border-color: #ef4444;
     }
   </style>
 </head>
@@ -565,9 +587,9 @@
           <!-- Écran à curseurs du dessus -->
           <div class="center-list-box" id="box-top-sliders">
             <div class="center-list-header">
-              <span>◀ Gauche = +</span>
+              <span>◀ 0</span>
               <span><span class="zone-badge">HAUT</span><span id="label-top-sliders">V2 · V3 · V10 · V11</span></span>
-              <span>Droite = - ▶</span>
+              <span>360 ▶</span>
             </div>
             <div class="center-list-scroll" id="list-top-sliders"></div>
           </div>
@@ -587,9 +609,9 @@
           <!-- Écran à curseurs du bas -->
           <div class="center-list-box" id="box-bottom-sliders">
             <div class="center-list-header">
-              <span>◀ Gauche = +</span>
+              <span>◀ 0</span>
               <span><span class="zone-badge">BAS</span><span id="label-bottom-sliders">V6 · V7 · V14 · V15</span></span>
-              <span>Droite = - ▶</span>
+              <span>360 ▶</span>
             </div>
             <div class="center-list-scroll" id="list-bottom-sliders"></div>
           </div>
@@ -698,10 +720,11 @@
     const pointActive = {};
     pointsData.forEach(p => { pointActive[p.id] = true; });
 
-    const scaleValues = [5, 2, 0, -2, -5];
-    const DEFAULT_SCALE_INDEX = 2;
-    const pointScaleIndex = {};
-    pointsData.forEach(p => { pointScaleIndex[p.id] = DEFAULT_SCALE_INDEX; });
+    // Valeurs de 0 à 360 (0 par défaut)
+    const MIN_VAL = 0;
+    const MAX_VAL = 360;
+    const pointValue = {};
+    pointsData.forEach(p => { pointValue[p.id] = 0; });
 
     const listTopSliders = document.getElementById('list-top-sliders');
     const listBottomSliders = document.getElementById('list-bottom-sliders');
@@ -748,54 +771,84 @@
       renderSliderBoxes();
     }
 
+    /* Positionne le point vert strictement entre les 2 V (0 = bord gauche, 360 = bord droit) */
     function syncClusterDotPosition(id, ratio, animate = false) {
       const dot = document.getElementById(`dot-${id}`);
       if (!dot || !dot.parentElement) return;
+      const clampedRatio = Math.max(0, Math.min(1, ratio));
       const containerWidth = dot.parentElement.clientWidth;
-      const maxOffset = Math.max(4, (containerWidth - dot.offsetWidth) / 2);
-      // ratio 0 = gauche (+5), ratio 0.5 = centre (0), ratio 1 = droite (-5)
-      const offsetX = (ratio - 0.5) * 2 * maxOffset;
+      const dotWidth = dot.offsetWidth || 9;
+      const usableSpan = Math.max(0, containerWidth - dotWidth);
+      // 0 => tout à gauche du conteneur .dots, 1 => tout à droite du conteneur .dots
+      const offsetX = (clampedRatio - 0.5) * usableSpan;
 
-      dot.style.transition = animate ? 'transform 0.14s ease-out, opacity 0.15s ease' : 'transform 0s linear, opacity 0.15s ease';
+      dot.style.transition = animate
+        ? 'transform 0.14s ease-out, opacity 0.15s ease'
+        : 'transform 0s linear, opacity 0.15s ease';
       dot.style.transform = `translate(calc(-50% + ${offsetX}px), 0)`;
     }
 
     function syncAllClusterDots(animate = false) {
       pointsData.forEach(p => {
-        const ratio = pointScaleIndex[p.id] / (scaleValues.length - 1);
+        const ratio = pointValue[p.id] / MAX_VAL;
         syncClusterDotPosition(p.id, ratio, animate);
       });
     }
 
-    function syncRowVisualByRatio(id, ratio, val, animate = false) {
+    function syncRowVisualByValue(id, val, animate = false, skipInputUpdate = false) {
+      const clampedVal = Math.max(MIN_VAL, Math.min(MAX_VAL, Math.round(val)));
+      pointValue[id] = clampedVal;
+      const ratio = clampedVal / MAX_VAL;
+
       const track = document.getElementById(`track-${id}`);
       const thumb = document.getElementById(`thumb-${id}`);
-      const resEl = document.getElementById(`res-${id}`);
-      if (!track || !thumb || !resEl) return;
+      const inputEl = document.getElementById(`input-${id}`);
 
-      const usableWidth = Math.max(0, track.clientWidth - thumb.offsetWidth - 6);
-      const x = ratio * usableWidth;
+      if (track && thumb) {
+        const usableWidth = Math.max(0, track.clientWidth - thumb.offsetWidth - 6);
+        const x = ratio * usableWidth;
+        thumb.style.transition = animate ? 'transform 0.14s ease-out' : 'none';
+        thumb.style.transform = `translateX(${x}px)`;
+      }
 
-      thumb.style.transition = animate ? 'transform 0.14s ease-out' : 'none';
-      thumb.style.transform = `translateX(${x}px)`;
-
-      resEl.textContent = val > 0 ? `+${val}` : `${val}`;
-      resEl.className = 'step-result ' + (val > 0 ? 'pos' : (val < 0 ? 'neg' : ''));
+      if (inputEl) {
+        if (!skipInputUpdate) {
+          inputEl.value = clampedVal;
+        }
+        inputEl.classList.toggle('active-val', clampedVal > 0);
+      }
 
       syncClusterDotPosition(id, ratio, animate);
     }
 
-    function updateThumbPosition(id, animate = true) {
-      const idx = pointScaleIndex[id];
-      const ratio = idx / (scaleValues.length - 1);
-      const val = scaleValues[idx];
-      syncRowVisualByRatio(id, ratio, val, animate);
+    function onAngleInput(id, rawValue) {
+      if (rawValue === '') {
+        syncRowVisualByValue(id, 0, true, true);
+        return;
+      }
+      let num = parseInt(rawValue, 10);
+      if (isNaN(num)) num = 0;
+      if (num < MIN_VAL) num = MIN_VAL;
+      if (num > MAX_VAL) num = MAX_VAL;
+
+      const inputEl = document.getElementById(`input-${id}`);
+      if (inputEl && String(num) !== rawValue) {
+        inputEl.value = num;
+      }
+      syncRowVisualByValue(id, num, true, true);
+    }
+
+    function onAngleBlur(id) {
+      const inputEl = document.getElementById(`input-${id}`);
+      let num = parseInt(inputEl ? inputEl.value : '0', 10);
+      if (isNaN(num) || num < MIN_VAL) num = MIN_VAL;
+      if (num > MAX_VAL) num = MAX_VAL;
+      syncRowVisualByValue(id, num, true, false);
     }
 
     function resetAllSliders() {
       pointsData.forEach(p => {
-        pointScaleIndex[p.id] = DEFAULT_SCALE_INDEX;
-        updateThumbPosition(p.id, true);
+        syncRowVisualByValue(p.id, 0, true, false);
       });
     }
 
@@ -813,11 +866,9 @@
         relX = Math.max(0, Math.min(usableWidth, relX));
 
         const ratio = relX / usableWidth;
-        const idx = Math.round(ratio * (scaleValues.length - 1));
-        pointScaleIndex[id] = idx;
-        const val = scaleValues[idx];
+        const val = Math.round(ratio * MAX_VAL);
 
-        syncRowVisualByRatio(id, ratio, val, false);
+        syncRowVisualByValue(id, val, false, false);
       };
 
       const onStart = (e) => {
@@ -835,14 +886,14 @@
       const onEnd = () => {
         if (!dragging) return;
         dragging = false;
-        updateThumbPosition(id, true);
+        syncRowVisualByValue(id, pointValue[id], true, false);
       };
 
-      thumb.addEventListener('touchstart', onStart, { passive: true });
+      track.addEventListener('touchstart', onStart, { passive: true });
       window.addEventListener('touchmove', onMove, { passive: true });
       window.addEventListener('touchend', onEnd);
 
-      thumb.addEventListener('mousedown', onStart);
+      track.addEventListener('mousedown', onStart);
       window.addEventListener('mousemove', onMove);
       window.addEventListener('mouseup', onEnd);
     }
@@ -859,28 +910,41 @@
       }
 
       containerEl.innerHTML = filtered.map(p => {
-        const val = scaleValues[pointScaleIndex[p.id]];
-        const formatted = val > 0 ? `+${val}` : `${val}`;
+        const val = pointValue[p.id];
         return `
           <div class="center-row" id="center-row-${p.id}">
             <div class="slider-track" id="track-${p.id}">
               <div class="track-ticks">
-                <span>+5</span>
-                <span>+2</span>
                 <span>0</span>
-                <span>-2</span>
-                <span>-5</span>
+                <span>90</span>
+                <span>180</span>
+                <span>270</span>
+                <span>360</span>
               </div>
               <div class="v-thumb ${p.groupClass}" id="thumb-${p.id}">${p.id}</div>
             </div>
-            <div class="step-result" id="res-${p.id}">${formatted}</div>
+            <input
+              type="number"
+              inputmode="numeric"
+              min="0"
+              max="360"
+              step="1"
+              class="angle-input ${val > 0 ? 'active-val' : ''}"
+              id="input-${p.id}"
+              value="${val}"
+              aria-label="Valeur ${p.id} de 0 à 360"
+              onfocus="this.select()"
+              oninput="onAngleInput('${p.id}', this.value)"
+              onblur="onAngleBlur('${p.id}')"
+              onkeydown="if(event.key==='Enter') this.blur()"
+            >
           </div>
         `;
       }).join('');
 
       filtered.forEach(p => {
         attachDragListeners(p.id);
-        updateThumbPosition(p.id, false);
+        syncRowVisualByValue(p.id, pointValue[p.id], false, false);
       });
     }
 
@@ -947,7 +1011,7 @@
       [
         ...getVisiblePointIdsForCluster(selectedTopCluster),
         ...getVisiblePointIdsForCluster(selectedBottomCluster)
-      ].forEach(id => updateThumbPosition(id, false));
+      ].forEach(id => syncRowVisualByValue(id, pointValue[id], false, false));
       syncAllClusterDots(false);
     });
 
