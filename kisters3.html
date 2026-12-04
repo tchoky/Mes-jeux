@@ -269,15 +269,24 @@
       z-index: 3;
     }
 
-    /* Flèche sens de la marche en plein milieu */
+    /* Flèche sens de la marche + reset général en plein milieu */
     .walk-direction-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+      gap: 8px;
+      flex-shrink: 0;
+      color: #1f2937;
+    }
+
+    .walk-arrow-block {
+      flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 0 10px;
-      flex-shrink: 0;
-      color: #1f2937;
+      min-width: 0;
     }
 
     .walk-label {
@@ -291,9 +300,36 @@
 
     .walk-arrow-svg {
       width: 100%;
-      max-width: 280px;
+      max-width: 260px;
       height: 11px;
       display: block;
+    }
+
+    .global-reset-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1.5px solid #374151;
+      background: #111827;
+      color: #f9fafb;
+      font-size: 0.78rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .global-reset-btn:hover {
+      background: #1f2937;
+      border-color: #f59e0b;
+    }
+
+    .global-reset-btn:active {
+      transform: rotate(-120deg) scale(0.92);
     }
 
     /* Écrans à curseurs compacts */
@@ -438,38 +474,6 @@
       border-color: #ef4444;
     }
 
-    /* Petits points verts qui bougent avec le curseur */
-    .slider-green-dots {
-      width: 34px;
-      height: 15px;
-      background: #111827;
-      border: 1px solid #374151;
-      border-radius: 4px;
-      position: relative;
-      display: flex;
-      align-items: center;
-      padding: 0 2px;
-      flex-shrink: 0;
-      overflow: hidden;
-    }
-
-    .green-dots-mover {
-      display: flex;
-      align-items: center;
-      gap: 2px;
-      transform: translateX(0px);
-      will-change: transform;
-    }
-
-    .mini-gdot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #84cc16;
-      border: 1px solid #3f6212;
-      flex-shrink: 0;
-    }
-
     /* Petit bouton reset juste le logo 🔄 */
     .row-reset-btn {
       width: 20px;
@@ -589,13 +593,16 @@
             <div class="center-list-scroll" id="list-top-sliders"></div>
           </div>
 
-          <!-- Flèche indiquant le sens de la marche en plein milieu -->
+          <!-- Flèche indiquant le sens de la marche + reset général en plein milieu -->
           <div class="walk-direction-bar" aria-label="Sens de la marche">
-            <span class="walk-label">Sens de la marche</span>
-            <svg class="walk-arrow-svg" viewBox="0 0 280 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <line x1="8" y1="6" x2="254" y2="6" stroke="#1f2937" stroke-width="2.5" stroke-linecap="round"/>
-              <polygon points="252,1.5 272,6 252,10.5" fill="#1f2937"/>
-            </svg>
+            <div class="walk-arrow-block">
+              <span class="walk-label">Sens de la marche</span>
+              <svg class="walk-arrow-svg" viewBox="0 0 280 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line x1="8" y1="6" x2="254" y2="6" stroke="#1f2937" stroke-width="2.5" stroke-linecap="round"/>
+                <polygon points="252,1.5 272,6 252,10.5" fill="#1f2937"/>
+              </svg>
+            </div>
+            <button type="button" class="global-reset-btn" title="Réinitialiser tous les curseurs" aria-label="Réinitialiser tous les curseurs" onclick="resetAllSliders()">🔄</button>
           </div>
 
           <!-- Écran à curseurs du bas -->
@@ -713,7 +720,7 @@
     pointsData.forEach(p => { pointActive[p.id] = true; });
 
     const scaleValues = [5, 2, 0, -2, -5];
-    const DEFAULT_SCALE_INDEX = 2; // 0
+    const DEFAULT_SCALE_INDEX = 2;
     const pointScaleIndex = {};
     pointsData.forEach(p => { pointScaleIndex[p.id] = DEFAULT_SCALE_INDEX; });
 
@@ -766,8 +773,6 @@
       const track = document.getElementById(`track-${id}`);
       const thumb = document.getElementById(`thumb-${id}`);
       const resEl = document.getElementById(`res-${id}`);
-      const dotsBox = document.getElementById(`dots-box-${id}`);
-      const dotsMover = document.getElementById(`dots-mover-${id}`);
       if (!track || !thumb || !resEl) return;
 
       const usableWidth = Math.max(0, track.clientWidth - thumb.offsetWidth - 6);
@@ -775,13 +780,6 @@
 
       thumb.style.transition = animate ? 'transform 0.14s ease-out' : 'none';
       thumb.style.transform = `translateX(${x}px)`;
-
-      if (dotsBox && dotsMover) {
-        const maxDotsX = Math.max(0, dotsBox.clientWidth - dotsMover.offsetWidth - 4);
-        const dotX = ratio * maxDotsX;
-        dotsMover.style.transition = animate ? 'transform 0.14s ease-out' : 'none';
-        dotsMover.style.transform = `translateX(${dotX}px)`;
-      }
 
       resEl.textContent = val > 0 ? `+${val}` : `${val}`;
       resEl.className = 'step-result ' + (val > 0 ? 'pos' : (val < 0 ? 'neg' : ''));
@@ -797,6 +795,13 @@
     function resetPointSlider(id) {
       pointScaleIndex[id] = DEFAULT_SCALE_INDEX;
       updateThumbPosition(id, true);
+    }
+
+    function resetAllSliders() {
+      pointsData.forEach(p => {
+        pointScaleIndex[p.id] = DEFAULT_SCALE_INDEX;
+        updateThumbPosition(p.id, true);
+      });
     }
 
     function attachDragListeners(id) {
@@ -874,12 +879,6 @@
               <div class="v-thumb ${p.groupClass}" id="thumb-${p.id}">${p.id}</div>
             </div>
             <div class="step-result" id="res-${p.id}">${formatted}</div>
-            <div class="slider-green-dots" id="dots-box-${p.id}">
-              <div class="green-dots-mover" id="dots-mover-${p.id}">
-                <span class="mini-gdot"></span>
-                <span class="mini-gdot"></span>
-              </div>
-            </div>
             <button type="button" class="row-reset-btn" title="Réinitialiser ${p.id}" aria-label="Réinitialiser ${p.id}" onclick="event.stopPropagation(); resetPointSlider('${p.id}')">🔄</button>
           </div>
         `;
