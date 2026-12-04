@@ -1,590 +1,515 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HMI - Kister 3 | Carton (V0 - V15)</title>
-    <style>
-        :root {
-            --bg-dark: #12161f;
-            --panel-bg: #1e2532;
-            --border-color: #2f3b52;
-            --status-on: #10b981;
-            --text-main: #f1f5f9;
-            --text-muted: #94a3b8;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Schéma des Points V0 à V15</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            user-select: none;
-        }
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #121218;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #ffffff;
+    }
 
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
+    /* Conteneur principal des vues */
+    .view {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      padding: env(safe-area-inset-top, 12px) 12px env(safe-area-inset-bottom, 12px) 12px;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
 
-        header {
-            background-color: #0d1017;
-            border-bottom: 2px solid var(--border-color);
-            padding: 10px 24px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+    .view.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.97);
+    }
 
-        .machine-title {
-            font-size: 1.3rem;
-            font-weight: 700;
-            letter-spacing: 1px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
+    /* En-tête compact */
+    .header {
+      text-align: center;
+      padding: 6px 0 10px 0;
+      flex-shrink: 0;
+    }
 
-        .status-badge {
-            background-color: rgba(16, 185, 129, 0.2);
-            color: var(--status-on);
-            border: 1px solid var(--status-on);
-            padding: 4px 12px;
-            border-radius: 4px;
-            font-size: 0.85rem;
-            font-weight: 600;
-        }
+    .header h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: #f3f4f6;
+    }
 
-        .header-info {
-            display: flex;
-            align-items: center;
-            gap: 18px;
-            font-weight: 700;
-        }
+    .header p {
+      font-size: 0.78rem;
+      color: #9ca3af;
+      margin-top: 2px;
+    }
 
-        main {
-            flex: 1;
-            padding: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 0;
-        }
+    /* Schéma global (Vue 1) */
+    .board-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: #e5d5c0; /* Couleur carton du schéma */
+      border-radius: 16px;
+      border: 4px solid #6d3b96; /* Bordure violette */
+      padding: 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
 
-        .diagram-panel {
-            background-color: var(--panel-bg);
-            border: 2px solid var(--border-color);
-            border-radius: 12px;
-            padding: 14px;
-            width: 100%;
-            height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+    /* Lignes pointillées internes de structure */
+    .board-inner {
+      width: 100%;
+      height: 100%;
+      border: 2px dashed rgba(60, 45, 30, 0.35);
+      border-radius: 8px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 8px;
+    }
 
-        .diagram-container {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            max-width: 720px;
-            max-height: calc(100vh - 90px);
-            aspect-ratio: 620 / 740;
-            background-color: #6d44b8;
-            border-radius: 10px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
-            overflow: hidden;
-        }
+    /* Flèche centrale orientée vers la droite */
+    .center-arrow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 55%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0.75;
+    }
 
-        .diagram-container svg {
-            width: 100%;
-            height: 100%;
-            display: block;
-        }
+    .arrow-line {
+      height: 3px;
+      background: #1f2937;
+      flex: 1;
+    }
 
-        /* Ronds placés directement à la place des textes sur le carton */
-        .v-point {
-            position: absolute;
-            width: clamp(30px, 5.4vw, 42px);
-            height: clamp(30px, 5.4vw, 42px);
-            border-radius: 50%;
-            transform: translate(-50%, -50%);
-            border: 2.5px solid #18181b;
-            font-weight: 900;
-            font-size: clamp(0.7rem, 1.3vw, 0.88rem);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: transform 0.12s ease, box-shadow 0.2s ease;
-            z-index: 10;
-        }
+    .arrow-head {
+      width: 0;
+      height: 0;
+      border-top: 9px solid transparent;
+      border-bottom: 9px solid transparent;
+      border-left: 16px solid #1f2937;
+    }
 
-        .v-point:hover {
-            transform: translate(-50%, -50%) scale(1.16);
-            z-index: 20;
-        }
+    /* Rangées Haut et Bas des 4 groupes */
+    .row-zones {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 2;
+    }
 
-        .v-point.ring-light {
-            background-color: #f4f0e6;
-            color: #18181b;
-        }
+    /* Chaque groupe de 4 points cliquable */
+    .group-card {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2.5px solid #2563eb;
+      border-radius: 12px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+      cursor: pointer;
+      transition: transform 0.12s active, background-color 0.12s;
+    }
 
-        .v-point.ring-green {
-            background-color: #84cc16;
-            color: #0f172a;
-        }
+    .group-card:active {
+      transform: scale(0.96);
+      background: #eff6ff;
+    }
 
-        .v-point.selected {
-            outline: 4px solid #facc15;
-            outline-offset: 3px;
-            box-shadow: 0 0 16px rgba(250, 204, 21, 0.95);
-            z-index: 15;
-        }
+    .group-badge {
+      text-align: center;
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #2563eb;
+      background: #dbeafe;
+      padding: 2px 4px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
 
-        /* Fenêtre avec le visuel dessiné A B (gauche) et C D (droite) */
-        .calc-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.78);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 100;
-            padding: 16px;
-        }
+    /* Paire horizontale : Label - 2 points verts - Label */
+    .pair-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
 
-        .calc-overlay.open {
-            display: flex;
-        }
+    /* Étiquette V0..V15 bien entourée et lisible */
+    .v-tag {
+      background: #111827;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      min-width: 36px;
+      text-align: center;
+      padding: 4px 4px;
+      border-radius: 7px;
+      border: 1.5px solid #374151;
+      letter-spacing: 0.3px;
+    }
 
-        .calc-rect {
-            background-color: #1e2532;
-            border: 3px solid #facc15;
-            border-radius: 14px;
-            padding: 20px;
-            width: 100%;
-            max-width: 680px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
+    .v-tag.highlight {
+      background: #dc2626;
+      border-color: #991b1b;
+    }
 
-        .calc-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 10px;
-        }
+    /* Les deux pastilles vertes */
+    .dots {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      justify-content: center;
+    }
 
-        .calc-title {
-            font-size: 1.35rem;
-            font-weight: 800;
-            color: #facc15;
-        }
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #a3e635;
+      border: 1.5px solid #3f6212;
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.6);
+    }
 
-        .btn-close {
-            background: #334155;
-            color: #fff;
-            border: none;
-            border-radius: 6px;
-            padding: 6px 14px;
-            font-weight: 700;
-            cursor: pointer;
-        }
+    /* ==================== VUE ZOOM (PAGE 2) ==================== */
+    #zoom-view {
+      background: #121218;
+      justify-content: space-between;
+    }
 
-        .input-zone {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
+    .zoom-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 4px;
+    }
 
-        .input-zone label {
-            font-size: 1.05rem;
-            font-weight: 700;
-        }
+    .btn-back {
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+    }
 
-        .input-zone input {
-            width: 100%;
-            padding: 12px 14px;
-            font-size: 1.35rem;
-            font-weight: 800;
-            border-radius: 8px;
-            border: 2px solid #475569;
-            background-color: #0f172a;
-            color: #ffffff;
-        }
+    .btn-back:active {
+      transform: scale(0.95);
+      background: #1d4ed8;
+    }
 
-        /* Visuel carton brun avec A B à gauche et C D à droite */
-        .visual-abcd-card {
-            background-color: #6b4c2a;
-            border: 3px solid #9a7343;
-            border-radius: 12px;
-            padding: 16px 20px 18px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 24px;
-            box-shadow: inset 0 2px 12px rgba(0,0,0,0.4);
-        }
+    .zoom-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #f9fafb;
+    }
 
-        .abcd-pair {
-            display: flex;
-            gap: 18px;
-        }
+    /* Carte zoomée grand format */
+    .zoom-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      margin: 16px 0;
+    }
 
-        .sketch-choice {
-            background: transparent;
-            border: 2px solid transparent;
-            border-radius: 12px;
-            padding: 8px 14px;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
-            transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
-        }
+    .zoom-box {
+      width: 100%;
+      max-width: 420px;
+      background: #e5d5c0;
+      border: 5px solid #2563eb;
+      border-radius: 24px;
+      padding: 28px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+    }
 
-        .sketch-choice:hover {
-            transform: translateY(-3px);
-            background-color: rgba(250, 204, 21, 0.12);
-            border-color: rgba(250, 204, 21, 0.5);
-        }
+    .zoom-pair {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 18px;
+      padding: 20px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+    }
 
-        .sketch-choice.active-choice {
-            background-color: rgba(250, 204, 21, 0.22);
-            border-color: #facc15;
-            box-shadow: 0 0 15px rgba(250, 204, 21, 0.45);
-        }
+    .zoom-v-tag {
+      background: #111827;
+      color: #ffffff;
+      font-size: 1.75rem;
+      font-weight: 900;
+      min-width: 82px;
+      text-align: center;
+      padding: 12px 10px;
+      border-radius: 14px;
+      border: 3px solid #374151;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
 
-        .sketch-letter {
-            font-size: 2.3rem;
-            font-weight: 900;
-            color: #eab308;
-            line-height: 1;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
-        }
+    .zoom-v-tag.highlight {
+      background: #dc2626;
+      border-color: #7f1d1d;
+    }
 
-        .sketch-dot {
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            background-color: #eab308;
-            border: 3px solid #713f12;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.78rem;
-            font-weight: 900;
-            color: #422006;
-        }
+    .zoom-dots {
+      display: flex;
+      gap: 14px;
+    }
 
-        .sketch-choice.active-choice .sketch-dot {
-            background-color: #4ade80;
-            border-color: #14532d;
-            color: #052e16;
-            transform: scale(1.12);
-        }
+    .zoom-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #a3e635;
+      border: 3px solid #3f6212;
+      box-shadow: inset 0 2px 4px rgba(255,255,255,0.7), 0 2px 5px rgba(0,0,0,0.15);
+    }
 
-        .result-banner {
-            background-color: #090d16;
-            border: 3px solid #22c55e;
-            border-radius: 12px;
-            padding: 18px;
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
+    /* Navigation rapide entre les 4 groupes en bas de la page zoom */
+    .zoom-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding-bottom: 4px;
+    }
 
-        .result-encode {
-            font-size: 1.3rem;
-            font-weight: 900;
-            letter-spacing: 1.5px;
-            color: #facc15;
-            text-transform: uppercase;
-        }
+    .nav-pill {
+      background: #1f2937;
+      color: #d1d5db;
+      border: 2px solid #374151;
+      border-radius: 10px;
+      padding: 10px 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+    }
 
-        .result-value {
-            font-size: 3.4rem;
-            font-weight: 900;
-            color: #4ade80;
-            line-height: 1.1;
-        }
-
-        .result-detail {
-            font-size: 0.95rem;
-            color: var(--text-muted);
-            font-weight: 600;
-        }
-    </style>
+    .nav-pill.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #60a5fa;
+    }
+  </style>
 </head>
 <body>
 
-    <header>
-        <div class="machine-title">
-            <span>⚙️ KISTER 3 — CARTON</span>
-            <span class="status-badge">ACTIVÉ / MARCHE</span>
-        </div>
-        <div class="header-info">
-            <span id="selected-point" style="color: #facc15;">Sélectionné : V0</span>
-            <span id="clock" style="color: var(--text-muted);"></span>
-        </div>
-    </header>
-
-    <main>
-        <div class="diagram-panel">
-            <div class="diagram-container" id="diagram-container">
-                <svg viewBox="0 0 620 740" xmlns="http://www.w3.org/2000/svg">
-                    <!-- Fond violet HMI -->
-                    <rect width="620" height="740" fill="#6d44b8" />
-                    <rect x="0" y="0" width="24" height="740" fill="#4c2a85" />
-
-                    <!-- Développé carton beige -->
-                    <polygon points="36,28 584,28 584,712 36,712" fill="#dfd5c2" stroke="#27272a" stroke-width="2" />
-
-                    <!-- Rainages et découpes pointillées du carton -->
-                    <g fill="none" stroke="#27272a" stroke-width="2">
-                        <line x1="36" y1="128" x2="584" y2="128" stroke-dasharray="10,8" />
-                        <line x1="36" y1="612" x2="584" y2="612" stroke-dasharray="10,8" />
-                        <line x1="36" y1="676" x2="584" y2="676" stroke-dasharray="8,8" />
-
-                        <line x1="94" y1="28" x2="94" y2="712" stroke-dasharray="10,8" />
-                        <line x1="526" y1="28" x2="526" y2="712" stroke-dasharray="10,8" />
-
-                        <!-- Encoches triangulaires haut -->
-                        <polyline points="154,128 172,188 188,128" stroke-dasharray="9,7" />
-                        <polyline points="432,128 448,188 466,128" stroke-dasharray="9,7" />
-
-                        <!-- Encoches triangulaires bas -->
-                        <polyline points="154,612 172,552 188,612" stroke-dasharray="9,7" />
-                        <polyline points="432,612 448,552 466,612" stroke-dasharray="9,7" />
-                    </g>
-
-                    <!-- Petits repères verts/beiges du milieu de chaque paire -->
-                    <g stroke="#27272a" stroke-width="1.5">
-                        <!-- Haut gauche -->
-                        <circle cx="193" cy="64" r="6" fill="#84cc16" />
-                        <circle cx="193" cy="84" r="6" fill="#f4f0e6" />
-                        <circle cx="193" cy="148" r="6" fill="#84cc16" />
-                        <circle cx="193" cy="168" r="6" fill="#f4f0e6" />
-
-                        <!-- Haut droite -->
-                        <circle cx="433" cy="64" r="6" fill="#84cc16" />
-                        <circle cx="433" cy="84" r="6" fill="#f4f0e6" />
-                        <circle cx="433" cy="148" r="6" fill="#84cc16" />
-                        <circle cx="433" cy="168" r="6" fill="#f4f0e6" />
-
-                        <!-- Bas gauche -->
-                        <circle cx="193" cy="576" r="6" fill="#84cc16" />
-                        <circle cx="193" cy="596" r="6" fill="#f4f0e6" />
-                        <circle cx="193" cy="656" r="6" fill="#84cc16" />
-                        <circle cx="193" cy="676" r="6" fill="#f4f0e6" />
-
-                        <!-- Bas droite -->
-                        <circle cx="433" cy="576" r="6" fill="#84cc16" />
-                        <circle cx="433" cy="596" r="6" fill="#f4f0e6" />
-                        <circle cx="433" cy="656" r="6" fill="#84cc16" />
-                        <circle cx="433" cy="676" r="6" fill="#f4f0e6" />
-                    </g>
-
-                    <!-- Cadre de repère vertical bleu clair à droite -->
-                    <rect x="358" y="32" width="166" height="676" fill="none" stroke="#93c5fd" stroke-width="3" rx="3" />
-
-                    <!-- Flèche horizontale centrale -->
-                    <line x1="172" y1="370" x2="432" y2="370" stroke="#18181b" stroke-width="4.5" />
-                    <polygon points="462,370 426,356 426,384" fill="#18181b" />
-                </svg>
-            </div>
-        </div>
-    </main>
-
-    <!-- Fenêtre de saisie + visuel A B (gauche) et C D (droite) -->
-    <div class="calc-overlay" id="calc-overlay">
-        <div class="calc-rect">
-            <div class="calc-top">
-                <div class="calc-title" id="calc-point-title">Point V0</div>
-                <button class="btn-close" onclick="closeCalc()">Fermer ✕</button>
-            </div>
-
-            <div class="input-zone">
-                <label for="point-value-input" id="ask-value-label">Quelle est la valeur de V0 ?</label>
-                <input type="number" step="any" id="point-value-input" placeholder="Entrez la valeur..." oninput="recompute()">
-            </div>
-
-            <!-- Visuel fidèle à ton dessin : A B à gauche, C D à droite -->
-            <div class="visual-abcd-card">
-                <div class="abcd-pair">
-                    <button type="button" class="sketch-choice" id="btn-A" onclick="chooseOption('A')">
-                        <span class="sketch-letter">A</span>
-                        <span class="sketch-dot">-5</span>
-                    </button>
-                    <button type="button" class="sketch-choice" id="btn-B" onclick="chooseOption('B')">
-                        <span class="sketch-letter">B</span>
-                        <span class="sketch-dot">-3</span>
-                    </button>
-                </div>
-
-                <div class="abcd-pair">
-                    <button type="button" class="sketch-choice" id="btn-C" onclick="chooseOption('C')">
-                        <span class="sketch-letter">C</span>
-                        <span class="sketch-dot">+3</span>
-                    </button>
-                    <button type="button" class="sketch-choice" id="btn-D" onclick="chooseOption('D')">
-                        <span class="sketch-letter">D</span>
-                        <span class="sketch-dot">+5</span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="result-banner">
-                <div class="result-encode">ENCODER CETTE VALEUR</div>
-                <div class="result-value" id="real-value-display">—</div>
-                <div class="result-detail" id="calc-detail">Saisissez la valeur puis cliquez sur A, B, C ou D</div>
-            </div>
-        </div>
+  <!-- ==================== PAGE 1 : VUE GLOBALE ==================== -->
+  <div id="main-view" class="view">
+    <div class="header">
+      <h1>Repérage complet (V0 à V15)</h1>
+      <p>Touchez un groupe de 4 points pour zoomer</p>
     </div>
 
-    <script>
-        // Positions exactes à la place des V11/V10, V9/V8, V3/V2, V1/V0, V7/V6, V5/V4, V15/V14, V13/V12 sur le carton
-        const pointsDefs = [
-            // Haut gauche
-            { id: 'V11', x: 22.9, y: 10.0, styleClass: 'ring-light' },
-            { id: 'V10', x: 39.0, y: 10.0, styleClass: 'ring-green' },
-            { id: 'V3',  x: 22.9, y: 21.4, styleClass: 'ring-light' },
-            { id: 'V2',  x: 39.0, y: 21.4, styleClass: 'ring-green' },
+    <div class="board-container">
+      <div class="board-inner">
+        
+        <!-- RANGÉE DU HAUT -->
+        <div class="row-zones">
+          <!-- Groupe 1 : Haut Gauche -->
+          <div class="group-card" onclick="openZoom(0)">
+            <div class="group-badge">Groupe 1 🔍</div>
+            <div class="pair-row">
+              <span class="v-tag">V11</span>
+              <div class="dots"><span class="dot"></span><span class="dot"></span></div>
+              <span class="v-tag">V10</span>
+            </div>
+            <div class="pair-row">
+              <span class="v-tag">V3</span>
+              <div class="dots"><span class="dot"></span><span class="dot"></span></div>
+              <span class="v-tag">V2</span>
+            </div>
+          </div>
 
-            // Haut droite (dans le cadre bleu clair)
-            { id: 'V9',  x: 61.6, y: 10.0, styleClass: 'ring-light' },
-            { id: 'V8',  x: 78.1, y: 10.0, styleClass: 'ring-green' },
-            { id: 'V1',  x: 61.6, y: 21.4, styleClass: 'ring-light' },
-            { id: 'V0',  x: 78.1, y: 21.4, styleClass: 'ring-green' },
+          <!-- Groupe 2 : Haut Droite -->
+          <div class="group-card" onclick="openZoom(1)">
+            <div class="group-badge">Groupe 2 🔍</div>
+            <div class="pair-row">
+              <span class="v-tag">V9</span>
+              <div class="dots"><span class="dot"></span><span class="dot"></span></div>
+              <span class="v-tag">V8</span>
+            </div>
+            <div class="pair-row">
+              <span class="v-tag highlight">V1</span>
+              <div class="dots"><span class="dot"></span><span class="dot"></span></div>
+              <span class="v-tag">V0</span>
+            </div>
+          </div>
+        </div>
 
-            // Bas gauche
-            { id: 'V7',  x: 22.9, y: 79.2, styleClass: 'ring-light' },
-            { id: 'V6',  x: 39.0, y: 79.2, styleClass: 'ring-green' },
-            { id: 'V15', x: 22.9, y: 90.0, styleClass: 'ring-light' },
-            { id: 'V14', x: 39.0, y: 90.0, styleClass: 'ring-green' },
+        <!-- FLÈCHE CENTRALE -->
+        <div class="center-arrow">
+          <div class="arrow-line"></div>
+          <div class="arrow-head"></div>
+        </div>
 
-            // Bas droite (dans le cadre bleu clair)
-            { id: 'V5',  x: 61.6, y: 79.2, styleClass: 'ring-light' },
-            { id: 'V4',  x: 78.1, y: 79.2, styleClass: 'ring-green' },
-            { id: 'V13', x: 61.6, y: 90.0, styleClass: 'ring-light' },
-            { id: 'V12', x: 78.1, y: 90.0, styleClass: 'ring-green' }
-        ];
+        <!-- RANGÉE DU BAS -->
+        <div class="row-zones">
+          <!-- Groupe 3 : Bas Gauche -->
+          <div class="group-card" onclick="openZoom(2)">
+            <div class="group-badge">Groupe 3 🔍</div>
+            <div class="pair-row">
+              <span class="v-tag">V7</span>
+              <div class="dots"><span class="dot"></span><span class="dot"></span></div>
+              <span class="v-tag">V6</span>
+            </div>
+            <div class="pair-row">
+              <span class="v-tag">V15</span>
+              <div class="dots"><span class="dot"></span><span class="dot"></span></div>
+              <span class="v-tag">V14</span>
+            </div>
+          </div>
 
-        const offsets = {
-            A: -5,
-            B: -3,
-            C: +3,
-            D: +5
-        };
+          <!-- Groupe 4 : Bas Droite -->
+          <div class="group-card" onclick="openZoom(3)">
+            <div class="group-badge">Groupe 4 🔍</div>
+            <div class="pair-row">
+              <span class="v-tag">V5</span>
+              <div class="dots"><span class="dot"></span><span class="dot"></span></div>
+              <span class="v-tag">V4</span>
+            </div>
+            <div class="pair-row">
+              <span class="v-tag">V13</span>
+              <div class="dots"><span class="dot"></span><span class="dot"></span></div>
+              <span class="v-tag">V12</span>
+            </div>
+          </div>
+        </div>
 
-        let selectedId = 'V0';
-        let selectedOption = null;
+      </div>
+    </div>
+  </div>
 
-        function init() {
-            const container = document.getElementById('diagram-container');
+  <!-- ==================== PAGE 2 : VUE ZOOM 4 POINTS ==================== -->
+  <div id="zoom-view" class="view hidden">
+    <div class="zoom-header">
+      <button class="btn-back" onclick="closeZoom()">
+        <span>←</span> Retour
+      </button>
+      <div id="zoom-title" class="zoom-title">Groupe 1</div>
+    </div>
 
-            pointsDefs.forEach(def => {
-                const pt = document.createElement('div');
-                pt.id = 'point-' + def.id;
-                pt.className = `v-point ${def.styleClass}`;
-                pt.style.left = def.x + '%';
-                pt.style.top = def.y + '%';
-                pt.textContent = def.id;
-                pt.onclick = () => onPointClick(def.id);
-                container.appendChild(pt);
-            });
+    <div class="zoom-stage">
+      <div id="zoom-content" class="zoom-box">
+        <!-- Généré dynamiquement en JS -->
+      </div>
+    </div>
 
-            selectPoint(selectedId);
-        }
+    <div class="zoom-nav">
+      <button class="nav-pill" id="pill-0" onclick="openZoom(0)">Grp 1</button>
+      <button class="nav-pill" id="pill-1" onclick="openZoom(1)">Grp 2 (V1)</button>
+      <button class="nav-pill" id="pill-2" onclick="openZoom(2)">Grp 3</button>
+      <button class="nav-pill" id="pill-3" onclick="openZoom(3)">Grp 4</button>
+    </div>
+  </div>
 
-        function selectPoint(id) {
-            selectedId = id;
-            pointsDefs.forEach(def => {
-                document.getElementById('point-' + def.id)
-                    .classList.toggle('selected', def.id === id);
-            });
-            document.getElementById('selected-point').textContent = `Sélectionné : ${id}`;
-        }
+  <script>
+    // Données exactes des 4 groupes selon l'emplacement sur le schéma
+    const groups = [
+      {
+        title: "Groupe 1 (Haut Gauche)",
+        rows: [
+          { left: "V11", right: "V10" },
+          { left: "V3",  right: "V2" }
+        ]
+      },
+      {
+        title: "Groupe 2 (Haut Droite)",
+        rows: [
+          { left: "V9", right: "V8" },
+          { left: "V1", right: "V0", highlightLeft: true }
+        ]
+      },
+      {
+        title: "Groupe 3 (Bas Gauche)",
+        rows: [
+          { left: "V7",  right: "V6" },
+          { left: "V15", right: "V14" }
+        ]
+      },
+      {
+        title: "Groupe 4 (Bas Droite)",
+        rows: [
+          { left: "V5",  right: "V4" },
+          { left: "V13", right: "V12" }
+        ]
+      }
+    ];
 
-        function onPointClick(id) {
-            selectPoint(id);
-            selectedOption = null;
+    const mainView = document.getElementById('main-view');
+    const zoomView = document.getElementById('zoom-view');
+    const zoomTitle = document.getElementById('zoom-title');
+    const zoomContent = document.getElementById('zoom-content');
 
-            ['A', 'B', 'C', 'D'].forEach(opt => {
-                document.getElementById('btn-' + opt).classList.remove('active-choice');
-            });
+    function openZoom(index) {
+      const grp = groups[index];
+      zoomTitle.textContent = grp.title;
 
-            document.getElementById('calc-point-title').textContent = `Point ${id}`;
-            document.getElementById('ask-value-label').textContent = `Quelle est la valeur de ${id} ?`;
+      // Construction des 2 rangées de points zoomés
+      zoomContent.innerHTML = grp.rows.map(row => `
+        <div class="zoom-pair">
+          <div class="zoom-v-tag ${row.highlightLeft ? 'highlight' : ''}">${row.left}</div>
+          <div class="zoom-dots">
+            <span class="zoom-dot"></span>
+            <span class="zoom-dot"></span>
+          </div>
+          <div class="zoom-v-tag">${row.right}</div>
+        </div>
+      `).join('');
 
-            const input = document.getElementById('point-value-input');
-            input.value = '';
-            document.getElementById('real-value-display').textContent = '—';
-            document.getElementById('calc-detail').textContent = 'Saisissez la valeur puis cliquez sur A, B, C ou D';
+      // Mise à jour de l'onglet actif en bas
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`pill-${i}`).classList.toggle('active', i === index);
+      }
 
-            document.getElementById('calc-overlay').classList.add('open');
-            setTimeout(() => input.focus(), 50);
-        }
+      // Bascule d'écran
+      mainView.classList.add('hidden');
+      zoomView.classList.remove('hidden');
+    }
 
-        function closeCalc() {
-            document.getElementById('calc-overlay').classList.remove('open');
-        }
+    function closeZoom() {
+      zoomView.classList.add('hidden');
+      mainView.classList.remove('hidden');
+    }
+  </script>
 
-        function chooseOption(opt) {
-            selectedOption = opt;
-            ['A', 'B', 'C', 'D'].forEach(k => {
-                document.getElementById('btn-' + k).classList.toggle('active-choice', k === opt);
-            });
-            recompute();
-        }
-
-        function formatNumber(num) {
-            return Number.isInteger(num) ? String(num) : String(parseFloat(num.toFixed(4)));
-        }
-
-        function recompute() {
-            const raw = document.getElementById('point-value-input').value;
-            const baseVal = parseFloat(raw);
-
-            if (raw === '' || Number.isNaN(baseVal)) {
-                document.getElementById('real-value-display').textContent = '—';
-                document.getElementById('calc-detail').textContent =
-                    selectedOption
-                        ? `Choix ${selectedOption} (${offsets[selectedOption] > 0 ? '+' : ''}${offsets[selectedOption]}) sélectionné — entrez la valeur`
-                        : 'Saisissez la valeur puis cliquez sur A, B, C ou D';
-                return;
-            }
-
-            if (!selectedOption) {
-                document.getElementById('real-value-display').textContent = formatNumber(baseVal);
-                document.getElementById('calc-detail').textContent = `Valeur saisie : ${formatNumber(baseVal)} — cliquez sur A, B, C ou D`;
-                return;
-            }
-
-            const delta = offsets[selectedOption];
-            const realValue = baseVal + delta;
-            const signText = delta > 0 ? `+ ${delta}` : `- ${Math.abs(delta)}`;
-
-            document.getElementById('real-value-display').textContent = formatNumber(realValue);
-            document.getElementById('calc-detail').textContent =
-                `Choix ${selectedOption} : ${formatNumber(baseVal)} ${signText} = ${formatNumber(realValue)}`;
-        }
-
-        setInterval(() => {
-            document.getElementById('clock').textContent = new Date().toLocaleTimeString('fr-FR');
-        }, 1000);
-
-        init();
-    </script>
 </body>
 </html>
