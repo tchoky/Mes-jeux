@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Schéma des Points V0 à V15 - Contrôle Central</title>
+  <title>Schéma des Points V0 à V15 - Curseur Tactile</title>
   <style>
     * {
       box-sizing: border-box;
@@ -33,12 +33,12 @@
 
     .header {
       text-align: center;
-      padding: 2px 0 6px 0;
+      padding: 2px 0 5px 0;
       flex-shrink: 0;
     }
 
     .header h1 {
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       font-weight: 700;
       color: #f3f4f6;
     }
@@ -125,7 +125,6 @@
       cursor: pointer;
     }
 
-    /* Paire horizontale dans les groupes */
     .pair-row {
       display: flex;
       align-items: center;
@@ -133,7 +132,6 @@
       gap: 2px;
     }
 
-    /* Point individuel + sa case à cocher devant */
     .point-item {
       display: inline-flex;
       align-items: center;
@@ -181,7 +179,6 @@
       border: 1px solid #3f6212;
     }
 
-    /* État grisé d'un point individuel ou d'une rangée */
     .point-item.is-grayed .v-tag,
     .pair-row.is-grayed .v-tag,
     .group-card.group-inactive .v-tag {
@@ -210,7 +207,6 @@
       z-index: 3;
     }
 
-    /* Cases à cocher Pistolet extérieur Haut et Bas */
     .pistol-toggle {
       display: flex;
       align-items: center;
@@ -255,7 +251,7 @@
       cursor: pointer;
     }
 
-    /* Liste centrale avec flèche gauche et flèche droite */
+    /* Liste centrale avec curseur tactile V0..V15 */
     .center-list-box {
       flex: 1;
       background: rgba(17, 24, 39, 0.95);
@@ -269,11 +265,12 @@
     }
 
     .center-list-header {
-      font-size: 0.66rem;
+      font-size: 0.65rem;
       font-weight: 700;
       color: #9ca3af;
-      text-align: center;
-      padding-bottom: 3px;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 4px 3px 4px;
       border-bottom: 1px solid #374151;
       margin-bottom: 3px;
       flex-shrink: 0;
@@ -297,29 +294,14 @@
       border: 1px solid #374151;
       border-radius: 8px;
       padding: 4px 8px;
+      gap: 8px;
       transition: opacity 0.2s, background-color 0.2s;
     }
 
     .center-row.is-disabled {
-      opacity: 0.4;
+      opacity: 0.35;
       background: #111827;
-    }
-
-    .center-left-part {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .center-v-label {
-      font-weight: 900;
-      font-size: 0.85rem;
-      min-width: 34px;
-      color: #ffffff;
-    }
-
-    .center-v-label.highlight {
-      color: #f87171;
+      pointer-events: none;
     }
 
     .center-grp-tag {
@@ -327,36 +309,70 @@
       font-weight: 700;
       background: #374151;
       color: #d1d5db;
-      padding: 1px 5px;
+      padding: 2px 5px;
       border-radius: 4px;
+      flex-shrink: 0;
     }
 
-    /* Bloc Flèche gauche + Résultat + Flèche droite */
-    .stepper-controls {
+    /* Piste de glissement centrale : V0..V15 sert de curseur */
+    .slider-track {
+      flex: 1;
+      height: 28px;
+      background: #111827;
+      border: 1px solid #374151;
+      border-radius: 7px;
+      position: relative;
       display: flex;
       align-items: center;
-      gap: 6px;
+      padding: 0 3px;
+      touch-action: none; /* Crucial pour glisser horizontalement sur iPhone sans scroller */
     }
 
-    .arrow-btn {
-      width: 30px;
-      height: 26px;
-      border: none;
-      border-radius: 6px;
+    /* Repères d'échelle subtils sur la piste */
+    .track-ticks {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 10px;
+      pointer-events: none;
+      font-size: 0.58rem;
+      color: #6b7280;
+      font-weight: 700;
+    }
+
+    /* Le bouton curseur qui porte le nom du point (ex: V0) */
+    .v-thumb {
+      position: relative;
+      z-index: 2;
+      height: 22px;
+      min-width: 36px;
+      padding: 0 6px;
+      border-radius: 5px;
       background: #2563eb;
+      border: 1.5px solid #93c5fd;
       color: #ffffff;
-      font-size: 0.9rem;
+      font-size: 0.78rem;
       font-weight: 900;
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      cursor: grab;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      transform: translateX(0px);
+      transition: background-color 0.12s, border-color 0.12s;
     }
 
-    .arrow-btn:active {
-      transform: scale(0.92);
-      background: #1d4ed8;
+    .v-thumb:active {
+      cursor: grabbing;
+      background: #3b82f6;
+      transform: scale(1.06);
+    }
+
+    .v-thumb.highlight {
+      background: #dc2626;
+      border-color: #fca5a5;
     }
 
     .step-result {
@@ -369,16 +385,17 @@
       background: #111827;
       border: 1px solid #4b5563;
       color: #f3f4f6;
-    }
-
-    .step-result.neg {
-      color: #f87171;
-      border-color: #ef4444;
+      flex-shrink: 0;
     }
 
     .step-result.pos {
       color: #4ade80;
       border-color: #22c55e;
+    }
+
+    .step-result.neg {
+      color: #f87171;
+      border-color: #ef4444;
     }
   </style>
 </head>
@@ -386,7 +403,7 @@
 
   <div class="view">
     <div class="header">
-      <h1>Repérage Groupes A, B, C, D & Réglages</h1>
+      <h1>Repérage Groupes A, B, C, D & Curseurs</h1>
     </div>
 
     <div class="board-container">
@@ -455,9 +472,8 @@
           </div>
         </div>
 
-        <!-- ZONE CENTRALE : PISTOLET HAUT + LISTE CENTRALE + PISTOLET BAS -->
+        <!-- ZONE CENTRALE : PISTOLET HAUT + LISTE CURSEURS + PISTOLET BAS -->
         <div class="center-area">
-          <!-- Case Pistolet extérieur HAUT -->
           <label class="pistol-toggle active-state" id="toggle-box-top">
             <div>
               <span class="toggle-title">Pistolet ext. HAUT</span>
@@ -466,15 +482,15 @@
             <input type="checkbox" id="chk-top" checked onchange="toggleOuter('top')">
           </label>
 
-          <!-- Liste centrale des points avec flèches gauche / droite et résultat -2, -5, 0, +2, +5 -->
           <div class="center-list-box">
-            <div class="center-list-header">Liste des points (◀ / ▶ : -5, -2, 0, +2, +5)</div>
-            <div class="center-list-scroll" id="center-list">
-              <!-- Généré dynamiquement -->
+            <div class="center-list-header">
+              <span>◀ Gauche = +</span>
+              <span>Glisser V0..V15</span>
+              <span>Droite = - ▶</span>
             </div>
+            <div class="center-list-scroll" id="center-list"></div>
           </div>
 
-          <!-- Case Pistolet extérieur BAS -->
           <label class="pistol-toggle active-state" id="toggle-box-bottom">
             <div>
               <span class="toggle-title">Pistolet ext. BAS</span>
@@ -552,7 +568,6 @@
   </div>
 
   <script>
-    // Liste ordonnée des 16 points (V0 à V15) avec leur groupe et leur zone
     const pointsData = [
       { id: "V0",  group: 1, grpName: "Grp B", zone: "inner" },
       { id: "V1",  group: 1, grpName: "Grp B", zone: "inner", highlight: true },
@@ -572,48 +587,113 @@
       { id: "V15", group: 2, grpName: "Grp C", zone: "bottom-outer" }
     ];
 
-    // Valeurs possibles : -5, -2, 0 (index 2 par défaut), +2, +5
-    const values = [-5, -2, 0, 2, 5];
-    const pointValueIndex = {};
-    pointsData.forEach(p => { pointValueIndex[p.id] = 2; }); // 0 par défaut
+    // Même échelle : gauche = +, droite = - => [+5, +2, 0, -2, -5]
+    const scaleValues = [5, 2, 0, -2, -5];
+    const pointScaleIndex = {};
+    pointsData.forEach(p => { pointScaleIndex[p.id] = 2; }); // 0 au centre (index 2)
 
-    // Initialisation de la liste centrale
     const centerList = document.getElementById('center-list');
+
+    function updateThumbPosition(id, animate = true) {
+      const idx = pointScaleIndex[id];
+      const track = document.getElementById(`track-${id}`);
+      const thumb = document.getElementById(`thumb-${id}`);
+      const resEl = document.getElementById(`res-${id}`);
+      if (!track || !thumb || !resEl) return;
+
+      const usableWidth = Math.max(0, track.clientWidth - thumb.offsetWidth - 6);
+      const ratio = idx / (scaleValues.length - 1); // 0 à gauche (+5), 1 à droite (-5)
+      const x = ratio * usableWidth;
+
+      thumb.style.transition = animate ? 'transform 0.14s ease-out' : 'none';
+      thumb.style.transform = `translateX(${x}px)`;
+
+      const val = scaleValues[idx];
+      resEl.textContent = val > 0 ? `+${val}` : `${val}`;
+      resEl.className = 'step-result ' + (val > 0 ? 'pos' : (val < 0 ? 'neg' : ''));
+    }
+
+    function attachDragListeners(id) {
+      const track = document.getElementById(`track-${id}`);
+      const thumb = document.getElementById(`thumb-${id}`);
+      let dragging = false;
+
+      const setFromClientX = (clientX) => {
+        const rect = track.getBoundingClientRect();
+        const thumbW = thumb.offsetWidth;
+        const usableWidth = Math.max(1, rect.width - thumbW - 6);
+        let relX = clientX - rect.left - 3 - (thumbW / 2);
+        relX = Math.max(0, Math.min(usableWidth, relX));
+
+        const ratio = relX / usableWidth;
+        const idx = Math.round(ratio * (scaleValues.length - 1));
+        pointScaleIndex[id] = idx;
+
+        thumb.style.transition = 'none';
+        thumb.style.transform = `translateX(${relX}px)`;
+
+        const val = scaleValues[idx];
+        const resEl = document.getElementById(`res-${id}`);
+        resEl.textContent = val > 0 ? `+${val}` : `${val}`;
+        resEl.className = 'step-result ' + (val > 0 ? 'pos' : (val < 0 ? 'neg' : ''));
+      };
+
+      const onStart = (e) => {
+        dragging = true;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        setFromClientX(clientX);
+      };
+
+      const onMove = (e) => {
+        if (!dragging) return;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        setFromClientX(clientX);
+      };
+
+      const onEnd = () => {
+        if (!dragging) return;
+        dragging = false;
+        // Aimante proprement sur l'un des 5 crans (+5, +2, 0, -2, -5)
+        updateThumbPosition(id, true);
+      };
+
+      thumb.addEventListener('touchstart', onStart, { passive: true });
+      window.addEventListener('touchmove', onMove, { passive: true });
+      window.addEventListener('touchend', onEnd);
+
+      thumb.addEventListener('mousedown', onStart);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onEnd);
+    }
 
     function renderCenterList() {
       centerList.innerHTML = pointsData.map(p => {
-        const val = values[pointValueIndex[p.id]];
+        const val = scaleValues[pointScaleIndex[p.id]];
         const formatted = val > 0 ? `+${val}` : `${val}`;
-        const valClass = val < 0 ? 'neg' : (val > 0 ? 'pos' : '');
-
         return `
           <div class="center-row" id="center-row-${p.id}">
-            <div class="center-left-part">
-              <span class="center-v-label ${p.highlight ? 'highlight' : ''}">${p.id}</span>
-              <span class="center-grp-tag">${p.grpName}</span>
+            <span class="center-grp-tag">${p.grpName}</span>
+            <div class="slider-track" id="track-${p.id}">
+              <div class="track-ticks">
+                <span>+5</span>
+                <span>+2</span>
+                <span>0</span>
+                <span>-2</span>
+                <span>-5</span>
+              </div>
+              <div class="v-thumb ${p.highlight ? 'highlight' : ''}" id="thumb-${p.id}">${p.id}</div>
             </div>
-            <div class="stepper-controls">
-              <button class="arrow-btn" onclick="changeStep('${p.id}', -1)">◀</button>
-              <div class="step-result ${valClass}" id="res-${p.id}">${formatted}</div>
-              <button class="arrow-btn" onclick="changeStep('${p.id}', 1)">▶</button>
-            </div>
+            <div class="step-result" id="res-${p.id}">${formatted}</div>
           </div>
         `;
       }).join('');
+
+      pointsData.forEach(p => {
+        attachDragListeners(p.id);
+        updateThumbPosition(p.id, false);
+      });
+
       syncStates();
-    }
-
-    // Changement de valeur (-5, -2, 0, +2, +5) via les flèches gauche/droite
-    function changeStep(id, delta) {
-      let idx = pointValueIndex[id] + delta;
-      if (idx < 0) idx = 0;
-      if (idx >= values.length) idx = values.length - 1;
-      pointValueIndex[id] = idx;
-
-      const val = values[idx];
-      const el = document.getElementById(`res-${id}`);
-      el.textContent = val > 0 ? `+${val}` : `${val}`;
-      el.className = 'step-result ' + (val < 0 ? 'neg' : (val > 0 ? 'pos' : ''));
     }
 
     function togglePoint(id) {
@@ -648,7 +728,6 @@
       syncStates();
     }
 
-    // Synchronise l'état actif/grisé entre les groupes, pistolets, cases individuelles et la liste centrale
     function syncStates() {
       const topActive = document.getElementById('chk-top').checked;
       const bottomActive = document.getElementById('chk-bottom').checked;
@@ -666,6 +745,10 @@
         }
       });
     }
+
+    window.addEventListener('resize', () => {
+      pointsData.forEach(p => updateThumbPosition(p.id, false));
+    });
 
     renderCenterList();
   </script>
