@@ -515,7 +515,7 @@
       color: var(--text-main);
     }
 
-    /* ================= SCANNER AUTO SUR MOUVEMENT ================= */
+    /* ================= SCANNER OBJET FIXE ================= */
     .camera-viewport {
       position: relative;
       width: 100%;
@@ -525,7 +525,7 @@
       overflow: hidden;
       border: 4px solid #3b82f6;
       margin-bottom: 10px;
-      transition: border-color 0.08s ease;
+      transition: border-color 0.1s ease;
     }
 
     .camera-viewport.detecting {
@@ -555,12 +555,28 @@
       height: 4px;
       background: #ef4444;
       box-shadow: 0 0 12px #ef4444, 0 0 24px #ef4444;
-      animation: scanMove 0.65s infinite alternate ease-in-out;
+      animation: scanMove 0.75s infinite alternate ease-in-out;
     }
 
     @keyframes scanMove {
       from { transform: translateY(-42px); }
       to { transform: translateY(42px); }
+    }
+
+    .auto-scan-bar-wrap {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .auto-scan-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #22c55e);
+      transition: width 0.08s linear;
     }
 
     .auto-scan-status {
@@ -601,7 +617,7 @@
       cursor: pointer;
     }
 
-    /* En-tête logo + badge article */
+    /* En-tête logo + Total deviné */
     .scanned-header-row {
       display: flex;
       align-items: center;
@@ -621,8 +637,8 @@
     }
 
     .logo-preview-img {
-      width: 64px;
-      height: 64px;
+      width: 60px;
+      height: 60px;
       border-radius: 50%;
       object-fit: cover;
       border: 3.5px solid #f59e0b;
@@ -631,18 +647,22 @@
       flex-shrink: 0;
     }
 
-    .scanned-badge-title {
-      font-size: 1.05rem;
-      font-weight: 900;
-      color: #0f172a;
-      text-align: left;
+    .guessed-total-box {
+      text-align: right;
     }
 
-    .scanned-badge-sub {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #16a34a;
-      text-align: left;
+    .guessed-total-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #64748b;
+      text-transform: uppercase;
+    }
+
+    .guessed-total-val {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #2563eb;
     }
 
     /* Écran LCD du prix */
@@ -678,7 +698,7 @@
       border: 2px solid #cbd5e1;
       border-radius: 18px;
       padding: 10px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .numpad-grid {
@@ -741,46 +761,6 @@
 
     .numpad-key.key-zero {
       grid-column: span 2;
-    }
-
-    /* Boutons SUIVANT (scan suivant) et GROS TERMINER */
-    .post-scan-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .btn-next-scan {
-      flex: 1;
-      background: linear-gradient(135deg, #f59e0b, #ea580c);
-      color: white;
-      border: none;
-      border-radius: 16px;
-      padding: 13px 10px;
-      font-size: 1.05rem;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.3);
-    }
-
-    .btn-next-scan:active {
-      transform: scale(0.96);
-    }
-
-    .btn-finish-xxl {
-      flex: 1.35;
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      color: white;
-      border: none;
-      border-radius: 16px;
-      padding: 13px 14px;
-      font-size: 1.15rem;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
-    }
-
-    .btn-finish-xxl:active {
-      transform: scale(0.96);
     }
 
     /* ================= PAIEMENT ================= */
@@ -1011,14 +991,14 @@
     </aside>
   </div>
 
-  <!-- MODALE SCAN AUTO SUR MOUVEMENT + CLAVIER CHIFFRES -->
+  <!-- MODALE SCAN OBJET FIXE + CLAVIER CHIFFRES -->
   <div class="modal-overlay" id="cameraModal">
     <div class="modal-box">
-      <!-- ÉTAPE 1 : SCAN AUTO DÈS QUE L'IMAGE BOUGE -->
+      <!-- ÉTAPE 1 : SCAN OBJET FIXE -->
       <div id="cameraCaptureStep">
-        <div class="modal-title">⚡ Scan Mouvement Auto</div>
+        <div class="modal-title">📷 Garde l'objet fixe</div>
         <div class="auto-scan-status" id="autoScanStatus">
-          Bouge un article devant la caméra...
+          Place l'objet fixe dans le cadre...
         </div>
 
         <div class="camera-viewport" id="cameraViewport">
@@ -1028,29 +1008,36 @@
           </div>
         </div>
 
+        <div class="auto-scan-bar-wrap">
+          <div class="auto-scan-bar-fill" id="autoScanProgress"></div>
+        </div>
+
         <div id="cameraErrorMsg" style="display:none; color:#dc2626; font-weight:700; font-size:0.9rem; margin-bottom:10px;"></div>
 
         <div class="camera-controls">
           <button class="btn-switch-cam" onclick="switchCamera()" title="Changer de caméra">🔄</button>
           <button class="btn-capture" id="btnCapturePhoto" onclick="captureScannedPhoto()">
-            📸 Scanner maintenant
+            📸 Capturer
           </button>
         </div>
 
-        <button class="btn-close-modal" onclick="closeCameraScanner()">Annuler</button>
+        <button class="btn-close-modal" onclick="closeCameraScanner()">✖ Fermer</button>
       </div>
 
-      <!-- ÉTAPE 2 : CLAVIER CHIFFRES DIRECT + SUIVANT / TERMINER -->
+      <!-- ÉTAPE 2 : CLAVIER CHIFFRES DIRECT + ENTER -> RETOUR SCAN -->
       <div id="cameraPriceStep" style="display: none;">
         <div class="scanned-header-row">
           <div class="scanned-left">
             <img id="generatedLogoImg" class="logo-preview-img" src="" alt="Logo article scanné">
-            <div>
-              <div class="scanned-badge-title" id="autoItemLabel">Article #1</div>
-              <div class="scanned-badge-sub" id="priceSavedBadge">Tape le prix puis ENTER</div>
+            <div style="text-align:left;">
+              <div style="font-weight:900; font-size:1rem;" id="autoItemLabel">Scan #1</div>
+              <div style="font-size:0.8rem; color:#16a34a; font-weight:700;">ENTER = retour scan</div>
             </div>
           </div>
-          <button type="button" class="btn-close-modal" onclick="captureScannedPhoto()">🔄 Photo</button>
+          <div class="guessed-total-box">
+            <div class="guessed-total-label">Total deviné</div>
+            <div class="guessed-total-val" id="guessedTotalDisplay">0,00 €</div>
+          </div>
         </div>
 
         <!-- ÉCRAN LCD DU PRIX -->
@@ -1075,8 +1062,8 @@
             <button type="button" class="numpad-key" onclick="numpadPress('1')">1</button>
             <button type="button" class="numpad-key" onclick="numpadPress('2')">2</button>
             <button type="button" class="numpad-key" onclick="numpadPress('3')">3</button>
-            <button type="button" class="numpad-key key-enter" onclick="submitPriceAndAdd(false)">
-              <span style="font-size: 1.5rem;">✅</span>
+            <button type="button" class="numpad-key key-enter" onclick="enterAndBackToScan()">
+              <span style="font-size: 1.5rem;">📷</span>
               <span>ENTER</span>
             </button>
 
@@ -1085,15 +1072,7 @@
           </div>
         </div>
 
-        <!-- BOUTON SUIVANT (SCAN SUIVANT) & GROS BOUTON TERMINER -->
-        <div class="post-scan-actions">
-          <button type="button" class="btn-next-scan" onclick="submitPriceAndAdd(true)">
-            📷 Suivant
-          </button>
-          <button type="button" class="btn-finish-xxl" onclick="finishScanningSession()">
-            ✅ TERMINER
-          </button>
-        </div>
+        <button class="btn-close-modal" onclick="closeCameraScanner()">✖ Fermer</button>
       </div>
     </div>
   </div>
@@ -1337,17 +1316,20 @@
       });
     }
 
-    // ==================== CLAVIER NUMÉRIQUE TACTILE PRIX ====================
+    // ==================== CLAVIER NUMÉRIQUE + TOTAL DEVINÉ ====================
     let priceInputBuffer = '';
-    let currentDraftItem = null; // Stocke l'article scanné en attente ou déjà ajouté
+    let currentDraftItem = null;
 
-    function updatePriceLcd() {
+    function updatePriceLcdAndGuessedTotal() {
       const lcd = document.getElementById('priceLcdDisplay');
-      if (!priceInputBuffer) {
-        lcd.textContent = '0,00 €';
-        return;
-      }
-      lcd.textContent = priceInputBuffer.replace('.', ',') + ' €';
+      const guessedEl = document.getElementById('guessedTotalDisplay');
+
+      lcd.textContent = priceInputBuffer ? (priceInputBuffer.replace('.', ',') + ' €') : '0,00 €';
+
+      const currentTyped = parseFloat(priceInputBuffer);
+      const addedVal = (!isNaN(currentTyped) && currentTyped > 0) ? currentTyped : 0;
+      const guessedTotal = getCartTotal() + addedVal;
+      guessedEl.textContent = formatPrice(guessedTotal);
     }
 
     function numpadPress(char) {
@@ -1364,19 +1346,19 @@
         }
         priceInputBuffer = priceInputBuffer === '0' ? char : priceInputBuffer + char;
       }
-      updatePriceLcd();
+      updatePriceLcdAndGuessedTotal();
     }
 
     function numpadBackspace() {
       playClick();
       priceInputBuffer = priceInputBuffer.slice(0, -1);
-      updatePriceLcd();
+      updatePriceLcdAndGuessedTotal();
     }
 
     function numpadClear() {
       playTrash();
       priceInputBuffer = '';
-      updatePriceLcd();
+      updatePriceLcdAndGuessedTotal();
     }
 
     document.addEventListener('keydown', (e) => {
@@ -1399,17 +1381,19 @@
         numpadClear();
       } else if (e.key === 'Enter') {
         e.preventDefault();
-        submitPriceAndAdd(false);
+        enterAndBackToScan();
       }
     });
 
-    // ==================== SCAN AUTO DÈS QUE L'IMAGE BOUGE ====================
+    // ==================== SCAN AUTO SUR OBJET FIXE ====================
     let cameraStream = null;
     let useFrontCamera = false;
     let capturedLogoDataUrl = '';
     let scanCounter = 1;
-    let motionInterval = null;
-    let prevMotionFrame = null;
+    let fixedScanInterval = null;
+    let baselineFrame = null;
+    let lastFrame = null;
+    let fixedFramesCount = 0;
     let isCapturing = false;
 
     async function openCameraScanner() {
@@ -1420,7 +1404,8 @@
       document.getElementById('cameraCaptureStep').style.display = 'block';
       document.getElementById('cameraPriceStep').style.display = 'none';
       document.getElementById('cameraErrorMsg').style.display = 'none';
-      document.getElementById('autoScanStatus').textContent = "Bouge un article devant la caméra...";
+      document.getElementById('autoScanProgress').style.width = '0%';
+      document.getElementById('autoScanStatus').textContent = "Place l'objet fixe dans le cadre...";
       document.getElementById('cameraViewport').classList.remove('detecting');
       document.getElementById('cameraModal').classList.add('open');
 
@@ -1450,7 +1435,7 @@
         video.srcObject = cameraStream;
         video.onloadedmetadata = () => {
           video.play().catch(() => {});
-          startMotionAutoScan();
+          startFixedObjectScan();
         };
       } catch (err) {
         errorEl.textContent = "Impossible d'ouvrir l'appareil photo. Vérifie les permissions !";
@@ -1458,10 +1443,12 @@
       }
     }
 
-    // Déclenche le scan dès qu'un mouvement est détecté dans l'image
-    function startMotionAutoScan() {
-      stopMotionAutoScan();
-      prevMotionFrame = null;
+    // Détecte un objet présent et fixe devant la caméra
+    function startFixedObjectScan() {
+      stopFixedObjectScan();
+      baselineFrame = null;
+      lastFrame = null;
+      fixedFramesCount = 0;
 
       const video = document.getElementById('cameraVideo');
       const canvas = document.getElementById('motionCanvas');
@@ -1471,56 +1458,80 @@
 
       setTimeout(() => {
         if (!cameraStream || isCapturing) return;
+        ctx.drawImage(video, 0, 0, w, h);
+        baselineFrame = new Uint8ClampedArray(ctx.getImageData(0, 0, w, h).data);
+        lastFrame = new Uint8ClampedArray(baselineFrame);
 
-        motionInterval = setInterval(() => {
+        fixedScanInterval = setInterval(() => {
           if (!cameraStream || isCapturing || !video.videoWidth) return;
 
           ctx.drawImage(video, 0, 0, w, h);
           const currentData = ctx.getImageData(0, 0, w, h).data;
 
-          if (!prevMotionFrame) {
-            prevMotionFrame = new Uint8ClampedArray(currentData);
-            return;
-          }
-
-          let movingPixels = 0;
+          let diffFromBg = 0;
+          let frameMotion = 0;
           let sampled = 0;
 
-          for (let y = 2; y < h - 2; y++) {
-            for (let x = 3; x < w - 3; x++) {
+          for (let y = 3; y < h - 3; y++) {
+            for (let x = 4; x < w - 4; x++) {
               const idx = (y * w + x) * 4;
-              const diff =
-                Math.abs(currentData[idx] - prevMotionFrame[idx]) +
-                Math.abs(currentData[idx + 1] - prevMotionFrame[idx + 1]) +
-                Math.abs(currentData[idx + 2] - prevMotionFrame[idx + 2]);
+              const bgDiff =
+                Math.abs(currentData[idx] - baselineFrame[idx]) +
+                Math.abs(currentData[idx + 1] - baselineFrame[idx + 1]) +
+                Math.abs(currentData[idx + 2] - baselineFrame[idx + 2]);
 
-              if (diff > 50) movingPixels++;
+              const motDiff =
+                Math.abs(currentData[idx] - lastFrame[idx]) +
+                Math.abs(currentData[idx + 1] - lastFrame[idx + 1]) +
+                Math.abs(currentData[idx + 2] - lastFrame[idx + 2]);
+
+              if (bgDiff > 60) diffFromBg++;
+              if (motDiff > 35) frameMotion++;
               sampled++;
             }
           }
 
-          prevMotionFrame.set(currentData);
-          const motionRatio = movingPixels / sampled;
+          lastFrame.set(currentData);
 
-          // Dès que l'image bouge (> 11% des pixels modifiés), scan automatique immédiat !
-          if (motionRatio > 0.11) {
-            document.getElementById('cameraViewport').classList.add('detecting');
-            document.getElementById('autoScanStatus').textContent = "⚡ Mouvement détecté — Scan !";
+          const objectPresent = (diffFromBg / sampled) > 0.15;
+          const isStill = (frameMotion / sampled) < 0.09;
+          const viewportEl = document.getElementById('cameraViewport');
+          const statusEl = document.getElementById('autoScanStatus');
+          const progressEl = document.getElementById('autoScanProgress');
+
+          if (objectPresent && isStill) {
+            fixedFramesCount += 1;
+            viewportEl.classList.add('detecting');
+            statusEl.textContent = "🎯 Objet fixe détecté...";
+          } else if (objectPresent && !isStill) {
+            fixedFramesCount = Math.max(0, fixedFramesCount - 0.5);
+            viewportEl.classList.remove('detecting');
+            statusEl.textContent = "✋ Garde l'objet bien fixe...";
+          } else {
+            fixedFramesCount = Math.max(0, fixedFramesCount - 1);
+            viewportEl.classList.remove('detecting');
+            statusEl.textContent = "Place l'objet fixe dans le cadre...";
+          }
+
+          const pct = Math.min(100, Math.round((fixedFramesCount / 5) * 100));
+          progressEl.style.width = pct + '%';
+
+          if (fixedFramesCount >= 5) {
             captureScannedPhoto();
           }
-        }, 55);
-      }, 180);
+        }, 80);
+      }, 350);
     }
 
-    function stopMotionAutoScan() {
-      if (motionInterval) {
-        clearInterval(motionInterval);
-        motionInterval = null;
+    function stopFixedObjectScan() {
+      if (fixedScanInterval) {
+        clearInterval(fixedScanInterval);
+        fixedScanInterval = null;
       }
     }
 
     function stopCameraStream() {
-      stopMotionAutoScan();
+      stopFixedObjectScan();
       if (cameraStream) {
         cameraStream.getTracks().forEach(track => track.stop());
         cameraStream = null;
@@ -1596,84 +1607,52 @@
       };
 
       priceInputBuffer = '';
-      updatePriceLcd();
+      updatePriceLcdAndGuessedTotal();
 
       document.getElementById('generatedLogoImg').src = capturedLogoDataUrl;
       document.getElementById('autoItemLabel').textContent = itemName;
-      document.getElementById('priceSavedBadge').textContent = "Tape le prix puis ENTER";
       document.getElementById('cameraCaptureStep').style.display = 'none';
       document.getElementById('cameraPriceStep').style.display = 'block';
     }
 
-    function saveCurrentPriceToCart() {
+    // ENTER ajoute l'article et retourne directement au scan
+    async function enterAndBackToScan() {
       const rawPrice = parseFloat(priceInputBuffer);
       if (isNaN(rawPrice) || rawPrice <= 0) {
         playTrash();
         const lcdBox = document.querySelector('.price-lcd-box');
         lcdBox.style.borderColor = '#ef4444';
         setTimeout(() => lcdBox.style.borderColor = '#22c55e', 350);
-        return false;
+        return;
       }
 
       const finalPrice = Math.round(rawPrice * 100) / 100;
       currentDraftItem.price = finalPrice;
+      scanCounter += 1;
 
-      // Si cet article n'a pas encore été ajouté au catalogue/panier, on l'ajoute
-      if (!currentDraftItem.added) {
-        currentDraftItem.added = true;
-        scanCounter += 1;
-
-        const scansCategory = storeData.find(c => c.id === 'mes_scans');
-        scansCategory.items.unshift(currentDraftItem);
-
-        cart.push({ ...currentDraftItem, qty: 1 });
-      } else {
-        // Sinon mise à jour de son prix si modifié
-        const catItem = storeData.find(c => c.id === 'mes_scans').items.find(i => i.id === currentDraftItem.id);
-        if (catItem) catItem.price = finalPrice;
-        const cartItem = cart.find(c => c.id === currentDraftItem.id);
-        if (cartItem) cartItem.price = finalPrice;
-      }
+      const scansCategory = storeData.find(c => c.id === 'mes_scans');
+      scansCategory.items.unshift(currentDraftItem);
+      cart.push({ ...currentDraftItem, qty: 1 });
 
       playBeep();
       document.getElementById('lastScanned').textContent =
         `📸 ${currentDraftItem.name} : +${formatPrice(finalPrice)}`;
-      document.getElementById('priceSavedBadge').textContent =
-        `✅ Ajouté : ${formatPrice(finalPrice)}`;
 
       activeCategory = 'mes_scans';
       renderCategories();
       renderItems();
       updateRegister();
-      return true;
-    }
 
-    // Bouton ENTER ou SUIVANT : enregistre le prix ; si goToNextScan = true, relance direct la caméra
-    async function submitPriceAndAdd(goToNextScan) {
-      const ok = saveCurrentPriceToCart();
-      if (!ok) return;
-
-      if (goToNextScan) {
-        isCapturing = false;
-        currentDraftItem = null;
-        document.getElementById('cameraPriceStep').style.display = 'none';
-        document.getElementById('cameraCaptureStep').style.display = 'block';
-        document.getElementById('cameraViewport').classList.remove('detecting');
-        document.getElementById('autoScanStatus').textContent = "Bouge l'article suivant...";
-        await startCameraStream();
-      }
-    }
-
-    // Gros bouton TERMINER : enregistre le prix si saisi puis ferme la modale
-    function finishScanningSession() {
-      const rawPrice = parseFloat(priceInputBuffer);
-      if (!isNaN(rawPrice) && rawPrice > 0) {
-        saveCurrentPriceToCart();
-      } else {
-        playClick();
-      }
-      stopCameraStream();
-      document.getElementById('cameraModal').classList.remove('open');
+      // Retourne directement au scan
+      isCapturing = false;
+      currentDraftItem = null;
+      priceInputBuffer = '';
+      document.getElementById('cameraPriceStep').style.display = 'none';
+      document.getElementById('cameraCaptureStep').style.display = 'block';
+      document.getElementById('autoScanProgress').style.width = '0%';
+      document.getElementById('cameraViewport').classList.remove('detecting');
+      document.getElementById('autoScanStatus').textContent = "Place l'objet fixe suivant...";
+      await startCameraStream();
     }
 
     // ==================== LOGIQUE DE LA CAISSE ====================
