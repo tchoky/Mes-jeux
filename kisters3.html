@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Schéma des Points V0 à V15 - Affichage Global 4 Lignes</title>
+  <title>Schéma des Points V0 à V15</title>
   <style>
     * {
       box-sizing: border-box;
@@ -23,9 +23,9 @@
       height: 100%;
       height: 100dvh;
       overflow: hidden;
-      background-color: #121218;
+      background-color: #f3ece2;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      color: #ffffff;
+      color: #1f2937;
     }
 
     .view {
@@ -44,19 +44,19 @@
       border-radius: 12px;
       border: 3px solid #6d3b96;
       padding: 2px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
       min-height: 0;
     }
 
     .board-inner {
       width: 100%;
       height: 100%;
-      border: 2px dashed rgba(60, 45, 30, 0.4);
+      border: 2px dashed rgba(60, 45, 30, 0.35);
       border-radius: 9px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 3px 4px;
+      padding: 3px 5px;
       gap: 3px;
       min-height: 0;
     }
@@ -81,7 +81,7 @@
 
     .side-cluster {
       flex: 1;
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.88);
       border: 2px solid #9ca3af;
       border-radius: 10px;
       padding: 4px 7px;
@@ -108,15 +108,14 @@
 
     .v-tag {
       position: relative;
-      background: #111827;
       color: #ffffff;
       font-weight: 900;
-      font-size: 0.78rem;
-      min-width: 34px;
+      font-size: 0.76rem;
+      min-width: 32px;
       text-align: center;
       padding: 2px 5px;
       border-radius: 6px;
-      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
       transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
       line-height: 1.1;
     }
@@ -148,8 +147,8 @@
 
     /* Croix rouge sur le point désactivé */
     .point-item.is-off .v-tag {
-      background-color: #374151 !important;
-      color: #fca5a5 !important;
+      background-color: #e5e7eb !important;
+      color: #b91c1c !important;
       border-color: #ef4444 !important;
       opacity: 0.85;
     }
@@ -161,16 +160,15 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 900;
-      color: #ef4444;
-      text-shadow: 0 0 4px rgba(0, 0, 0, 0.9);
+      color: #dc2626;
       pointer-events: none;
     }
 
     .dots {
       flex: 1;
-      height: 15px;
+      height: 14px;
       position: relative;
       display: flex;
       align-items: center;
@@ -183,11 +181,11 @@
     .dot {
       position: absolute;
       left: 50%;
-      width: 12px;
-      height: 12px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
-      border: 1.5px solid rgba(255, 255, 255, 0.8);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.38);
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
       transform: translate(-50%, 0);
       transition: transform 0.14s ease-out, opacity 0.15s ease;
     }
@@ -210,8 +208,8 @@
       padding: 0 10px;
       gap: 10px;
       color: #1f2937;
-      background: rgba(255, 255, 255, 0.55);
-      border: 1px dashed rgba(31, 41, 55, 0.4);
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px dashed rgba(31, 41, 55, 0.35);
       border-radius: 8px;
     }
 
@@ -226,7 +224,7 @@
     }
 
     .walk-label {
-      font-size: 0.6rem;
+      font-size: 0.58rem;
       font-weight: 900;
       text-transform: uppercase;
       letter-spacing: 0.5px;
@@ -245,9 +243,9 @@
       width: 19px;
       height: 19px;
       border-radius: 5px;
-      border: 1.5px solid #374151;
-      background: #111827;
-      color: #f9fafb;
+      border: 1.5px solid #6b7280;
+      background: #ffffff;
+      color: #1f2937;
       font-size: 0.65rem;
       line-height: 1;
       display: inline-flex;
@@ -255,31 +253,29 @@
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
       transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .global-reset-btn:hover {
-      background: #1f2937;
-      border-color: #f59e0b;
+      background: #fef3c7;
+      border-color: #d97706;
     }
 
     .global-reset-btn:active {
       transform: rotate(-120deg) scale(0.92);
     }
 
-    /* ==================== BLOCS CURSEURS TOUT EN HAUT ET TOUT EN BAS ==================== */
+    /* ==================== BLOCS CURSEURS SANS FOND NOIR ==================== */
     .slider-dock-box {
       width: 100%;
       flex-shrink: 0;
-      background: rgba(17, 24, 39, 0.97);
-      border: 2px solid #4b5563;
+      background: rgba(255, 255, 255, 0.62);
+      border: 1.5px solid rgba(75, 85, 99, 0.45);
       border-radius: 9px;
-      padding: 4px 6px;
+      padding: 3px 6px;
       display: flex;
       flex-direction: column;
       gap: 4px;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
     }
 
     .slider-dock-header {
@@ -287,10 +283,10 @@
       justify-content: space-between;
       align-items: center;
       font-size: 0.58rem;
-      font-weight: 700;
-      color: #d1d5db;
+      font-weight: 800;
+      color: #374151;
       padding-bottom: 2px;
-      border-bottom: 1px solid #374151;
+      border-bottom: 1px solid rgba(75, 85, 99, 0.25);
       gap: 6px;
     }
 
@@ -305,21 +301,21 @@
     }
 
     .zone-badge {
-      background: rgba(245, 158, 11, 0.2);
-      color: #fbbf24;
-      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.22);
+      color: #92400e;
+      border: 1px solid rgba(217, 119, 6, 0.5);
       border-radius: 4px;
       padding: 0 5px;
       font-size: 0.52rem;
-      font-weight: 800;
+      font-weight: 900;
     }
 
     .pistol-toggle-inline {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      background: rgba(31, 41, 55, 0.95);
-      border: 1.5px solid #4b5563;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1.5px solid #9ca3af;
       border-radius: 5px;
       padding: 1px 6px;
       cursor: pointer;
@@ -327,41 +323,41 @@
     }
 
     .pistol-toggle-inline.active-state {
-      border-color: #22c55e;
-      background: rgba(20, 45, 30, 0.95);
+      border-color: #16a34a;
+      background: rgba(220, 252, 231, 0.85);
     }
 
     .pistol-toggle-inline.inactive-state {
-      border-color: #ef4444;
-      background: rgba(45, 20, 20, 0.95);
+      border-color: #dc2626;
+      background: rgba(254, 226, 226, 0.85);
     }
 
     .toggle-title {
-      font-size: 0.56rem;
+      font-size: 0.55rem;
       font-weight: 800;
-      color: #f9fafb;
+      color: #1f2937;
     }
 
     .toggle-status {
       font-size: 0.52rem;
-      font-weight: 800;
+      font-weight: 900;
     }
 
-    .active-state .toggle-status { color: #4ade80; }
-    .inactive-state .toggle-status { color: #f87171; }
+    .active-state .toggle-status { color: #15803d; }
+    .inactive-state .toggle-status { color: #b91c1c; }
 
     .pistol-toggle-inline input[type="checkbox"] {
       width: 11px;
       height: 11px;
-      accent-color: #22c55e;
+      accent-color: #16a34a;
       cursor: pointer;
     }
 
-    /* ==================== PISTES MULTI-CURSEURS + ÉCRANS DE DEGRÉS ==================== */
+    /* ==================== PISTES MULTI-CURSEURS + ÉCRAN QUI ACCOMPAGNE ==================== */
     .multi-track-group {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
       transition: opacity 0.15s ease;
     }
 
@@ -370,99 +366,6 @@
       pointer-events: none;
     }
 
-    /* Écran de degrés au-dessus ou en-dessous de la piste */
-    .deg-screen-row {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .screen-spacer {
-      width: 26px;
-      flex-shrink: 0;
-      text-align: center;
-      font-size: 0.46rem;
-      font-weight: 800;
-      color: #6b7280;
-    }
-
-    .deg-screen-grid {
-      flex: 1;
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 4px;
-    }
-
-    .deg-cell {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #0b0f19;
-      border: 1px solid #374151;
-      border-radius: 4px;
-      padding: 1px 4px;
-      height: 18px;
-      gap: 3px;
-      transition: opacity 0.15s ease, border-color 0.15s ease;
-    }
-
-    .deg-cell.is-point-disabled {
-      opacity: 0.32;
-      pointer-events: none;
-    }
-
-    .deg-cell-badge {
-      font-size: 0.55rem;
-      font-weight: 900;
-      color: #ffffff;
-      padding: 0 4px;
-      border-radius: 3px;
-      line-height: 1.25;
-      flex-shrink: 0;
-    }
-
-    .angle-input {
-      width: 100%;
-      min-width: 0;
-      height: 14px;
-      text-align: right;
-      font-size: 0.64rem;
-      font-weight: 900;
-      padding: 0 2px;
-      border: none;
-      background: transparent;
-      color: #9ca3af;
-      outline: none;
-      -moz-appearance: textfield;
-    }
-
-    .angle-input::-webkit-outer-spin-button,
-    .angle-input::-webkit-inner-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-
-    .deg-cell:focus-within {
-      border-color: #f59e0b;
-      background: #161e31;
-    }
-
-    .angle-input:focus {
-      color: #fbbf24;
-    }
-
-    .angle-input.active-val {
-      color: #4ade80;
-    }
-
-    .deg-unit {
-      font-size: 0.55rem;
-      font-weight: 800;
-      color: #6b7280;
-      flex-shrink: 0;
-    }
-
-    /* Ligne piste commune pour 4 curseurs (0° à 360°) - doublée en hauteur */
     .shared-track-row {
       display: flex;
       align-items: center;
@@ -475,9 +378,9 @@
       font-weight: 900;
       text-transform: uppercase;
       text-align: center;
-      color: #d1d5db;
-      background: rgba(31, 41, 55, 0.95);
-      border: 1px solid #4b5563;
+      color: #1f2937;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(75, 85, 99, 0.45);
       border-radius: 4px;
       padding: 2px 0;
       flex-shrink: 0;
@@ -486,9 +389,9 @@
 
     .shared-slider-track {
       flex: 1;
-      height: 36px;
-      background: #0f172a;
-      border: 1.5px solid #374151;
+      height: 34px;
+      background: rgba(255, 255, 255, 0.5);
+      border: 1.5px solid rgba(75, 85, 99, 0.45);
       border-radius: 6px;
       position: relative;
       display: flex;
@@ -504,50 +407,112 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0 8px;
+      padding: 0 6px;
       pointer-events: none;
-      font-size: 0.54rem;
-      color: #6b7280;
+      font-size: 0.48rem;
+      color: #4b5563;
       font-weight: 800;
     }
 
-    /* Curseurs doublés (hauteur x2, largeur et texte agrandis) */
-    .v-thumb {
+    /* Ensemble curseur + écran des degrés qui l'accompagne */
+    .thumb-unit {
       position: absolute;
       left: 3px;
       top: 50%;
-      height: 28px;
-      min-width: 54px;
-      padding: 0 7px;
-      border-radius: 6px;
-      border: 2px solid rgba(255, 255, 255, 0.8);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      transform: translate(0px, -50%);
+      z-index: 2;
+      transition: transform 0.14s ease-out, opacity 0.15s ease;
+    }
+
+    .thumb-unit.screen-above {
+      flex-direction: column;
+    }
+
+    .thumb-unit.screen-below {
+      flex-direction: column-reverse;
+    }
+
+    .thumb-unit.is-dragging,
+    .thumb-unit:hover {
+      z-index: 10;
+    }
+
+    .thumb-unit.is-point-disabled {
+      opacity: 0.28;
+      pointer-events: none;
+    }
+
+    .thumb-deg-screen {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(55, 65, 81, 0.65);
+      border-radius: 3px;
+      padding: 0 2px;
+      height: 12px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    }
+
+    .thumb-deg-screen:focus-within {
+      border-color: #d97706;
+      background: #fffbeb;
+    }
+
+    .angle-input {
+      width: 22px;
+      height: 10px;
+      text-align: center;
+      font-size: 0.52rem;
+      font-weight: 900;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: #1f2937;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+
+    .angle-input::-webkit-outer-spin-button,
+    .angle-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .angle-input.active-val {
+      color: #15803d;
+    }
+
+    .deg-unit {
+      font-size: 0.48rem;
+      font-weight: 900;
+      color: #4b5563;
+      line-height: 1;
+    }
+
+    /* Curseur compact (plus petit) */
+    .v-thumb {
+      height: 15px;
+      min-width: 26px;
+      padding: 0 4px;
+      border-radius: 4px;
+      border: 1.5px solid #ffffff;
       color: #ffffff;
-      font-size: 0.82rem;
+      font-size: 0.56rem;
       font-weight: 900;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: grab;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
-      transform: translate(0px, -50%);
-      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
-      z-index: 2;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
     }
 
-    .v-thumb:hover,
-    .v-thumb.is-active-drag {
-      z-index: 10;
-      border-color: #fbbf24;
-      box-shadow: 0 0 0 2.5px rgba(251, 191, 36, 0.5), 0 3px 8px rgba(0, 0, 0, 0.85);
-    }
-
-    .v-thumb:active {
+    .thumb-unit.is-dragging .v-thumb {
       cursor: grabbing;
-    }
-
-    .v-thumb.is-point-disabled {
-      opacity: 0.25;
-      pointer-events: none;
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.45), 0 2px 5px rgba(0, 0, 0, 0.3);
     }
   </style>
 </head>
@@ -575,7 +540,7 @@
           <div id="list-top-sliders" style="display:flex;flex-direction:column;gap:4px;"></div>
         </div>
 
-        <!-- ZONE CENTRALE : TOUS LES BLOCS VISIBLES SANS SÉLECTION -->
+        <!-- ZONE CENTRALE : TOUS LES BLOCS VISIBLES -->
         <div class="middle-stage">
 
           <!-- RANGÉE DU HAUT -->
@@ -736,6 +701,11 @@
     const MIN_VAL = 0;
     const MAX_VAL = 360;
 
+    // Ordre identique au milieu de l'écran de gauche à droite :
+    // Haut EXT : V11, V10, V9, V8 (écran au-dessus)
+    // Haut INT : V3, V2, V1, V0     (écran en-dessous)
+    // Bas INT  : V7, V6, V5, V4     (écran au-dessus)
+    // Bas EXT  : V15, V14, V13, V12 (écran en-dessous)
     const sliderLinesConfig = {
       top: [
         {
@@ -788,27 +758,30 @@
       groupClass: getGroupClass(i)
     }));
 
+    // Espacement par défaut régulier dans l'ordre gauche -> droite (288° -> 216° -> 144° -> 72°)
+    const defaultSpacedValues = [288, 216, 144, 72];
+
     const pointActive = {};
     const pointValue = {};
     const pointTrackMap = {};
 
-    const defaultOffsets = [0, 90, 180, 270];
     [...sliderLinesConfig.top, ...sliderLinesConfig.bottom].forEach(line => {
       line.ids.forEach((id, idx) => {
         pointActive[id] = true;
-        pointValue[id] = defaultOffsets[idx];
+        pointValue[id] = defaultSpacedValues[idx];
         pointTrackMap[id] = line.id;
       });
     });
 
-    function buildScreenRowHtml(line) {
-      const cells = line.ids.map(id => {
+    function buildTrackRowHtml(line) {
+      const posClass = line.screenPos === 'above' ? 'screen-above' : 'screen-below';
+      const units = line.ids.map(id => {
         const p = pointsData.find(item => item.id === id);
         const val = pointValue[id];
         const disabled = !pointActive[id];
-        return `
-          <div class="deg-cell ${disabled ? 'is-point-disabled' : ''}" id="deg-cell-${id}">
-            <span class="deg-cell-badge ${p.groupClass}">${id}</span>
+
+        const screenHtml = `
+          <div class="thumb-deg-screen">
             <input
               type="number"
               inputmode="numeric"
@@ -828,21 +801,15 @@
             <span class="deg-unit">°</span>
           </div>
         `;
-      }).join('');
 
-      return `
-        <div class="deg-screen-row">
-          <span class="screen-spacer">DEG</span>
-          <div class="deg-screen-grid">${cells}</div>
-        </div>
-      `;
-    }
+        const thumbHtml = `<div class="v-thumb ${p.groupClass}" id="thumb-${id}">${id}</div>`;
 
-    function buildTrackRowHtml(line) {
-      const thumbs = line.ids.map(id => {
-        const p = pointsData.find(item => item.id === id);
-        const disabled = !pointActive[id];
-        return `<div class="v-thumb ${p.groupClass} ${disabled ? 'is-point-disabled' : ''}" id="thumb-${id}" data-id="${id}">${id}</div>`;
+        return `
+          <div class="thumb-unit ${posClass} ${disabled ? 'is-point-disabled' : ''}" id="unit-${id}" data-id="${id}">
+            ${screenHtml}
+            ${thumbHtml}
+          </div>
+        `;
       }).join('');
 
       return `
@@ -856,7 +823,7 @@
               <span>90</span>
               <span>0</span>
             </div>
-            ${thumbs}
+            ${units}
           </div>
         </div>
       `;
@@ -866,13 +833,7 @@
       ['top', 'bottom'].forEach(pos => {
         const container = document.getElementById(`list-${pos}-sliders`);
         container.innerHTML = sliderLinesConfig[pos].map(line => {
-          const screenHtml = buildScreenRowHtml(line);
-          const trackHtml = buildTrackRowHtml(line);
-          const inner = line.screenPos === 'above'
-            ? screenHtml + trackHtml
-            : trackHtml + screenHtml;
-
-          return `<div class="multi-track-group" id="group-${line.id}">${inner}</div>`;
+          return `<div class="multi-track-group" id="group-${line.id}">${buildTrackRowHtml(line)}</div>`;
         }).join('');
       });
 
@@ -887,7 +848,7 @@
       if (!dot || !dot.parentElement) return;
       const clampedRatio = Math.max(0, Math.min(1, ratioFromLeft));
       const containerWidth = dot.parentElement.clientWidth;
-      const dotWidth = dot.offsetWidth || 12;
+      const dotWidth = dot.offsetWidth || 11;
       const usableSpan = Math.max(0, containerWidth - dotWidth);
       const offsetX = (clampedRatio - 0.5) * usableSpan;
 
@@ -904,16 +865,16 @@
 
       const trackId = pointTrackMap[id];
       const track = document.getElementById(`track-${trackId}`);
-      const thumb = document.getElementById(`thumb-${id}`);
+      const unit = document.getElementById(`unit-${id}`);
       const inputEl = document.getElementById(`input-${id}`);
 
-      if (track && thumb) {
-        const usableWidth = Math.max(0, track.clientWidth - thumb.offsetWidth - 6);
+      if (track && unit) {
+        const usableWidth = Math.max(0, track.clientWidth - unit.offsetWidth - 6);
         const x = ratioFromLeft * usableWidth;
-        thumb.style.transition = animate
+        unit.style.transition = animate
           ? 'transform 0.14s ease-out, opacity 0.15s ease'
           : 'opacity 0.15s ease';
-        thumb.style.transform = `translate(${x}px, -50%)`;
+        unit.style.transform = `translate(${x}px, -50%)`;
       }
 
       if (inputEl) {
@@ -952,8 +913,10 @@
     }
 
     function resetAllSliders() {
-      pointsData.forEach(p => {
-        syncPointVisual(p.id, 0, true, false);
+      [...sliderLinesConfig.top, ...sliderLinesConfig.bottom].forEach(line => {
+        line.ids.forEach((id, idx) => {
+          syncPointVisual(id, defaultSpacedValues[idx], true, false);
+        });
       });
     }
 
@@ -964,11 +927,11 @@
       let activeId = null;
 
       const getValueFromClientX = (clientX, id) => {
-        const thumb = document.getElementById(`thumb-${id}`);
+        const unit = document.getElementById(`unit-${id}`);
         const rect = track.getBoundingClientRect();
-        const thumbW = thumb ? thumb.offsetWidth : 54;
-        const usableWidth = Math.max(1, rect.width - thumbW - 6);
-        let relX = clientX - rect.left - 3 - (thumbW / 2);
+        const unitW = unit ? unit.offsetWidth : 34;
+        const usableWidth = Math.max(1, rect.width - unitW - 6);
+        let relX = clientX - rect.left - 3 - (unitW / 2);
         relX = Math.max(0, Math.min(usableWidth, relX));
         const ratioFromLeft = relX / usableWidth;
         return Math.round((1 - ratioFromLeft) * MAX_VAL);
@@ -979,10 +942,10 @@
         let bestDist = Infinity;
         line.ids.forEach(id => {
           if (!pointActive[id]) return;
-          const thumb = document.getElementById(`thumb-${id}`);
-          if (!thumb) return;
-          const tRect = thumb.getBoundingClientRect();
-          const center = tRect.left + tRect.width / 2;
+          const unit = document.getElementById(`unit-${id}`);
+          if (!unit) return;
+          const uRect = unit.getBoundingClientRect();
+          const center = uRect.left + uRect.width / 2;
           const dist = Math.abs(clientX - center);
           if (dist < bestDist) {
             bestDist = dist;
@@ -993,11 +956,12 @@
       };
 
       const onStart = (e) => {
+        if (e.target.closest('.angle-input')) return;
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const targetThumb = e.target.closest('.v-thumb');
+        const targetUnit = e.target.closest('.thumb-unit');
 
-        if (targetThumb && pointActive[targetThumb.dataset.id]) {
-          activeId = targetThumb.dataset.id;
+        if (targetUnit && pointActive[targetUnit.dataset.id]) {
+          activeId = targetUnit.dataset.id;
         } else {
           activeId = findClosestActivePoint(clientX);
         }
@@ -1005,8 +969,8 @@
         if (!activeId) return;
 
         line.ids.forEach(id => {
-          const el = document.getElementById(`thumb-${id}`);
-          if (el) el.classList.toggle('is-active-drag', id === activeId);
+          const el = document.getElementById(`unit-${id}`);
+          if (el) el.classList.toggle('is-dragging', id === activeId);
         });
 
         const val = getValueFromClientX(clientX, activeId);
@@ -1022,8 +986,8 @@
 
       const onEnd = () => {
         if (!activeId) return;
-        const el = document.getElementById(`thumb-${activeId}`);
-        if (el) el.classList.remove('is-active-drag');
+        const el = document.getElementById(`unit-${activeId}`);
+        if (el) el.classList.remove('is-dragging');
         syncPointVisual(activeId, pointValue[activeId], true, false);
         activeId = null;
       };
@@ -1045,11 +1009,8 @@
       const dot = document.getElementById(`dot-${id}`);
       if (dot) dot.classList.toggle('is-hidden', !active);
 
-      const thumb = document.getElementById(`thumb-${id}`);
-      if (thumb) thumb.classList.toggle('is-point-disabled', !active);
-
-      const cell = document.getElementById(`deg-cell-${id}`);
-      if (cell) cell.classList.toggle('is-point-disabled', !active);
+      const unit = document.getElementById(`unit-${id}`);
+      if (unit) unit.classList.toggle('is-point-disabled', !active);
 
       const input = document.getElementById(`input-${id}`);
       if (input) input.disabled = !active;
