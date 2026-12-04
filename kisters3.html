@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Schéma des Points V0 à V15 - Groupes A, B, C, D</title>
+  <title>Schéma des Points V0 à V15 - Contrôle Central</title>
   <style>
     * {
       box-sizing: border-box;
@@ -23,53 +23,36 @@
       color: #ffffff;
     }
 
-    /* Conteneur principal des vues */
     .view {
       position: fixed;
       inset: 0;
       display: flex;
       flex-direction: column;
-      padding: env(safe-area-inset-top, 10px) 10px env(safe-area-inset-bottom, 10px) 10px;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      padding: env(safe-area-inset-top, 8px) 8px env(safe-area-inset-bottom, 8px) 8px;
     }
 
-    .view.hidden {
-      opacity: 0;
-      pointer-events: none;
-      transform: scale(0.97);
-    }
-
-    /* En-tête compact */
     .header {
       text-align: center;
-      padding: 4px 0 8px 0;
+      padding: 2px 0 6px 0;
       flex-shrink: 0;
     }
 
     .header h1 {
-      font-size: 1.05rem;
+      font-size: 0.98rem;
       font-weight: 700;
       color: #f3f4f6;
     }
 
-    .header p {
-      font-size: 0.72rem;
-      color: #9ca3af;
-      margin-top: 2px;
-    }
-
-    /* Schéma global (Vue 1) */
     .board-container {
       flex: 1;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
+      flex-direction: column;
       background: #e5d5c0;
       border-radius: 16px;
       border: 4px solid #6d3b96;
-      padding: 8px;
+      padding: 6px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      min-height: 0;
     }
 
     .board-inner {
@@ -77,72 +60,104 @@
       height: 100%;
       border: 2px dashed rgba(60, 45, 30, 0.35);
       border-radius: 8px;
-      position: relative;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 6px;
+      padding: 5px;
+      gap: 5px;
+      min-height: 0;
     }
 
     /* Rangées Haut et Bas des 4 groupes */
     .row-zones {
       display: flex;
       justify-content: space-between;
-      gap: 8px;
-      z-index: 2;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
-    /* Chaque groupe cliquable (A, B, C, D) */
     .group-card {
       flex: 1;
       background: rgba(255, 255, 255, 0.94);
-      border: 2.5px solid #2563eb;
-      border-radius: 12px;
-      padding: 6px 5px;
+      border: 2px solid #2563eb;
+      border-radius: 10px;
+      padding: 5px 5px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
-      cursor: pointer;
-      transition: transform 0.12s active, background-color 0.12s;
+      gap: 4px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+      transition: all 0.2s ease;
     }
 
-    .group-card:active {
-      transform: scale(0.96);
-      background: #eff6ff;
+    .group-card.group-inactive {
+      border-color: #9ca3af;
+      background: rgba(243, 244, 246, 0.85);
+    }
+
+    .group-card.group-inactive .group-badge {
+      background: #e5e7eb;
+      color: #4b5563;
+    }
+
+    .group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
     }
 
     .group-badge {
+      flex: 1;
       text-align: center;
-      font-size: 0.68rem;
+      font-size: 0.65rem;
       font-weight: 800;
       text-transform: uppercase;
       color: #2563eb;
       background: #dbeafe;
       padding: 2px 4px;
-      border-radius: 6px;
-      letter-spacing: 0.4px;
+      border-radius: 5px;
     }
 
-    /* Paire horizontale */
+    .group-chk {
+      width: 18px;
+      height: 18px;
+      accent-color: #16a34a;
+      cursor: pointer;
+    }
+
+    /* Paire horizontale dans les groupes */
     .pair-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 3px;
-      transition: opacity 0.2s ease, filter 0.2s ease;
+      gap: 2px;
     }
 
-    /* Étiquette V0..V15 */
+    /* Point individuel + sa case à cocher devant */
+    .point-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .point-chk {
+      width: 15px;
+      height: 15px;
+      accent-color: #2563eb;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
     .v-tag {
       background: #111827;
       color: #ffffff;
       font-weight: 800;
-      font-size: 0.82rem;
-      min-width: 34px;
+      font-size: 0.74rem;
+      min-width: 30px;
       text-align: center;
-      padding: 4px 3px;
-      border-radius: 7px;
+      padding: 3px 2px;
+      border-radius: 6px;
       border: 1.5px solid #374151;
       transition: all 0.2s ease;
     }
@@ -152,25 +167,24 @@
       border-color: #991b1b;
     }
 
-    /* Les deux pastilles vertes */
     .dots {
       display: flex;
-      gap: 3px;
+      gap: 2px;
       align-items: center;
-      justify-content: center;
     }
 
     .dot {
-      width: 10px;
-      height: 10px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: #a3e635;
-      border: 1.5px solid #3f6212;
-      transition: all 0.2s ease;
+      border: 1px solid #3f6212;
     }
 
-    /* ÉTAT GRISÉ (Quand pistolet extérieur non actif) */
-    .pair-row.is-grayed .v-tag {
+    /* État grisé d'un point individuel ou d'une rangée */
+    .point-item.is-grayed .v-tag,
+    .pair-row.is-grayed .v-tag,
+    .group-card.group-inactive .v-tag {
       background: #9ca3af !important;
       color: #e5e7eb !important;
       border-color: #6b7280 !important;
@@ -178,36 +192,35 @@
       text-decoration: line-through;
     }
 
-    .pair-row.is-grayed .dot {
+    .pair-row.is-grayed .dot,
+    .group-card.group-inactive .dot {
       background: #d1d5db !important;
       border-color: #9ca3af !important;
       opacity: 0.5;
     }
 
-    /* ZONE CENTRALE AVEC LES 2 CASES À COCHER + FLÈCHE */
-    .center-controls {
+    /* ==================== ZONE CENTRALE ==================== */
+    .center-area {
+      flex: 1;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
+      justify-content: space-between;
+      gap: 4px;
+      min-height: 0;
       z-index: 3;
-      margin: auto 0;
     }
 
+    /* Cases à cocher Pistolet extérieur Haut et Bas */
     .pistol-toggle {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      width: 92%;
-      max-width: 320px;
-      background: rgba(17, 24, 39, 0.92);
-      border: 2px solid #4b5563;
-      border-radius: 12px;
-      padding: 8px 12px;
+      background: rgba(17, 24, 39, 0.94);
+      border: 1.5px solid #4b5563;
+      border-radius: 9px;
+      padding: 4px 10px;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-      transition: border-color 0.2s, background-color 0.2s;
+      flex-shrink: 0;
     }
 
     .pistol-toggle.active-state {
@@ -220,223 +233,160 @@
       background: rgba(45, 20, 20, 0.95);
     }
 
-    .toggle-info {
-      display: flex;
-      flex-direction: column;
-      text-align: left;
-    }
-
     .toggle-title {
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       font-weight: 800;
       color: #f9fafb;
     }
 
     .toggle-status {
-      font-size: 0.7rem;
+      font-size: 0.66rem;
       font-weight: 700;
-      margin-top: 1px;
+      margin-left: 6px;
     }
 
-    .active-state .toggle-status {
-      color: #4ade80;
-    }
-
-    .inactive-state .toggle-status {
-      color: #f87171;
-    }
+    .active-state .toggle-status { color: #4ade80; }
+    .inactive-state .toggle-status { color: #f87171; }
 
     .pistol-toggle input[type="checkbox"] {
-      width: 22px;
-      height: 22px;
+      width: 18px;
+      height: 18px;
       accent-color: #22c55e;
       cursor: pointer;
     }
 
-    /* Flèche centrale */
-    .center-arrow {
-      width: 55%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      opacity: 0.75;
-      padding: 2px 0;
-    }
-
-    .arrow-line {
-      height: 3px;
-      background: #1f2937;
+    /* Liste centrale avec flèche gauche et flèche droite */
+    .center-list-box {
       flex: 1;
-    }
-
-    .arrow-head {
-      width: 0;
-      height: 0;
-      border-top: 8px solid transparent;
-      border-bottom: 8px solid transparent;
-      border-left: 14px solid #1f2937;
-    }
-
-    /* ==================== VUE ZOOM (PAGE 2) ==================== */
-    #zoom-view {
-      background: #121218;
-      justify-content: space-between;
-    }
-
-    .zoom-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-top: 4px;
-    }
-
-    .btn-back {
-      background: #2563eb;
-      color: #ffffff;
-      border: none;
-      border-radius: 12px;
-      padding: 12px 18px;
-      font-size: 1rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
-    }
-
-    .btn-back:active {
-      transform: scale(0.95);
-    }
-
-    .zoom-title {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: #f9fafb;
-    }
-
-    .zoom-stage {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      margin: 16px 0;
-    }
-
-    .zoom-box {
-      width: 100%;
-      max-width: 420px;
-      background: #e5d5c0;
-      border: 5px solid #2563eb;
-      border-radius: 24px;
-      padding: 28px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 36px;
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
-    }
-
-    .zoom-pair {
-      background: rgba(255, 255, 255, 0.95);
-      border-radius: 18px;
-      padding: 20px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border: 2px solid #cbd5e1;
-      transition: opacity 0.2s;
-    }
-
-    .zoom-pair.is-grayed {
-      opacity: 0.45;
-      background: #e5e7eb;
-    }
-
-    .zoom-pair.is-grayed .zoom-v-tag {
-      background: #6b7280 !important;
-      border-color: #4b5563 !important;
-      text-decoration: line-through;
-    }
-
-    .zoom-pair.is-grayed .zoom-dot {
-      background: #9ca3af !important;
-      border-color: #6b7280 !important;
-    }
-
-    .zoom-v-tag {
-      background: #111827;
-      color: #ffffff;
-      font-size: 1.75rem;
-      font-weight: 900;
-      min-width: 82px;
-      text-align: center;
-      padding: 12px 10px;
-      border-radius: 14px;
-      border: 3px solid #374151;
-    }
-
-    .zoom-v-tag.highlight {
-      background: #dc2626;
-      border-color: #7f1d1d;
-    }
-
-    .zoom-dots {
-      display: flex;
-      gap: 14px;
-    }
-
-    .zoom-dot {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: #a3e635;
-      border: 3px solid #3f6212;
-    }
-
-    .zoom-status-banner {
-      text-align: center;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #fbbf24;
-      margin-top: -16px;
-      min-height: 20px;
-    }
-
-    /* Navigation rapide entre A, B, C, D */
-    .zoom-nav {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      padding-bottom: 4px;
-    }
-
-    .nav-pill {
-      background: #1f2937;
-      color: #d1d5db;
+      background: rgba(17, 24, 39, 0.95);
       border: 2px solid #374151;
-      border-radius: 10px;
-      padding: 10px 4px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      text-align: center;
-      cursor: pointer;
+      border-radius: 12px;
+      padding: 5px 6px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     }
 
-    .nav-pill.active {
+    .center-list-header {
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: #9ca3af;
+      text-align: center;
+      padding-bottom: 3px;
+      border-bottom: 1px solid #374151;
+      margin-bottom: 3px;
+      flex-shrink: 0;
+    }
+
+    .center-list-scroll {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-right: 2px;
+    }
+
+    /* Ligne d'un point dans la liste centrale */
+    .center-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #1f2937;
+      border: 1px solid #374151;
+      border-radius: 8px;
+      padding: 4px 8px;
+      transition: opacity 0.2s, background-color 0.2s;
+    }
+
+    .center-row.is-disabled {
+      opacity: 0.4;
+      background: #111827;
+    }
+
+    .center-left-part {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .center-v-label {
+      font-weight: 900;
+      font-size: 0.85rem;
+      min-width: 34px;
+      color: #ffffff;
+    }
+
+    .center-v-label.highlight {
+      color: #f87171;
+    }
+
+    .center-grp-tag {
+      font-size: 0.62rem;
+      font-weight: 700;
+      background: #374151;
+      color: #d1d5db;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* Bloc Flèche gauche + Résultat + Flèche droite */
+    .stepper-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .arrow-btn {
+      width: 30px;
+      height: 26px;
+      border: none;
+      border-radius: 6px;
       background: #2563eb;
       color: #ffffff;
-      border-color: #60a5fa;
+      font-size: 0.9rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .arrow-btn:active {
+      transform: scale(0.92);
+      background: #1d4ed8;
+    }
+
+    .step-result {
+      min-width: 36px;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #111827;
+      border: 1px solid #4b5563;
+      color: #f3f4f6;
+    }
+
+    .step-result.neg {
+      color: #f87171;
+      border-color: #ef4444;
+    }
+
+    .step-result.pos {
+      color: #4ade80;
+      border-color: #22c55e;
     }
   </style>
 </head>
 <body>
 
-  <!-- ==================== PAGE 1 : VUE GLOBALE ==================== -->
-  <div id="main-view" class="view">
+  <div class="view">
     <div class="header">
-      <h1>Repérage Groupes A, B, C, D</h1>
-      <p>Touchez un groupe pour zoomer sur ses 4 points</p>
+      <h1>Repérage Groupes A, B, C, D & Réglages</h1>
     </div>
 
     <div class="board-container">
@@ -444,61 +394,91 @@
         
         <!-- RANGÉE DU HAUT (GROUPES A & B) -->
         <div class="row-zones">
-          <!-- Groupe A : Haut Gauche -->
-          <div class="group-card" onclick="openZoom(0)">
-            <div class="group-badge">Groupe A 🔍</div>
-            <!-- 4 V tout au-dessus (V11, V10, V9, V8) -->
+          <!-- Groupe A -->
+          <div class="group-card" id="group-card-0">
+            <div class="group-header">
+              <div class="group-badge">Groupe A</div>
+              <input type="checkbox" class="group-chk" id="chk-group-0" checked onchange="toggleGroup(0)">
+            </div>
             <div class="pair-row top-outer-row">
-              <span class="v-tag">V11</span>
+              <label class="point-item" id="item-V11">
+                <input type="checkbox" class="point-chk" id="chk-pt-V11" checked onchange="togglePoint('V11')">
+                <span class="v-tag">V11</span>
+              </label>
               <div class="dots"><span class="dot"></span><span class="dot"></span></div>
-              <span class="v-tag">V10</span>
+              <label class="point-item" id="item-V10">
+                <input type="checkbox" class="point-chk" id="chk-pt-V10" checked onchange="togglePoint('V10')">
+                <span class="v-tag">V10</span>
+              </label>
             </div>
             <div class="pair-row">
-              <span class="v-tag">V3</span>
+              <label class="point-item" id="item-V3">
+                <input type="checkbox" class="point-chk" id="chk-pt-V3" checked onchange="togglePoint('V3')">
+                <span class="v-tag">V3</span>
+              </label>
               <div class="dots"><span class="dot"></span><span class="dot"></span></div>
-              <span class="v-tag">V2</span>
+              <label class="point-item" id="item-V2">
+                <input type="checkbox" class="point-chk" id="chk-pt-V2" checked onchange="togglePoint('V2')">
+                <span class="v-tag">V2</span>
+              </label>
             </div>
           </div>
 
-          <!-- Groupe B : Haut Droite -->
-          <div class="group-card" onclick="openZoom(1)">
-            <div class="group-badge">Groupe B 🔍</div>
-            <!-- 4 V tout au-dessus (suite : V9, V8) -->
+          <!-- Groupe B -->
+          <div class="group-card" id="group-card-1">
+            <div class="group-header">
+              <div class="group-badge">Groupe B</div>
+              <input type="checkbox" class="group-chk" id="chk-group-1" checked onchange="toggleGroup(1)">
+            </div>
             <div class="pair-row top-outer-row">
-              <span class="v-tag">V9</span>
+              <label class="point-item" id="item-V9">
+                <input type="checkbox" class="point-chk" id="chk-pt-V9" checked onchange="togglePoint('V9')">
+                <span class="v-tag">V9</span>
+              </label>
               <div class="dots"><span class="dot"></span><span class="dot"></span></div>
-              <span class="v-tag">V8</span>
+              <label class="point-item" id="item-V8">
+                <input type="checkbox" class="point-chk" id="chk-pt-V8" checked onchange="togglePoint('V8')">
+                <span class="v-tag">V8</span>
+              </label>
             </div>
             <div class="pair-row">
-              <span class="v-tag highlight">V1</span>
+              <label class="point-item" id="item-V1">
+                <input type="checkbox" class="point-chk" id="chk-pt-V1" checked onchange="togglePoint('V1')">
+                <span class="v-tag highlight">V1</span>
+              </label>
               <div class="dots"><span class="dot"></span><span class="dot"></span></div>
-              <span class="v-tag">V0</span>
+              <label class="point-item" id="item-V0">
+                <input type="checkbox" class="point-chk" id="chk-pt-V0" checked onchange="togglePoint('V0')">
+                <span class="v-tag">V0</span>
+              </label>
             </div>
           </div>
         </div>
 
-        <!-- ZONE CENTRALE : CASES À COCHER + FLÈCHE -->
-        <div class="center-controls">
-          <!-- Case du dessus (contrôle les 4 V tout au-dessus : V11, V10, V9, V8) -->
+        <!-- ZONE CENTRALE : PISTOLET HAUT + LISTE CENTRALE + PISTOLET BAS -->
+        <div class="center-area">
+          <!-- Case Pistolet extérieur HAUT -->
           <label class="pistol-toggle active-state" id="toggle-box-top">
-            <div class="toggle-info">
-              <span class="toggle-title">Pistolet extérieur HAUT</span>
-              <span class="toggle-status" id="status-top">● ACTIF (V11, V10, V9, V8)</span>
+            <div>
+              <span class="toggle-title">Pistolet ext. HAUT</span>
+              <span class="toggle-status" id="status-top">● ACTIF</span>
             </div>
             <input type="checkbox" id="chk-top" checked onchange="toggleOuter('top')">
           </label>
 
-          <!-- Flèche centrale -->
-          <div class="center-arrow">
-            <div class="arrow-line"></div>
-            <div class="arrow-head"></div>
+          <!-- Liste centrale des points avec flèches gauche / droite et résultat -2, -5, 0, +2, +5 -->
+          <div class="center-list-box">
+            <div class="center-list-header">Liste des points (◀ / ▶ : -5, -2, 0, +2, +5)</div>
+            <div class="center-list-scroll" id="center-list">
+              <!-- Généré dynamiquement -->
+            </div>
           </div>
 
-          <!-- Case du dessous (contrôle les 4 V tout en dessous : V15, V14, V13, V12) -->
+          <!-- Case Pistolet extérieur BAS -->
           <label class="pistol-toggle active-state" id="toggle-box-bottom">
-            <div class="toggle-info">
-              <span class="toggle-title">Pistolet extérieur BAS</span>
-              <span class="toggle-status" id="status-bottom">● ACTIF (V15, V14, V13, V12)</span>
+            <div>
+              <span class="toggle-title">Pistolet ext. BAS</span>
+              <span class="toggle-status" id="status-bottom">● ACTIF</span>
             </div>
             <input type="checkbox" id="chk-bottom" checked onchange="toggleOuter('bottom')">
           </label>
@@ -506,35 +486,63 @@
 
         <!-- RANGÉE DU BAS (GROUPES C & D) -->
         <div class="row-zones">
-          <!-- Groupe C : Bas Gauche -->
-          <div class="group-card" onclick="openZoom(2)">
-            <div class="group-badge">Groupe C 🔍</div>
-            <div class="pair-row">
-              <span class="v-tag">V7</span>
-              <div class="dots"><span class="dot"></span><span class="dot"></span></div>
-              <span class="v-tag">V6</span>
+          <!-- Groupe C -->
+          <div class="group-card" id="group-card-2">
+            <div class="group-header">
+              <div class="group-badge">Groupe C</div>
+              <input type="checkbox" class="group-chk" id="chk-group-2" checked onchange="toggleGroup(2)">
             </div>
-            <!-- 4 V tout en dessous (V15, V14, V13, V12) -->
-            <div class="pair-row bottom-outer-row">
-              <span class="v-tag">V15</span>
+            <div class="pair-row">
+              <label class="point-item" id="item-V7">
+                <input type="checkbox" class="point-chk" id="chk-pt-V7" checked onchange="togglePoint('V7')">
+                <span class="v-tag">V7</span>
+              </label>
               <div class="dots"><span class="dot"></span><span class="dot"></span></div>
-              <span class="v-tag">V14</span>
+              <label class="point-item" id="item-V6">
+                <input type="checkbox" class="point-chk" id="chk-pt-V6" checked onchange="togglePoint('V6')">
+                <span class="v-tag">V6</span>
+              </label>
+            </div>
+            <div class="pair-row bottom-outer-row">
+              <label class="point-item" id="item-V15">
+                <input type="checkbox" class="point-chk" id="chk-pt-V15" checked onchange="togglePoint('V15')">
+                <span class="v-tag">V15</span>
+              </label>
+              <div class="dots"><span class="dot"></span><span class="dot"></span></div>
+              <label class="point-item" id="item-V14">
+                <input type="checkbox" class="point-chk" id="chk-pt-V14" checked onchange="togglePoint('V14')">
+                <span class="v-tag">V14</span>
+              </label>
             </div>
           </div>
 
-          <!-- Groupe D : Bas Droite -->
-          <div class="group-card" onclick="openZoom(3)">
-            <div class="group-badge">Groupe D 🔍</div>
-            <div class="pair-row">
-              <span class="v-tag">V5</span>
-              <div class="dots"><span class="dot"></span><span class="dot"></span></div>
-              <span class="v-tag">V4</span>
+          <!-- Groupe D -->
+          <div class="group-card" id="group-card-3">
+            <div class="group-header">
+              <div class="group-badge">Groupe D</div>
+              <input type="checkbox" class="group-chk" id="chk-group-3" checked onchange="toggleGroup(3)">
             </div>
-            <!-- 4 V tout en dessous (suite : V13, V12) -->
-            <div class="pair-row bottom-outer-row">
-              <span class="v-tag">V13</span>
+            <div class="pair-row">
+              <label class="point-item" id="item-V5">
+                <input type="checkbox" class="point-chk" id="chk-pt-V5" checked onchange="togglePoint('V5')">
+                <span class="v-tag">V5</span>
+              </label>
               <div class="dots"><span class="dot"></span><span class="dot"></span></div>
-              <span class="v-tag">V12</span>
+              <label class="point-item" id="item-V4">
+                <input type="checkbox" class="point-chk" id="chk-pt-V4" checked onchange="togglePoint('V4')">
+                <span class="v-tag">V4</span>
+              </label>
+            </div>
+            <div class="pair-row bottom-outer-row">
+              <label class="point-item" id="item-V13">
+                <input type="checkbox" class="point-chk" id="chk-pt-V13" checked onchange="togglePoint('V13')">
+                <span class="v-tag">V13</span>
+              </label>
+              <div class="dots"><span class="dot"></span><span class="dot"></span></div>
+              <label class="point-item" id="item-V12">
+                <input type="checkbox" class="point-chk" id="chk-pt-V12" checked onchange="togglePoint('V12')">
+                <span class="v-tag">V12</span>
+              </label>
             </div>
           </div>
         </div>
@@ -543,61 +551,82 @@
     </div>
   </div>
 
-  <!-- ==================== PAGE 2 : VUE ZOOM 4 POINTS ==================== -->
-  <div id="zoom-view" class="view hidden">
-    <div class="zoom-header">
-      <button class="btn-back" onclick="closeZoom()">
-        <span>←</span> Retour
-      </button>
-      <div id="zoom-title" class="zoom-title">Groupe A</div>
-    </div>
-
-    <div class="zoom-stage">
-      <div id="zoom-content" class="zoom-box"></div>
-      <div id="zoom-warning" class="zoom-status-banner"></div>
-    </div>
-
-    <div class="zoom-nav">
-      <button class="nav-pill" id="pill-0" onclick="openZoom(0)">Grp A</button>
-      <button class="nav-pill" id="pill-1" onclick="openZoom(1)">Grp B (V1)</button>
-      <button class="nav-pill" id="pill-2" onclick="openZoom(2)">Grp C</button>
-      <button class="nav-pill" id="pill-3" onclick="openZoom(3)">Grp D</button>
-    </div>
-  </div>
-
   <script>
-    let currentZoomIndex = null;
-
-    const groups = [
-      {
-        title: "Groupe A (Haut Gauche)",
-        rows: [
-          { left: "V11", right: "V10", zone: "top-outer" },
-          { left: "V3",  right: "V2",  zone: "inner" }
-        ]
-      },
-      {
-        title: "Groupe B (Haut Droite)",
-        rows: [
-          { left: "V9", right: "V8", zone: "top-outer" },
-          { left: "V1", right: "V0", zone: "inner", highlightLeft: true }
-        ]
-      },
-      {
-        title: "Groupe C (Bas Gauche)",
-        rows: [
-          { left: "V7",  right: "V6",  zone: "inner" },
-          { left: "V15", right: "V14", zone: "bottom-outer" }
-        ]
-      },
-      {
-        title: "Groupe D (Bas Droite)",
-        rows: [
-          { left: "V5",  right: "V4",  zone: "inner" },
-          { left: "V13", right: "V12", zone: "bottom-outer" }
-        ]
-      }
+    // Liste ordonnée des 16 points (V0 à V15) avec leur groupe et leur zone
+    const pointsData = [
+      { id: "V0",  group: 1, grpName: "Grp B", zone: "inner" },
+      { id: "V1",  group: 1, grpName: "Grp B", zone: "inner", highlight: true },
+      { id: "V2",  group: 0, grpName: "Grp A", zone: "inner" },
+      { id: "V3",  group: 0, grpName: "Grp A", zone: "inner" },
+      { id: "V4",  group: 3, grpName: "Grp D", zone: "inner" },
+      { id: "V5",  group: 3, grpName: "Grp D", zone: "inner" },
+      { id: "V6",  group: 2, grpName: "Grp C", zone: "inner" },
+      { id: "V7",  group: 2, grpName: "Grp C", zone: "inner" },
+      { id: "V8",  group: 1, grpName: "Grp B", zone: "top-outer" },
+      { id: "V9",  group: 1, grpName: "Grp B", zone: "top-outer" },
+      { id: "V10", group: 0, grpName: "Grp A", zone: "top-outer" },
+      { id: "V11", group: 0, grpName: "Grp A", zone: "top-outer" },
+      { id: "V12", group: 3, grpName: "Grp D", zone: "bottom-outer" },
+      { id: "V13", group: 3, grpName: "Grp D", zone: "bottom-outer" },
+      { id: "V14", group: 2, grpName: "Grp C", zone: "bottom-outer" },
+      { id: "V15", group: 2, grpName: "Grp C", zone: "bottom-outer" }
     ];
+
+    // Valeurs possibles : -5, -2, 0 (index 2 par défaut), +2, +5
+    const values = [-5, -2, 0, 2, 5];
+    const pointValueIndex = {};
+    pointsData.forEach(p => { pointValueIndex[p.id] = 2; }); // 0 par défaut
+
+    // Initialisation de la liste centrale
+    const centerList = document.getElementById('center-list');
+
+    function renderCenterList() {
+      centerList.innerHTML = pointsData.map(p => {
+        const val = values[pointValueIndex[p.id]];
+        const formatted = val > 0 ? `+${val}` : `${val}`;
+        const valClass = val < 0 ? 'neg' : (val > 0 ? 'pos' : '');
+
+        return `
+          <div class="center-row" id="center-row-${p.id}">
+            <div class="center-left-part">
+              <span class="center-v-label ${p.highlight ? 'highlight' : ''}">${p.id}</span>
+              <span class="center-grp-tag">${p.grpName}</span>
+            </div>
+            <div class="stepper-controls">
+              <button class="arrow-btn" onclick="changeStep('${p.id}', -1)">◀</button>
+              <div class="step-result ${valClass}" id="res-${p.id}">${formatted}</div>
+              <button class="arrow-btn" onclick="changeStep('${p.id}', 1)">▶</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      syncStates();
+    }
+
+    // Changement de valeur (-5, -2, 0, +2, +5) via les flèches gauche/droite
+    function changeStep(id, delta) {
+      let idx = pointValueIndex[id] + delta;
+      if (idx < 0) idx = 0;
+      if (idx >= values.length) idx = values.length - 1;
+      pointValueIndex[id] = idx;
+
+      const val = values[idx];
+      const el = document.getElementById(`res-${id}`);
+      el.textContent = val > 0 ? `+${val}` : `${val}`;
+      el.className = 'step-result ' + (val < 0 ? 'neg' : (val > 0 ? 'pos' : ''));
+    }
+
+    function togglePoint(id) {
+      const checked = document.getElementById(`chk-pt-${id}`).checked;
+      document.getElementById(`item-${id}`).classList.toggle('is-grayed', !checked);
+      syncStates();
+    }
+
+    function toggleGroup(index) {
+      const isChecked = document.getElementById(`chk-group-${index}`).checked;
+      document.getElementById(`group-card-${index}`).classList.toggle('group-inactive', !isChecked);
+      syncStates();
+    }
 
     function toggleOuter(position) {
       const isChecked = document.getElementById(`chk-${position}`).checked;
@@ -608,74 +637,37 @@
       if (isChecked) {
         box.classList.remove('inactive-state');
         box.classList.add('active-state');
-        status.textContent = position === 'top' 
-          ? '● ACTIF (V11, V10, V9, V8)' 
-          : '● ACTIF (V15, V14, V13, V12)';
+        status.textContent = '● ACTIF';
         rows.forEach(r => r.classList.remove('is-grayed'));
       } else {
         box.classList.remove('active-state');
         box.classList.add('inactive-state');
-        status.textContent = position === 'top' 
-          ? '✕ NON ACTIF (Grisé)' 
-          : '✕ NON ACTIF (Grisé)';
+        status.textContent = '✕ NON ACTIF';
         rows.forEach(r => r.classList.add('is-grayed'));
       }
-
-      // Met à jour aussi la page zoom si elle est ouverte
-      if (currentZoomIndex !== null) {
-        openZoom(currentZoomIndex);
-      }
+      syncStates();
     }
 
-    const mainView = document.getElementById('main-view');
-    const zoomView = document.getElementById('zoom-view');
-    const zoomTitle = document.getElementById('zoom-title');
-    const zoomContent = document.getElementById('zoom-content');
-    const zoomWarning = document.getElementById('zoom-warning');
-
-    function openZoom(index) {
-      currentZoomIndex = index;
-      const grp = groups[index];
+    // Synchronise l'état actif/grisé entre les groupes, pistolets, cases individuelles et la liste centrale
+    function syncStates() {
       const topActive = document.getElementById('chk-top').checked;
       const bottomActive = document.getElementById('chk-bottom').checked;
 
-      zoomTitle.textContent = grp.title;
-      let hasGrayed = false;
+      pointsData.forEach(p => {
+        const ptChecked = document.getElementById(`chk-pt-${p.id}`).checked;
+        const grpChecked = document.getElementById(`chk-group-${p.group}`).checked;
+        const outerOk = (p.zone === 'top-outer' && !topActive) ? false :
+                        (p.zone === 'bottom-outer' && !bottomActive) ? false : true;
 
-      zoomContent.innerHTML = grp.rows.map(row => {
-        const isGrayed = (row.zone === 'top-outer' && !topActive) || 
-                         (row.zone === 'bottom-outer' && !bottomActive);
-        if (isGrayed) hasGrayed = true;
-
-        return `
-          <div class="zoom-pair ${isGrayed ? 'is-grayed' : ''}">
-            <div class="zoom-v-tag ${row.highlightLeft ? 'highlight' : ''}">${row.left}</div>
-            <div class="zoom-dots">
-              <span class="zoom-dot"></span>
-              <span class="zoom-dot"></span>
-            </div>
-            <div class="zoom-v-tag">${row.right}</div>
-          </div>
-        `;
-      }).join('');
-
-      zoomWarning.textContent = hasGrayed 
-        ? "⚠️ Pistolet extérieur non actif sur la rangée grisée" 
-        : "";
-
-      for (let i = 0; i < 4; i++) {
-        document.getElementById(`pill-${i}`).classList.toggle('active', i === index);
-      }
-
-      mainView.classList.add('hidden');
-      zoomView.classList.remove('hidden');
+        const isActive = ptChecked && grpChecked && outerOk;
+        const centerRow = document.getElementById(`center-row-${p.id}`);
+        if (centerRow) {
+          centerRow.classList.toggle('is-disabled', !isActive);
+        }
+      });
     }
 
-    function closeZoom() {
-      currentZoomIndex = null;
-      zoomView.classList.add('hidden');
-      mainView.classList.remove('hidden');
-    }
+    renderCenterList();
   </script>
 
 </body>
