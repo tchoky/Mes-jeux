@@ -587,9 +587,9 @@
           <!-- Écran à curseurs du dessus -->
           <div class="center-list-box" id="box-top-sliders">
             <div class="center-list-header">
-              <span>◀ 0</span>
+              <span>◀ 360°</span>
               <span><span class="zone-badge">HAUT</span><span id="label-top-sliders">V2 · V3 · V10 · V11</span></span>
-              <span>360 ▶</span>
+              <span>0° ▶</span>
             </div>
             <div class="center-list-scroll" id="list-top-sliders"></div>
           </div>
@@ -609,9 +609,9 @@
           <!-- Écran à curseurs du bas -->
           <div class="center-list-box" id="box-bottom-sliders">
             <div class="center-list-header">
-              <span>◀ 0</span>
+              <span>◀ 360°</span>
               <span><span class="zone-badge">BAS</span><span id="label-bottom-sliders">V6 · V7 · V14 · V15</span></span>
-              <span>360 ▶</span>
+              <span>0° ▶</span>
             </div>
             <div class="center-list-scroll" id="list-bottom-sliders"></div>
           </div>
@@ -720,7 +720,7 @@
     const pointActive = {};
     pointsData.forEach(p => { pointActive[p.id] = true; });
 
-    // Valeurs de 0 à 360 (0 par défaut)
+    // Valeurs de 0 à 360 (0 par défaut) ; gauche = 360, droite = 0
     const MIN_VAL = 0;
     const MAX_VAL = 360;
     const pointValue = {};
@@ -771,15 +771,14 @@
       renderSliderBoxes();
     }
 
-    /* Positionne le point vert strictement entre les 2 V (0 = bord gauche, 360 = bord droit) */
-    function syncClusterDotPosition(id, ratio, animate = false) {
+    /* Positionne le point vert strictement entre les 2 V : 360 = bord gauche, 0 = bord droit */
+    function syncClusterDotPosition(id, ratioFromLeft, animate = false) {
       const dot = document.getElementById(`dot-${id}`);
       if (!dot || !dot.parentElement) return;
-      const clampedRatio = Math.max(0, Math.min(1, ratio));
+      const clampedRatio = Math.max(0, Math.min(1, ratioFromLeft));
       const containerWidth = dot.parentElement.clientWidth;
       const dotWidth = dot.offsetWidth || 9;
       const usableSpan = Math.max(0, containerWidth - dotWidth);
-      // 0 => tout à gauche du conteneur .dots, 1 => tout à droite du conteneur .dots
       const offsetX = (clampedRatio - 0.5) * usableSpan;
 
       dot.style.transition = animate
@@ -790,15 +789,17 @@
 
     function syncAllClusterDots(animate = false) {
       pointsData.forEach(p => {
-        const ratio = pointValue[p.id] / MAX_VAL;
-        syncClusterDotPosition(p.id, ratio, animate);
+        // 360 => ratioFromLeft = 0 (gauche) ; 0 => ratioFromLeft = 1 (droite)
+        const ratioFromLeft = (MAX_VAL - pointValue[p.id]) / MAX_VAL;
+        syncClusterDotPosition(p.id, ratioFromLeft, animate);
       });
     }
 
     function syncRowVisualByValue(id, val, animate = false, skipInputUpdate = false) {
       const clampedVal = Math.max(MIN_VAL, Math.min(MAX_VAL, Math.round(val)));
       pointValue[id] = clampedVal;
-      const ratio = clampedVal / MAX_VAL;
+      // Gauche = 360 (ratio 0), Droite = 0 (ratio 1)
+      const ratioFromLeft = (MAX_VAL - clampedVal) / MAX_VAL;
 
       const track = document.getElementById(`track-${id}`);
       const thumb = document.getElementById(`thumb-${id}`);
@@ -806,7 +807,7 @@
 
       if (track && thumb) {
         const usableWidth = Math.max(0, track.clientWidth - thumb.offsetWidth - 6);
-        const x = ratio * usableWidth;
+        const x = ratioFromLeft * usableWidth;
         thumb.style.transition = animate ? 'transform 0.14s ease-out' : 'none';
         thumb.style.transform = `translateX(${x}px)`;
       }
@@ -818,7 +819,7 @@
         inputEl.classList.toggle('active-val', clampedVal > 0);
       }
 
-      syncClusterDotPosition(id, ratio, animate);
+      syncClusterDotPosition(id, ratioFromLeft, animate);
     }
 
     function onAngleInput(id, rawValue) {
@@ -865,8 +866,9 @@
         let relX = clientX - rect.left - 3 - (thumbW / 2);
         relX = Math.max(0, Math.min(usableWidth, relX));
 
-        const ratio = relX / usableWidth;
-        const val = Math.round(ratio * MAX_VAL);
+        const ratioFromLeft = relX / usableWidth;
+        // Aller à droite (ratioFromLeft -> 1) fait diminuer les degrés vers 0
+        const val = Math.round((1 - ratioFromLeft) * MAX_VAL);
 
         syncRowVisualByValue(id, val, false, false);
       };
@@ -915,11 +917,11 @@
           <div class="center-row" id="center-row-${p.id}">
             <div class="slider-track" id="track-${p.id}">
               <div class="track-ticks">
-                <span>0</span>
-                <span>90</span>
-                <span>180</span>
-                <span>270</span>
                 <span>360</span>
+                <span>270</span>
+                <span>180</span>
+                <span>90</span>
+                <span>0</span>
               </div>
               <div class="v-thumb ${p.groupClass}" id="thumb-${p.id}">${p.id}</div>
             </div>
