@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Assistant Touches &amp; Étapes — Palettisation &amp; Reconditionnement</title>
+<style>
+  :root {
+    --primary: #1e3a5f;
+    --primary-hover: #152944;
+    --accent-print: #0284c7;
+    --accent-del: #d97706;
+    --accent-info: #4f46e5;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --success: #16a34a;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+
+    /* Couleurs dédiées aux touches */
+    --key-8: #64748b;
+    --key-8-shadow: #334155;
+    --key-3: #ec4899;
+    --key-3-shadow: #9d174d;
+    --key-1: #2563eb;
+    --key-1-shadow: #1e40af;
+    --key-2: #16a34a;
+    --key-2-shadow: #166534;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background-color: var(--bg);
+    color: var(--text);
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* En-tête compact */
+  header {
+    background: var(--primary);
+    color: white;
+    padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    flex-shrink: 0;
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: 1rem;
+    letter-spacing: 0.2px;
+  }
+
+  header p {
+    margin: 2px 0 0;
+    font-size: 0.72rem;
+    color: #cbd5e1;
+  }
+
+  main {
+    max-width: 540px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 8px 12px;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Règles impératives compactes */
+  .golden-rules {
+    background: var(--danger-bg);
+    border: 1.5px solid #fca5a5;
+    border-left: 5px solid var(--danger);
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin-bottom: 8px;
+    flex-shrink: 0;
+  }
+
+  .golden-rules h2 {
+    margin: 0 0 3px;
+    font-size: 0.75rem;
+    color: #991b1b;
+    text-transform: uppercase;
+  }
+
+  .golden-rules ul {
+    margin: 0;
+    padding-left: 16px;
+    color: #7f1d1d;
+    font-weight: 600;
+    font-size: 0.76rem;
+    line-height: 1.25;
+  }
+
+  .golden-rules li {
+    margin-bottom: 2px;
+  }
+
+  /* Vues pleine hauteur restante */
+  .view {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    animation: slidePage 0.2s ease-out;
+  }
+
+  .view.active {
+    display: flex;
+  }
+
+  @keyframes slidePage {
+    from { opacity: 0; transform: translateX(10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* Menu Principal */
+  #view-menu {
+    justify-content: space-between;
+    padding-bottom: 6px;
+  }
+
+  .menu-title {
+    text-align: center;
+    margin: 2px 0 8px;
+    font-size: 0.98rem;
+    color: #334155;
+  }
+
+  .menu-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .mode-btn {
+    background: var(--card);
+    border: 2px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 12px 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.04);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mode-btn:active {
+    transform: scale(0.98);
+  }
+
+  .mode-btn.print:hover, .mode-btn.print:active { border-color: var(--accent-print); }
+  .mode-btn.delete:hover, .mode-btn.delete:active { border-color: var(--accent-del); }
+
+  .mode-icon {
+    font-size: 2rem;
+    margin-bottom: 4px;
+  }
+
+  .mode-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    margin-bottom: 3px;
+  }
+
+  .mode-desc {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.25;
+  }
+
+  /* Bouton rond Info sur le menu principal */
+  .info-circle-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 10px;
+    flex-shrink: 0;
+  }
+
+  .btn-round-info {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--accent-info);
+    color: #ffffff;
+    border: none;
+    font-size: 1.45rem;
+    font-weight: 900;
+    font-family: Georgia, serif;
+    font-style: italic;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 0 #312e81, 0 6px 12px rgba(79, 70, 229, 0.25);
+    transition: transform 0.12s ease;
+  }
+
+  .btn-round-info:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #312e81;
+  }
+
+  .info-circle-label {
+    margin-top: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #475569;
+  }
+
+  /* Barre de navigation haute */
+  .top-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-shrink: 0;
+  }
+
+  .btn-nav {
+    background: #e2e8f0;
+    color: #0f172a;
+    border: none;
+    padding: 7px 11px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  .btn-nav:active {
+    background: #cbd5e1;
+  }
+
+  .page-indicator {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+    background: #e2e8f0;
+    padding: 5px 10px;
+    border-radius: 20px;
+  }
+
+  /* Carte d'écran / étape ajustée iPhone */
+  .screen-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 14px 14px 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+    border-top: 6px solid var(--primary);
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  .screen-card.print-theme { border-top-color: var(--accent-print); }
+  .screen-card.delete-theme { border-top-color: var(--accent-del); }
+  .screen-card.info-theme { border-top-color: var(--accent-info); }
+
+  /* Gros chiffre / touche compact */
+  .big-key-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 2px 0 8px;
+    flex-shrink: 0;
+    width: 100%;
+  }
+
+  /* Conteneur visuel terminal / clavier SVG */
+  .terminal-visual-box {
+    width: 100%;
+    max-width: 245px;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 5px 14px rgba(15, 23, 42, 0.22);
+    border: 2px solid #334155;
+    background: #1e293b;
+  }
+
+  .terminal-visual-box svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 185px;
+  }
+
+  .big-key {
+    min-width: 78px;
+    height: 78px;
+    padding: 0 16px;
+    border-radius: 18px;
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 2.9rem;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 0 #0f172a, 0 10px 16px rgba(0,0,0,0.14);
+    line-height: 1;
+    user-select: none;
+  }
+
+  .screen-card.print-theme .big-key {
+    background: var(--accent-print);
+    box-shadow: 0 6px 0 #0369a1, 0 10px 16px rgba(2,132,199,0.2);
+  }
+
+  .screen-card.delete-theme .big-key {
+    background: var(--accent-del);
+    box-shadow: 0 6px 0 #92400e, 0 10px 16px rgba(217,119,6,0.2);
+  }
+
+  .screen-card.info-theme .big-key {
+    background: var(--accent-info);
+    box-shadow: 0 5px 0 #312e81, 0 8px 14px rgba(79,70,229,0.22);
+    border-radius: 50%;
+    width: 60px;
+    min-width: 60px;
+    height: 60px;
+    font-size: 1.9rem;
+  }
+
+  /* Couleurs spécifiques des touches 8, 3, 1, 2 */
+  .screen-card .big-key.key-color-8 {
+    background: var(--key-8);
+    box-shadow: 0 6px 0 var(--key-8-shadow), 0 10px 16px rgba(71,85,105,0.22);
+  }
+
+  .screen-card .big-key.key-color-3 {
+    background: var(--key-3);
+    box-shadow: 0 6px 0 var(--key-3-shadow), 0 10px 16px rgba(236,72,153,0.22);
+  }
+
+  .screen-card .big-key.key-color-1 {
+    background: var(--key-1);
+    box-shadow: 0 6px 0 var(--key-1-shadow), 0 10px 16px rgba(37,99,235,0.22);
+  }
+
+  .screen-card .big-key.key-color-2 {
+    background: var(--key-2);
+    box-shadow: 0 6px 0 var(--key-2-shadow), 0 10px 16px rgba(22,163,74,0.22);
+  }
+
+  .big-key.action-key {
+    font-size: 1.55rem;
+    min-width: 150px;
+    height: 64px;
+    border-radius: 14px;
+  }
+
+  .key-sublabel {
+    margin-top: 9px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .explanation-box {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 11px 12px;
+    font-size: 0.92rem;
+    line-height: 1.38;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow-y: auto;
+  }
+
+  .explanation-box h2 {
+    margin: 0 0 6px;
+    font-size: 1.05rem;
+    color: #0f172a;
+  }
+
+  .explanation-box p {
+    margin: 0;
+  }
+
+  .info-list {
+    margin: 6px 0 0;
+    padding-left: 18px;
+  }
+
+  .info-list li {
+    margin-bottom: 4px;
+    font-weight: 600;
+    font-size: 0.88rem;
+  }
+
+  /* Étapes chronologiques de la vue Info compactées */
+  .cycle-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .cycle-step-item {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid var(--accent-info);
+    border-radius: 8px;
+    padding: 6px 9px;
+  }
+
+  .cycle-step-badge {
+    display: inline-block;
+    background: #e0e7ff;
+    color: #3730a3;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 5px;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  .cycle-step-title {
+    font-weight: 800;
+    font-size: 0.86rem;
+    color: #0f172a;
+    line-height: 1.2;
+  }
+
+  .cycle-step-desc {
+    font-size: 0.76rem;
+    color: #475569;
+    margin-top: 1px;
+    line-height: 1.2;
+  }
+
+  .cycle-final-banner {
+    background: #dcfce7;
+    border: 1px solid #86efac;
+    color: #14532d;
+    padding: 7px 9px;
+    border-radius: 8px;
+    font-weight: 700;
+    margin-top: 7px;
+    font-size: 0.8rem;
+    text-align: center;
+  }
+
+  .code-pill {
+    background: #e2e8f0;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-family: monospace;
+    font-weight: 800;
+    color: #0f172a;
+    font-size: 0.9rem;
+  }
+
+  .warn-banner {
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    color: #991b1b;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-weight: 700;
+    margin-top: 8px;
+    font-size: 0.82rem;
+  }
+
+  .tip-banner {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    color: #78350f;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-weight: 600;
+    margin-top: 8px;
+    font-size: 0.82rem;
+  }
+
+  /* Boutons Précédent / Suivant */
+  .pager-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+    flex-shrink: 0;
+  }
+
+  .btn-step {
+    flex: 1;
+    padding: 12px 10px;
+    border-radius: 10px;
+    border: none;
+    font-size: 0.92rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.15s;
+  }
+
+  .btn-step:active {
+    transform: scale(0.98);
+  }
+
+  .btn-prev {
+    background: #e2e8f0;
+    color: #1e293b;
+  }
+
+  .btn-prev:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .btn-next {
+    background: var(--primary);
+    color: white;
+  }
+
+  .screen-card.print-theme .btn-next { background: var(--accent-print); }
+  .screen-card.delete-theme .btn-next { background: var(--accent-del); }
+  .screen-card.info-theme .btn-next { background: var(--accent-info); }
+
+  .btn-finish {
+    background: var(--success) !important;
+    color: white !important;
+  }
+
+  footer {
+    text-align: center;
+    padding: 4px 8px 6px;
+    font-size: 0.7rem;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🏭 Palettisation &amp; Reconditionnement</h1>
+  <p>1 touche / 1 étape = 1 page avec explication</p>
+</header>
+
+<main>
+
+  <!-- RÈGLES IMPÉRATIVES -->
+  <div class="golden-rules">
+    <h2>⚠️ Règles impératives</h2>
+    <ul>
+      <li>Toujours <strong>imprimer la nouvelle fiche</strong> AVANT de supprimer l'ancienne.</li>
+      <li>Ne <strong>jamais fermer les OF</strong> tant que tout n'est pas terminé.</li>
+    </ul>
+  </div>
+
+  <!-- ==========================================
+       MENU PRINCIPAL
+       ========================================== -->
+  <section id="view-menu" class="view active">
+    <h2 class="menu-title">Choisissez votre mode :</h2>
+
+    <div class="menu-grid">
+      <div class="mode-btn print" onclick="startFlow('print')">
+        <div class="mode-icon">🖨️</div>
+        <div class="mode-title">Imprimer une fiche</div>
+        <div class="mode-desc">Créer et éditer une fiche palette sur OF retouche</div>
+      </div>
+
+      <div class="mode-btn delete" onclick="startFlow('delete')">
+        <div class="mode-icon">🗑️</div>
+        <div class="mode-title">Supprimer une fiche</div>
+        <div class="mode-desc">Consommer et sortir une fiche palette existante</div>
+      </div>
+    </div>
+
+    <!-- ROND INFO -->
+    <div class="info-circle-wrapper">
+      <button class="btn-round-info" onclick="openInfo()" title="Info : Qu'est-ce qu'un OF complet ?">i</button>
+      <span class="info-circle-label">Info : Qu'est-ce qu'un OF complet ?</span>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       VUE D'ÉTAPE UNIQUE
+       ========================================== -->
+  <section id="view-step" class="view">
+    <div class="top-nav">
+      <button class="btn-nav" onclick="goMenu()">🏠 Menu</button>
+      <span id="page-counter" class="page-indicator">Page 1 / 1</span>
+    </div>
+
+    <div id="step-card" class="screen-card">
+      <div class="big-key-wrapper">
+        <div id="visual-container"></div>
+        <div id="key-sublabel" class="key-sublabel">Étape</div>
+      </div>
+
+      <div id="explanation-box" class="explanation-box"></div>
+
+      <div class="pager-buttons">
+        <button id="btn-prev" class="btn-step btn-prev" onclick="prevPage()">⬅️ Précédent</button>
+        <button id="btn-next" class="btn-step btn-next" onclick="nextPage()">Suivant ➡️</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       VUE INFO (CYCLE D'UN OF COMPLET)
+       ========================================== -->
+  <section id="view-info" class="view">
+    <div class="top-nav">
+      <button class="btn-nav" onclick="goMenu()">⬅️ Retour</button>
+      <span class="page-indicator">Information</span>
+    </div>
+
+    <div class="screen-card info-theme">
+      <div class="big-key-wrapper">
+        <div class="big-key">i</div>
+        <div class="key-sublabel">Cycle d'un OF complet</div>
+      </div>
+
+      <div class="explanation-box">
+        <h2>📌 Un OF complet, dans l'ordre :</h2>
+        <div class="cycle-steps">
+          <div class="cycle-step-item">
+            <span class="cycle-step-badge">Étape 1 — Planning</span>
+            <div class="cycle-step-title">Création du numéro d'OF par le planning</div>
+            <div class="cycle-step-desc">Le Planning génère le numéro d'OF dans le système.</div>
+          </div>
+
+          <div class="cycle-step-item">
+            <span class="cycle-step-badge">Étape 2 — Labo</span>
+            <div class="cycle-step-title">Approbation / libération des palettes par le labo</div>
+            <div class="cycle-step-desc">Le Labo contrôle, approuve et libère les palettes.</div>
+          </div>
+
+          <div class="cycle-step-item">
+            <span class="cycle-step-badge">Étape 3 — Dépôt</span>
+            <div class="cycle-step-title">Intégration des palettes dans l'OF par le dépôt</div>
+            <div class="cycle-step-desc">Le Dépôt intègre les numéros de palettes dans l'OF.</div>
+          </div>
+        </div>
+
+        <div class="cycle-final-banner">
+          ✅ Après ces 3 étapes, vous avez un <strong>OF complet</strong> !
+        </div>
+      </div>
+
+      <div class="pager-buttons">
+        <button class="btn-step btn-next" onclick="goMenu()">⬅️ Retour au menu</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Assistant pas-à-pas — Palettisation &amp; Reconditionnement
+</footer>
+
+<script>
+  // Visuels vectoriels haute fidélité basés sur les écrans réels du terminal Infor Factory Track et du clavier
+  const visualTemplates = {
+    // Écran 1 : Menu Principal -> PRODUCTION (icône usine bleue)
+    screenProduction: `
+      <div class="terminal-visual-box">
+        <svg viewBox="0 0 300 205" xmlns="http://www.w3.org/2000/svg">
+          <rect width="300" height="205" fill="#e5e7eb"/>
+          <rect width="300" height="24" fill="#1f2937"/>
+          <text x="8" y="16" fill="#fff" font-size="11" font-weight="bold">INFOR FACTORY TRACK — MENU</text>
+          <rect y="24" width="300" height="16" fill="#374151"/>
+          <text x="8" y="35" fill="#d1d5db" font-size="9">STÉ: 100   DIV: B01   FAC: B10   MAG: BA0</text>
+          
+          <!-- Bouton 1 (estompé) -->
+          <g opacity="0.45">
+            <circle cx="55" cy="82" r="24" fill="#2563eb"/>
+            <text x="55" y="90" fill="#fff" font-size="22" font-weight="bold" text-anchor="middle">1</text>
+            <text x="55" y="118" fill="#1f2937" font-size="10" font-weight="600" text-anchor="middle">Visu Stock</text>
+          </g>
+
+          <!-- Bouton 2 (estompé) -->
+          <g opacity="0.45">
+            <circle cx="145" cy="82" r="24" fill="#4d7c0f"/>
+            <text x="145" y="90" fill="#fff" font-size="22" font-weight="bold" text-anchor="middle">2</text>
+            <text x="145" y="118" fill="#1f2937" font-size="10" font-weight="600" text-anchor="middle">INTERNE</text>
+          </g>
+
+          <!-- Bouton PRODUCTION (Mis en évidence) -->
+          <circle cx="240" cy="82" r="33" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-dasharray="5,3"/>
+          <circle cx="240" cy="82" r="27" fill="#2563eb"/>
+          <!-- Icône Usine -->
+          <path d="M225 94 V72 L231 72 V81 L239 76 V81 L247 76 V81 L255 76 V94 Z" fill="none" stroke="#fff" stroke-width="2"/>
+          <rect x="233" y="86" width="4" height="4" fill="#fff"/>
+          <rect x="241" y="86" width="4" height="4" fill="#fff"/>
+          <rect x="249" y="86" width="4" height="4" fill="#fff"/>
+          <text x="240" y="124" fill="#111827" font-size="11" font-weight="900" text-anchor="middle">PRODUCTION</text>
+
+          <!-- Ligne 2 estompée -->
+          <g opacity="0.35">
+            <rect x="43" y="138" width="24" height="28" rx="2" fill="#1f2937"/>
+            <text x="55" y="178" fill="#1f2937" font-size="9" text-anchor="middle">Confibox Prod</text>
+            <circle cx="145" cy="152" r="15" fill="#3b82f6"/>
+            <text x="145" y="178" fill="#1f2937" font-size="9" text-anchor="middle">Paramètres</text>
+          </g>
+        </svg>
+      </div>
+    `,
+
+    // Écran 2 : Menu Production -> Touche 8 Palettisation
+    screenKey8: `
+      <div class="terminal-visual-box">
+        <svg viewBox="0 0 300 205" xmlns="http://www.w3.org/2000/svg">
+          <rect width="300" height="205" fill="#e5e7eb"/>
+          <rect width="300" height="24" fill="#1f2937"/>
+          <text x="8" y="16" fill="#fff" font-size="11" font-weight="bold">MENU - PRODUCTION</text>
+          <rect y="24" width="300" height="16" fill="#374151"/>
+          <text x="8" y="35" fill="#d1d5db" font-size="9">FLINFOR884 - Floreffe terminal</text>
+
+          <!-- Grille estompée des autres icônes -->
+          <g opacity="0.35">
+            <circle cx="55" cy="68" r="18" fill="#eab308"/><text x="55" y="96" font-size="8" text-anchor="middle">Tamisage</text>
+            <circle cx="150" cy="68" r="18" fill="#15803d"/><text x="150" y="96" font-size="8" text-anchor="middle">Pomme</text>
+            <circle cx="245" cy="68" r="18" fill="#1d4ed8"/><text x="245" y="96" font-size="8" text-anchor="middle">Recette PM</text>
+            <circle cx="55" cy="118" r="18" fill="#dc2626"/><text x="55" y="146" font-size="8" text-anchor="middle">Panachage</text>
+            <circle cx="150" cy="118" r="18" fill="#7e22ce"/><text x="150" y="146" font-size="8" text-anchor="middle">Revidage</text>
+            <circle cx="245" cy="118" r="18" fill="#10b981"/><text x="245" y="146" font-size="8" text-anchor="middle">Retour Comp.</text>
+            <circle cx="55" cy="168" r="18" fill="#4338ca"/><text x="55" y="196" font-size="8" text-anchor="middle">Ouv. boites</text>
+            <circle cx="245" cy="168" r="18" fill="#ca8a04"/><text x="245" y="175" fill="#fff" font-size="16" font-weight="bold" text-anchor="middle">9</text>
+          </g>
+
+          <!-- Touche 8 Palettisation (Mise en évidence) -->
+          <circle cx="150" cy="166" r="28" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-dasharray="5,3"/>
+          <circle cx="150" cy="166" r="22" fill="#6b7280"/>
+          <text x="150" y="175" fill="#fff" font-size="24" font-weight="900" text-anchor="middle">8</text>
+          <text x="150" y="201" fill="#111827" font-size="11" font-weight="900" text-anchor="middle">Palettisation</text>
+        </svg>
+      </div>
+    `,
+
+    // Écran 3 : Menu Palettisation -> Touche 3 ReCond (Rose)
+    screenKey3: `
+      <div class="terminal-visual-box">
+        <svg viewBox="0 0 300 190" xmlns="http://www.w3.org/2000/svg">
+          <rect width="300" height="190" fill="#e5e7eb"/>
+          <rect width="300" height="24" fill="#1f2937"/>
+          <text x="8" y="16" fill="#fff" font-size="10.5" font-weight="bold">MENU - PRODUCTION - PALETTISATION</text>
+          <rect y="24" width="300" height="16" fill="#374151"/>
+          <text x="8" y="35" fill="#d1d5db" font-size="9">STÉ: 100   DIV: B01   FAC: B10   MAG: BA0</text>
+
+          <!-- Bouton 1 (estompé) -->
+          <g opacity="0.4">
+            <circle cx="55" cy="88" r="24" fill="#2563eb"/>
+            <text x="55" y="96" fill="#fff" font-size="22" font-weight="bold" text-anchor="middle">1</text>
+            <text x="55" y="124" fill="#1f2937" font-size="9.5" text-anchor="middle">Condi Gourde</text>
+          </g>
+
+          <!-- Bouton 2 (estompé) -->
+          <g opacity="0.4">
+            <circle cx="148" cy="88" r="24" fill="#4d7c0f"/>
+            <text x="148" y="96" fill="#fff" font-size="22" font-weight="bold" text-anchor="middle">2</text>
+            <text x="148" y="124" fill="#1f2937" font-size="9.5" text-anchor="middle">Condi Confiture</text>
+          </g>
+
+          <!-- Bouton 3 ReCond (Mis en évidence) -->
+          <circle cx="242" cy="88" r="33" fill="none" stroke="#111827" stroke-width="3.5" stroke-dasharray="5,3"/>
+          <circle cx="242" cy="88" r="27" fill="#ec4899"/>
+          <text x="242" y="98" fill="#fff" font-size="28" font-weight="900" text-anchor="middle">3</text>
+          <text x="242" y="130" fill="#111827" font-size="12" font-weight="900" text-anchor="middle">ReCond</text>
+
+          <!-- Attribut PF estompé -->
+          <g opacity="0.35">
+            <circle cx="55" cy="154" r="18" fill="#15803d"/>
+            <text x="55" y="157" fill="#fff" font-size="7" font-weight="bold" text-anchor="middle">Attribut PF</text>
+          </g>
+        </svg>
+      </div>
+    `,
+
+    // Écran 4a : Menu ReCond -> Touche 2 Production Recond (Vert)
+    screenKey2: `
+      <div class="terminal-visual-box">
+        <svg viewBox="0 0 300 185" xmlns="http://www.w3.org/2000/svg">
+          <rect width="300" height="185" fill="#e5e7eb"/>
+          <rect width="300" height="24" fill="#1f2937"/>
+          <text x="8" y="16" fill="#fff" font-size="10" font-weight="bold">PRODUCTION - PALETTISATION - RECOND</text>
+          <rect y="24" width="300" height="16" fill="#374151"/>
+          <text x="8" y="35" fill="#d1d5db" font-size="9">STÉ: 100   DIV: B01   FAC: B10   MAG: BA0</text>
+
+          <!-- Touche 1 estompée -->
+          <g opacity="0.4">
+            <circle cx="85" cy="96" r="28" fill="#2563eb"/>
+            <text x="85" y="106" fill="#fff" font-size="26" font-weight="bold" text-anchor="middle">1</text>
+            <text x="85" y="138" fill="#1f2937" font-size="10" text-anchor="middle">Consommation</text>
+            <text x="85" y="150" fill="#1f2937" font-size="10" text-anchor="middle">Recond</text>
+          </g>
+
+          <!-- Touche 2 Production Recond (Mise en évidence) -->
+          <circle cx="212" cy="96" r="37" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-dasharray="5,3"/>
+          <circle cx="212" cy="96" r="30" fill="#4d7c0f"/>
+          <text x="212" y="107" fill="#fff" font-size="30" font-weight="900" text-anchor="middle">2</text>
+          <text x="212" y="142" fill="#111827" font-size="11.5" font-weight="900" text-anchor="middle">Production Recond</text>
+        </svg>
+      </div>
+    `,
+
+    // Écran 4b : Menu ReCond -> Touche 1 Consommation Recond (Bleu)
+    screenKey1: `
+      <div class="terminal-visual-box">
+        <svg viewBox="0 0 300 185" xmlns="http://www.w3.org/2000/svg">
+          <rect width="300" height="185" fill="#e5e7eb"/>
+          <rect width="300" height="24" fill="#1f2937"/>
+          <text x="8" y="16" fill="#fff" font-size="10" font-weight="bold">PRODUCTION - PALETTISATION - RECOND</text>
+          <rect y="24" width="300" height="16" fill="#374151"/>
+          <text x="8" y="35" fill="#d1d5db" font-size="9">STÉ: 100   DIV: B01   FAC: B10   MAG: BA0</text>
+
+          <!-- Touche 1 Consommation Recond (Mise en évidence) -->
+          <circle cx="88" cy="96" r="37" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-dasharray="5,3"/>
+          <circle cx="88" cy="96" r="30" fill="#2563eb"/>
+          <text x="88" y="107" fill="#fff" font-size="30" font-weight="900" text-anchor="middle">1</text>
+          <text x="88" y="141" fill="#111827" font-size="11.5" font-weight="900" text-anchor="middle">Consommation</text>
+          <text x="88" y="154" fill="#111827" font-size="11.5" font-weight="900" text-anchor="middle">Recond</text>
+
+          <!-- Touche 2 estompée -->
+          <g opacity="0.4">
+            <circle cx="215" cy="96" r="28" fill="#4d7c0f"/>
+            <text x="215" y="106" fill="#fff" font-size="26" font-weight="bold" text-anchor="middle">2</text>
+            <text x="215" y="138" fill="#1f2937" font-size="10" text-anchor="middle">Production Recond</text>
+          </g>
+        </svg>
+      </div>
+    `,
+
+    // Écran 5 : Clavier physique douchette -> Touches 0 et ENT
+    keypadZeroEnter: `
+      <div class="terminal-visual-box">
+        <svg viewBox="0 0 300 185" xmlns="http://www.w3.org/2000/svg">
+          <rect width="300" height="185" fill="#374151"/>
+          <!-- Rangée 7 8 9 -->
+          <g opacity="0.55">
+            <rect x="26" y="16" width="74" height="36" rx="10" fill="#f3f4f6"/>
+            <text x="50" y="41" fill="#111827" font-size="20" font-weight="bold">7</text>
+            <rect x="113" y="16" width="74" height="36" rx="10" fill="#f3f4f6"/>
+            <text x="137" y="41" fill="#111827" font-size="20" font-weight="bold">8</text>
+            <rect x="200" y="16" width="74" height="36" rx="10" fill="#f3f4f6"/>
+            <text x="224" y="41" fill="#111827" font-size="20" font-weight="bold">9</text>
+          </g>
+
+          <!-- Rangée . 0 ENT (Mise en évidence) -->
+          <rect x="26" y="64" width="74" height="40" rx="10" fill="#f3f4f6" opacity="0.55"/>
+          <text x="63" y="90" fill="#111827" font-size="22" font-weight="bold" text-anchor="middle" opacity="0.55">.</text>
+
+          <!-- Touche 0 -->
+          <rect x="110" y="61" width="80" height="46" rx="12" fill="none" stroke="#fbbf24" stroke-width="3.5"/>
+          <rect x="113" y="64" width="74" height="40" rx="10" fill="#ffffff"/>
+          <text x="150" y="92" fill="#111827" font-size="24" font-weight="900" text-anchor="middle">0</text>
+          <text x="150" y="122" fill="#fbbf24" font-size="10" font-weight="900" text-anchor="middle">5× ZÉRO</text>
+
+          <!-- Touche ENT -->
+          <rect x="197" y="61" width="80" height="46" rx="12" fill="none" stroke="#38bdf8" stroke-width="3.5"/>
+          <rect x="200" y="64" width="74" height="40" rx="10" fill="#ffffff"/>
+          <text x="237" y="83" fill="#111827" font-size="13" font-weight="900" text-anchor="middle">ENT</text>
+          <path d="M247 88 V94 H227 M232 90 L226 94 L232 98" fill="none" stroke="#111827" stroke-width="2.2"/>
+          <text x="237" y="122" fill="#38bdf8" font-size="10" font-weight="900" text-anchor="middle">VALIDER</text>
+
+          <!-- Touches bas douchette -->
+          <rect x="42" y="142" width="52" height="24" rx="10" fill="#f97316"/>
+          <rect x="124" y="142" width="52" height="24" rx="10" fill="#2563eb"/>
+          <rect x="206" y="138" width="44" height="30" rx="6" fill="#dc2626"/>
+        </svg>
+      </div>
+    `
+  };
+
+  const flows = {
+    print: {
+      themeClass: 'print-theme',
+      pages: [
+        {
+          key: 'INFOS',
+          isAction: true,
+          sublabel: 'À préparer avant de commencer',
+          html: `
+            <h2>📋 Infos à avoir pour imprimer une fiche</h2>
+            <p>Assurez-vous d'avoir ces 3 informations avant de lancer l'impression :</p>
+            <ul class="info-list">
+              <li>🔹 Le <strong>numéro d'OF retouche</strong></li>
+              <li>🔹 Le <strong>type de palette</strong></li>
+              <li>🔹 Le <strong>nombre de verres</strong> sur la palette</li>
+            </ul>
+          `
+        },
+        {
+          visual: visualTemplates.screenProduction,
+          sublabel: 'Écran principal ➔ Icône PRODUCTION',
+          html: `
+            <h2>Appuyer sur PRODUCTION</h2>
+            <p>Sur l'écran d'accueil Infor Factory Track, touchez l'icône bleue <strong>PRODUCTION</strong> (en haut à droite).</p>
+          `
+        },
+        {
+          visual: visualTemplates.screenKey8,
+          sublabel: 'Menu Production ➔ Touche 8',
+          html: `
+            <h2>Appuyer sur 8 (Palettisation)</h2>
+            <p>Dans le menu <strong>Production</strong>, appuyez sur la touche grise <strong>8 — Palettisation</strong>.</p>
+          `
+        },
+        {
+          visual: visualTemplates.screenKey3,
+          sublabel: 'Menu Palettisation ➔ Touche 3',
+          html: `
+            <h2>Appuyer sur 3 (ReCond)</h2>
+            <p>Sélectionnez le rond rose <strong>3 — ReCond</strong>.</p>
+          `
+        },
+        {
+          visual: visualTemplates.screenKey2,
+          sublabel: 'Menu ReCond ➔ Touche 2',
+          html: `
+            <h2>Appuyer sur 2 (Production Recond)</h2>
+            <p>Ouvrez l'écran <strong>Production Recond</strong> en appuyant sur le rond vert <strong>2</strong>.</p>
+          `
+        },
+        {
+          visual: visualTemplates.keypadZeroEnter,
+          sublabel: 'Clavier : 5×0 + numéro d’OF ➔ ENT',
+          html: `
+            <h2>Encoder 5 zéros puis le numéro d'OF</h2>
+            <p>Sur le clavier, tapez <strong>5 zéros</strong> suivis du <strong>numéro d'OF</strong> (ex. : <span class="code-pill">0000098300</span>), puis appuyez sur <span class="code-pill">ENT</span>.</p>
+          `
+        },
+        {
+          key: 'VERRES',
+          isAction: true,
+          sublabel: 'Quantité sur la palette',
+          html: `
+            <h2>Saisir le nombre de verres</h2>
+            <p>Indiquez le <strong>nombre de verres</strong> présents sur la palette.</p>
+          `
+        },
+        {
+          key: 'SÉLECT',
+          isAction: true,
+          sublabel: 'Parcourir ➔ Type de palette ➔ Valider',
+          html: `
+            <h2>Choisir le type de palette</h2>
+            <p>Allez sur <strong>Parcourir</strong>, sélectionnez le <strong>type de palette</strong> avec <strong>Sélect</strong>, puis <strong>validez</strong>.</p>
+          `
+        },
+        {
+          key: '0',
+          isAction: false,
+          sublabel: 'Zéro ➔ Saisir ➔ Suivant',
+          html: `
+            <h2>Valider et lancer l'impression</h2>
+            <p>Saisissez <span class="code-pill">0</span> (Zéro), cliquez sur <strong>Saisir</strong>, puis sur <strong>Suivant</strong> pour imprimer la fiche.</p>
+          `
+        }
+      ]
+    },
+
+    delete: {
+      themeClass: 'delete-theme',
+      pages: [
+        {
+          key: 'INFOS',
+          isAction: true,
+          sublabel: 'À préparer avant de commencer',
+          html: `
+            <h2>📋 Infos à avoir pour supprimer / consommer</h2>
+            <p>Vérifiez que vous avez bien ces deux éléments :</p>
+            <ul class="info-list">
+              <li>🔸 Le <strong>numéro d'OF retouche</strong></li>
+              <li>🔸 La <strong>fiche physique</strong> avec le <strong>numéro de palette</strong></li>
+            </ul>
+          `
+        },
+        {
+          visual: visualTemplates.screenProduction,
+          sublabel: 'Écran principal ➔ Icône PRODUCTION',
+          html: `
+            <h2>Appuyer sur PRODUCTION</h2>
+            <p>Sur l'écran d'accueil Infor Factory Track, touchez l'icône bleue <strong>PRODUCTION</strong>.</p>
+          `
+        },
+        {
+          visual: visualTemplates.screenKey8,
+          sublabel: 'Menu Production ➔ Touche 8',
+          html: `
+            <h2>Appuyer sur 8 (Palettisation)</h2>
+            <p>Ouvrez le menu <strong>Palettisation</strong> en appuyant sur la touche grise <strong>8</strong>.</p>
+          `
+        },
+        {
+          visual: visualTemplates.screenKey3,
+          sublabel: 'Menu Palettisation ➔ Touche 3',
+          html: `
+            <h2>Appuyer sur 3 (ReCond)</h2>
+            <p>Entrez dans le menu <strong>ReCond</strong> en appuyant sur le rond rose <strong>3</strong>.</p>
+          `
+        },
+        {
+          visual: visualTemplates.screenKey1,
+          sublabel: 'Menu ReCond ➔ Touche 1',
+          html: `
+            <h2>Appuyer sur 1 (Consommation Recond)</h2>
+            <p>Validez le rond bleu <strong>1 — Consommation Recond</strong> pour consommer / supprimer la fiche.</p>
+          `
+        },
+        {
+          key: 'SUIVANT',
+          isAction: true,
+          sublabel: 'À faire avant tout encodage',
+          html: `
+            <h2>Cliquer d'abord sur Suivant</h2>
+            <p>Avant d'encoder quoi que ce soit, appuyez sur <strong>Suivant</strong>.</p>
+            <div class="warn-banner">⚠️ Attention : ne tapez rien avant d'avoir fait Suivant !</div>
+          `
+        },
+        {
+          visual: visualTemplates.keypadZeroEnter,
+          sublabel: 'Menu « Liste prélèvement » : 5×0 + OF',
+          html: `
+            <h2>Encoder 5 zéros puis le numéro d'OF</h2>
+            <p>Dans <strong>Liste prélèvement</strong>, tapez <strong>5 zéros</strong> suivis du <strong>numéro d'OF</strong> (ex. : <span class="code-pill">0000098300</span>) puis <span class="code-pill">ENT</span>.</p>
+          `
+        },
+        {
+          key: 'LISTE',
+          isAction: true,
+          sublabel: 'Tout sélectionner ➔ Suivant',
+          html: `
+            <h2>Sélectionner toute la liste</h2>
+            <p><strong>Sélectionnez toute la liste</strong> affichée, puis appuyez sur <strong>Suivant</strong>.</p>
+          `
+        },
+        {
+          key: 'SCAN',
+          isAction: true,
+          sublabel: 'Fiche numéro de palette',
+          html: `
+            <h2>Scanner la fiche palette</h2>
+            <p><strong>Scannez le numéro de palette</strong> sur la fiche à consommer / supprimer (gâchette jaune de la douchette).</p>
+          `
+        },
+        {
+          key: 'VERRES',
+          isAction: true,
+          sublabel: 'Nombre de verres ➔ Suivant',
+          html: `
+            <h2>Écrire le nombre de verres et valider</h2>
+            <p>Écrivez le <strong>nombre de verres</strong> sur la palette, puis cliquez sur <strong>Suivant</strong>.</p>
+            <div class="tip-banner">💡 Le système passe ensuite à la palette suivante de l'OF : si vous ne l'avez pas, <strong>revenez en arrière</strong>.</div>
+          `
+        }
+      ]
+    }
+  };
+
+  let currentFlowKey = null;
+  let currentIndex = 0;
+
+  function showView(viewId) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(viewId).classList.add('active');
+  }
+
+  function goMenu() {
+    currentFlowKey = null;
+    currentIndex = 0;
+    showView('view-menu');
+  }
+
+  function openInfo() {
+    showView('view-info');
+  }
+
+  function startFlow(flowKey) {
+    currentFlowKey = flowKey;
+    currentIndex = 0;
+    renderPage();
+    showView('view-step');
+  }
+
+  function renderPage() {
+    const flow = flows[currentFlowKey];
+    const page = flow.pages[currentIndex];
+    const total = flow.pages.length;
+
+    const card = document.getElementById('step-card');
+    card.className = 'screen-card ' + flow.themeClass;
+
+    const visualContainer = document.getElementById('visual-container');
+    if (page.visual) {
+      visualContainer.innerHTML = page.visual;
+    } else {
+      const classes = ['big-key'];
+      if (page.isAction) classes.push('action-key');
+      if (page.colorKey) classes.push('key-color-' + page.colorKey);
+      visualContainer.innerHTML = `<div class="${classes.join(' ')}">${page.key}</div>`;
+    }
+
+    document.getElementById('key-sublabel').textContent = page.sublabel;
+    document.getElementById('explanation-box').innerHTML = page.html;
+    document.getElementById('page-counter').textContent = `Page ${currentIndex + 1} / ${total}`;
+
+    document.getElementById('btn-prev').disabled = currentIndex === 0;
+
+    const btnNext = document.getElementById('btn-next');
+    if (currentIndex === total - 1) {
+      btnNext.textContent = '✅ Terminer';
+      btnNext.classList.add('btn-finish');
+    } else {
+      btnNext.textContent = 'Suivant ➡️';
+      btnNext.classList.remove('btn-finish');
+    }
+  }
+
+  function nextPage() {
+    const flow = flows[currentFlowKey];
+    if (currentIndex < flow.pages.length - 1) {
+      currentIndex++;
+      renderPage();
+    } else {
+      goMenu();
+    }
+  }
+
+  function prevPage() {
+    if (currentIndex > 0) {
+      currentIndex--;
+      renderPage();
+    }
+  }
+</script>
+
+</body>
+</html>
