@@ -23,14 +23,43 @@
       height: 100%;
       height: 100dvh;
       overflow: hidden;
-      background-color: #f3ece2;
+      background-color: #1f242b;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       color: #1f2937;
+    }
+
+    /* Fond d'écran split : image 2 en haut, image 1 en bas */
+    .split-wallpaper {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .wallpaper-half {
+      flex: 1;
+      width: 100%;
+      height: 50%;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .wallpaper-top {
+      background-image: url("image_ece839.heic");
+      border-bottom: 2px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .wallpaper-bottom {
+      background-image: url("image_b75401.heic");
     }
 
     .view {
       position: fixed;
       inset: 0;
+      z-index: 1;
       display: flex;
       flex-direction: column;
       padding: env(safe-area-inset-top, 2px) env(safe-area-inset-right, 2px) env(safe-area-inset-bottom, 2px) env(safe-area-inset-left, 2px);
@@ -40,18 +69,19 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      background: #e5d5c0;
+      background: rgba(229, 213, 192, 0.22);
+      backdrop-filter: blur(1px);
       border-radius: 12px;
-      border: 3px solid #6d3b96;
+      border: 3px solid rgba(109, 59, 150, 0.85);
       padding: 2px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
       min-height: 0;
     }
 
     .board-inner {
       width: 100%;
       height: 100%;
-      border: 2px dashed rgba(60, 45, 30, 0.35);
+      border: 2px dashed rgba(255, 255, 255, 0.45);
       border-radius: 9px;
       display: flex;
       flex-direction: column;
@@ -81,13 +111,14 @@
 
     .side-cluster {
       flex: 1;
-      background: rgba(255, 255, 255, 0.88);
-      border: 2px solid #9ca3af;
+      background: rgba(255, 255, 255, 0.82);
+      border: 2px solid rgba(156, 163, 175, 0.9);
       border-radius: 10px;
       padding: 4px 7px;
       display: flex;
       flex-direction: column;
       gap: 4px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
     }
 
     .pair-row {
@@ -115,7 +146,7 @@
       text-align: center;
       padding: 2px 5px;
       border-radius: 6px;
-      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
       transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
       line-height: 1.1;
     }
@@ -147,10 +178,10 @@
 
     /* Croix rouge sur le point désactivé */
     .point-item.is-off .v-tag {
-      background-color: #e5e7eb !important;
+      background-color: rgba(229, 231, 235, 0.92) !important;
       color: #b91c1c !important;
       border-color: #ef4444 !important;
-      opacity: 0.85;
+      opacity: 0.88;
     }
 
     .point-item.is-off .v-tag::after {
@@ -185,7 +216,7 @@
       height: 11px;
       border-radius: 50%;
       border: 1.5px solid #ffffff;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
       transform: translate(-50%, 0);
       transition: transform 0.14s ease-out, opacity 0.15s ease;
     }
@@ -208,9 +239,10 @@
       padding: 0 10px;
       gap: 10px;
       color: #1f2937;
-      background: rgba(255, 255, 255, 0.65);
-      border: 1px dashed rgba(31, 41, 55, 0.35);
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px dashed rgba(31, 41, 55, 0.45);
       border-radius: 8px;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12);
     }
 
     .walk-arrow-block {
@@ -244,7 +276,7 @@
       height: 19px;
       border-radius: 5px;
       border: 1.5px solid #6b7280;
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.95);
       color: #1f2937;
       font-size: 0.65rem;
       line-height: 1;
@@ -269,13 +301,14 @@
     .slider-dock-box {
       width: 100%;
       flex-shrink: 0;
-      background: rgba(255, 255, 255, 0.62);
-      border: 1.5px solid rgba(75, 85, 99, 0.45);
+      background: rgba(255, 255, 255, 0.68);
+      border: 1.5px solid rgba(75, 85, 99, 0.5);
       border-radius: 9px;
       padding: 3px 6px;
       display: flex;
       flex-direction: column;
       gap: 4px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
     }
 
     .slider-dock-header {
@@ -284,7 +317,7 @@
       align-items: center;
       font-size: 0.58rem;
       font-weight: 800;
-      color: #374151;
+      color: #1f2937;
       padding-bottom: 2px;
       border-bottom: 1px solid rgba(75, 85, 99, 0.25);
       gap: 6px;
@@ -301,9 +334,9 @@
     }
 
     .zone-badge {
-      background: rgba(245, 158, 11, 0.22);
-      color: #92400e;
-      border: 1px solid rgba(217, 119, 6, 0.5);
+      background: rgba(245, 158, 11, 0.28);
+      color: #78350f;
+      border: 1px solid rgba(217, 119, 6, 0.55);
       border-radius: 4px;
       padding: 0 5px;
       font-size: 0.52rem;
@@ -314,7 +347,7 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.9);
       border: 1.5px solid #9ca3af;
       border-radius: 5px;
       padding: 1px 6px;
@@ -324,12 +357,12 @@
 
     .pistol-toggle-inline.active-state {
       border-color: #16a34a;
-      background: rgba(220, 252, 231, 0.85);
+      background: rgba(220, 252, 231, 0.92);
     }
 
     .pistol-toggle-inline.inactive-state {
       border-color: #dc2626;
-      background: rgba(254, 226, 226, 0.85);
+      background: rgba(254, 226, 226, 0.92);
     }
 
     .toggle-title {
@@ -387,7 +420,7 @@
       text-transform: uppercase;
       text-align: center;
       color: #1f2937;
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.9);
       border: 1px solid rgba(75, 85, 99, 0.45);
       border-radius: 4px;
       padding: 2px 0;
@@ -398,8 +431,8 @@
     .shared-slider-track {
       flex: 1;
       height: 34px;
-      background: rgba(255, 255, 255, 0.5);
-      border: 1.5px solid rgba(75, 85, 99, 0.45);
+      background: rgba(255, 255, 255, 0.55);
+      border: 1.5px solid rgba(75, 85, 99, 0.5);
       border-radius: 6px;
       position: relative;
       display: flex;
@@ -418,11 +451,10 @@
       padding: 0 6px;
       pointer-events: none;
       font-size: 0.48rem;
-      color: #4b5563;
+      color: #374151;
       font-weight: 800;
     }
 
-    /* Ensemble curseur + écran des degrés + rond qui l'accompagne */
     .thumb-unit {
       position: absolute;
       left: 3px;
@@ -436,12 +468,10 @@
       transition: transform 0.14s ease-out, opacity 0.15s ease;
     }
 
-    /* Rangée EXT : écran au-dessus, curseur au milieu, rond en dessous dans l'espace */
     .thumb-unit.screen-above {
       flex-direction: column;
     }
 
-    /* Rangée INT : écran en dessous, curseur au milieu, rond au-dessus dans l'espace */
     .thumb-unit.screen-below {
       flex-direction: column-reverse;
     }
@@ -456,7 +486,6 @@
       pointer-events: none;
     }
 
-    /* Le même rond coloré qui accompagne le curseur dans l'espace EXT / INT */
     .thumb-companion-dot {
       width: 10px;
       height: 10px;
@@ -475,7 +504,7 @@
       border-radius: 3px;
       padding: 0 2px;
       height: 12px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
     }
 
     .thumb-deg-screen:focus-within {
@@ -514,7 +543,6 @@
       line-height: 1;
     }
 
-    /* Curseur compact */
     .v-thumb {
       height: 15px;
       min-width: 26px;
@@ -528,12 +556,12 @@
       align-items: center;
       justify-content: center;
       cursor: grab;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
     }
 
     .thumb-unit.is-dragging .v-thumb {
       cursor: grabbing;
-      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.45), 0 2px 5px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.45), 0 2px 5px rgba(0, 0, 0, 0.35);
     }
 
     /* ==================== ADAPTATION MODE PORTRAIT : ÉQUILIBRE & LISIBILITÉ ==================== */
@@ -587,7 +615,6 @@
         height: 14px;
       }
 
-      /* Espace généreux entre EXT et INT en mode portrait pour les ronds */
       .slider-tracks-container {
         gap: 20px;
         padding: 3px 0;
@@ -704,6 +731,12 @@
   </style>
 </head>
 <body>
+
+  <!-- FOND D'ÉCRAN : IMAGE 2 EN HAUT, IMAGE 1 EN BAS -->
+  <div class="split-wallpaper" aria-hidden="true">
+    <div class="wallpaper-half wallpaper-top"></div>
+    <div class="wallpaper-half wallpaper-bottom"></div>
+  </div>
 
   <div class="view">
     <div class="board-container">
