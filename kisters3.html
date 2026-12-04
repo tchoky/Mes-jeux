@@ -352,49 +352,6 @@
       font-weight: 900;
     }
 
-    .pistol-toggle-inline {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: rgba(255, 255, 255, 0.9);
-      border: 1.5px solid #9ca3af;
-      border-radius: 5px;
-      padding: 1px 6px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .pistol-toggle-inline.active-state {
-      border-color: #16a34a;
-      background: rgba(220, 252, 231, 0.92);
-    }
-
-    .pistol-toggle-inline.inactive-state {
-      border-color: #dc2626;
-      background: rgba(254, 226, 226, 0.92);
-    }
-
-    .toggle-title {
-      font-size: 0.55rem;
-      font-weight: 800;
-      color: #1f2937;
-    }
-
-    .toggle-status {
-      font-size: 0.52rem;
-      font-weight: 900;
-    }
-
-    .active-state .toggle-status { color: #15803d; }
-    .inactive-state .toggle-status { color: #b91c1c; }
-
-    .pistol-toggle-inline input[type="checkbox"] {
-      width: 11px;
-      height: 11px;
-      accent-color: #16a34a;
-      cursor: pointer;
-    }
-
     /* Espace généreux entre EXT et INT */
     .slider-tracks-container {
       display: flex;
@@ -412,8 +369,7 @@
     }
 
     .multi-track-group.is-band-disabled {
-      opacity: 0.35;
-      pointer-events: none;
+      opacity: 0.42;
     }
 
     .shared-track-row {
@@ -422,24 +378,45 @@
       gap: 5px;
     }
 
+    /* Bouton EXT cliquable : VERT quand actif, ROUGE quand désactivé */
     .band-tag {
-      width: 26px;
-      font-size: 0.48rem;
+      width: 30px;
+      font-size: 0.52rem;
       font-weight: 900;
       text-transform: uppercase;
       text-align: center;
+      border-radius: 4px;
+      padding: 3px 0;
+      flex-shrink: 0;
+      letter-spacing: 0.3px;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .band-tag.is-toggle-ext {
+      cursor: pointer;
+    }
+
+    .band-tag.is-ext-active {
+      background-color: #16a34a;
+      color: #ffffff;
+      border: 1.5px solid #15803d;
+    }
+
+    .band-tag.is-ext-inactive {
+      background-color: #dc2626;
+      color: #ffffff;
+      border: 1.5px solid #991b1b;
+    }
+
+    .band-tag:not(.is-toggle-ext) {
       color: #1f2937;
       background: rgba(255, 255, 255, 0.9);
       border: 1px solid rgba(75, 85, 99, 0.45);
-      border-radius: 4px;
-      padding: 2px 0;
-      flex-shrink: 0;
-      letter-spacing: 0.3px;
     }
 
     .shared-slider-track {
       flex: 1;
-      height: 34px;
+      height: 36px;
       background: rgba(255, 255, 255, 0.55);
       border: 1.5px solid rgba(75, 85, 99, 0.5);
       border-radius: 6px;
@@ -490,9 +467,8 @@
       z-index: 10;
     }
 
-    /* Quand le point est désactivé, seul le curseur (.v-thumb) reste cliquable pour le réactiver */
     .thumb-unit.is-point-disabled {
-      opacity: 0.35;
+      opacity: 0.38;
     }
 
     .thumb-unit.is-point-disabled .thumb-deg-screen,
@@ -513,11 +489,13 @@
     .thumb-deg-screen {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
+      min-width: 36px;
       background: rgba(255, 255, 255, 0.96);
       border: 1px solid rgba(55, 65, 81, 0.65);
       border-radius: 3px;
-      padding: 0 2px;
-      height: 12px;
+      padding: 0 3px;
+      height: 13px;
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
     }
 
@@ -527,10 +505,10 @@
     }
 
     .angle-input {
-      width: 22px;
-      height: 10px;
+      width: 24px;
+      height: 11px;
       text-align: center;
-      font-size: 0.52rem;
+      font-size: 0.54rem;
       font-weight: 900;
       padding: 0;
       border: none;
@@ -551,22 +529,22 @@
     }
 
     .deg-unit {
-      font-size: 0.48rem;
+      font-size: 0.5rem;
       font-weight: 900;
       color: #4b5563;
       line-height: 1;
     }
 
-    /* Curseur interactif (activation / désactivation directe + glisser) */
+    /* Curseur aussi large que l'affichage des degrés pour faciliter la désactivation */
     .v-thumb {
       position: relative;
-      height: 15px;
-      min-width: 26px;
-      padding: 0 4px;
+      height: 17px;
+      min-width: 36px;
+      padding: 0 5px;
       border-radius: 4px;
       border: 1.5px solid #ffffff;
       color: #ffffff;
-      font-size: 0.56rem;
+      font-size: 0.6rem;
       font-weight: 900;
       display: flex;
       align-items: center;
@@ -589,7 +567,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.85rem;
+      font-size: 0.9rem;
       font-weight: 900;
       color: #dc2626;
       pointer-events: none;
@@ -633,38 +611,19 @@
         padding: 1px 6px;
       }
 
-      .pistol-toggle-inline {
-        padding: 3px 7px;
-        gap: 5px;
-      }
-
-      .toggle-title {
-        font-size: 0.64rem;
-      }
-
-      .toggle-status {
-        font-size: 0.6rem;
-      }
-
-      .pistol-toggle-inline input[type="checkbox"] {
-        width: 14px;
-        height: 14px;
-      }
-
-      /* Espace généreux entre EXT et INT en portrait */
       .slider-tracks-container {
         gap: 28px;
         padding: 4px 0;
       }
 
       .band-tag {
-        width: 30px;
-        font-size: 0.58rem;
+        width: 34px;
+        font-size: 0.62rem;
         padding: 4px 0;
       }
 
       .shared-slider-track {
-        height: 46px;
+        height: 48px;
         border-radius: 8px;
       }
 
@@ -683,26 +642,28 @@
       }
 
       .thumb-deg-screen {
-        height: 15px;
-        padding: 0 3px;
+        height: 16px;
+        min-width: 44px;
+        padding: 0 4px;
         border-radius: 4px;
       }
 
       .angle-input {
-        width: 25px;
-        height: 13px;
-        font-size: 0.62rem;
+        width: 28px;
+        height: 14px;
+        font-size: 0.64rem;
       }
 
       .deg-unit {
-        font-size: 0.54rem;
+        font-size: 0.56rem;
       }
 
+      /* Curseur aussi large que l'écran des degrés en portrait */
       .v-thumb {
-        height: 20px;
-        min-width: 31px;
-        padding: 0 5px;
-        font-size: 0.66rem;
+        height: 22px;
+        min-width: 44px;
+        padding: 0 6px;
+        font-size: 0.7rem;
         border-radius: 5px;
       }
 
@@ -792,11 +753,6 @@
             <div class="header-center-info">
               <span class="zone-badge">HAUT</span>
               <span class="header-v-summary">V11 · V10 · V9 · V8 / V3 · V2 · V1 · V0</span>
-              <label class="pistol-toggle-inline active-state" id="toggle-box-top">
-                <span class="toggle-title">Pistolet ext.</span>
-                <span class="toggle-status" id="status-top">● ACTIF</span>
-                <input type="checkbox" id="chk-top" checked onchange="toggleOuter('top')">
-              </label>
             </div>
             <span>0° ▶</span>
           </div>
@@ -947,11 +903,6 @@
             <div class="header-center-info">
               <span class="zone-badge">BAS</span>
               <span class="header-v-summary">V7 · V6 · V5 · V4 / V15 · V14 · V13 · V12</span>
-              <label class="pistol-toggle-inline active-state" id="toggle-box-bottom">
-                <span class="toggle-title">Pistolet ext.</span>
-                <span class="toggle-status" id="status-bottom">● ACTIF</span>
-                <input type="checkbox" id="chk-bottom" checked onchange="toggleOuter('bottom')">
-              </label>
             </div>
             <span>0° ▶</span>
           </div>
@@ -1011,6 +962,11 @@
       ]
     };
 
+    const outerEnabled = {
+      top: true,
+      bottom: true
+    };
+
     function getGroupClass(num) {
       if (num <= 3) return "grp-0-3";
       if (num <= 7) return "grp-4-7";
@@ -1040,6 +996,12 @@
 
     function buildTrackRowHtml(line) {
       const posClass = line.screenPos === 'above' ? 'screen-above' : 'screen-below';
+      const extClass = line.isOuter
+        ? `is-toggle-ext ${outerEnabled[line.outerSide] ? 'is-ext-active' : 'is-ext-inactive'}`
+        : '';
+      const clickAttr = line.isOuter ? `onclick="toggleOuter('${line.outerSide}')"` : '';
+      const titleAttr = line.isOuter ? `title="Activer / Désactiver EXT"` : '';
+
       const units = line.ids.map(id => {
         const p = pointsData.find(item => item.id === id);
         const val = pointValue[id];
@@ -1081,7 +1043,7 @@
 
       return `
         <div class="shared-track-row">
-          <span class="band-tag">${line.tag}</span>
+          <button type="button" class="band-tag ${extClass}" ${clickAttr} ${titleAttr}>${line.tag}</button>
           <div class="shared-slider-track" id="track-${line.id}">
             <div class="track-ticks">
               <span>360</span>
@@ -1207,7 +1169,6 @@
       if (input) input.disabled = !active;
     }
 
-    // Activation / désactivation directe sur le curseur (.v-thumb) + glisser-déposer sans déplacer d'autres curseurs au clic sur la piste
     function attachSharedTrackListeners(line) {
       const track = document.getElementById(`track-${line.id}`);
       if (!track) return;
@@ -1219,7 +1180,7 @@
       const getValueFromClientX = (clientX, id) => {
         const unit = document.getElementById(`unit-${id}`);
         const rect = track.getBoundingClientRect();
-        const unitW = unit ? unit.offsetWidth : 34;
+        const unitW = unit ? unit.offsetWidth : 36;
         const usableWidth = Math.max(1, rect.width - unitW - 6);
         let relX = clientX - rect.left - 3 - (unitW / 2);
         relX = Math.max(0, Math.min(usableWidth, relX));
@@ -1283,25 +1244,23 @@
     }
 
     function toggleOuter(position) {
-      const isChecked = document.getElementById(`chk-${position}`).checked;
-      const box = document.getElementById(`toggle-box-${position}`);
-      const status = document.getElementById(`status-${position}`);
-      const rows = document.querySelectorAll(`.${position}-outer-row`);
-      const groupEl = document.getElementById(`group-${position}-ext`);
+      outerEnabled[position] = !outerEnabled[position];
+      const active = outerEnabled[position];
 
-      if (isChecked) {
-        box.classList.remove('inactive-state');
-        box.classList.add('active-state');
-        status.textContent = '● ACTIF';
-        rows.forEach(r => r.classList.remove('is-grayed'));
-        if (groupEl) groupEl.classList.remove('is-band-disabled');
-      } else {
-        box.classList.remove('active-state');
-        box.classList.add('inactive-state');
-        status.textContent = '✕ NON ACTIF';
-        rows.forEach(r => r.classList.add('is-grayed'));
-        if (groupEl) groupEl.classList.add('is-band-disabled');
+      const groupEl = document.getElementById(`group-${position}-ext`);
+      const extBtn = groupEl ? groupEl.querySelector('.band-tag.is-toggle-ext') : null;
+      const rows = document.querySelectorAll(`.${position}-outer-row`);
+
+      if (extBtn) {
+        extBtn.classList.toggle('is-ext-active', active);
+        extBtn.classList.toggle('is-ext-inactive', !active);
       }
+
+      if (groupEl) {
+        groupEl.classList.toggle('is-band-disabled', !active);
+      }
+
+      rows.forEach(r => r.classList.toggle('is-grayed', !active));
     }
 
     function refreshAllPositions() {
