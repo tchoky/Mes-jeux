@@ -91,7 +91,7 @@
       min-height: 0;
     }
 
-    /* ==================== ZONE CENTRALE : TOUS LES BLOCS VISIBLES ==================== */
+    /* ==================== ZONE CENTRALE : ENCADREMENT UNIQUE SYMÉTRIQUE SANS LES 4 BOÎTES ==================== */
     .middle-stage {
       flex: 1;
       display: flex;
@@ -102,30 +102,43 @@
       min-height: 0;
     }
 
+    .center-unified-frame {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 2px solid rgba(109, 59, 150, 0.65);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+    }
+
     .row-zones {
       display: flex;
       justify-content: space-between;
-      gap: 10px;
+      align-items: center;
+      gap: 12px;
       flex-shrink: 0;
     }
 
+    /* Plus de bordure ni de fond individuel sur les 4 blocs du centre */
     .side-cluster {
       flex: 1;
-      background: rgba(255, 255, 255, 0.82);
-      border: 2px solid rgba(156, 163, 175, 0.9);
-      border-radius: 10px;
-      padding: 4px 7px;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 2px 4px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+      gap: 5px;
     }
 
     .pair-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 5px;
+      gap: 6px;
     }
 
     .point-item {
@@ -142,13 +155,14 @@
       color: #ffffff;
       font-weight: 900;
       font-size: 0.76rem;
-      min-width: 32px;
+      min-width: 34px;
       text-align: center;
-      padding: 2px 5px;
+      padding: 2px 6px;
       border-radius: 6px;
-      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
       transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
-      line-height: 1.1;
+      line-height: 1.15;
     }
 
     .point-item:active .v-tag {
@@ -386,7 +400,6 @@
       cursor: pointer;
     }
 
-    /* Espace augmenté entre EXT et INT pour accueillir les ronds qui accompagnent les curseurs */
     .slider-tracks-container {
       display: flex;
       flex-direction: column;
@@ -564,7 +577,7 @@
       box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.45), 0 2px 5px rgba(0, 0, 0, 0.35);
     }
 
-    /* ==================== ADAPTATION MODE PORTRAIT : ÉQUILIBRE & LISIBILITÉ ==================== */
+    /* ==================== ADAPTATION MODE PORTRAIT : SYMÉTRIE & LISIBILITÉ ==================== */
     @media (orientation: portrait) {
       .board-inner {
         padding: 7px 6px;
@@ -675,14 +688,19 @@
         justify-content: space-evenly;
       }
 
+      .center-unified-frame {
+        padding: 10px 8px;
+        gap: 10px;
+        border-radius: 13px;
+      }
+
       .row-zones {
-        gap: 7px;
+        gap: 10px;
       }
 
       .side-cluster {
-        padding: 7px 6px;
-        gap: 8px;
-        border-radius: 11px;
+        padding: 2px;
+        gap: 9px;
       }
 
       .pair-row {
@@ -691,8 +709,8 @@
 
       .v-tag {
         font-size: 0.8rem;
-        min-width: 33px;
-        padding: 3px 4px;
+        min-width: 35px;
+        padding: 4px 5px;
         border-radius: 7px;
       }
 
@@ -760,139 +778,141 @@
           <div id="list-top-sliders" class="slider-tracks-container"></div>
         </div>
 
-        <!-- ZONE CENTRALE : TOUS LES BLOCS VISIBLES -->
+        <!-- ZONE CENTRALE : ENCADREMENT UNIQUE SYMÉTRIQUE SANS LES 4 BOÎTES -->
         <div class="middle-stage">
+          <div class="center-unified-frame">
 
-          <!-- RANGÉE DU HAUT -->
-          <div class="row-zones">
-            <!-- Bloc Haut Gauche (V11, V10 / V3, V2) -->
-            <div class="side-cluster">
-              <div class="pair-row top-outer-row">
-                <div class="point-item" id="item-V11" onclick="togglePoint('V11')">
-                  <span class="v-tag grp-8-11">V11</span>
+            <!-- RANGÉE DU HAUT -->
+            <div class="row-zones">
+              <!-- Haut Gauche (V11, V10 / V3, V2) -->
+              <div class="side-cluster">
+                <div class="pair-row top-outer-row">
+                  <div class="point-item" id="item-V11" onclick="togglePoint('V11')">
+                    <span class="v-tag grp-8-11">V11</span>
+                  </div>
+                  <div class="dots">
+                    <span class="dot grp-8-11" id="dot-V11"></span>
+                    <span class="dot grp-8-11" id="dot-V10"></span>
+                  </div>
+                  <div class="point-item" id="item-V10" onclick="togglePoint('V10')">
+                    <span class="v-tag grp-8-11">V10</span>
+                  </div>
                 </div>
-                <div class="dots">
-                  <span class="dot grp-8-11" id="dot-V11"></span>
-                  <span class="dot grp-8-11" id="dot-V10"></span>
-                </div>
-                <div class="point-item" id="item-V10" onclick="togglePoint('V10')">
-                  <span class="v-tag grp-8-11">V10</span>
+                <div class="pair-row">
+                  <div class="point-item" id="item-V3" onclick="togglePoint('V3')">
+                    <span class="v-tag grp-0-3">V3</span>
+                  </div>
+                  <div class="dots">
+                    <span class="dot grp-0-3" id="dot-V3"></span>
+                    <span class="dot grp-0-3" id="dot-V2"></span>
+                  </div>
+                  <div class="point-item" id="item-V2" onclick="togglePoint('V2')">
+                    <span class="v-tag grp-0-3">V2</span>
+                  </div>
                 </div>
               </div>
-              <div class="pair-row">
-                <div class="point-item" id="item-V3" onclick="togglePoint('V3')">
-                  <span class="v-tag grp-0-3">V3</span>
+
+              <!-- Haut Droit (V9, V8 / V1, V0) -->
+              <div class="side-cluster">
+                <div class="pair-row top-outer-row">
+                  <div class="point-item" id="item-V9" onclick="togglePoint('V9')">
+                    <span class="v-tag grp-8-11">V9</span>
+                  </div>
+                  <div class="dots">
+                    <span class="dot grp-8-11" id="dot-V9"></span>
+                    <span class="dot grp-8-11" id="dot-V8"></span>
+                  </div>
+                  <div class="point-item" id="item-V8" onclick="togglePoint('V8')">
+                    <span class="v-tag grp-8-11">V8</span>
+                  </div>
                 </div>
-                <div class="dots">
-                  <span class="dot grp-0-3" id="dot-V3"></span>
-                  <span class="dot grp-0-3" id="dot-V2"></span>
-                </div>
-                <div class="point-item" id="item-V2" onclick="togglePoint('V2')">
-                  <span class="v-tag grp-0-3">V2</span>
+                <div class="pair-row">
+                  <div class="point-item" id="item-V1" onclick="togglePoint('V1')">
+                    <span class="v-tag grp-0-3">V1</span>
+                  </div>
+                  <div class="dots">
+                    <span class="dot grp-0-3" id="dot-V1"></span>
+                    <span class="dot grp-0-3" id="dot-V0"></span>
+                  </div>
+                  <div class="point-item" id="item-V0" onclick="togglePoint('V0')">
+                    <span class="v-tag grp-0-3">V0</span>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <!-- Bloc Haut Droit (V9, V8 / V1, V0) -->
-            <div class="side-cluster">
-              <div class="pair-row top-outer-row">
-                <div class="point-item" id="item-V9" onclick="togglePoint('V9')">
-                  <span class="v-tag grp-8-11">V9</span>
+            <!-- SENS DE LA MARCHE AU MILIEU -->
+            <div class="walk-direction-bar" aria-label="Sens de la marche">
+              <div class="walk-arrow-block">
+                <span class="walk-label">Sens de la marche</span>
+                <svg class="walk-arrow-svg" viewBox="0 0 110 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <line x1="4" y1="6" x2="96" y2="6" stroke="#1f2937" stroke-width="2.4" stroke-linecap="round"/>
+                  <polygon points="94,1.5 106,6 94,10.5" fill="#1f2937"/>
+                </svg>
+              </div>
+              <button type="button" class="global-reset-btn" title="Réinitialiser tous les curseurs" aria-label="Réinitialiser tous les curseurs" onclick="resetAllSliders()">🔄</button>
+            </div>
+
+            <!-- RANGÉE DU BAS -->
+            <div class="row-zones">
+              <!-- Bas Gauche (V7, V6 / V15, V14) -->
+              <div class="side-cluster">
+                <div class="pair-row">
+                  <div class="point-item" id="item-V7" onclick="togglePoint('V7')">
+                    <span class="v-tag grp-4-7">V7</span>
+                  </div>
+                  <div class="dots">
+                    <span class="dot grp-4-7" id="dot-V7"></span>
+                    <span class="dot grp-4-7" id="dot-V6"></span>
+                  </div>
+                  <div class="point-item" id="item-V6" onclick="togglePoint('V6')">
+                    <span class="v-tag grp-4-7">V6</span>
+                  </div>
                 </div>
-                <div class="dots">
-                  <span class="dot grp-8-11" id="dot-V9"></span>
-                  <span class="dot grp-8-11" id="dot-V8"></span>
-                </div>
-                <div class="point-item" id="item-V8" onclick="togglePoint('V8')">
-                  <span class="v-tag grp-8-11">V8</span>
+                <div class="pair-row bottom-outer-row">
+                  <div class="point-item" id="item-V15" onclick="togglePoint('V15')">
+                    <span class="v-tag grp-12-15">V15</span>
+                  </div>
+                  <div class="dots">
+                    <span class="dot grp-12-15" id="dot-V15"></span>
+                    <span class="dot grp-12-15" id="dot-V14"></span>
+                  </div>
+                  <div class="point-item" id="item-V14" onclick="togglePoint('V14')">
+                    <span class="v-tag grp-12-15">V14</span>
+                  </div>
                 </div>
               </div>
-              <div class="pair-row">
-                <div class="point-item" id="item-V1" onclick="togglePoint('V1')">
-                  <span class="v-tag grp-0-3">V1</span>
+
+              <!-- Bas Droit (V5, V4 / V13, V12) -->
+              <div class="side-cluster">
+                <div class="pair-row">
+                  <div class="point-item" id="item-V5" onclick="togglePoint('V5')">
+                    <span class="v-tag grp-4-7">V5</span>
+                  </div>
+                  <div class="dots">
+                    <span class="dot grp-4-7" id="dot-V5"></span>
+                    <span class="dot grp-4-7" id="dot-V4"></span>
+                  </div>
+                  <div class="point-item" id="item-V4" onclick="togglePoint('V4')">
+                    <span class="v-tag grp-4-7">V4</span>
+                  </div>
                 </div>
-                <div class="dots">
-                  <span class="dot grp-0-3" id="dot-V1"></span>
-                  <span class="dot grp-0-3" id="dot-V0"></span>
-                </div>
-                <div class="point-item" id="item-V0" onclick="togglePoint('V0')">
-                  <span class="v-tag grp-0-3">V0</span>
+                <div class="pair-row bottom-outer-row">
+                  <div class="point-item" id="item-V13" onclick="togglePoint('V13')">
+                    <span class="v-tag grp-12-15">V13</span>
+                  </div>
+                  <div class="dots">
+                    <span class="dot grp-12-15" id="dot-V13"></span>
+                    <span class="dot grp-12-15" id="dot-V12"></span>
+                  </div>
+                  <div class="point-item" id="item-V12" onclick="togglePoint('V12')">
+                    <span class="v-tag grp-12-15">V12</span>
+                  </div>
                 </div>
               </div>
             </div>
+
           </div>
-
-          <!-- SENS DE LA MARCHE AU MILIEU -->
-          <div class="walk-direction-bar" aria-label="Sens de la marche">
-            <div class="walk-arrow-block">
-              <span class="walk-label">Sens de la marche</span>
-              <svg class="walk-arrow-svg" viewBox="0 0 110 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <line x1="4" y1="6" x2="96" y2="6" stroke="#1f2937" stroke-width="2.4" stroke-linecap="round"/>
-                <polygon points="94,1.5 106,6 94,10.5" fill="#1f2937"/>
-              </svg>
-            </div>
-            <button type="button" class="global-reset-btn" title="Réinitialiser tous les curseurs" aria-label="Réinitialiser tous les curseurs" onclick="resetAllSliders()">🔄</button>
-          </div>
-
-          <!-- RANGÉE DU BAS -->
-          <div class="row-zones">
-            <!-- Bloc Bas Gauche (V7, V6 / V15, V14) -->
-            <div class="side-cluster">
-              <div class="pair-row">
-                <div class="point-item" id="item-V7" onclick="togglePoint('V7')">
-                  <span class="v-tag grp-4-7">V7</span>
-                </div>
-                <div class="dots">
-                  <span class="dot grp-4-7" id="dot-V7"></span>
-                  <span class="dot grp-4-7" id="dot-V6"></span>
-                </div>
-                <div class="point-item" id="item-V6" onclick="togglePoint('V6')">
-                  <span class="v-tag grp-4-7">V6</span>
-                </div>
-              </div>
-              <div class="pair-row bottom-outer-row">
-                <div class="point-item" id="item-V15" onclick="togglePoint('V15')">
-                  <span class="v-tag grp-12-15">V15</span>
-                </div>
-                <div class="dots">
-                  <span class="dot grp-12-15" id="dot-V15"></span>
-                  <span class="dot grp-12-15" id="dot-V14"></span>
-                </div>
-                <div class="point-item" id="item-V14" onclick="togglePoint('V14')">
-                  <span class="v-tag grp-12-15">V14</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Bloc Bas Droit (V5, V4 / V13, V12) -->
-            <div class="side-cluster">
-              <div class="pair-row">
-                <div class="point-item" id="item-V5" onclick="togglePoint('V5')">
-                  <span class="v-tag grp-4-7">V5</span>
-                </div>
-                <div class="dots">
-                  <span class="dot grp-4-7" id="dot-V5"></span>
-                  <span class="dot grp-4-7" id="dot-V4"></span>
-                </div>
-                <div class="point-item" id="item-V4" onclick="togglePoint('V4')">
-                  <span class="v-tag grp-4-7">V4</span>
-                </div>
-              </div>
-              <div class="pair-row bottom-outer-row">
-                <div class="point-item" id="item-V13" onclick="togglePoint('V13')">
-                  <span class="v-tag grp-12-15">V13</span>
-                </div>
-                <div class="dots">
-                  <span class="dot grp-12-15" id="dot-V13"></span>
-                  <span class="dot grp-12-15" id="dot-V12"></span>
-                </div>
-                <div class="point-item" id="item-V12" onclick="togglePoint('V12')">
-                  <span class="v-tag grp-12-15">V12</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
         </div>
 
         <!-- TOUT EN BAS : 2 LIGNES DE PISTES (INT: V7..V4 | EXT: V15..V12) -->
