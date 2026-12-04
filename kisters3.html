@@ -69,7 +69,7 @@
       flex-shrink: 0;
     }
 
-    /* 4 blocs pistolets agrandis */
+    /* 4 blocs pistolets */
     .side-cluster {
       flex: 1;
       background: rgba(255, 255, 255, 0.96);
@@ -139,28 +139,28 @@
 
     /* 4 couleurs par groupe de points */
     .grp-0-3 {
-      background: #dc2626;
+      background-color: #dc2626;
       border-color: #991b1b;
     }
 
     .grp-4-7 {
-      background: #16a34a;
+      background-color: #16a34a;
       border-color: #166534;
     }
 
     .grp-8-11 {
-      background: #7c3aed;
+      background-color: #7c3aed;
       border-color: #5b21b6;
     }
 
     .grp-12-15 {
-      background: #2563eb;
+      background-color: #2563eb;
       border-color: #1d4ed8;
     }
 
     /* Croix rouge sur le point désactivé */
     .point-item.is-off .v-tag {
-      background: #374151 !important;
+      background-color: #374151 !important;
       color: #fca5a5 !important;
       border-color: #ef4444 !important;
       opacity: 0.85;
@@ -180,7 +180,7 @@
       pointer-events: none;
     }
 
-    /* Points verts grossis et strictement entre les 2 V */
+    /* Points colorés selon le V correspondant entre les 2 V */
     .dots {
       flex: 1;
       height: 18px;
@@ -199,11 +199,11 @@
       width: 14px;
       height: 14px;
       border-radius: 50%;
-      background: #84cc16;
+      background-color: #84cc16;
       border: 2px solid #3f6212;
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
       transform: translate(-50%, 0);
-      transition: transform 0.14s ease-out, opacity 0.15s ease;
+      transition: transform 0.14s ease-out, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .dot.is-hidden,
@@ -257,57 +257,64 @@
       cursor: pointer;
     }
 
-    /* ==================== ZONE CENTRALE : CURSEUR HAUT + SENS MARCHE + CURSEUR BAS ==================== */
+    /* ==================== ZONE CENTRALE : CURSEURS SUR LES EXTÉRIEURS + MARCHE AU CENTRE ==================== */
     .center-area {
       flex: 1;
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
+      align-items: stretch;
       justify-content: space-between;
-      gap: 2px;
+      gap: 4px;
       min-height: 0;
       z-index: 3;
-      margin: 0 -1px;
     }
 
-    /* Flèche sens de la marche + reset général en plein milieu */
+    /* Flèche sens de la marche + reset général recentrés à l'intérieur */
     .walk-direction-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 5px;
-      gap: 6px;
+      width: 58px;
       flex-shrink: 0;
-      color: #1f2937;
-    }
-
-    .walk-arrow-block {
-      flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-width: 0;
+      padding: 2px 2px;
+      gap: 4px;
+      color: #1f2937;
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px dashed rgba(31, 41, 55, 0.35);
+      border-radius: 8px;
+    }
+
+    .walk-arrow-block {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 0;
     }
 
     .walk-label {
-      font-size: 0.55rem;
+      font-size: 0.48rem;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: #374151;
-      line-height: 1;
+      letter-spacing: 0.3px;
+      color: #1f2937;
+      line-height: 1.05;
+      text-align: center;
     }
 
     .walk-arrow-svg {
       width: 100%;
-      max-width: 260px;
-      height: 8px;
+      height: 10px;
       display: block;
     }
 
     .global-reset-btn {
-      width: 21px;
-      height: 21px;
+      width: 22px;
+      height: 22px;
       border-radius: 6px;
       border: 1.5px solid #374151;
       background: #111827;
@@ -332,32 +339,36 @@
       transform: rotate(-120deg) scale(0.92);
     }
 
-    /* Encadrés noirs compacts rapprochés des groupes haut / bas */
+    /* Encadrés curseurs placés sur les bords extérieurs gauche / droite */
     .center-list-box {
-      flex: 0 1 auto;
-      max-height: 44%;
+      flex: 1;
+      height: 100%;
       background: rgba(17, 24, 39, 0.96);
       border: 2px solid #4b5563;
       border-radius: 9px;
-      padding: 2px 5px;
+      padding: 3px 5px;
       display: flex;
       flex-direction: column;
+      min-width: 0;
       min-height: 0;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
     }
 
     .center-list-header {
-      font-size: 0.56rem;
+      font-size: 0.54rem;
       font-weight: 700;
       color: #d1d5db;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0 2px 1px 2px;
+      padding: 0 2px 2px 2px;
       border-bottom: 1px solid #374151;
-      margin-bottom: 1px;
+      margin-bottom: 2px;
       flex-shrink: 0;
-      gap: 4px;
+      gap: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .zone-badge {
@@ -366,15 +377,17 @@
       border: 1px solid rgba(245, 158, 11, 0.45);
       border-radius: 4px;
       padding: 0 4px;
-      font-size: 0.52rem;
+      font-size: 0.5rem;
       font-weight: 800;
-      margin-right: 4px;
+      margin-right: 3px;
     }
 
     .center-list-scroll {
+      flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 1px;
+      justify-content: space-evenly;
+      gap: 2px;
       overflow-y: auto;
       min-height: 0;
     }
@@ -383,7 +396,7 @@
       text-align: center;
       font-size: 0.64rem;
       color: #9ca3af;
-      padding: 3px 2px;
+      padding: 4px 2px;
       font-style: italic;
     }
 
@@ -395,7 +408,7 @@
       border: 1px solid #374151;
       border-radius: 5px;
       padding: 1px 4px;
-      gap: 5px;
+      gap: 4px;
       height: 20px;
       flex-shrink: 0;
     }
@@ -420,9 +433,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0 6px;
+      padding: 0 4px;
       pointer-events: none;
-      font-size: 0.5rem;
+      font-size: 0.46rem;
       color: #6b7280;
       font-weight: 700;
     }
@@ -431,13 +444,12 @@
       position: relative;
       z-index: 2;
       height: 12px;
-      min-width: 34px;
-      padding: 0 5px;
+      min-width: 32px;
+      padding: 0 4px;
       border-radius: 4px;
-      background: #2563eb;
       border: 1.5px solid rgba(255, 255, 255, 0.45);
       color: #ffffff;
-      font-size: 0.65rem;
+      font-size: 0.64rem;
       font-weight: 900;
       display: flex;
       align-items: center;
@@ -445,6 +457,7 @@
       cursor: grab;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
       transform: translateX(0px);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .v-thumb:active {
@@ -454,12 +467,12 @@
 
     /* Champ numérique 0 à 360 à côté du curseur */
     .angle-input {
-      width: 44px;
+      width: 38px;
       height: 16px;
       text-align: center;
-      font-size: 0.68rem;
+      font-size: 0.65rem;
       font-weight: 900;
-      padding: 0 3px;
+      padding: 0 2px;
       border-radius: 4px;
       background: #111827;
       border: 1.5px solid #4b5563;
@@ -560,36 +573,36 @@
           </div>
         </div>
 
-        <!-- ZONE CENTRALE : CURSEUR HAUT + SENS MARCHE + CURSEUR BAS -->
+        <!-- ZONE CENTRALE : CURSEURS SUR LES EXTÉRIEURS (GAUCHE = HAUT, DROITE = BAS) + MARCHE AU CENTRE -->
         <div class="center-area">
-          <!-- Écran à curseurs du dessus -->
+          <!-- Écran à curseurs du haut (bord extérieur gauche) -->
           <div class="center-list-box" id="box-top-sliders">
             <div class="center-list-header">
-              <span>◀ 360°</span>
+              <span>◀360°</span>
               <span><span class="zone-badge">HAUT</span><span id="label-top-sliders">V2 · V3 · V10 · V11</span></span>
-              <span>0° ▶</span>
+              <span>0°▶</span>
             </div>
             <div class="center-list-scroll" id="list-top-sliders"></div>
           </div>
 
-          <!-- Flèche indiquant le sens de la marche + reset général en plein milieu -->
+          <!-- Flèche sens de la marche + reset général recentrés à l'intérieur -->
           <div class="walk-direction-bar" aria-label="Sens de la marche">
             <div class="walk-arrow-block">
-              <span class="walk-label">Sens de la marche</span>
-              <svg class="walk-arrow-svg" viewBox="0 0 280 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <line x1="8" y1="6" x2="254" y2="6" stroke="#1f2937" stroke-width="2.5" stroke-linecap="round"/>
-                <polygon points="252,1.5 272,6 252,10.5" fill="#1f2937"/>
+              <span class="walk-label">Sens marche</span>
+              <svg class="walk-arrow-svg" viewBox="0 0 60 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line x1="4" y1="6" x2="46" y2="6" stroke="#1f2937" stroke-width="2.4" stroke-linecap="round"/>
+                <polygon points="44,1.5 56,6 44,10.5" fill="#1f2937"/>
               </svg>
             </div>
             <button type="button" class="global-reset-btn" title="Réinitialiser tous les curseurs" aria-label="Réinitialiser tous les curseurs" onclick="resetAllSliders()">🔄</button>
           </div>
 
-          <!-- Écran à curseurs du bas -->
+          <!-- Écran à curseurs du bas (bord extérieur droit) -->
           <div class="center-list-box" id="box-bottom-sliders">
             <div class="center-list-header">
-              <span>◀ 360°</span>
+              <span>◀360°</span>
               <span><span class="zone-badge">BAS</span><span id="label-bottom-sliders">V6 · V7 · V14 · V15</span></span>
-              <span>0° ▶</span>
+              <span>0°▶</span>
             </div>
             <div class="center-list-scroll" id="list-bottom-sliders"></div>
           </div>
@@ -692,6 +705,24 @@
       };
     });
 
+    const GROUP_CLASSES = ["grp-0-3", "grp-4-7", "grp-8-11", "grp-12-15"];
+
+    function applyPointColor(el, id) {
+      const p = pointsData.find(item => item.id === id);
+      if (!el || !p) return;
+      el.classList.remove(...GROUP_CLASSES);
+      el.classList.add(p.groupClass);
+    }
+
+    function syncAllPointColors() {
+      pointsData.forEach(p => {
+        const dot = document.getElementById(`dot-${p.id}`);
+        applyPointColor(dot, p.id);
+        const thumb = document.getElementById(`thumb-${p.id}`);
+        applyPointColor(thumb, p.id);
+      });
+    }
+
     let selectedTopCluster = 0;
     let selectedBottomCluster = 2;
 
@@ -749,10 +780,11 @@
       renderSliderBoxes();
     }
 
-    /* Positionne le point vert strictement entre les 2 V : 360 = bord gauche, 0 = bord droit */
+    /* Positionne le point coloré (selon le V) strictement entre les 2 V : 360 = bord gauche, 0 = bord droit */
     function syncClusterDotPosition(id, ratioFromLeft, animate = false) {
       const dot = document.getElementById(`dot-${id}`);
       if (!dot || !dot.parentElement) return;
+      applyPointColor(dot, id);
       const clampedRatio = Math.max(0, Math.min(1, ratioFromLeft));
       const containerWidth = dot.parentElement.clientWidth;
       const dotWidth = dot.offsetWidth || 14;
@@ -781,10 +813,16 @@
       const thumb = document.getElementById(`thumb-${id}`);
       const inputEl = document.getElementById(`input-${id}`);
 
+      if (thumb) {
+        applyPointColor(thumb, id);
+      }
+
       if (track && thumb) {
         const usableWidth = Math.max(0, track.clientWidth - thumb.offsetWidth - 6);
         const x = ratioFromLeft * usableWidth;
-        thumb.style.transition = animate ? 'transform 0.14s ease-out' : 'none';
+        thumb.style.transition = animate
+          ? 'transform 0.14s ease-out, background-color 0.15s ease, border-color 0.15s ease'
+          : 'background-color 0.15s ease, border-color 0.15s ease';
         thumb.style.transform = `translateX(${x}px)`;
       }
 
@@ -936,6 +974,7 @@
         listBottomSliders,
         document.getElementById("label-bottom-sliders")
       );
+      syncAllPointColors();
       syncAllClusterDots(false);
     }
 
@@ -989,9 +1028,11 @@
         ...getVisiblePointIdsForCluster(selectedTopCluster),
         ...getVisiblePointIdsForCluster(selectedBottomCluster)
       ].forEach(id => syncRowVisualByValue(id, pointValue[id], false, false));
+      syncAllPointColors();
       syncAllClusterDots(false);
     });
 
+    syncAllPointColors();
     renderSliderBoxes();
   </script>
 
