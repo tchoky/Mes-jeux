@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Schéma des Points V0 à V15 - Sens de la marche & Curseurs</title>
+  <title>Schéma des Points V0 à V15 - Groupes & Curseurs</title>
   <style>
     * {
       box-sizing: border-box;
@@ -87,6 +87,13 @@
       flex-direction: column;
       gap: 6px;
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    .side-cluster.is-group-selected {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45);
     }
 
     .pair-row {
@@ -104,7 +111,6 @@
       cursor: pointer;
     }
 
-    /* Étiquettes V légèrement plus grosses */
     .v-tag {
       position: relative;
       background: #111827;
@@ -168,7 +174,6 @@
       transition: transform 0.15s ease, opacity 0.15s ease;
     }
 
-    /* Faire disparaître le point vert associé quand désactivé */
     .dot.is-hidden,
     .pair-row.is-grayed .dot {
       opacity: 0;
@@ -237,32 +242,87 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 2px 10px;
+      padding: 1px 10px;
       flex-shrink: 0;
       color: #1f2937;
     }
 
     .walk-label {
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.5px;
       color: #374151;
-      margin-bottom: 1px;
     }
 
     .walk-arrow-svg {
       width: 100%;
       max-width: 280px;
-      height: 18px;
+      height: 16px;
       display: block;
+    }
+
+    /* Barre de sélection de groupe & 4 / 2 points */
+    .group-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .grp-buttons {
+      display: flex;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .grp-btn {
+      flex: 1;
+      padding: 5px 4px;
+      border-radius: 7px;
+      border: 1.5px solid #4b5563;
+      background: rgba(17, 24, 39, 0.9);
+      color: #e5e7eb;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .grp-btn.active {
+      background: #f59e0b;
+      border-color: #d97706;
+      color: #111827;
+    }
+
+    .count-btn,
+    .subpair-btn {
+      padding: 5px 7px;
+      border-radius: 7px;
+      border: 1.5px solid #3b82f6;
+      background: rgba(30, 58, 138, 0.9);
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .subpair-btn {
+      border-color: #6b7280;
+      background: rgba(31, 41, 55, 0.92);
+    }
+
+    .subpair-btn.hidden {
+      display: none;
     }
 
     /* Bloc noir central compact */
     .center-list-box {
       flex: 0 1 auto;
-      max-height: 132px;
-      background: rgba(17, 24, 39, 0.88);
+      max-height: 148px;
+      background: rgba(17, 24, 39, 0.9);
       border: 1.5px solid #374151;
       border-radius: 10px;
       padding: 4px 6px;
@@ -407,64 +467,64 @@
 
         <!-- RANGÉE DU HAUT -->
         <div class="row-zones">
-          <!-- Gauche Haut -->
-          <div class="side-cluster">
+          <!-- Gauche Haut : Groupe A (V11, V10, V3, V2) -->
+          <div class="side-cluster is-group-selected" id="cluster-A" onclick="selectGroup('A')">
             <div class="pair-row top-outer-row">
-              <div class="point-item" id="item-V11" onclick="togglePoint('V11')">
+              <div class="point-item" id="item-V11" onclick="event.stopPropagation(); togglePoint('V11')">
                 <span class="v-tag">V11</span>
               </div>
               <div class="dots">
                 <span class="dot" id="dot-V11"></span>
                 <span class="dot" id="dot-V10"></span>
               </div>
-              <div class="point-item" id="item-V10" onclick="togglePoint('V10')">
+              <div class="point-item" id="item-V10" onclick="event.stopPropagation(); togglePoint('V10')">
                 <span class="v-tag">V10</span>
               </div>
             </div>
             <div class="pair-row">
-              <div class="point-item" id="item-V3" onclick="togglePoint('V3')">
+              <div class="point-item" id="item-V3" onclick="event.stopPropagation(); togglePoint('V3')">
                 <span class="v-tag">V3</span>
               </div>
               <div class="dots">
                 <span class="dot" id="dot-V3"></span>
                 <span class="dot" id="dot-V2"></span>
               </div>
-              <div class="point-item" id="item-V2" onclick="togglePoint('V2')">
+              <div class="point-item" id="item-V2" onclick="event.stopPropagation(); togglePoint('V2')">
                 <span class="v-tag">V2</span>
               </div>
             </div>
           </div>
 
-          <!-- Droite Haut -->
-          <div class="side-cluster">
+          <!-- Droite Haut : Groupe B (V9, V8, V1, V0) -->
+          <div class="side-cluster" id="cluster-B" onclick="selectGroup('B')">
             <div class="pair-row top-outer-row">
-              <div class="point-item" id="item-V9" onclick="togglePoint('V9')">
+              <div class="point-item" id="item-V9" onclick="event.stopPropagation(); togglePoint('V9')">
                 <span class="v-tag">V9</span>
               </div>
               <div class="dots">
                 <span class="dot" id="dot-V9"></span>
                 <span class="dot" id="dot-V8"></span>
               </div>
-              <div class="point-item" id="item-V8" onclick="togglePoint('V8')">
+              <div class="point-item" id="item-V8" onclick="event.stopPropagation(); togglePoint('V8')">
                 <span class="v-tag">V8</span>
               </div>
             </div>
             <div class="pair-row">
-              <div class="point-item" id="item-V1" onclick="togglePoint('V1')">
+              <div class="point-item" id="item-V1" onclick="event.stopPropagation(); togglePoint('V1')">
                 <span class="v-tag highlight">V1</span>
               </div>
               <div class="dots">
                 <span class="dot" id="dot-V1"></span>
                 <span class="dot" id="dot-V0"></span>
               </div>
-              <div class="point-item" id="item-V0" onclick="togglePoint('V0')">
+              <div class="point-item" id="item-V0" onclick="event.stopPropagation(); togglePoint('V0')">
                 <span class="v-tag">V0</span>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- ZONE CENTRALE : PISTOLET HAUT + SENS DE LA MARCHE + CURSEURS + PISTOLET BAS -->
+        <!-- ZONE CENTRALE -->
         <div class="center-area">
           <label class="pistol-toggle active-state" id="toggle-box-top">
             <div>
@@ -477,16 +537,28 @@
           <!-- Flèche indiquant le sens de la marche (gauche -> droite comme sur la photo) -->
           <div class="walk-direction-bar" aria-label="Sens de la marche">
             <span class="walk-label">Sens de la marche</span>
-            <svg class="walk-arrow-svg" viewBox="0 0 280 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <line x1="8" y1="9" x2="254" y2="9" stroke="#1f2937" stroke-width="2.5" stroke-linecap="round"/>
-              <polygon points="252,3 272,9 252,15" fill="#1f2937"/>
+            <svg class="walk-arrow-svg" viewBox="0 0 280 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <line x1="8" y1="8" x2="254" y2="8" stroke="#1f2937" stroke-width="2.5" stroke-linecap="round"/>
+              <polygon points="252,2.5 272,8 252,13.5" fill="#1f2937"/>
             </svg>
+          </div>
+
+          <!-- Sélection du groupe (A, B, C, D) et nombre de points (4 pts / 2 pts) -->
+          <div class="group-bar">
+            <div class="grp-buttons">
+              <button type="button" class="grp-btn active" id="btn-grp-A" onclick="selectGroup('A')">Grp A</button>
+              <button type="button" class="grp-btn" id="btn-grp-B" onclick="selectGroup('B')">Grp B</button>
+              <button type="button" class="grp-btn" id="btn-grp-C" onclick="selectGroup('C')">Grp C</button>
+              <button type="button" class="grp-btn" id="btn-grp-D" onclick="selectGroup('D')">Grp D</button>
+            </div>
+            <button type="button" class="count-btn" id="btn-count" onclick="toggleCountMode()">4 pts</button>
+            <button type="button" class="subpair-btn hidden" id="btn-subpair" onclick="toggleSubPair()">Int.</button>
           </div>
 
           <div class="center-list-box">
             <div class="center-list-header">
               <span>◀ Gauche = +</span>
-              <span>CURSEURS V0 – V15</span>
+              <span id="center-selection-label">GROUPE A (4 PTS)</span>
               <span>Droite = - ▶</span>
             </div>
             <div class="center-list-scroll" id="center-list"></div>
@@ -503,57 +575,57 @@
 
         <!-- RANGÉE DU BAS -->
         <div class="row-zones">
-          <!-- Gauche Bas -->
-          <div class="side-cluster">
+          <!-- Gauche Bas : Groupe C (V7, V6, V15, V14) -->
+          <div class="side-cluster" id="cluster-C" onclick="selectGroup('C')">
             <div class="pair-row">
-              <div class="point-item" id="item-V7" onclick="togglePoint('V7')">
+              <div class="point-item" id="item-V7" onclick="event.stopPropagation(); togglePoint('V7')">
                 <span class="v-tag">V7</span>
               </div>
               <div class="dots">
                 <span class="dot" id="dot-V7"></span>
                 <span class="dot" id="dot-V6"></span>
               </div>
-              <div class="point-item" id="item-V6" onclick="togglePoint('V6')">
+              <div class="point-item" id="item-V6" onclick="event.stopPropagation(); togglePoint('V6')">
                 <span class="v-tag">V6</span>
               </div>
             </div>
             <div class="pair-row bottom-outer-row">
-              <div class="point-item" id="item-V15" onclick="togglePoint('V15')">
+              <div class="point-item" id="item-V15" onclick="event.stopPropagation(); togglePoint('V15')">
                 <span class="v-tag">V15</span>
               </div>
               <div class="dots">
                 <span class="dot" id="dot-V15"></span>
                 <span class="dot" id="dot-V14"></span>
               </div>
-              <div class="point-item" id="item-V14" onclick="togglePoint('V14')">
+              <div class="point-item" id="item-V14" onclick="event.stopPropagation(); togglePoint('V14')">
                 <span class="v-tag">V14</span>
               </div>
             </div>
           </div>
 
-          <!-- Droite Bas -->
-          <div class="side-cluster">
+          <!-- Droite Bas : Groupe D (V5, V4, V13, V12) -->
+          <div class="side-cluster" id="cluster-D" onclick="selectGroup('D')">
             <div class="pair-row">
-              <div class="point-item" id="item-V5" onclick="togglePoint('V5')">
+              <div class="point-item" id="item-V5" onclick="event.stopPropagation(); togglePoint('V5')">
                 <span class="v-tag">V5</span>
               </div>
               <div class="dots">
                 <span class="dot" id="dot-V5"></span>
                 <span class="dot" id="dot-V4"></span>
               </div>
-              <div class="point-item" id="item-V4" onclick="togglePoint('V4')">
+              <div class="point-item" id="item-V4" onclick="event.stopPropagation(); togglePoint('V4')">
                 <span class="v-tag">V4</span>
               </div>
             </div>
             <div class="pair-row bottom-outer-row">
-              <div class="point-item" id="item-V13" onclick="togglePoint('V13')">
+              <div class="point-item" id="item-V13" onclick="event.stopPropagation(); togglePoint('V13')">
                 <span class="v-tag">V13</span>
               </div>
               <div class="dots">
                 <span class="dot" id="dot-V13"></span>
                 <span class="dot" id="dot-V12"></span>
               </div>
-              <div class="point-item" id="item-V12" onclick="togglePoint('V12')">
+              <div class="point-item" id="item-V12" onclick="event.stopPropagation(); togglePoint('V12')">
                 <span class="v-tag">V12</span>
               </div>
             </div>
@@ -565,6 +637,33 @@
   </div>
 
   <script>
+    const groupsMap = {
+      A: {
+        label: "GROUPE A",
+        inner: ["V2", "V3"],
+        outer: ["V10", "V11"],
+        all: ["V2", "V3", "V10", "V11"]
+      },
+      B: {
+        label: "GROUPE B",
+        inner: ["V0", "V1"],
+        outer: ["V8", "V9"],
+        all: ["V0", "V1", "V8", "V9"]
+      },
+      C: {
+        label: "GROUPE C",
+        inner: ["V6", "V7"],
+        outer: ["V14", "V15"],
+        all: ["V6", "V7", "V14", "V15"]
+      },
+      D: {
+        label: "GROUPE D",
+        inner: ["V4", "V5"],
+        outer: ["V12", "V13"],
+        all: ["V4", "V5", "V12", "V13"]
+      }
+    };
+
     const pointsData = [
       { id: "V0",  zone: "inner" },
       { id: "V1",  zone: "inner", highlight: true },
@@ -584,6 +683,10 @@
       { id: "V15", zone: "bottom-outer" }
     ];
 
+    let selectedGroup = "A";
+    let showTwoPoints = false; // false = 4 pts, true = 2 pts
+    let twoPointSubPair = "inner"; // "inner" ou "outer"
+
     const pointActive = {};
     pointsData.forEach(p => { pointActive[p.id] = true; });
 
@@ -592,6 +695,38 @@
     pointsData.forEach(p => { pointScaleIndex[p.id] = 2; });
 
     const centerList = document.getElementById('center-list');
+
+    function getVisiblePointIds() {
+      const grp = groupsMap[selectedGroup];
+      if (!showTwoPoints) {
+        return grp.all;
+      }
+      return twoPointSubPair === "inner" ? grp.inner : grp.outer;
+    }
+
+    function selectGroup(grpKey) {
+      selectedGroup = grpKey;
+      ["A", "B", "C", "D"].forEach(k => {
+        document.getElementById(`btn-grp-${k}`).classList.toggle("active", k === grpKey);
+        document.getElementById(`cluster-${k}`).classList.toggle("is-group-selected", k === grpKey);
+      });
+      renderCenterList();
+    }
+
+    function toggleCountMode() {
+      showTwoPoints = !showTwoPoints;
+      const btnCount = document.getElementById("btn-count");
+      const btnSub = document.getElementById("btn-subpair");
+      btnCount.textContent = showTwoPoints ? "2 pts" : "4 pts";
+      btnSub.classList.toggle("hidden", !showTwoPoints);
+      renderCenterList();
+    }
+
+    function toggleSubPair() {
+      twoPointSubPair = twoPointSubPair === "inner" ? "outer" : "inner";
+      document.getElementById("btn-subpair").textContent = twoPointSubPair === "inner" ? "Int." : "Ext.";
+      renderCenterList();
+    }
 
     function updateThumbPosition(id, animate = true) {
       const idx = pointScaleIndex[id];
@@ -665,7 +800,16 @@
     }
 
     function renderCenterList() {
-      centerList.innerHTML = pointsData.map(p => {
+      const ids = getVisiblePointIds();
+      const filtered = ids.map(id => pointsData.find(p => p.id === id));
+
+      const modeLabel = showTwoPoints
+        ? `2 PTS (${twoPointSubPair === "inner" ? "INT." : "EXT."})`
+        : "4 PTS";
+      document.getElementById("center-selection-label").textContent =
+        `${groupsMap[selectedGroup].label} · ${modeLabel}`;
+
+      centerList.innerHTML = filtered.map(p => {
         const val = scaleValues[pointScaleIndex[p.id]];
         const formatted = val > 0 ? `+${val}` : `${val}`;
         return `
@@ -685,7 +829,7 @@
         `;
       }).join('');
 
-      pointsData.forEach(p => {
+      filtered.forEach(p => {
         attachDragListeners(p.id);
         updateThumbPosition(p.id, false);
       });
@@ -742,7 +886,7 @@
     }
 
     window.addEventListener('resize', () => {
-      pointsData.forEach(p => updateThumbPosition(p.id, false));
+      getVisiblePointIds().forEach(id => updateThumbPosition(id, false));
     });
 
     renderCenterList();
