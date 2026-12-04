@@ -28,19 +28,21 @@
       inset: 0;
       display: flex;
       flex-direction: column;
-      padding: env(safe-area-inset-top, 8px) 8px env(safe-area-inset-bottom, 8px) 8px;
+      padding: env(safe-area-inset-top, 6px) 8px env(safe-area-inset-bottom, 6px) 8px;
+      gap: 4px;
     }
 
+    /* Titre tout en haut */
     .header {
       text-align: center;
-      padding: 2px 0 5px 0;
+      padding: 2px 0;
       flex-shrink: 0;
     }
 
     .header h1 {
-      font-size: 1rem;
+      font-size: 1.05rem;
       font-weight: 800;
-      color: #f3f4f6;
+      color: #f9fafb;
       letter-spacing: 0.2px;
     }
 
@@ -51,7 +53,7 @@
       background: #e5d5c0;
       border-radius: 16px;
       border: 4px solid #6d3b96;
-      padding: 7px;
+      padding: 6px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
       min-height: 0;
     }
@@ -64,8 +66,8 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 6px;
-      gap: 6px;
+      padding: 5px 6px;
+      gap: 5px;
       min-height: 0;
     }
 
@@ -83,10 +85,10 @@
       background: rgba(255, 255, 255, 0.96);
       border: 2.5px solid #9ca3af;
       border-radius: 12px;
-      padding: 7px 8px;
+      padding: 6px 8px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
       cursor: pointer;
       transition: transform 0.18s ease, opacity 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
     }
@@ -133,9 +135,9 @@
       font-size: 0.88rem;
       min-width: 38px;
       text-align: center;
-      padding: 5px 6px;
+      padding: 4px 6px;
       border-radius: 7px;
-      border: 1.5px solid #374151;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
       transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
       line-height: 1.1;
     }
@@ -144,9 +146,25 @@
       transform: scale(0.95);
     }
 
-    .v-tag.highlight {
-      background: #b91c1c;
-      border-color: #7f1d1d;
+    /* 4 couleurs par groupe de points */
+    .grp-0-3 {
+      background: #dc2626;
+      border-color: #991b1b;
+    }
+
+    .grp-4-7 {
+      background: #16a34a;
+      border-color: #166534;
+    }
+
+    .grp-8-11 {
+      background: #7c3aed;
+      border-color: #5b21b6;
+    }
+
+    .grp-12-15 {
+      background: #2563eb;
+      border-color: #1d4ed8;
     }
 
     /* Croix rouge sur le point désactivé */
@@ -195,17 +213,7 @@
       pointer-events: none;
     }
 
-    /* ==================== ZONE CENTRALE ALLÉGÉE + SENS DE LA MARCHE ==================== */
-    .center-area {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 5px;
-      min-height: 0;
-      z-index: 3;
-    }
-
+    /* Interrupteurs Pistolet ext. */
     .pistol-toggle {
       display: flex;
       align-items: center;
@@ -250,7 +258,18 @@
       cursor: pointer;
     }
 
-    /* Flèche sens de la marche (comme sur la photo) */
+    /* ==================== ZONE CENTRALE ALLÉGÉE + SENS DE LA MARCHE ==================== */
+    .center-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+      min-height: 0;
+      z-index: 3;
+    }
+
+    /* Flèche sens de la marche */
     .walk-direction-bar {
       display: flex;
       flex-direction: column;
@@ -272,7 +291,7 @@
     .walk-arrow-svg {
       width: 100%;
       max-width: 280px;
-      height: 16px;
+      height: 15px;
       display: block;
     }
 
@@ -361,7 +380,7 @@
       padding: 0 5px;
       border-radius: 5px;
       background: #2563eb;
-      border: 1.5px solid #93c5fd;
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
       color: #ffffff;
       font-size: 0.76rem;
       font-weight: 900;
@@ -376,13 +395,8 @@
 
     .v-thumb:active {
       cursor: grabbing;
-      background: #3b82f6;
+      filter: brightness(1.12);
       transform: scale(1.05);
-    }
-
-    .v-thumb.highlight {
-      background: #dc2626;
-      border-color: #fca5a5;
     }
 
     .step-result {
@@ -412,6 +426,7 @@
 <body>
 
   <div class="view">
+    <!-- Titre tout en haut -->
     <div class="header">
       <h1>Schéma des Points V0 à V15</h1>
     </div>
@@ -419,32 +434,41 @@
     <div class="board-container">
       <div class="board-inner">
 
+        <!-- Au-dessus du groupe du haut -->
+        <label class="pistol-toggle active-state" id="toggle-box-top">
+          <div>
+            <span class="toggle-title">Pistolet ext.</span>
+            <span class="toggle-status" id="status-top">● ACTIF</span>
+          </div>
+          <input type="checkbox" id="chk-top" checked onchange="toggleOuter('top')">
+        </label>
+
         <!-- RANGÉE DU HAUT -->
         <div class="row-zones">
           <!-- Bloc Haut Gauche (V11, V10, V3, V2) -->
           <div class="side-cluster is-selected" id="cluster-0" onclick="selectCluster(0)">
             <div class="pair-row top-outer-row">
               <div class="point-item" id="item-V11" onclick="event.stopPropagation(); togglePoint('V11', 0)">
-                <span class="v-tag">V11</span>
+                <span class="v-tag grp-8-11">V11</span>
               </div>
               <div class="dots">
                 <span class="dot" id="dot-V11"></span>
                 <span class="dot" id="dot-V10"></span>
               </div>
               <div class="point-item" id="item-V10" onclick="event.stopPropagation(); togglePoint('V10', 0)">
-                <span class="v-tag">V10</span>
+                <span class="v-tag grp-8-11">V10</span>
               </div>
             </div>
             <div class="pair-row">
               <div class="point-item" id="item-V3" onclick="event.stopPropagation(); togglePoint('V3', 0)">
-                <span class="v-tag">V3</span>
+                <span class="v-tag grp-0-3">V3</span>
               </div>
               <div class="dots">
                 <span class="dot" id="dot-V3"></span>
                 <span class="dot" id="dot-V2"></span>
               </div>
               <div class="point-item" id="item-V2" onclick="event.stopPropagation(); togglePoint('V2', 0)">
-                <span class="v-tag">V2</span>
+                <span class="v-tag grp-0-3">V2</span>
               </div>
             </div>
           </div>
@@ -453,26 +477,26 @@
           <div class="side-cluster is-dimmed" id="cluster-1" onclick="selectCluster(1)">
             <div class="pair-row top-outer-row">
               <div class="point-item" id="item-V9" onclick="event.stopPropagation(); togglePoint('V9', 1)">
-                <span class="v-tag">V9</span>
+                <span class="v-tag grp-8-11">V9</span>
               </div>
               <div class="dots">
                 <span class="dot" id="dot-V9"></span>
                 <span class="dot" id="dot-V8"></span>
               </div>
               <div class="point-item" id="item-V8" onclick="event.stopPropagation(); togglePoint('V8', 1)">
-                <span class="v-tag">V8</span>
+                <span class="v-tag grp-8-11">V8</span>
               </div>
             </div>
             <div class="pair-row">
               <div class="point-item" id="item-V1" onclick="event.stopPropagation(); togglePoint('V1', 1)">
-                <span class="v-tag highlight">V1</span>
+                <span class="v-tag grp-0-3">V1</span>
               </div>
               <div class="dots">
                 <span class="dot" id="dot-V1"></span>
                 <span class="dot" id="dot-V0"></span>
               </div>
               <div class="point-item" id="item-V0" onclick="event.stopPropagation(); togglePoint('V0', 1)">
-                <span class="v-tag">V0</span>
+                <span class="v-tag grp-0-3">V0</span>
               </div>
             </div>
           </div>
@@ -480,15 +504,7 @@
 
         <!-- ZONE CENTRALE -->
         <div class="center-area">
-          <label class="pistol-toggle active-state" id="toggle-box-top">
-            <div>
-              <span class="toggle-title">Pistolet ext. HAUT</span>
-              <span class="toggle-status" id="status-top">● ACTIF</span>
-            </div>
-            <input type="checkbox" id="chk-top" checked onchange="toggleOuter('top')">
-          </label>
-
-          <!-- Flèche indiquant le sens de la marche (gauche -> droite comme sur la photo) -->
+          <!-- Flèche indiquant le sens de la marche -->
           <div class="walk-direction-bar" aria-label="Sens de la marche">
             <span class="walk-label">Sens de la marche</span>
             <svg class="walk-arrow-svg" viewBox="0 0 280 16" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -505,14 +521,6 @@
             </div>
             <div class="center-list-scroll" id="center-list"></div>
           </div>
-
-          <label class="pistol-toggle active-state" id="toggle-box-bottom">
-            <div>
-              <span class="toggle-title">Pistolet ext. BAS</span>
-              <span class="toggle-status" id="status-bottom">● ACTIF</span>
-            </div>
-            <input type="checkbox" id="chk-bottom" checked onchange="toggleOuter('bottom')">
-          </label>
         </div>
 
         <!-- RANGÉE DU BAS -->
@@ -521,26 +529,26 @@
           <div class="side-cluster is-dimmed" id="cluster-2" onclick="selectCluster(2)">
             <div class="pair-row">
               <div class="point-item" id="item-V7" onclick="event.stopPropagation(); togglePoint('V7', 2)">
-                <span class="v-tag">V7</span>
+                <span class="v-tag grp-4-7">V7</span>
               </div>
               <div class="dots">
                 <span class="dot" id="dot-V7"></span>
                 <span class="dot" id="dot-V6"></span>
               </div>
               <div class="point-item" id="item-V6" onclick="event.stopPropagation(); togglePoint('V6', 2)">
-                <span class="v-tag">V6</span>
+                <span class="v-tag grp-4-7">V6</span>
               </div>
             </div>
             <div class="pair-row bottom-outer-row">
               <div class="point-item" id="item-V15" onclick="event.stopPropagation(); togglePoint('V15', 2)">
-                <span class="v-tag">V15</span>
+                <span class="v-tag grp-12-15">V15</span>
               </div>
               <div class="dots">
                 <span class="dot" id="dot-V15"></span>
                 <span class="dot" id="dot-V14"></span>
               </div>
               <div class="point-item" id="item-V14" onclick="event.stopPropagation(); togglePoint('V14', 2)">
-                <span class="v-tag">V14</span>
+                <span class="v-tag grp-12-15">V14</span>
               </div>
             </div>
           </div>
@@ -549,30 +557,39 @@
           <div class="side-cluster is-dimmed" id="cluster-3" onclick="selectCluster(3)">
             <div class="pair-row">
               <div class="point-item" id="item-V5" onclick="event.stopPropagation(); togglePoint('V5', 3)">
-                <span class="v-tag">V5</span>
+                <span class="v-tag grp-4-7">V5</span>
               </div>
               <div class="dots">
                 <span class="dot" id="dot-V5"></span>
                 <span class="dot" id="dot-V4"></span>
               </div>
               <div class="point-item" id="item-V4" onclick="event.stopPropagation(); togglePoint('V4', 3)">
-                <span class="v-tag">V4</span>
+                <span class="v-tag grp-4-7">V4</span>
               </div>
             </div>
             <div class="pair-row bottom-outer-row">
               <div class="point-item" id="item-V13" onclick="event.stopPropagation(); togglePoint('V13', 3)">
-                <span class="v-tag">V13</span>
+                <span class="v-tag grp-12-15">V13</span>
               </div>
               <div class="dots">
                 <span class="dot" id="dot-V13"></span>
                 <span class="dot" id="dot-V12"></span>
               </div>
               <div class="point-item" id="item-V12" onclick="event.stopPropagation(); togglePoint('V12', 3)">
-                <span class="v-tag">V12</span>
+                <span class="v-tag grp-12-15">V12</span>
               </div>
             </div>
           </div>
         </div>
+
+        <!-- En dessous du groupe du bas -->
+        <label class="pistol-toggle active-state" id="toggle-box-bottom">
+          <div>
+            <span class="toggle-title">Pistolet ext.</span>
+            <span class="toggle-status" id="status-bottom">● ACTIF</span>
+          </div>
+          <input type="checkbox" id="chk-bottom" checked onchange="toggleOuter('bottom')">
+        </label>
 
       </div>
     </div>
@@ -586,24 +603,22 @@
       { inner: ["V4", "V5"], outer: ["V12", "V13"], outerSide: "bottom" }
     ];
 
-    const pointsData = [
-      { id: "V0",  zone: "inner" },
-      { id: "V1",  zone: "inner", highlight: true },
-      { id: "V2",  zone: "inner" },
-      { id: "V3",  zone: "inner" },
-      { id: "V4",  zone: "inner" },
-      { id: "V5",  zone: "inner" },
-      { id: "V6",  zone: "inner" },
-      { id: "V7",  zone: "inner" },
-      { id: "V8",  zone: "top-outer" },
-      { id: "V9",  zone: "top-outer" },
-      { id: "V10", zone: "top-outer" },
-      { id: "V11", zone: "top-outer" },
-      { id: "V12", zone: "bottom-outer" },
-      { id: "V13", zone: "bottom-outer" },
-      { id: "V14", zone: "bottom-outer" },
-      { id: "V15", zone: "bottom-outer" }
-    ];
+    function getGroupClass(num) {
+      if (num <= 3) return "grp-0-3";
+      if (num <= 7) return "grp-4-7";
+      if (num <= 11) return "grp-8-11";
+      return "grp-12-15";
+    }
+
+    const pointsData = Array.from({ length: 16 }, (_, i) => {
+      const zone = i <= 7 ? "inner" : (i <= 11 ? "top-outer" : "bottom-outer");
+      return {
+        id: `V${i}`,
+        num: i,
+        zone,
+        groupClass: getGroupClass(i)
+      };
+    });
 
     let selectedCluster = 0;
 
@@ -725,7 +740,7 @@
                 <span>-2</span>
                 <span>-5</span>
               </div>
-              <div class="v-thumb ${p.highlight ? 'highlight' : ''}" id="thumb-${p.id}">${p.id}</div>
+              <div class="v-thumb ${p.groupClass}" id="thumb-${p.id}">${p.id}</div>
             </div>
             <div class="step-result" id="res-${p.id}">${formatted}</div>
           </div>
