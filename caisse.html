@@ -559,24 +559,25 @@
       color: var(--text-main);
     }
 
-    /* ================= AJOUT D'ARTICLE + LOGO DESSIN ================= */
+    /* ================= AJOUT D'ARTICLE + MICRO + LOGO DESSIN ================= */
     .custom-name-box {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       background: #fdf4ff;
       border: 2.5px solid #e879f9;
       border-radius: 16px;
-      padding: 8px 12px;
-      margin-bottom: 10px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
     }
 
     .custom-name-input {
       flex: 1;
+      min-width: 0;
       border: 2px solid #d8b4fe;
       border-radius: 12px;
       padding: 10px 12px;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 800;
       color: #1e293b;
       background: #ffffff;
@@ -590,13 +591,57 @@
       box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
     }
 
+    .btn-mic-name {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      border: 2px solid #dbeafe;
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 0.95rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25);
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .btn-mic-name:active {
+      transform: scale(0.94);
+    }
+
+    .btn-mic-name.listening {
+      background: linear-gradient(135deg, #ef4444, #f97316);
+      border-color: #fee2e2;
+      animation: pulseMic 1s infinite;
+    }
+
+    @keyframes pulseMic {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .add-feedback-banner {
+      min-height: 1.35em;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #15803d;
+      margin-bottom: 8px;
+    }
+
+    .add-feedback-banner.error {
+      color: #dc2626;
+    }
+
     .btn-regen-logo {
       background: #fef3c7;
       border: 2px solid #f59e0b;
       color: #b45309;
       border-radius: 12px;
       padding: 8px 10px;
-      font-size: 1.2rem;
+      font-size: 1.1rem;
       font-weight: 900;
       cursor: pointer;
     }
@@ -708,7 +753,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       background: #f8fafc;
       border: 2px solid #e2e8f0;
       border-radius: 16px;
@@ -722,8 +767,8 @@
     }
 
     .logo-preview-img {
-      width: 68px;
-      height: 68px;
+      width: 64px;
+      height: 64px;
       border-radius: 50%;
       object-fit: cover;
       border: 3.5px solid #f59e0b;
@@ -832,7 +877,7 @@
       background: linear-gradient(135deg, #16a34a, #22c55e);
       border-color: #15803d;
       color: #ffffff;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       flex-direction: column;
       gap: 2px;
       box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);
@@ -1171,10 +1216,11 @@
   <!-- FEUILLE DÉDIÉE À L'EXPORT PDF (N'APPARAÎT QU'À L'IMPRESSION / PDF) -->
   <div id="printExportSheet"></div>
 
-  <!-- MODALE AJOUT D'ARTICLE AVEC LOGO-DESSIN AUTO + CLAVIER CHIFFRES -->
+  <!-- MODALE AJOUT D'ARTICLE AVEC MICRO + LOGO DESSIN + CLAVIER CHIFFRES RESTANT OUVERT -->
   <div class="modal-overlay" id="addArticleModal">
     <div class="modal-box">
       <div class="modal-title">🎨 Créer un article & son logo</div>
+      <div class="add-feedback-banner" id="addFeedbackBanner"></div>
 
       <div class="scanned-header-row">
         <div class="scanned-left">
@@ -1190,16 +1236,19 @@
       </div>
 
       <div class="custom-name-box">
-        <span style="font-size:1.3rem;">✏️</span>
         <input
           type="text"
           id="customArticleNameInput"
           class="custom-name-input"
-          placeholder="Écris ce que c'est (ex: licorne...)"
+          placeholder="Nom de l'article..."
           maxlength="28"
           oninput="onCustomNameInput()"
           onkeydown="if(event.key === 'Enter'){ event.preventDefault(); confirmCustomArticle(); }"
         />
+        <button type="button" class="btn-mic-name" id="btnMicName" onclick="toggleVoiceName()" title="Dicter le nom au micro">
+          <span id="micIcon">🎤</span>
+          <span id="micLabel">Micro</span>
+        </button>
       </div>
 
       <div class="price-lcd-box">
@@ -1223,8 +1272,8 @@
           <button type="button" class="numpad-key" onclick="customNumpadPress('2')">2</button>
           <button type="button" class="numpad-key" onclick="customNumpadPress('3')">3</button>
           <button type="button" class="numpad-key key-enter" onclick="confirmCustomArticle()">
-            <span style="font-size: 1.4rem;">✅</span>
-            <span>AJOUTER</span>
+            <span style="font-size: 1.35rem;">✅</span>
+            <span>SUIVANT</span>
           </button>
 
           <button type="button" class="numpad-key key-zero" onclick="customNumpadPress('0')">0</button>
@@ -1957,7 +2006,90 @@
       return outCanvas.toDataURL('image/png');
     }
 
-    // ==================== MODALE AJOUT D'ARTICLE ====================
+    // ==================== MICRO VOCAL POUR LE NOM ====================
+    let voiceRecognition = null;
+    let isVoiceListening = false;
+
+    function setAddFeedback(msg, isError = false) {
+      const banner = document.getElementById('addFeedbackBanner');
+      banner.textContent = msg || '';
+      banner.classList.toggle('error', Boolean(isError));
+    }
+
+    function stopVoiceRecognition() {
+      if (voiceRecognition) {
+        try {
+          voiceRecognition.stop();
+        } catch (e) {}
+        voiceRecognition = null;
+      }
+      isVoiceListening = false;
+      const btn = document.getElementById('btnMicName');
+      const label = document.getElementById('micLabel');
+      if (btn) btn.classList.remove('listening');
+      if (label) label.textContent = 'Micro';
+    }
+
+    function toggleVoiceName() {
+      playClick();
+      if (isVoiceListening) {
+        stopVoiceRecognition();
+        setAddFeedback('Micro arrêté');
+        return;
+      }
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        setAddFeedback('Micro non supporté ici, écris le nom au clavier.', true);
+        return;
+      }
+
+      try {
+        const rec = new SpeechRecognition();
+        rec.lang = 'fr-FR';
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        voiceRecognition = rec;
+
+        isVoiceListening = true;
+        document.getElementById('btnMicName').classList.add('listening');
+        document.getElementById('micLabel').textContent = 'Écoute...';
+        setAddFeedback('🎤 Dis le nom de l’article...');
+
+        rec.onresult = (event) => {
+          const transcript = event.results?.[0]?.[0]?.transcript || '';
+          const cleaned = transcript.replace(/[.!?]+$/g, '').trim();
+          if (cleaned) {
+            const formatted = cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+            const input = document.getElementById('customArticleNameInput');
+            input.value = formatted;
+            refreshCustomLogoPreview();
+            setAddFeedback(`🎤 Entendu : "${formatted}"`);
+          }
+        };
+
+        rec.onerror = (event) => {
+          const code = event.error || 'erreur';
+          setAddFeedback(
+            code === 'not-allowed'
+              ? 'Autorise le micro dans les réglages pour parler.'
+              : 'Je n’ai pas bien entendu, réessaie !',
+            true
+          );
+        };
+
+        rec.onend = () => {
+          stopVoiceRecognition();
+        };
+
+        rec.start();
+      } catch (err) {
+        stopVoiceRecognition();
+        setAddFeedback('Impossible de démarrer le micro.', true);
+      }
+    }
+
+    // ==================== MODALE AJOUT D'ARTICLE (CLAVIER CHIFFRES RESTE OUVERT) ====================
     let customPriceBuffer = '';
 
     function refreshCustomLogoPreview() {
@@ -2013,10 +2145,12 @@
 
     function openAddArticleModal() {
       playClick();
+      stopVoiceRecognition();
       customLogoStyleSeed = 0;
       customPriceBuffer = '';
       const input = document.getElementById('customArticleNameInput');
       input.value = '';
+      setAddFeedback('');
       updateCustomPriceLcd();
       refreshCustomLogoPreview();
       document.getElementById('addArticleModal').classList.add('open');
@@ -2025,6 +2159,7 @@
 
     function closeAddArticleModal() {
       playClick();
+      stopVoiceRecognition();
       document.getElementById('addArticleModal').classList.remove('open');
     }
 
@@ -2035,6 +2170,7 @@
 
       if (!name) {
         playTrash();
+        setAddFeedback('Écris ou dicte le nom de l’article d’abord !', true);
         input.style.borderColor = '#ef4444';
         input.focus();
         setTimeout(() => input.style.borderColor = '#d8b4fe', 400);
@@ -2043,11 +2179,14 @@
 
       if (isNaN(rawPrice) || rawPrice <= 0) {
         playTrash();
+        setAddFeedback('Tape un prix avec les chiffres !', true);
         const lcdBox = document.querySelector('#addArticleModal .price-lcd-box');
         lcdBox.style.borderColor = '#ef4444';
         setTimeout(() => lcdBox.style.borderColor = '#22c55e', 400);
         return;
       }
+
+      stopVoiceRecognition();
 
       const finalPrice = Math.round(rawPrice * 100) / 100;
       const logoUrl = buildArticleLogoDataUrl(name, customLogoStyleSeed);
@@ -2074,7 +2213,14 @@
       renderCategories();
       renderItems();
       updateRegister();
-      document.getElementById('addArticleModal').classList.remove('open');
+
+      // Garde la modale et le clavier chiffres ouverts pour enchaîner un autre article
+      input.value = '';
+      customPriceBuffer = '';
+      customLogoStyleSeed += 1;
+      updateCustomPriceLcd();
+      refreshCustomLogoPreview();
+      setAddFeedback(`✅ "${name}" (${formatPrice(finalPrice)}) ajouté ! Article suivant ?`);
     }
 
     // ==================== CLAVIER NUMÉRIQUE SCAN + TOTAL DEVINÉ ====================
