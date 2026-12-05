@@ -45,37 +45,59 @@
       justify-content: space-between;
       box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
       flex-shrink: 0;
-      gap: 10px;
+      gap: 8px;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 800;
       white-space: nowrap;
     }
 
     .header-actions {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn-pdf-export {
+      background: #ffffff;
+      border: 2.5px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: 16px;
+      padding: 10px 14px;
+      font-weight: 900;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.15);
+      transition: transform 0.12s ease;
+    }
+
+    .btn-pdf-export:active {
+      transform: scale(0.93);
     }
 
     .btn-add-xxl {
       background: linear-gradient(135deg, #8b5cf6, #ec4899);
       border: 3px solid #fce7f3;
       color: #ffffff;
-      border-radius: 20px;
-      padding: 11px 20px;
+      border-radius: 18px;
+      padding: 10px 18px;
       font-weight: 900;
-      font-size: 1.15rem;
-      letter-spacing: 0.4px;
+      font-size: 1.05rem;
+      letter-spacing: 0.3px;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       box-shadow: 0 6px 16px rgba(236, 72, 153, 0.35);
       transition: transform 0.12s ease;
     }
@@ -88,15 +110,15 @@
       background: linear-gradient(135deg, #f59e0b, #ea580c);
       border: 3px solid #fef3c7;
       color: #ffffff;
-      border-radius: 20px;
-      padding: 12px 24px;
+      border-radius: 18px;
+      padding: 10px 20px;
       font-weight: 900;
-      font-size: 1.25rem;
-      letter-spacing: 0.5px;
+      font-size: 1.1rem;
+      letter-spacing: 0.4px;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       box-shadow: 0 6px 18px rgba(234, 88, 12, 0.45);
       transition: transform 0.12s ease, box-shadow 0.12s ease;
       animation: pulseScan 2.2s infinite;
@@ -114,7 +136,7 @@
 
     .btn-camera-xxl span.cam-icon,
     .btn-add-xxl span.add-icon {
-      font-size: 1.5rem;
+      font-size: 1.35rem;
     }
 
     .btn-sound {
@@ -122,9 +144,9 @@
       border: 2px solid rgba(255, 255, 255, 0.5);
       color: white;
       border-radius: 999px;
-      padding: 8px 14px;
+      padding: 8px 12px;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -681,7 +703,6 @@
       cursor: pointer;
     }
 
-    /* En-tête logo + Total deviné */
     .scanned-header-row {
       display: flex;
       align-items: center;
@@ -729,7 +750,6 @@
       color: #2563eb;
     }
 
-    /* Écran LCD du prix */
     .price-lcd-box {
       background: #0f172a;
       border: 3px solid #22c55e;
@@ -756,7 +776,6 @@
       text-shadow: 0 0 10px rgba(74, 222, 128, 0.35);
     }
 
-    /* ================= GRAND CLAVIER NUMÉRIQUE + ENTER ================= */
     .numpad-container {
       background: #f1f5f9;
       border: 2px solid #cbd5e1;
@@ -827,7 +846,6 @@
       grid-column: span 2;
     }
 
-    /* ================= PAIEMENT ================= */
     .modal-amount {
       font-size: 2.2rem;
       font-weight: 900;
@@ -961,17 +979,100 @@
       to { transform: translateY(-10px); }
     }
 
+    /* ================= ZONE D'IMPRESSION / EXPORT PDF ================= */
+    #printExportSheet {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4;
+        margin: 14mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        height: auto !important;
+        overflow: visible !important;
+        display: block !important;
+      }
+
+      header,
+      .main-layout,
+      .modal-overlay {
+        display: none !important;
+      }
+
+      #printExportSheet {
+        display: block !important;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        color: #0f172a;
+      }
+
+      .pdf-header {
+        background: #2563eb;
+        color: #ffffff;
+        padding: 14px 18px;
+        border-radius: 12px;
+        margin-bottom: 16px;
+      }
+
+      .pdf-header h1 {
+        font-size: 18pt;
+        margin-bottom: 4px;
+      }
+
+      .pdf-header p {
+        font-size: 10pt;
+        opacity: 0.92;
+      }
+
+      .pdf-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 8px;
+      }
+
+      .pdf-table th {
+        background: #eff6ff;
+        color: #1e3a8a;
+        text-align: left;
+        padding: 10px;
+        border: 1.5px solid #cbd5e1;
+        font-size: 10.5pt;
+      }
+
+      .pdf-table td {
+        padding: 9px 10px;
+        border: 1.5px solid #e2e8f0;
+        vertical-align: middle;
+        font-size: 11pt;
+      }
+
+      .pdf-table tr {
+        page-break-inside: avoid;
+      }
+
+      .pdf-thumb {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #f59e0b;
+      }
+    }
+
     @media (max-width: 720px) {
       .brand-text {
         font-size: 0.95rem;
       }
-      .btn-add-xxl {
-        padding: 10px 14px;
-        font-size: 1rem;
+      .btn-add-xxl, .btn-camera-xxl {
+        padding: 9px 12px;
+        font-size: 0.95rem;
       }
-      .btn-camera-xxl {
-        padding: 10px 14px;
-        font-size: 1rem;
+      .btn-pdf-export {
+        padding: 8px 10px;
+        font-size: 0.85rem;
       }
       .main-layout {
         flex-direction: column;
@@ -1014,6 +1115,10 @@
       <span class="brand-text">Supermarché</span>
     </div>
     <div class="header-actions">
+      <button class="btn-pdf-export" onclick="exportArticlesToPdf()" title="Créer le PDF des articles ajoutés">
+        <span>📄</span>
+        <span>Export PDF</span>
+      </button>
       <button class="btn-add-xxl" onclick="openAddArticleModal()">
         <span class="add-icon">➕</span>
         <span>AJOUTER</span>
@@ -1063,6 +1168,9 @@
     </aside>
   </div>
 
+  <!-- FEUILLE DÉDIÉE À L'EXPORT PDF (N'APPARAÎT QU'À L'IMPRESSION / PDF) -->
+  <div id="printExportSheet"></div>
+
   <!-- MODALE AJOUT D'ARTICLE AVEC LOGO-DESSIN AUTO + CLAVIER CHIFFRES -->
   <div class="modal-overlay" id="addArticleModal">
     <div class="modal-box">
@@ -1088,7 +1196,7 @@
           id="customArticleNameInput"
           class="custom-name-input"
           placeholder="Écris ce que c'est (ex: licorne...)"
-          maxlength="24"
+          maxlength="28"
           oninput="onCustomNameInput()"
           onkeydown="if(event.key === 'Enter'){ event.preventDefault(); confirmCustomArticle(); }"
         />
@@ -1360,6 +1468,102 @@
       }
     ];
 
+    // ==================== SAUVEGARDE LOCALE & EXPORT PDF ====================
+    const STORAGE_KEY = 'supermarche_mes_scans_v1';
+
+    function saveScannedItems() {
+      try {
+        const scansCat = storeData.find(c => c.id === 'mes_scans');
+        if (!scansCat) return;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(scansCat.items));
+      } catch (err) {
+        console.warn('Sauvegarde locale impossible :', err);
+      }
+    }
+
+    function loadScannedItems() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (!Array.isArray(saved)) return;
+
+        const scansCat = storeData.find(c => c.id === 'mes_scans');
+        if (!scansCat) return;
+
+        scansCat.items = saved;
+        const maxNum = saved.reduce((max, item) => {
+          const m = String(item.name || '').match(/(\d+)/);
+          return m ? Math.max(max, parseInt(m[1], 10)) : max;
+        }, 0);
+        if (maxNum >= scanCounter) {
+          scanCounter = maxNum + 1;
+        }
+        if (saved.length > 0) {
+          activeCategory = 'mes_scans';
+        }
+      } catch (err) {
+        console.warn('Chargement local impossible :', err);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function exportArticlesToPdf() {
+      playClick();
+      const scansCat = storeData.find(c => c.id === 'mes_scans');
+      const items = scansCat ? scansCat.items : [];
+
+      if (!items.length) {
+        alert("Ajoute ou scanne d'abord au moins un article (avec son nom et son prix) avant d'exporter en PDF !");
+        return;
+      }
+
+      const today = new Date().toLocaleDateString('fr-FR');
+      const rowsHtml = items.map((item, idx) => `
+        <tr>
+          <td><strong>#${idx + 1}</strong></td>
+          <td>
+            ${item.logoUrl
+              ? `<img src="${item.logoUrl}" class="pdf-thumb" alt="">`
+              : `<span style="font-size:24pt;">${escapeHtml(item.emoji || '📦')}</span>`
+            }
+          </td>
+          <td><strong>${escapeHtml(item.name)}</strong></td>
+          <td><strong>${formatPrice(item.price)}</strong></td>
+        </tr>
+      `).join('');
+
+      const sheet = document.getElementById('printExportSheet');
+      sheet.innerHTML = `
+        <div class="pdf-header">
+          <h1>Catalogue des articles — Ma Super Caisse</h1>
+          <p>Exporté le ${today} • ${items.length} article${items.length > 1 ? 's' : ''}</p>
+        </div>
+        <table class="pdf-table">
+          <thead>
+            <tr>
+              <th style="width:10%;">#</th>
+              <th style="width:16%;">Aperçu</th>
+              <th style="width:52%;">Nom de l'article</th>
+              <th style="width:22%;">Prix</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+      `;
+
+      window.print();
+    }
+
     // ==================== BRUITAGES ====================
     let soundEnabled = true;
     let audioCtx = null;
@@ -1606,7 +1810,6 @@
       return canvas.toDataURL('image/png');
     }
 
-    // Transforme la photo de l'objet scanné en logo-dessin pop-art/BD
     function buildScanDrawingLogoDataUrl(videoEl, mirrored, badgeNumber) {
       const filterCanvas = document.getElementById('drawFilterCanvas');
       const fCtx = filterCanvas.getContext('2d', { willReadFrequently: true });
@@ -1626,7 +1829,6 @@
       fCtx.drawImage(videoEl, sx, sy, minSide, minSide, 0, 0, fw, fh);
       fCtx.restore();
 
-      // Effet dessin / aplats de couleur pop-art + contour foncé
       const imgData = fCtx.getImageData(0, 0, fw, fh);
       const data = imgData.data;
       const posterLevels = 5;
@@ -1637,13 +1839,11 @@
         let g = data[i + 1];
         let b = data[i + 2];
 
-        // Booste légèrement la saturation et le contraste façon dessin feutre
         const lum = 0.299 * r + 0.587 * g + 0.114 * b;
         r = lum + (r - lum) * 1.45;
         g = lum + (g - lum) * 1.45;
         b = lum + (b - lum) * 1.45;
 
-        // Postérisation en aplats
         r = Math.min(255, Math.max(0, Math.round(r / step) * step));
         g = Math.min(255, Math.max(0, Math.round(g / step) * step));
         b = Math.min(255, Math.max(0, Math.round(b / step) * step));
@@ -1653,7 +1853,6 @@
         data[i + 2] = b;
       }
 
-      // Ajout léger de contours façon croquis sur les forts contrastes
       const copy = new Uint8ClampedArray(data);
       for (let y = 1; y < fh - 1; y++) {
         for (let x = 1; x < fw - 1; x++) {
@@ -1679,7 +1878,6 @@
 
       fCtx.putImageData(imgData, 0, 0);
 
-      // Composition finale du logo-dessin
       const outCanvas = document.getElementById('logoCanvas');
       const ctx = outCanvas.getContext('2d');
       const size = outCanvas.width;
@@ -1689,7 +1887,6 @@
 
       ctx.clearRect(0, 0, size, size);
 
-      // Fond étoilé / burst de logo
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, cx - 5, 0, Math.PI * 2);
@@ -1715,7 +1912,6 @@
       }
       ctx.restore();
 
-      // Médaillon dessin central
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy - 6, 52, 0, Math.PI * 2);
@@ -1724,7 +1920,6 @@
       ctx.drawImage(filterCanvas, cx - 54, cy - 58, 108, 108);
       ctx.restore();
 
-      // Contour noir & blanc BD autour du dessin central
       ctx.beginPath();
       ctx.arc(cx, cy - 6, 52, 0, Math.PI * 2);
       ctx.lineWidth = 5;
@@ -1737,13 +1932,11 @@
       ctx.strokeStyle = '#0f172a';
       ctx.stroke();
 
-      // Petite étincelle dessin en haut à droite
       ctx.font = '24px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('✨', cx + 42, cy - 42);
 
-      // Badge bas du logo
       ctx.fillStyle = '#0f172a';
       ctx.beginPath();
       ctx.roundRect(cx - 38, size - 38, 76, 24, 12);
@@ -1755,7 +1948,6 @@
 
       ctx.restore();
 
-      // Bordure extérieure
       ctx.beginPath();
       ctx.arc(cx, cy, cx - 5, 0, Math.PI * 2);
       ctx.lineWidth = 6;
@@ -1871,6 +2063,7 @@
 
       const scansCategory = storeData.find(c => c.id === 'mes_scans');
       scansCategory.items.unshift(newItem);
+      saveScannedItems();
       cart.push({ ...newItem, qty: 1 });
 
       playBeep();
@@ -2186,6 +2379,7 @@
 
       const scansCategory = storeData.find(c => c.id === 'mes_scans');
       scansCategory.items.unshift(currentDraftItem);
+      saveScannedItems();
       cart.push({ ...currentDraftItem, qty: 1 });
 
       playBeep();
@@ -2415,6 +2609,7 @@
       document.getElementById('paymentModal').classList.remove('open');
     }
 
+    loadScannedItems();
     renderCategories();
     renderItems();
   </script>
