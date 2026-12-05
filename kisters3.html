@@ -512,13 +512,10 @@
       touch-action: none;
     }
 
-    /* DOM : [dot, thumb, screen] */
-    /* dot -> nom -> degrés (pour INT haut rouge V3..V0 et EXT bas bleu V15..V12) */
     .thumb-unit.dot-nom-deg {
       flex-direction: column;
     }
 
-    /* degrés -> nom -> dot (pour EXT haut mauve V11..V8 et INT bas vert V7..V4) */
     .thumb-unit.deg-nom-dot {
       flex-direction: column-reverse;
     }
@@ -598,7 +595,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: grab;
+      cursor: ns-resize;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
       transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
     }
@@ -623,7 +620,7 @@
     }
 
     .thumb-unit.is-dragging .v-thumb {
-      cursor: grabbing;
+      cursor: ns-resize;
       box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.7), 0 3px 8px rgba(0, 0, 0, 0.45);
     }
 
@@ -963,7 +960,7 @@
             </svg>
             <span class="operator-man-label">Opérateur</span>
           </div>
-          <span class="p2-bottom-hint">EXT hors carton · INT sur carton · Glisser X/Y · Toucher ON/OFF</span>
+          <span class="p2-bottom-hint">Alignés · Glisser hauteur (Y) · Toucher : ON/OFF · EXT hors carton</span>
         </div>
 
       </div>
@@ -993,28 +990,33 @@
       }
     }
 
-    /* Mauves (V11..V8) et Bleus (V15..V12) : ordre normal sans miroir (deg-nom-dot en haut, dot-nom-deg en bas)
-       Rouges (V3..V0) et Verts (V7..V4) : conservés tels quels */
+    /* Alignement strict :
+       - 4 colonnes horizontales alignées : x = 0.20, 0.41, 0.60, 0.79
+       - 4 rangées alignées :
+         * EXT Haut (V11..V8)   : y = 0.00 (hors carton, en haut)
+         * INT Haut (V3..V0)    : y = 0.16 (sur carton, en haut)
+         * INT Bas  (V7..V4)    : y = 0.73 (sur carton, en bas)
+         * EXT Bas  (V15..V12)  : y = 0.99 (hors carton, en bas) */
     const HARDCODED_XY_CONFIG = {
-      V11: { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.20, y: 0.00, deg: 288 },
-      V10: { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.42, y: 0.00, deg: 216 },
-      V9:  { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.64, y: 0.00, deg: 144 },
-      V8:  { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.84, y: 0.00, deg: 72  },
+      V11: { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.20, y: 0.00, deg: 269 },
+      V10: { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.41, y: 0.00, deg: 208 },
+      V9:  { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.60, y: 0.00, deg: 150 },
+      V8:  { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.79, y: 0.00, deg: 95  },
 
-      V3:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.20, y: 0.16, deg: 271 },
-      V2:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.42, y: 0.16, deg: 195 },
-      V1:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.64, y: 0.16, deg: 134 },
-      V0:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.84, y: 0.16, deg: 91  },
+      V3:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.20, y: 0.16, deg: 266 },
+      V2:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.41, y: 0.16, deg: 202 },
+      V1:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.60, y: 0.16, deg: 144 },
+      V0:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.79, y: 0.16, deg: 92  },
 
-      V7:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.20, y: 0.75, deg: 266 },
-      V6:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.42, y: 0.75, deg: 219 },
-      V5:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.64, y: 0.75, deg: 167 },
-      V4:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.84, y: 0.75, deg: 110 },
+      V7:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.20, y: 0.73, deg: 262 },
+      V6:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.41, y: 0.73, deg: 210 },
+      V5:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.60, y: 0.73, deg: 147 },
+      V4:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.79, y: 0.73, deg: 93  },
 
-      V15: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.20, y: 0.99, deg: 276 },
-      V14: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.42, y: 0.99, deg: 221 },
-      V13: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.64, y: 0.99, deg: 164 },
-      V12: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.84, y: 0.99, deg: 72  }
+      V15: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.20, y: 0.99, deg: 267 },
+      V14: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.41, y: 0.99, deg: 209 },
+      V13: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.60, y: 0.99, deg: 152 },
+      V12: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.79, y: 0.99, deg: 94  }
     };
 
     const outerEnabled = {
@@ -1138,13 +1140,13 @@
       container.innerHTML = htmlParts.join('');
 
       pointsData.forEach(p => {
-        attachFreeDragListeners(p.id);
-        applyUnitPosition(p.id, true);
+        attachHeightOnlyDragListeners(p.id);
+        applyUnitPosition(p.id);
       });
       updateLiveCoordinatesList();
     }
 
-    function applyUnitPosition(id, keepHardcodedDeg = false) {
+    function applyUnitPosition(id) {
       const overlay = document.getElementById('sliders-overlay-layer');
       const unit = document.getElementById(`unit-${id}`);
       const readoutEl = document.getElementById(`input-${id}`);
@@ -1161,8 +1163,7 @@
 
       unit.style.transform = `translate(${pxX}px, ${pxY}px)`;
 
-      const deg = keepHardcodedDeg ? HARDCODED_XY_CONFIG[id].deg : Math.round((1 - ratioX) * MAX_VAL);
-      pointValue[id] = deg;
+      const deg = pointValue[id];
       if (readoutEl) {
         readoutEl.textContent = deg;
         readoutEl.classList.toggle('active-val', deg > 0);
@@ -1179,7 +1180,7 @@
         const thumb = document.getElementById(`thumb-${p.id}`);
         if (unit) unit.classList.remove('is-point-disabled');
         if (thumb) thumb.classList.remove('is-off');
-        applyUnitPosition(p.id, true);
+        applyUnitPosition(p.id);
       });
       updateLiveCoordinatesList();
     }
@@ -1202,7 +1203,7 @@
       updateLiveCoordinatesList();
     }
 
-    function attachFreeDragListeners(id) {
+    function attachHeightOnlyDragListeners(id) {
       const unit = document.getElementById(`unit-${id}`);
       const thumb = document.getElementById(`thumb-${id}`);
       const overlay = document.getElementById('sliders-overlay-layer');
@@ -1210,9 +1211,7 @@
 
       let dragging = false;
       let moved = false;
-      let startClientX = 0;
       let startClientY = 0;
-      let startPxX = 0;
       let startPxY = 0;
 
       const onStart = (e) => {
@@ -1220,12 +1219,9 @@
         dragging = true;
         moved = false;
         const pt = e.touches ? e.touches[0] : e;
-        startClientX = pt.clientX;
         startClientY = pt.clientY;
 
-        const maxX = Math.max(1, overlay.clientWidth - unit.offsetWidth);
         const maxY = Math.max(1, overlay.clientHeight - unit.offsetHeight);
-        startPxX = pointPosRatio[id].x * maxX;
         startPxY = pointPosRatio[id].y * maxY;
 
         unit.classList.add('is-dragging');
@@ -1234,24 +1230,18 @@
       const onMove = (e) => {
         if (!dragging) return;
         const pt = e.touches ? e.touches[0] : e;
-        const dx = pt.clientX - startClientX;
         const dy = pt.clientY - startClientY;
 
-        if (Math.hypot(dx, dy) > 4) {
+        if (Math.abs(dy) > 4) {
           moved = true;
         }
         if (!moved) return;
 
-        const maxX = Math.max(1, overlay.clientWidth - unit.offsetWidth);
         const maxY = Math.max(1, overlay.clientHeight - unit.offsetHeight);
-
-        const nextPxX = Math.max(0, Math.min(maxX, startPxX + dx));
         const nextPxY = Math.max(0, Math.min(maxY, startPxY + dy));
 
-        pointPosRatio[id].x = Number((nextPxX / maxX).toFixed(4));
         pointPosRatio[id].y = Number((nextPxY / maxY).toFixed(4));
-
-        applyUnitPosition(id, false);
+        applyUnitPosition(id);
         updateLiveCoordinatesList();
       };
 
@@ -1292,7 +1282,7 @@
     }
 
     function refreshAllPositions() {
-      pointsData.forEach(p => applyUnitPosition(p.id, false));
+      pointsData.forEach(p => applyUnitPosition(p.id));
       updateLiveCoordinatesList();
     }
 
