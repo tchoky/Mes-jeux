@@ -87,13 +87,13 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 3px 5px;
-      gap: 3px;
+      padding: 4px 6px;
+      gap: 4px;
       min-height: 0;
       position: relative;
     }
 
-    /* ==================== PAGE 1 : VUE SCHÉMATISÉE RETOURNÉE + CARRÉ ROUGE À GAUCHE + FLÈCHE JAUNE DROITE ==================== */
+    /* ==================== PAGE 1 ==================== */
     .p1-topbar {
       display: flex;
       align-items: center;
@@ -169,7 +169,6 @@
       justify-content: center;
     }
 
-    /* Carré rouge bien d'équerre serré tout à gauche */
     .left-square-red {
       position: absolute;
       left: 4px;
@@ -185,7 +184,6 @@
       pointer-events: none;
     }
 
-    /* Laissée retournée (+90deg) */
     .p1-rotatable {
       width: 100%;
       height: 100%;
@@ -213,7 +211,6 @@
       opacity: 0.85;
     }
 
-    /* Zone du bas : Petit monsieur opérateur + bouton page suivante */
     .p1-bottom-bar {
       width: 100%;
       max-width: 640px;
@@ -232,25 +229,25 @@
     .operator-man-box {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
     }
 
     .operator-man-svg {
-      width: 28px;
-      height: 32px;
+      width: 32px;
+      height: 36px;
       flex-shrink: 0;
       display: block;
     }
 
     .operator-man-label {
-      font-size: 0.6rem;
+      font-size: 0.62rem;
       font-weight: 900;
       color: #1f2937;
       text-transform: uppercase;
       letter-spacing: 0.3px;
     }
 
-    /* ==================== PAGE 2 : RESSERRÉ + OPÉRATEUR EN BAS + EXT MASQUÉS SI OFF ==================== */
+    /* ==================== PAGE 2 ==================== */
     .p2-nav-strip {
       position: relative;
       z-index: 6;
@@ -274,14 +271,13 @@
       text-overflow: ellipsis;
     }
 
-    /* Carton prenant la hauteur disponible tout en laissant place à la barre opérateur en bas */
     .middle-stage {
       flex: 1;
       display: flex;
       flex-direction: column;
-      align-items: stretch;
-      justify-content: stretch;
-      padding: 0 11%;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 11%;
       min-height: 0;
       position: relative;
       z-index: 1;
@@ -290,9 +286,10 @@
     .center-unified-frame {
       position: relative;
       width: 100%;
-      max-width: 580px;
-      height: 100%;
-      flex: 1;
+      max-width: 560px;
+      height: 82%;
+      max-height: 315px;
+      min-height: 155px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -303,7 +300,6 @@
       background-color: #6b3fa0;
       border: 2px solid rgba(109, 59, 150, 0.92);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
-      min-height: 0;
     }
 
     .carton-bg-svg {
@@ -314,6 +310,54 @@
       z-index: 0;
       pointer-events: none;
       border-radius: 7px;
+    }
+
+    /* 6 bocaux prenant toute la place dans la zone centrale */
+    .carton-jars-center {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      width: 82%;
+      margin: 2px auto;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-evenly;
+      gap: 4px;
+      pointer-events: none;
+      min-height: 0;
+    }
+
+    .jars-row {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      gap: 6px;
+      min-height: 0;
+    }
+
+    .jar-unit {
+      height: 92%;
+      max-height: 44px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #4ade80, #16a34a 70%, #15803d);
+      border: 2px solid #dcfce7;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .jar-cap-center {
+      width: 34%;
+      height: 34%;
+      border-radius: 50%;
+      background-color: #dc2626;
+      border: 1px solid #fef2f2;
     }
 
     .grp-0-3 {
@@ -340,8 +384,8 @@
       position: relative;
       z-index: 3;
       width: 92%;
-      margin: auto;
-      height: 18px;
+      margin: 2px auto 0 auto;
+      height: 17px;
       flex-shrink: 0;
       display: flex;
       flex-direction: row;
@@ -350,7 +394,7 @@
       padding: 0 5px;
       gap: 5px;
       color: #1f2937;
-      background: rgba(255, 255, 255, 0.74);
+      background: rgba(255, 255, 255, 0.78);
       border: 1px dashed rgba(31, 41, 55, 0.45);
       border-radius: 5px;
     }
@@ -375,7 +419,7 @@
     }
 
     .walk-arrow-svg {
-      width: 74px;
+      width: 70px;
       max-width: 45%;
       height: 9px;
       display: block;
@@ -407,10 +451,10 @@
       transform: rotate(-120deg) scale(0.92);
     }
 
-    /* ==================== CURSEURS SANS FOND BLANC (RESSERRÉS) ==================== */
+    /* ==================== CURSEURS SANS FOND BLANC REPLACÉS LÉGÈREMENT VERS LE CENTRE ==================== */
     .sliders-overlay-layer {
       position: absolute;
-      inset: 22px 4px 2px 4px;
+      inset: 44px 4px 54px 4px;
       z-index: 4;
       display: flex;
       flex-direction: column;
@@ -465,7 +509,7 @@
     .slider-tracks-container {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 10px;
       padding: 1px 0;
     }
 
@@ -521,10 +565,9 @@
       border: 1px solid rgba(255, 255, 255, 0.95);
     }
 
-    /* Piste sans fond blanc */
     .shared-slider-track {
       flex: 1;
-      height: 32px;
+      height: 28px;
       background-color: transparent;
       border: none;
       box-shadow: none;
@@ -550,7 +593,6 @@
       transition: transform 0.14s ease-out, opacity 0.15s ease;
     }
 
-    /* Disparition complète des points EXT quand EXT est désactivé */
     .thumb-unit.is-ext-hidden {
       display: none !important;
     }
@@ -668,24 +710,23 @@
       box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.45), 0 2px 5px rgba(0, 0, 0, 0.35);
     }
 
-    /* Barre opérateur en bas de la page 2 (resserrée) */
     .p2-bottom-bar {
       position: relative;
       z-index: 6;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.88);
-      border: 1.5px solid #ffffff;
-      border-radius: 8px;
-      padding: 2px 8px;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid #ffffff;
+      border-radius: 10px;
+      padding: 5px 10px;
       flex-shrink: 0;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
     }
 
     .p2-bottom-hint {
-      font-size: 0.54rem;
+      font-size: 0.56rem;
       font-weight: 800;
       color: #374151;
       white-space: nowrap;
@@ -693,11 +734,14 @@
       text-overflow: ellipsis;
     }
 
-    /* ==================== ADAPTATION MODE PORTRAIT ==================== */
     @media (orientation: portrait) {
+      .sliders-overlay-layer {
+        inset: 52px 4px 60px 4px;
+      }
+
       .board-inner {
-        padding: 4px 5px;
-        gap: 4px;
+        padding: 5px;
+        gap: 5px;
         justify-content: space-between;
       }
 
@@ -715,7 +759,7 @@
       }
 
       .slider-tracks-container {
-        gap: 16px;
+        gap: 12px;
       }
 
       .band-tag {
@@ -725,7 +769,7 @@
       }
 
       .shared-slider-track {
-        height: 40px;
+        height: 34px;
       }
 
       .thumb-unit {
@@ -753,24 +797,26 @@
       }
 
       .v-thumb {
-        height: 19px;
+        height: 18px;
         min-width: 40px;
         padding: 0 5px;
-        font-size: 0.64rem;
+        font-size: 0.62rem;
         border-radius: 4px;
       }
 
       .middle-stage {
-        padding: 0 9%;
+        padding: 2px 9%;
       }
 
       .center-unified-frame {
+        height: 84%;
+        max-height: 285px;
         padding: 6px 3%;
       }
 
       .walk-direction-bar {
         width: 94%;
-        height: 19px;
+        height: 18px;
         padding: 0 5px;
       }
 
@@ -780,8 +826,8 @@
       }
 
       .walk-arrow-svg {
-        width: 62px;
-        height: 10px;
+        width: 60px;
+        height: 9px;
       }
 
       .global-reset-btn {
@@ -795,13 +841,12 @@
 </head>
 <body>
 
-  <!-- FOND D'ÉCRAN : IMAGE 2 EN HAUT, IMAGE 1 EN BAS -->
   <div class="split-wallpaper" aria-hidden="true">
     <div class="wallpaper-half wallpaper-top"></div>
     <div class="wallpaper-half wallpaper-bottom"></div>
   </div>
 
-  <!-- ==================== PAGE 1 : VUE SCHÉMATISÉE RETOURNÉE + CARRÉ ROUGE À GAUCHE + FLÈCHE JAUNE DROITE ==================== -->
+  <!-- ==================== PAGE 1 ==================== -->
   <section class="view is-active" id="page-1">
     <div class="board-container">
       <div class="board-inner">
@@ -813,11 +858,8 @@
 
         <div class="p1-stage">
           <div class="p1-schematic-wrapper">
-
-            <!-- Carré rouge bien d'équerre serré tout à gauche -->
             <div class="left-square-red" aria-hidden="true"></div>
 
-            <!-- Schéma laissé retourné (+90deg), sélection directe sur pistolet tout en haut ou tout en bas -->
             <div class="p1-rotatable" id="p1-rotatable">
               <svg class="p1-svg" viewBox="0 0 600 500" xmlns="http://www.w3.org/2000/svg">
                 <defs>
@@ -827,20 +869,15 @@
                   </pattern>
                 </defs>
 
-                <!-- Plaque inox / convoyeur -->
                 <rect x="0" y="0" width="600" height="500" fill="url(#metalGrid)"/>
-
-                <!-- Couloir central du convoyeur -->
                 <rect x="195" y="0" width="210" height="500" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
                 <rect x="225" y="0" width="38" height="500" fill="#0f172a"/>
                 <rect x="337" y="0" width="38" height="500" fill="#0f172a"/>
                 <line x1="300" y1="0" x2="300" y2="500" stroke="#475569" stroke-width="2" stroke-dasharray="10,10"/>
 
-                <!-- Barquette rouge au centre -->
                 <polygon points="188,225 412,225 432,375 168,375" fill="#dc2626" stroke="#991b1b" stroke-width="3"/>
                 <polygon points="198,235 402,235 418,362 182,362" fill="#7f1d1d"/>
 
-                <!-- 6 Pots avec couvercles verts -->
                 <circle cx="232" cy="268" r="28" fill="#16a34a" stroke="#dcfce7" stroke-width="2.5"/>
                 <circle cx="232" cy="268" r="7" fill="#dc2626"/>
                 <circle cx="300" cy="268" r="28" fill="#16a34a" stroke="#dcfce7" stroke-width="2.5"/>
@@ -855,7 +892,6 @@
                 <circle cx="368" cy="332" r="29" fill="#22c55e" stroke="#dcfce7" stroke-width="2.5"/>
                 <circle cx="368" cy="332" r="7" fill="#dc2626"/>
 
-                <!-- PISTOLET TOUT EN HAUT (clic/toucher direct pour activer/désactiver le HAUT EXT) -->
                 <g id="svg-gun-top" class="clickable-gun" onclick="toggleGunBand('top')" role="button" tabindex="0" aria-label="Pistolet extérieur haut">
                   <g id="svg-gun-top-body">
                     <rect x="24" y="148" width="144" height="104" rx="12" fill="#475569" stroke="#22c55e" stroke-width="3.5"/>
@@ -863,19 +899,16 @@
                     <rect x="115" y="90" width="14" height="58" fill="#94a3b8"/>
                     <circle cx="62" cy="212" r="22" fill="#eab308" stroke="#fef08a" stroke-width="2"/>
                     <rect x="54" y="200" width="16" height="26" rx="3" fill="#facc15" transform="rotate(-18 62 212)"/>
-                    <!-- Rond jaune extérieur -->
                     <circle cx="125" cy="212" r="22" fill="#eab308" stroke="#fef08a" stroke-width="2"/>
                     <rect x="117" y="200" width="16" height="26" rx="3" fill="#facc15" transform="rotate(-18 125 212)"/>
                     <line x1="168" y1="222" x2="205" y2="255" stroke="#fde047" stroke-width="2.5" stroke-dasharray="5,4"/>
                   </g>
-                  <!-- Croix rouge uniquement sur le rond jaune extérieur du haut -->
                   <g id="cross-gun-top" style="display:none; pointer-events:none;">
                     <line x1="107" y1="194" x2="143" y2="230" stroke="#ef4444" stroke-width="6.5" stroke-linecap="round"/>
                     <line x1="143" y1="194" x2="107" y2="230" stroke="#ef4444" stroke-width="6.5" stroke-linecap="round"/>
                   </g>
                 </g>
 
-                <!-- PISTOLET TOUT EN BAS (clic/toucher direct pour activer/désactiver le BAS EXT) -->
                 <g id="svg-gun-bottom" class="clickable-gun" onclick="toggleGunBand('bottom')" role="button" tabindex="0" aria-label="Pistolet extérieur bas">
                   <g id="svg-gun-bottom-body">
                     <rect x="432" y="148" width="144" height="104" rx="12" fill="#475569" stroke="#22c55e" stroke-width="3.5"/>
@@ -883,29 +916,24 @@
                     <rect x="532" y="90" width="14" height="58" fill="#94a3b8"/>
                     <circle cx="475" cy="212" r="22" fill="#eab308" stroke="#fef08a" stroke-width="2"/>
                     <rect x="467" y="200" width="16" height="26" rx="3" fill="#facc15" transform="rotate(18 475 212)"/>
-                    <!-- Rond jaune extérieur -->
                     <circle cx="538" cy="212" r="22" fill="#eab308" stroke="#fef08a" stroke-width="2"/>
                     <rect x="530" y="200" width="16" height="26" rx="3" fill="#facc15" transform="rotate(18 538 212)"/>
                     <line x1="432" y1="222" x2="395" y2="255" stroke="#fde047" stroke-width="2.5" stroke-dasharray="5,4"/>
                   </g>
-                  <!-- Croix rouge uniquement sur le rond jaune extérieur du bas -->
                   <g id="cross-gun-bottom" style="display:none; pointer-events:none;">
                     <line x1="520" y1="194" x2="556" y2="230" stroke="#ef4444" stroke-width="6.5" stroke-linecap="round"/>
                     <line x1="556" y1="194" x2="520" y2="230" stroke="#ef4444" stroke-width="6.5" stroke-linecap="round"/>
                   </g>
                 </g>
 
-                <!-- Belle flèche jaune orientée vers la droite -->
                 <g id="p1-flow-arrow" transform="translate(300, 445) rotate(-90)">
                   <line x1="-54" y1="0" x2="36" y2="0" stroke="#facc15" stroke-width="7" stroke-linecap="round"/>
                   <polygon points="34,-12 58,0 34,12" fill="#facc15" stroke="#fef08a" stroke-width="1.5"/>
                 </g>
               </svg>
             </div>
-
           </div>
 
-          <!-- Barre inférieure avec petit monsieur opérateur + bouton page suivante -->
           <div class="p1-bottom-bar">
             <div class="operator-man-box" aria-label="Opérateur">
               <svg class="operator-man-svg" viewBox="0 0 40 44" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -929,7 +957,7 @@
     </div>
   </section>
 
-  <!-- ==================== PAGE 2 : CARTON RESSERRÉ + OPÉRATEUR EN BAS + EXT MASQUÉS SI OFF ==================== -->
+  <!-- ==================== PAGE 2 : CARTON DROIT SANS DÉCOUPE + 6 BOCAUX LARGE + CURSEURS RECENTRÉS ==================== -->
   <section class="view" id="page-2">
     <div class="board-container">
       <div class="board-inner">
@@ -939,11 +967,10 @@
           <span class="p2-status-pill" id="p2-ext-status">EXT Haut : ON · EXT Bas : ON · INT : ACTIFS</span>
         </div>
 
-        <!-- CARTON PRENANT LA HAUTEUR DISPONIBLE -->
         <div class="middle-stage">
           <div class="center-unified-frame">
 
-            <!-- DESSIN DU PATRON DE CARTON -->
+            <!-- CARTON RECTANGULAIRE PROPRE SANS DÉCOUPE EN HAUT OU EN BAS -->
             <svg class="carton-bg-svg" viewBox="0 0 800 400" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <pattern id="kraftWaves" width="800" height="6" patternUnits="userSpaceOnUse">
@@ -953,44 +980,37 @@
                 </pattern>
               </defs>
 
-              <!-- Fond violet -->
               <rect x="0" y="0" width="800" height="400" fill="#6b3fa0"/>
 
-              <!-- Forme découpée du carton étirée sur toute la hauteur -->
-              <path d="
-                M 12,10
-                L 84,10 L 92,82 L 98,10
-                L 342,10 L 348,82 L 354,10
-                L 446,10 L 452,82 L 458,10
-                L 702,10 L 708,82 L 716,10
-                L 788,10
-                L 788,390
-                L 716,390 L 708,318 L 702,390
-                L 458,390 L 452,318 L 446,390
-                L 354,390 L 348,318 L 342,390
-                L 98,390 L 92,318 L 84,390
-                L 12,390
-                Z"
-                fill="url(#kraftWaves)" stroke="#8c6d4f" stroke-width="1.5"/>
+              <!-- Rectangle propre du carton sans découpe/encoches en haut et en bas -->
+              <rect x="14" y="14" width="772" height="372" fill="url(#kraftWaves)" stroke="#8c6d4f" stroke-width="2"/>
 
               <!-- Lignes de pliage verticales -->
-              <line x1="92" y1="82" x2="92" y2="318" stroke="#7c5e42" stroke-width="1.3"/>
-              <line x1="348" y1="82" x2="348" y2="318" stroke="#7c5e42" stroke-width="1.3"/>
-              <line x1="452" y1="82" x2="452" y2="318" stroke="#7c5e42" stroke-width="1.3"/>
-              <line x1="708" y1="82" x2="708" y2="318" stroke="#7c5e42" stroke-width="1.3"/>
+              <line x1="92" y1="14" x2="92" y2="386" stroke="#7c5e42" stroke-width="1.3"/>
+              <line x1="348" y1="14" x2="348" y2="386" stroke="#7c5e42" stroke-width="1.3"/>
+              <line x1="452" y1="14" x2="452" y2="386" stroke="#7c5e42" stroke-width="1.3"/>
+              <line x1="708" y1="14" x2="708" y2="386" stroke="#7c5e42" stroke-width="1.3"/>
 
               <!-- Lignes de pliage horizontales pointillées -->
-              <line x1="12" y1="46" x2="788" y2="46" stroke="#6b5139" stroke-width="1.2" stroke-dasharray="6,5"/>
-              <line x1="12" y1="82" x2="788" y2="82" stroke="#6b5139" stroke-width="1.4" stroke-dasharray="7,5"/>
-              <line x1="12" y1="318" x2="788" y2="318" stroke="#6b5139" stroke-width="1.4" stroke-dasharray="7,5"/>
-              <line x1="12" y1="354" x2="788" y2="354" stroke="#6b5139" stroke-width="1.2" stroke-dasharray="6,5"/>
-
-              <!-- Lignes verticales intérieures des rabats latéraux -->
-              <line x1="46" y1="46" x2="46" y2="354" stroke="#6b5139" stroke-width="1.2" stroke-dasharray="5,5"/>
-              <line x1="754" y1="46" x2="754" y2="354" stroke="#6b5139" stroke-width="1.2" stroke-dasharray="5,5"/>
+              <line x1="14" y1="82" x2="786" y2="82" stroke="#6b5139" stroke-width="1.4" stroke-dasharray="7,5"/>
+              <line x1="14" y1="318" x2="786" y2="318" stroke="#6b5139" stroke-width="1.4" stroke-dasharray="7,5"/>
             </svg>
 
-            <!-- SENS DE LA MARCHE AU MILIEU -->
+            <!-- 6 BOCAUX PRENANT TOUTE LA PLACE AU CENTRE -->
+            <div class="carton-jars-center" aria-label="6 bocaux au centre">
+              <div class="jars-row">
+                <span class="jar-unit"><span class="jar-cap-center"></span></span>
+                <span class="jar-unit"><span class="jar-cap-center"></span></span>
+                <span class="jar-unit"><span class="jar-cap-center"></span></span>
+              </div>
+              <div class="jars-row">
+                <span class="jar-unit"><span class="jar-cap-center"></span></span>
+                <span class="jar-unit"><span class="jar-cap-center"></span></span>
+                <span class="jar-unit"><span class="jar-cap-center"></span></span>
+              </div>
+            </div>
+
+            <!-- SENS DE LA MARCHE -->
             <div class="walk-direction-bar" aria-label="Sens de la marche">
               <div class="walk-arrow-block">
                 <span class="walk-label">Sens de la marche</span>
@@ -1005,7 +1025,7 @@
           </div>
         </div>
 
-        <!-- CURSEURS SANS FOND BLANC SUPERPOSÉS SUR LE CARTON -->
+        <!-- CURSEURS RECENTRÉS -->
         <div class="sliders-overlay-layer">
           <div class="slider-dock-box" id="box-top-sliders">
             <div class="slider-dock-header">
@@ -1032,7 +1052,7 @@
           </div>
         </div>
 
-        <!-- BARRE OPÉRATEUR EN BAS DE LA DEUXIÈME PAGE -->
+        <!-- OPÉRATEUR EN BAS -->
         <div class="p2-bottom-bar">
           <div class="operator-man-box" aria-label="Opérateur">
             <svg class="operator-man-svg" viewBox="0 0 40 44" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1058,7 +1078,6 @@
     const MIN_VAL = 0;
     const MAX_VAL = 360;
 
-    // Désactive copier / coller / couper / menu contextuel
     ['copy', 'cut', 'paste', 'contextmenu', 'selectstart'].forEach(evt => {
       window.addEventListener(evt, (e) => {
         e.preventDefault();
@@ -1162,7 +1181,6 @@
     const pointValue = {};
     const pointSelected = {};
     const pointTrackMap = {};
-    const pointOuterSideMap = {};
     const lastScreenTap = {};
 
     [...sliderLinesConfig.top, ...sliderLinesConfig.bottom].forEach(line => {
@@ -1171,7 +1189,6 @@
         pointValue[id] = defaultSpacedValues[idx];
         pointSelected[id] = false;
         pointTrackMap[id] = line.id;
-        pointOuterSideMap[id] = line.isOuter ? line.outerSide : null;
         lastScreenTap[id] = 0;
       });
     });
