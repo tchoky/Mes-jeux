@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Schéma des Points V0 à V15</title>
+  <title>Schéma des Pistolets & Points V0 à V15</title>
   <style>
     * {
       box-sizing: border-box;
@@ -57,9 +57,13 @@
       position: fixed;
       inset: 0;
       z-index: 1;
-      display: flex;
+      display: none;
       flex-direction: column;
       padding: env(safe-area-inset-top, 2px) env(safe-area-inset-right, 2px) env(safe-area-inset-bottom, 2px) env(safe-area-inset-left, 2px);
+    }
+
+    .view.is-active {
+      display: flex;
     }
 
     .board-container {
@@ -88,34 +92,210 @@
       min-height: 0;
     }
 
-    /* ==================== ZONE CENTRALE : GABARIT CARTON RÉALISTE ==================== */
+    /* ==================== PAGE 1 : VUE SCHÉMATISÉE PISTOLETS EXTÉRIEURS ==================== */
+    .p1-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid #ffffff;
+      border-radius: 10px;
+      padding: 6px 10px;
+      gap: 8px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+    }
+
+    .p1-title {
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #1f2937;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .nav-page-btn {
+      background: linear-gradient(135deg, #6d3b96, #4c1d95);
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.68rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      transition: transform 0.12s ease, filter 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .nav-page-btn:hover {
+      filter: brightness(1.1);
+    }
+
+    .nav-page-btn:active {
+      transform: scale(0.95);
+    }
+
+    .p1-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      padding: 4px;
+      gap: 8px;
+    }
+
+    .p1-schematic-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 640px;
+      flex: 1;
+      max-height: 520px;
+      background: rgba(26, 32, 44, 0.86);
+      border: 2.5px solid rgba(255, 255, 255, 0.9);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .p1-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Gros sélecteurs tactiles sur les pistolets extérieurs (gauche & droite) */
+    .gun-big-selector {
+      position: absolute;
+      top: 14%;
+      width: 24%;
+      min-width: 78px;
+      max-width: 145px;
+      border-radius: 12px;
+      border: 3px solid #ffffff;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
+      z-index: 5;
+    }
+
+    .gun-big-selector.left-gun {
+      left: 3.5%;
+    }
+
+    .gun-big-selector.right-gun {
+      right: 3.5%;
+    }
+
+    .gun-big-selector:active {
+      transform: scale(0.95);
+    }
+
+    .gun-big-selector.is-on {
+      background-color: rgba(22, 163, 74, 0.95);
+      color: #ffffff;
+    }
+
+    .gun-big-selector.is-off {
+      background-color: rgba(220, 38, 38, 0.95);
+      color: #ffffff;
+    }
+
+    .gun-sel-title {
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      line-height: 1.1;
+      text-align: center;
+    }
+
+    .gun-sel-state {
+      font-size: 0.64rem;
+      font-weight: 900;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+    }
+
+    .gun-sel-sub {
+      font-size: 0.54rem;
+      font-weight: 800;
+      opacity: 0.95;
+      text-align: center;
+    }
+
+    .p1-bottom-bar {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      justify-content: flex-end;
+      flex-shrink: 0;
+    }
+
+    /* ==================== PAGE 2 : BARRE NAVIGATION HAUT + SCHÉMA V0..V15 ==================== */
+    .p2-nav-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .p2-status-pill {
+      font-size: 0.58rem;
+      font-weight: 800;
+      color: #1f2937;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1.5px solid #ffffff;
+      border-radius: 7px;
+      padding: 4px 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ==================== ZONE CENTRALE PAGE 2 : COUPÉE, MARGES VIOLETTES ÉLARGIES & V10-V9 PROCHES ==================== */
     .middle-stage {
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      padding: 2px 3%;
+      padding: 2px 15%;
       min-height: 0;
     }
 
     .center-unified-frame {
       position: relative;
       width: 100%;
-      max-width: 780px;
+      max-width: 560px;
       margin: 0 auto;
-      flex: 1;
-      max-height: 340px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      /* Positionnement calé précisément sur les rabats aux 4 coins du SVG carton */
-      padding: 2.8% 12.2%;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 10%;
       border-radius: 10px;
       overflow: hidden;
+      background-color: #6b3fa0;
+      border: 2px solid rgba(109, 59, 150, 0.92);
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
     }
 
-    /* SVG du patron de carton en arrière-plan */
     .carton-bg-svg {
       position: absolute;
       inset: 0;
@@ -129,27 +309,27 @@
       position: relative;
       z-index: 2;
       display: flex;
-      justify-content: space-between;
-      align-items: stretch;
-      gap: 24%;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
       flex-shrink: 0;
     }
 
     .side-cluster {
-      flex: 1;
+      flex: 0 1 auto;
       background: transparent;
       border: none;
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
     }
 
     .pair-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 3px;
+      gap: 2px;
     }
 
     .point-item {
@@ -160,13 +340,12 @@
       flex-shrink: 0;
     }
 
-    /* Badges V0..V15 beaucoup plus petits pour s'insérer dans les rabats du carton */
     .v-tag {
       position: relative;
       color: #ffffff;
       font-weight: 900;
-      font-size: 0.56rem;
-      min-width: 24px;
+      font-size: 0.54rem;
+      min-width: 22px;
       text-align: center;
       padding: 1.5px 3px;
       border-radius: 4px;
@@ -211,20 +390,20 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 900;
       color: #dc2626;
       pointer-events: none;
     }
 
     .dots {
-      flex: 1;
-      height: 11px;
+      width: 24px;
+      height: 10px;
       position: relative;
       display: flex;
       align-items: center;
       margin: 0 2px;
-      min-width: 18px;
+      flex-shrink: 0;
       overflow: hidden;
       transition: opacity 0.18s ease;
     }
@@ -232,10 +411,10 @@
     .dot {
       position: absolute;
       left: 50%;
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      border: 1.2px solid #ffffff;
+      border: 1.1px solid #ffffff;
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
       transform: translate(-50%, 0);
       transition: transform 0.14s ease-out, opacity 0.15s ease;
@@ -247,22 +426,21 @@
       pointer-events: none;
     }
 
-    /* Barre centrale horizontale sur le carton : Sens de la marche + Reset */
     .walk-direction-bar {
       position: relative;
       z-index: 2;
-      width: 78%;
+      width: 92%;
       margin: 0 auto;
-      height: 20px;
+      height: 18px;
       flex-shrink: 0;
       display: flex;
       flex-direction: row;
       align-items: center;
       justify-content: center;
-      padding: 0 8px;
-      gap: 8px;
+      padding: 0 6px;
+      gap: 6px;
       color: #1f2937;
-      background: rgba(255, 255, 255, 0.62);
+      background: rgba(255, 255, 255, 0.68);
       border: 1px dashed rgba(31, 41, 55, 0.45);
       border-radius: 6px;
     }
@@ -273,34 +451,34 @@
       flex-direction: row;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       min-width: 0;
     }
 
     .walk-label {
-      font-size: 0.54rem;
+      font-size: 0.5rem;
       font-weight: 900;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.35px;
       color: #1f2937;
       white-space: nowrap;
     }
 
     .walk-arrow-svg {
-      width: 110px;
-      max-width: 48%;
-      height: 12px;
+      width: 82px;
+      max-width: 45%;
+      height: 10px;
       display: block;
     }
 
     .global-reset-btn {
-      width: 18px;
-      height: 18px;
+      width: 16px;
+      height: 16px;
       border-radius: 4px;
       border: 1.2px solid #6b7280;
       background: rgba(255, 255, 255, 0.92);
       color: #1f2937;
-      font-size: 0.6rem;
+      font-size: 0.56rem;
       line-height: 1;
       display: inline-flex;
       align-items: center;
@@ -574,6 +752,20 @@
         justify-content: space-between;
       }
 
+      .gun-big-selector {
+        top: 12%;
+        width: 28%;
+        padding: 9px 5px;
+      }
+
+      .gun-sel-title {
+        font-size: 0.76rem;
+      }
+
+      .gun-sel-state {
+        font-size: 0.68rem;
+      }
+
       .slider-dock-box {
         padding: 7px 8px;
         gap: 6px;
@@ -649,22 +841,22 @@
       }
 
       .middle-stage {
-        padding: 4px 0;
+        padding: 2px 13%;
         justify-content: center;
       }
 
       .center-unified-frame {
-        padding: 3.4% 11.2%;
-        max-height: 360px;
-        border-radius: 12px;
+        padding: 9px 7%;
+        gap: 6px;
+        border-radius: 11px;
       }
 
       .row-zones {
-        gap: 17%;
+        gap: 6px;
       }
 
       .side-cluster {
-        gap: 10px;
+        gap: 5px;
       }
 
       .pair-row {
@@ -672,43 +864,43 @@
       }
 
       .v-tag {
-        font-size: 0.55rem;
-        min-width: 23px;
-        padding: 2px 2.5px;
+        font-size: 0.53rem;
+        min-width: 21px;
+        padding: 1.5px 2px;
         border-radius: 4px;
       }
 
       .dots {
-        height: 12px;
-        min-width: 14px;
-        margin: 0 2px;
+        width: 18px;
+        height: 10px;
+        margin: 0 1px;
       }
 
       .dot {
-        width: 8px;
-        height: 8px;
+        width: 7px;
+        height: 7px;
       }
 
       .walk-direction-bar {
-        width: 80%;
-        height: 24px;
-        padding: 0 8px;
+        width: 94%;
+        height: 20px;
+        padding: 0 6px;
       }
 
       .walk-label {
-        font-size: 0.6rem;
-        letter-spacing: 0.4px;
+        font-size: 0.54rem;
+        letter-spacing: 0.35px;
       }
 
       .walk-arrow-svg {
-        width: 84px;
-        height: 13px;
+        width: 68px;
+        height: 11px;
       }
 
       .global-reset-btn {
-        width: 21px;
-        height: 21px;
-        font-size: 0.7rem;
+        width: 18px;
+        height: 18px;
+        font-size: 0.62rem;
         border-radius: 5px;
       }
     }
@@ -722,9 +914,127 @@
     <div class="wallpaper-half wallpaper-bottom"></div>
   </div>
 
-  <div class="view">
+  <!-- ==================== PAGE 1 : VUE SCHÉMATISÉE DES PISTOLETS EXTÉRIEURS ==================== -->
+  <section class="view is-active" id="page-1">
     <div class="board-container">
       <div class="board-inner">
+
+        <div class="p1-topbar">
+          <span class="p1-title">Vue Schématique — Pistolets Extérieurs</span>
+          <button type="button" class="nav-page-btn" onclick="goToPage(2)">Suivant ▶</button>
+        </div>
+
+        <div class="p1-stage">
+          <div class="p1-schematic-wrapper">
+
+            <!-- Schéma inspiré de la photo : convoyeur, barquette rouge, 6 pots verts, pistolets & buses jaunes -->
+            <svg class="p1-svg" viewBox="0 0 600 500" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <pattern id="metalGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <rect width="20" height="20" fill="#334155"/>
+                  <circle cx="10" cy="10" r="1.5" fill="#475569"/>
+                </pattern>
+              </defs>
+
+              <!-- Plaque inox / convoyeur -->
+              <rect x="0" y="0" width="600" height="500" fill="url(#metalGrid)"/>
+
+              <!-- Couloir central du convoyeur -->
+              <rect x="195" y="0" width="210" height="500" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+              <rect x="225" y="0" width="38" height="500" fill="#0f172a"/>
+              <rect x="337" y="0" width="38" height="500" fill="#0f172a"/>
+              <line x1="300" y1="0" x2="300" y2="500" stroke="#475569" stroke-width="2" stroke-dasharray="10,10"/>
+
+              <!-- Flèche sens d'avancement sur convoyeur -->
+              <line x1="300" y1="455" x2="300" y2="395" stroke="#e2e8f0" stroke-width="3"/>
+              <polygon points="292,400 300,384 308,400" fill="#e2e8f0"/>
+
+              <!-- Barquette rouge au centre -->
+              <polygon points="188,225 412,225 432,375 168,375" fill="#dc2626" stroke="#991b1b" stroke-width="3"/>
+              <polygon points="198,235 402,235 418,362 182,362" fill="#7f1d1d"/>
+
+              <!-- 6 Pots avec couvercles verts (2 rangées de 3) -->
+              <!-- Rangée arrière -->
+              <circle cx="232" cy="268" r="28" fill="#16a34a" stroke="#dcfce7" stroke-width="2.5"/>
+              <circle cx="232" cy="268" r="7" fill="#dc2626"/>
+              <circle cx="300" cy="268" r="28" fill="#16a34a" stroke="#dcfce7" stroke-width="2.5"/>
+              <circle cx="300" cy="268" r="7" fill="#dc2626"/>
+              <circle cx="368" cy="268" r="28" fill="#16a34a" stroke="#dcfce7" stroke-width="2.5"/>
+              <circle cx="368" cy="268" r="7" fill="#dc2626"/>
+
+              <!-- Rangée avant -->
+              <circle cx="232" cy="332" r="29" fill="#22c55e" stroke="#dcfce7" stroke-width="2.5"/>
+              <circle cx="232" cy="332" r="7" fill="#dc2626"/>
+              <circle cx="300" cy="332" r="29" fill="#22c55e" stroke="#dcfce7" stroke-width="2.5"/>
+              <circle cx="300" cy="332" r="7" fill="#dc2626"/>
+              <circle cx="368" cy="332" r="29" fill="#22c55e" stroke="#dcfce7" stroke-width="2.5"/>
+              <circle cx="368" cy="332" r="7" fill="#dc2626"/>
+
+              <!-- Bloc Pistolet Extérieur GAUCHE (buses jaunes) -->
+              <g id="svg-gun-left">
+                <rect x="28" y="155" width="135" height="92" rx="10" fill="#475569" stroke="#cbd5e1" stroke-width="2.5"/>
+                <!-- Tiges / raccords supérieurs -->
+                <rect x="52" y="95" width="14" height="60" fill="#94a3b8"/>
+                <rect x="115" y="95" width="14" height="60" fill="#94a3b8"/>
+                <!-- 2 Buses jaunes orientables -->
+                <circle cx="62" cy="212" r="22" fill="#eab308" stroke="#fef08a" stroke-width="2"/>
+                <rect x="54" y="200" width="16" height="26" rx="3" fill="#facc15" transform="rotate(-18 62 212)"/>
+                <circle cx="125" cy="212" r="22" fill="#eab308" stroke="#fef08a" stroke-width="2"/>
+                <rect x="117" y="200" width="16" height="26" rx="3" fill="#facc15" transform="rotate(-18 125 212)"/>
+                <!-- Jet de colle vers la barquette -->
+                <line x1="158" y1="222" x2="205" y2="255" stroke="#fde047" stroke-width="2.5" stroke-dasharray="5,4"/>
+              </g>
+
+              <!-- Bloc Pistolet Extérieur DROIT (buses jaunes) -->
+              <g id="svg-gun-right">
+                <rect x="437" y="155" width="135" height="92" rx="10" fill="#475569" stroke="#cbd5e1" stroke-width="2.5"/>
+                <!-- Tiges / raccords supérieurs -->
+                <rect x="470" y="95" width="14" height="60" fill="#94a3b8"/>
+                <rect x="532" y="95" width="14" height="60" fill="#94a3b8"/>
+                <!-- 2 Buses jaunes orientables -->
+                <circle cx="475" cy="212" r="22" fill="#eab308" stroke="#fef08a" stroke-width="2"/>
+                <rect x="467" y="200" width="16" height="26" rx="3" fill="#facc15" transform="rotate(18 475 212)"/>
+                <circle cx="538" cy="212" r="22" fill="#eab308" stroke="#fef08a" stroke-width="2"/>
+                <rect x="530" y="200" width="16" height="26" rx="3" fill="#facc15" transform="rotate(18 538 212)"/>
+                <!-- Jet de colle vers la barquette -->
+                <line x1="442" y1="222" x2="395" y2="255" stroke="#fde047" stroke-width="2.5" stroke-dasharray="5,4"/>
+              </g>
+            </svg>
+
+            <!-- GROS SÉLECTEUR PISTOLET EXTÉRIEUR GAUCHE -->
+            <button type="button" class="gun-big-selector left-gun is-on" id="big-sel-left" onclick="toggleGunSide('left')">
+              <span class="gun-sel-title">Pistolet EXT G</span>
+              <span class="gun-sel-state" id="state-label-left">ACTIVÉ</span>
+              <span class="gun-sel-sub">Appuyer pour basculer</span>
+            </button>
+
+            <!-- GROS SÉLECTEUR PISTOLET EXTÉRIEUR DROIT -->
+            <button type="button" class="gun-big-selector right-gun is-on" id="big-sel-right" onclick="toggleGunSide('right')">
+              <span class="gun-sel-title">Pistolet EXT D</span>
+              <span class="gun-sel-state" id="state-label-right">ACTIVÉ</span>
+              <span class="gun-sel-sub">Appuyer pour basculer</span>
+            </button>
+
+          </div>
+
+          <div class="p1-bottom-bar">
+            <button type="button" class="nav-page-btn" onclick="goToPage(2)">Page Suivante ▶</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 2 : SCHÉMA DES POINTS V0 À V15 ==================== -->
+  <section class="view" id="page-2">
+    <div class="board-container">
+      <div class="board-inner">
+
+        <div class="p2-nav-strip">
+          <button type="button" class="nav-page-btn" onclick="goToPage(1)">◀ Précédent</button>
+          <span class="p2-status-pill" id="p2-ext-status">EXT Gauche : ON · EXT Droit : ON</span>
+        </div>
 
         <!-- RECTANGLE BLANC DU HAUT (EXT: V11..V8 | INT: V3..V0) -->
         <div class="slider-dock-box" id="box-top-sliders">
@@ -739,14 +1049,13 @@
           <div id="list-top-sliders" class="slider-tracks-container"></div>
         </div>
 
-        <!-- ZONE CENTRALE : CARTON DÉPLIÉ AVEC LES V AUX 4 COINS -->
+        <!-- ZONE CENTRALE : COUPÉE, MARGES VIOLETTES ÉLARGIES & V10-V9 PROCHES -->
         <div class="middle-stage">
           <div class="center-unified-frame">
 
-            <!-- DESSIN DU PATRON DE CARTON (TEXTURE KRAFT, DÉCOUPES & RAINURES) -->
-            <svg class="carton-bg-svg" viewBox="0 0 800 360" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- DESSIN DU PATRON DE CARTON (PARTIE CENTRALE DÉCOUPÉE) -->
+            <svg class="carton-bg-svg" viewBox="0 0 800 220" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
-                <!-- Texture ondulée de carton kraft -->
                 <pattern id="kraftWaves" width="800" height="6" patternUnits="userSpaceOnUse">
                   <rect width="800" height="6" fill="#dfcbb1"/>
                   <line x1="0" y1="2" x2="800" y2="2" stroke="#d2ba9c" stroke-width="1.5"/>
@@ -754,45 +1063,44 @@
                 </pattern>
               </defs>
 
-              <!-- Fond violet autour du patron comme sur la photo -->
-              <rect x="0" y="0" width="800" height="360" fill="#6b3fa0"/>
+              <!-- Fond violet -->
+              <rect x="0" y="0" width="800" height="220" fill="#6b3fa0"/>
 
-              <!-- Forme découpée complète du carton déplié avec encoches des rabats -->
+              <!-- Forme découpée du carton compacté -->
               <path d="
-                M 14,10
-                L 84,10 L 92,76 L 98,10
-                L 342,10 L 348,76 L 354,10
-                L 446,10 L 452,76 L 458,10
-                L 702,10 L 708,76 L 716,10
-                L 786,10
-                L 786,350
-                L 716,350 L 708,284 L 702,350
-                L 458,350 L 452,284 L 446,350
-                L 354,350 L 348,284 L 342,350
-                L 98,350 L 92,284 L 84,350
-                L 14,350
+                M 12,8
+                L 84,8 L 92,48 L 98,8
+                L 342,8 L 348,48 L 354,8
+                L 446,8 L 452,48 L 458,8
+                L 702,8 L 708,48 L 716,8
+                L 788,8
+                L 788,212
+                L 716,212 L 708,172 L 702,212
+                L 458,212 L 452,172 L 446,212
+                L 354,212 L 348,172 L 342,212
+                L 98,212 L 92,172 L 84,212
+                L 12,212
                 Z"
                 fill="url(#kraftWaves)" stroke="#8c6d4f" stroke-width="1.5"/>
 
-              <!-- Lignes de pliage verticales continues (rabats gauche/droite & panneaux) -->
-              <line x1="92" y1="76" x2="92" y2="284" stroke="#7c5e42" stroke-width="1.3"/>
-              <line x1="348" y1="76" x2="348" y2="284" stroke="#7c5e42" stroke-width="1.3"/>
-              <line x1="452" y1="76" x2="452" y2="284" stroke="#7c5e42" stroke-width="1.3"/>
-              <line x1="708" y1="76" x2="708" y2="284" stroke="#7c5e42" stroke-width="1.3"/>
+              <!-- Lignes de pliage verticales -->
+              <line x1="92" y1="48" x2="92" y2="172" stroke="#7c5e42" stroke-width="1.3"/>
+              <line x1="348" y1="48" x2="348" y2="172" stroke="#7c5e42" stroke-width="1.3"/>
+              <line x1="452" y1="48" x2="452" y2="172" stroke="#7c5e42" stroke-width="1.3"/>
+              <line x1="708" y1="48" x2="708" y2="172" stroke="#7c5e42" stroke-width="1.3"/>
 
-              <!-- Lignes de pliage horizontales pointillées (rainures haut & bas) -->
-              <line x1="14" y1="44" x2="786" y2="44" stroke="#6b5139" stroke-width="1.2" stroke-dasharray="6,5"/>
-              <line x1="14" y1="76" x2="786" y2="76" stroke="#6b5139" stroke-width="1.4" stroke-dasharray="7,5"/>
-
-              <line x1="14" y1="284" x2="786" y2="284" stroke="#6b5139" stroke-width="1.4" stroke-dasharray="7,5"/>
-              <line x1="14" y1="316" x2="786" y2="316" stroke="#6b5139" stroke-width="1.2" stroke-dasharray="6,5"/>
+              <!-- Lignes de pliage horizontales pointillées -->
+              <line x1="12" y1="28" x2="788" y2="28" stroke="#6b5139" stroke-width="1.2" stroke-dasharray="6,5"/>
+              <line x1="12" y1="48" x2="788" y2="48" stroke="#6b5139" stroke-width="1.4" stroke-dasharray="7,5"/>
+              <line x1="12" y1="172" x2="788" y2="172" stroke="#6b5139" stroke-width="1.4" stroke-dasharray="7,5"/>
+              <line x1="12" y1="192" x2="788" y2="192" stroke="#6b5139" stroke-width="1.2" stroke-dasharray="6,5"/>
 
               <!-- Lignes verticales intérieures des rabats latéraux -->
-              <line x1="46" y1="44" x2="46" y2="316" stroke="#6b5139" stroke-width="1.2" stroke-dasharray="5,5"/>
-              <line x1="754" y1="44" x2="754" y2="316" stroke="#6b5139" stroke-width="1.2" stroke-dasharray="5,5"/>
+              <line x1="46" y1="28" x2="46" y2="192" stroke="#6b5139" stroke-width="1.2" stroke-dasharray="5,5"/>
+              <line x1="754" y1="28" x2="754" y2="192" stroke="#6b5139" stroke-width="1.2" stroke-dasharray="5,5"/>
             </svg>
 
-            <!-- RANGÉE DU HAUT (COINS HAUT-GAUCHE & HAUT-DROITE DU CARTON) -->
+            <!-- RANGÉE DU HAUT (V11/V10 PROCHES DE V9/V8) -->
             <div class="row-zones">
               <div class="side-cluster">
                 <div class="pair-row top-outer-row">
@@ -849,7 +1157,7 @@
               </div>
             </div>
 
-            <!-- SENS DE LA MARCHE AU MILIEU DU CARTON -->
+            <!-- SENS DE LA MARCHE AU MILIEU -->
             <div class="walk-direction-bar" aria-label="Sens de la marche">
               <div class="walk-arrow-block">
                 <span class="walk-label">Sens de la marche</span>
@@ -861,7 +1169,7 @@
               <button type="button" class="global-reset-btn" title="Réinitialiser tous les curseurs" aria-label="Réinitialiser tous les curseurs" onclick="resetAllSliders()">🔄</button>
             </div>
 
-            <!-- RANGÉE DU BAS (COINS BAS-GAUCHE & BAS-DROITE DU CARTON) -->
+            <!-- RANGÉE DU BAS -->
             <div class="row-zones">
               <div class="side-cluster">
                 <div class="pair-row">
@@ -936,7 +1244,7 @@
 
       </div>
     </div>
-  </div>
+  </section>
 
   <script>
     const MIN_VAL = 0;
@@ -949,6 +1257,15 @@
         e.stopPropagation();
       }, { capture: true });
     });
+
+    function goToPage(pageNum) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('is-active'));
+      const target = document.getElementById(`page-${pageNum}`);
+      if (target) target.classList.add('is-active');
+      if (pageNum === 2) {
+        setTimeout(refreshAllPositions, 20);
+      }
+    }
 
     const sliderLinesConfig = {
       top: [
@@ -993,6 +1310,50 @@
       top: true,
       bottom: true
     };
+
+    const gunSideEnabled = {
+      left: true,
+      right: true
+    };
+
+    function syncGunSelectorsUI() {
+      ['left', 'right'].forEach(side => {
+        const active = gunSideEnabled[side];
+        const btn = document.getElementById(`big-sel-${side}`);
+        const lbl = document.getElementById(`state-label-${side}`);
+        const svgGun = document.getElementById(`svg-gun-${side}`);
+
+        if (btn) {
+          btn.classList.toggle('is-on', active);
+          btn.classList.toggle('is-off', !active);
+        }
+        if (lbl) {
+          lbl.textContent = active ? 'ACTIVÉ' : 'DÉSACTIVÉ';
+        }
+        if (svgGun) {
+          svgGun.style.opacity = active ? '1' : '0.35';
+        }
+      });
+
+      const statusEl = document.getElementById('p2-ext-status');
+      if (statusEl) {
+        statusEl.textContent = `EXT Gauche : ${gunSideEnabled.left ? 'ON' : 'OFF'} · EXT Droit : ${gunSideEnabled.right ? 'ON' : 'OFF'}`;
+      }
+    }
+
+    function toggleGunSide(side) {
+      gunSideEnabled[side] = !gunSideEnabled[side];
+      syncGunSelectorsUI();
+
+      // Synchronise avec les pistes EXT haut/bas
+      const targetState = gunSideEnabled.left || gunSideEnabled.right;
+      if (outerEnabled.top !== targetState) {
+        setOuterState('top', targetState);
+      }
+      if (outerEnabled.bottom !== targetState) {
+        setOuterState('bottom', targetState);
+      }
+    }
 
     function getGroupClass(num) {
       if (num <= 3) return "grp-0-3";
@@ -1113,7 +1474,7 @@
       if (!dot || !dot.parentElement) return;
       const clampedRatio = Math.max(0, Math.min(1, ratioFromLeft));
       const containerWidth = dot.parentElement.clientWidth;
-      const dotWidth = dot.offsetWidth || 8;
+      const dotWidth = dot.offsetWidth || 7;
       const usableSpan = Math.max(0, containerWidth - dotWidth);
       const offsetX = (clampedRatio - 0.5) * usableSpan;
 
@@ -1257,9 +1618,8 @@
       window.addEventListener('mouseup', onEnd);
     }
 
-    function toggleOuter(position) {
-      outerEnabled[position] = !outerEnabled[position];
-      const active = outerEnabled[position];
+    function setOuterState(position, active) {
+      outerEnabled[position] = active;
 
       const groupEl = document.getElementById(`group-${position}-ext`);
       const extBtn = groupEl ? groupEl.querySelector('.band-tag.is-toggle-ext') : null;
@@ -1275,6 +1635,11 @@
       }
 
       rows.forEach(r => r.classList.toggle('is-grayed', !active));
+      syncGunSelectorsUI();
+    }
+
+    function toggleOuter(position) {
+      setOuterState(position, !outerEnabled[position]);
     }
 
     function refreshAllPositions() {
@@ -1287,6 +1652,7 @@
     });
 
     renderAllTracks();
+    syncGunSelectorsUI();
   </script>
 
 </body>
