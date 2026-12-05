@@ -1,4 +1,4 @@
-´<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
@@ -123,8 +123,8 @@
       color: #ffffff;
       border: 2px solid #ffffff;
       border-radius: 8px;
-      padding: 6px 12px;
-      font-size: 0.68rem;
+      padding: 5px 10px;
+      font-size: 0.64rem;
       font-weight: 900;
       text-transform: uppercase;
       letter-spacing: 0.35px;
@@ -232,56 +232,56 @@
     .operator-man-box {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     .operator-man-svg {
-      width: 34px;
-      height: 38px;
+      width: 32px;
+      height: 36px;
       flex-shrink: 0;
       display: block;
     }
 
     .operator-man-label {
-      font-size: 0.64rem;
+      font-size: 0.62rem;
       font-weight: 900;
       color: #1f2937;
       text-transform: uppercase;
       letter-spacing: 0.3px;
     }
 
-    /* ==================== PAGE 2 : CARTON PLEINE HAUTEUR + CURSEURS SANS FOND BLANC ==================== */
+    /* ==================== PAGE 2 : CARTON RÉDUIT EN HAUTEUR + 6 BOCAUX AU CENTRE + OPÉRATEUR INSTALLÉ EN BAS ==================== */
     .p2-nav-strip {
       position: relative;
       z-index: 6;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
     .p2-status-pill {
-      font-size: 0.58rem;
+      font-size: 0.56rem;
       font-weight: 800;
       color: #1f2937;
       background: rgba(255, 255, 255, 0.88);
       border: 1.5px solid #ffffff;
       border-radius: 7px;
-      padding: 4px 8px;
+      padding: 3px 7px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    /* Carton prenant toute la hauteur disponible de la page */
+    /* Carton réduit en hauteur pour laisser place à l'opérateur installé en bas */
     .middle-stage {
       flex: 1;
       display: flex;
       flex-direction: column;
-      align-items: stretch;
-      justify-content: stretch;
-      padding: 0 14%;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 11%;
       min-height: 0;
       position: relative;
       z-index: 1;
@@ -290,20 +290,20 @@
     .center-unified-frame {
       position: relative;
       width: 100%;
-      max-width: 580px;
-      height: 100%;
-      flex: 1;
+      max-width: 560px;
+      height: 82%;
+      max-height: 320px;
+      min-height: 150px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 8px 6%;
-      border-radius: 10px;
+      padding: 6px 4%;
+      border-radius: 9px;
       overflow: visible;
       background-color: #6b3fa0;
       border: 2px solid rgba(109, 59, 150, 0.92);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
-      min-height: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
     }
 
     .carton-bg-svg {
@@ -313,7 +313,47 @@
       height: 100%;
       z-index: 0;
       pointer-events: none;
-      border-radius: 8px;
+      border-radius: 7px;
+    }
+
+    /* 6 bocaux au centre du carton */
+    .carton-jars-center {
+      position: relative;
+      z-index: 2;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      pointer-events: none;
+    }
+
+    .jars-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .jar-unit {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #4ade80, #16a34a 70%, #15803d);
+      border: 1.6px solid #dcfce7;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .jar-cap-center {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: #dc2626;
+      border: 0.8px solid #fef2f2;
     }
 
     .grp-0-3 {
@@ -339,20 +379,20 @@
     .walk-direction-bar {
       position: relative;
       z-index: 3;
-      width: 94%;
-      margin: auto;
-      height: 20px;
+      width: 92%;
+      margin: 2px auto;
+      height: 17px;
       flex-shrink: 0;
       display: flex;
       flex-direction: row;
       align-items: center;
       justify-content: center;
-      padding: 0 6px;
-      gap: 6px;
+      padding: 0 5px;
+      gap: 5px;
       color: #1f2937;
-      background: rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.76);
       border: 1px dashed rgba(31, 41, 55, 0.45);
-      border-radius: 6px;
+      border-radius: 5px;
     }
 
     .walk-arrow-block {
@@ -361,34 +401,34 @@
       flex-direction: row;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       min-width: 0;
     }
 
     .walk-label {
-      font-size: 0.5rem;
+      font-size: 0.48rem;
       font-weight: 900;
       text-transform: uppercase;
-      letter-spacing: 0.35px;
+      letter-spacing: 0.3px;
       color: #1f2937;
       white-space: nowrap;
     }
 
     .walk-arrow-svg {
-      width: 82px;
+      width: 70px;
       max-width: 45%;
-      height: 10px;
+      height: 9px;
       display: block;
     }
 
     .global-reset-btn {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       border-radius: 4px;
       border: 1.2px solid #6b7280;
       background: rgba(255, 255, 255, 0.92);
       color: #1f2937;
-      font-size: 0.56rem;
+      font-size: 0.52rem;
       line-height: 1;
       display: inline-flex;
       align-items: center;
@@ -407,10 +447,10 @@
       transform: rotate(-120deg) scale(0.92);
     }
 
-    /* ==================== CURSEURS SANS FOND BLANC (SUPERPOSÉS SUR LA HAUTEUR DU CARTON) ==================== */
+    /* ==================== CURSEURS SANS FOND BLANC ==================== */
     .sliders-overlay-layer {
       position: absolute;
-      inset: 28px 6px 4px 6px;
+      inset: 26px 4px 44px 4px;
       z-index: 4;
       display: flex;
       flex-direction: column;
@@ -422,10 +462,10 @@
       width: 100%;
       background-color: transparent;
       border: none;
-      padding: 2px 4px;
+      padding: 1px 2px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 2px;
       pointer-events: auto;
     }
 
@@ -433,18 +473,18 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.56rem;
+      font-size: 0.54rem;
       font-weight: 900;
       color: #ffffff;
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
-      padding: 0 4px 2px 4px;
-      gap: 6px;
+      padding: 0 3px 1px 3px;
+      gap: 4px;
     }
 
     .header-center-info {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -456,8 +496,8 @@
       color: #78350f;
       border: 1px solid #f59e0b;
       border-radius: 4px;
-      padding: 0 5px;
-      font-size: 0.52rem;
+      padding: 0 4px;
+      font-size: 0.5rem;
       font-weight: 900;
       text-shadow: none;
     }
@@ -465,14 +505,14 @@
     .slider-tracks-container {
       display: flex;
       flex-direction: column;
-      gap: 20px;
-      padding: 2px 0;
+      gap: 12px;
+      padding: 1px 0;
     }
 
     .multi-track-group {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 1px;
       transition: opacity 0.15s ease;
     }
 
@@ -483,19 +523,19 @@
     .shared-track-row {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
     }
 
     .band-tag {
-      width: 30px;
-      font-size: 0.52rem;
+      width: 28px;
+      font-size: 0.5rem;
       font-weight: 900;
       text-transform: uppercase;
       text-align: center;
       border-radius: 4px;
-      padding: 3px 0;
+      padding: 2px 0;
       flex-shrink: 0;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.25px;
       transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
@@ -524,11 +564,11 @@
     /* Piste sans fond blanc */
     .shared-slider-track {
       flex: 1;
-      height: 36px;
+      height: 30px;
       background-color: transparent;
       border: none;
       box-shadow: none;
-      border-radius: 6px;
+      border-radius: 5px;
       position: relative;
       display: flex;
       align-items: center;
@@ -539,7 +579,7 @@
 
     .thumb-unit {
       position: absolute;
-      left: 3px;
+      left: 2px;
       top: 50%;
       display: flex;
       flex-direction: column;
@@ -548,6 +588,11 @@
       transform: translate(0px, -50%);
       z-index: 2;
       transition: transform 0.14s ease-out, opacity 0.15s ease;
+    }
+
+    /* Disparition complète des points EXT quand EXT est désactivé */
+    .thumb-unit.is-ext-hidden {
+      display: none !important;
     }
 
     .thumb-unit.screen-above {
@@ -573,8 +618,8 @@
     }
 
     .thumb-companion-dot {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       border: 1.5px solid #ffffff;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
@@ -586,13 +631,13 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 36px;
+      min-width: 34px;
       background-color: rgba(255, 255, 255, 0.92);
       border: 1px solid rgba(31, 41, 55, 0.35);
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
       border-radius: 3px;
-      padding: 0 3px;
-      height: 13px;
+      padding: 0 2px;
+      height: 12px;
       cursor: pointer;
     }
 
@@ -603,7 +648,7 @@
     }
 
     .deg-readout {
-      font-size: 0.54rem;
+      font-size: 0.52rem;
       font-weight: 900;
       color: #1f2937;
       line-height: 1;
@@ -615,7 +660,7 @@
     }
 
     .deg-unit {
-      font-size: 0.5rem;
+      font-size: 0.48rem;
       font-weight: 900;
       color: #4b5563;
       line-height: 1;
@@ -623,13 +668,13 @@
 
     .v-thumb {
       position: relative;
-      height: 17px;
-      min-width: 36px;
-      padding: 0 5px;
+      height: 16px;
+      min-width: 34px;
+      padding: 0 4px;
       border-radius: 4px;
       border: 1.5px solid #ffffff;
       color: #ffffff;
-      font-size: 0.6rem;
+      font-size: 0.58rem;
       font-weight: 900;
       display: flex;
       align-items: center;
@@ -652,7 +697,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       font-weight: 900;
       color: #dc2626;
       pointer-events: none;
@@ -663,16 +708,41 @@
       box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.45), 0 2px 5px rgba(0, 0, 0, 0.35);
     }
 
+    /* Barre opérateur bien installée en bas de la page 2 */
+    .p2-bottom-bar {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid #ffffff;
+      border-radius: 10px;
+      padding: 5px 10px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .p2-bottom-hint {
+      font-size: 0.56rem;
+      font-weight: 800;
+      color: #374151;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     /* ==================== ADAPTATION MODE PORTRAIT ==================== */
     @media (orientation: portrait) {
       .board-inner {
-        padding: 6px;
-        gap: 6px;
+        padding: 5px;
+        gap: 5px;
         justify-content: space-between;
       }
 
       .slider-dock-header {
-        font-size: 0.66rem;
+        font-size: 0.6rem;
       }
 
       .header-v-summary {
@@ -680,85 +750,97 @@
       }
 
       .zone-badge {
-        font-size: 0.6rem;
-        padding: 1px 6px;
+        font-size: 0.56rem;
+        padding: 1px 5px;
       }
 
       .slider-tracks-container {
-        gap: 24px;
+        gap: 14px;
       }
 
       .band-tag {
-        width: 34px;
-        font-size: 0.6rem;
-        padding: 4px 0;
+        width: 32px;
+        font-size: 0.56rem;
+        padding: 3px 0;
       }
 
       .shared-slider-track {
-        height: 46px;
+        height: 36px;
       }
 
       .thumb-unit {
-        gap: 2px;
+        gap: 1px;
       }
 
       .thumb-companion-dot {
-        width: 12px;
-        height: 12px;
+        width: 10px;
+        height: 10px;
       }
 
       .thumb-deg-screen {
-        height: 16px;
-        min-width: 44px;
-        padding: 0 4px;
-        border-radius: 4px;
+        height: 14px;
+        min-width: 40px;
+        padding: 0 3px;
+        border-radius: 3px;
       }
 
       .deg-readout {
-        font-size: 0.64rem;
+        font-size: 0.58rem;
       }
 
       .deg-unit {
-        font-size: 0.56rem;
+        font-size: 0.52rem;
       }
 
       .v-thumb {
-        height: 22px;
-        min-width: 44px;
-        padding: 0 6px;
-        font-size: 0.7rem;
-        border-radius: 5px;
+        height: 18px;
+        min-width: 40px;
+        padding: 0 5px;
+        font-size: 0.62rem;
+        border-radius: 4px;
       }
 
       .middle-stage {
-        padding: 0 12%;
+        padding: 2px 9%;
       }
 
       .center-unified-frame {
-        padding: 8px 5%;
+        height: 84%;
+        max-height: 290px;
+        padding: 6px 3%;
+      }
+
+      .jar-unit {
+        width: 19px;
+        height: 19px;
+      }
+
+      .jar-cap-center {
+        width: 5px;
+        height: 5px;
       }
 
       .walk-direction-bar {
         width: 94%;
-        height: 22px;
-        padding: 0 6px;
+        height: 18px;
+        padding: 0 5px;
       }
 
       .walk-label {
-        font-size: 0.54rem;
-        letter-spacing: 0.35px;
+        font-size: 0.5rem;
+        letter-spacing: 0.3px;
       }
 
       .walk-arrow-svg {
-        width: 68px;
-        height: 11px;
+        width: 60px;
+        height: 9px;
       }
 
       .global-reset-btn {
-        width: 18px;
-        height: 18px;
-        font-size: 0.62rem;
-        border-radius: 5px;
+        width: 16px;
+        height: 16px;
+        font-size: 0.56rem;
+        border-radius: 4px;
       }
     }
   </style>
@@ -899,7 +981,7 @@
     </div>
   </section>
 
-  <!-- ==================== PAGE 2 : CARTON PLEINE HAUTEUR + CURSEURS SANS FOND BLANC ==================== -->
+  <!-- ==================== PAGE 2 : CARTON RÉDUIT + 6 BOCAUX AU CENTRE + OPÉRATEUR INSTALLÉ EN BAS ==================== -->
   <section class="view" id="page-2">
     <div class="board-container">
       <div class="board-inner">
@@ -909,7 +991,7 @@
           <span class="p2-status-pill" id="p2-ext-status">EXT Haut : ON · EXT Bas : ON · INT : ACTIFS</span>
         </div>
 
-        <!-- CARTON PRENANT TOUTE LA HAUTEUR DE LA PAGE -->
+        <!-- CARTON RÉDUIT EN HAUTEUR AVEC 6 BOCAUX AU CENTRE -->
         <div class="middle-stage">
           <div class="center-unified-frame">
 
@@ -926,7 +1008,7 @@
               <!-- Fond violet -->
               <rect x="0" y="0" width="800" height="400" fill="#6b3fa0"/>
 
-              <!-- Forme découpée du carton étirée sur toute la hauteur -->
+              <!-- Forme découpée du carton -->
               <path d="
                 M 12,10
                 L 84,10 L 92,82 L 98,10
@@ -960,7 +1042,21 @@
               <line x1="754" y1="46" x2="754" y2="354" stroke="#6b5139" stroke-width="1.2" stroke-dasharray="5,5"/>
             </svg>
 
-            <!-- SENS DE LA MARCHE AU MILIEU -->
+            <!-- 6 BOCAUX AU CENTRE -->
+            <div class="carton-jars-center" aria-label="6 bocaux au centre">
+              <div class="jars-row">
+                <span class="jar-unit"><span class="jar-cap-center"></span></span>
+                <span class="jar-unit"><span class="jar-cap-center"></span></span>
+                <span class="jar-unit"><span class="jar-cap-center"></span></span>
+              </div>
+              <div class="jars-row">
+                <span class="jar-unit"><span class="jar-cap-center"></span></span>
+                <span class="jar-unit"><span class="jar-cap-center"></span></span>
+                <span class="jar-unit"><span class="jar-cap-center"></span></span>
+              </div>
+            </div>
+
+            <!-- SENS DE LA MARCHE -->
             <div class="walk-direction-bar" aria-label="Sens de la marche">
               <div class="walk-arrow-block">
                 <span class="walk-label">Sens de la marche</span>
@@ -975,7 +1071,7 @@
           </div>
         </div>
 
-        <!-- CURSEURS SANS FOND BLANC SUPERPOSÉS SUR LE CARTON -->
+        <!-- CURSEURS SANS FOND BLANC -->
         <div class="sliders-overlay-layer">
           <div class="slider-dock-box" id="box-top-sliders">
             <div class="slider-dock-header">
@@ -1000,6 +1096,24 @@
             </div>
             <div id="list-bottom-sliders" class="slider-tracks-container"></div>
           </div>
+        </div>
+
+        <!-- OPÉRATEUR BIEN INSTALLÉ EN BAS DE LA DEUXIÈME PAGE -->
+        <div class="p2-bottom-bar">
+          <div class="operator-man-box" aria-label="Opérateur">
+            <svg class="operator-man-svg" viewBox="0 0 40 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 11 C12 6, 28 6, 28 11 L31 12 L12 12 Z" fill="#2563eb" stroke="#1f2937" stroke-width="1.4"/>
+              <circle cx="20" cy="15" r="6.5" fill="#fbd3bc" stroke="#1f2937" stroke-width="1.5"/>
+              <circle cx="17.8" cy="14.5" r="0.9" fill="#1f2937"/>
+              <circle cx="22.2" cy="14.5" r="0.9" fill="#1f2937"/>
+              <path d="M18 17.5 Q20 19.2 22 17.5" stroke="#1f2937" stroke-width="1.2" stroke-linecap="round"/>
+              <path d="M11 24 C11 22, 29 22, 29 24 L30 33 L10 33 Z" fill="#f59e0b" stroke="#1f2937" stroke-width="1.5"/>
+              <rect x="13" y="33" width="5.5" height="8.5" rx="2" fill="#334155" stroke="#1f2937" stroke-width="1.4"/>
+              <rect x="21.5" y="33" width="5.5" height="8.5" rx="2" fill="#334155" stroke="#1f2937" stroke-width="1.4"/>
+            </svg>
+            <span class="operator-man-label">Opérateur</span>
+          </div>
+          <span class="p2-bottom-hint">Glisser : angle · Toucher : ON/OFF · EXT : masque points</span>
         </div>
 
       </div>
@@ -1114,6 +1228,7 @@
     const pointValue = {};
     const pointSelected = {};
     const pointTrackMap = {};
+    const pointOuterSideMap = {};
     const lastScreenTap = {};
 
     [...sliderLinesConfig.top, ...sliderLinesConfig.bottom].forEach(line => {
@@ -1122,6 +1237,7 @@
         pointValue[id] = defaultSpacedValues[idx];
         pointSelected[id] = false;
         pointTrackMap[id] = line.id;
+        pointOuterSideMap[id] = line.isOuter ? line.outerSide : null;
         lastScreenTap[id] = 0;
       });
     });
@@ -1159,6 +1275,7 @@
         const val = pointValue[id];
         const disabled = !pointActive[id];
         const selected = !!pointSelected[id];
+        const extHidden = line.isOuter && !outerEnabled[line.outerSide];
 
         const screenHtml = `
           <div
@@ -1177,7 +1294,7 @@
         const dotHtml = `<span class="thumb-companion-dot ${p.groupClass}" id="companion-dot-${id}"></span>`;
 
         return `
-          <div class="thumb-unit ${posClass} ${disabled ? 'is-point-disabled' : ''}" id="unit-${id}" data-id="${id}">
+          <div class="thumb-unit ${posClass} ${disabled ? 'is-point-disabled' : ''} ${extHidden ? 'is-ext-hidden' : ''}" id="unit-${id}" data-id="${id}">
             ${screenHtml}
             ${thumbHtml}
             ${dotHtml}
@@ -1220,7 +1337,7 @@
       const readoutEl = document.getElementById(`input-${id}`);
 
       if (track && unit) {
-        const usableWidth = Math.max(0, track.clientWidth - unit.offsetWidth - 6);
+        const usableWidth = Math.max(0, track.clientWidth - unit.offsetWidth - 4);
         const x = ratioFromLeft * usableWidth;
         unit.style.transition = animate
           ? 'transform 0.14s ease-out, opacity 0.15s ease'
@@ -1272,9 +1389,9 @@
       const getValueFromClientX = (clientX, id) => {
         const unit = document.getElementById(`unit-${id}`);
         const rect = track.getBoundingClientRect();
-        const unitW = unit ? unit.offsetWidth : 36;
-        const usableWidth = Math.max(1, rect.width - unitW - 6);
-        let relX = clientX - rect.left - 3 - (unitW / 2);
+        const unitW = unit ? unit.offsetWidth : 34;
+        const usableWidth = Math.max(1, rect.width - unitW - 4);
+        let relX = clientX - rect.left - 2 - (unitW / 2);
         relX = Math.max(0, Math.min(usableWidth, relX));
         const ratioFromLeft = relX / usableWidth;
         return Math.round((1 - ratioFromLeft) * MAX_VAL);
@@ -1350,7 +1467,18 @@
         groupEl.classList.toggle('is-band-disabled', !active);
       }
 
+      const lineCfg = sliderLinesConfig[position].find(l => l.isOuter);
+      if (lineCfg) {
+        lineCfg.ids.forEach(id => {
+          const unit = document.getElementById(`unit-${id}`);
+          if (unit) {
+            unit.classList.toggle('is-ext-hidden', !active);
+          }
+        });
+      }
+
       syncGunSelectorsUI();
+      setTimeout(refreshAllPositions, 10);
     }
 
     function toggleOuter(position) {
