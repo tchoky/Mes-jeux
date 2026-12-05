@@ -309,7 +309,6 @@
       z-index: 1;
     }
 
-    /* Scène globale englobant EXT extérieur + carton + INT intérieur */
     .scene-with-ext {
       position: relative;
       width: 100%;
@@ -327,7 +326,7 @@
       position: relative;
       width: 100%;
       flex: 1;
-      margin: 34px 0;
+      margin: 36px 0;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -440,7 +439,6 @@
       transform: rotate(-120deg) scale(0.92);
     }
 
-    /* Couche de placement X / Y couvrant le carton + bandes EXT en dehors */
     .sliders-overlay-layer {
       position: absolute;
       inset: 0;
@@ -514,12 +512,14 @@
       touch-action: none;
     }
 
-    /* Ordre inversé comme sur la photo : point -> nom -> degrés */
-    .thumb-unit.order-top {
+    /* DOM : [dot, thumb, screen] */
+    /* dot -> nom -> degrés (pour INT haut rouge V3..V0 et EXT bas bleu V15..V12) */
+    .thumb-unit.dot-nom-deg {
       flex-direction: column;
     }
 
-    .thumb-unit.order-bottom {
+    /* degrés -> nom -> dot (pour EXT haut mauve V11..V8 et INT bas vert V7..V4) */
+    .thumb-unit.deg-nom-dot {
       flex-direction: column-reverse;
     }
 
@@ -627,7 +627,6 @@
       box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.7), 0 3px 8px rgba(0, 0, 0, 0.45);
     }
 
-    /* Panneau de prise de notes X / Y */
     .xy-notes-panel {
       display: none;
       position: absolute;
@@ -871,7 +870,6 @@
           </div>
         </div>
 
-        <!-- Panneau de notes des coordonnées X et Y -->
         <div class="xy-notes-panel" id="xy-notes-panel">
           <div class="xy-notes-header">
             <span class="xy-notes-title">Relevé des positions X / Y</span>
@@ -888,7 +886,6 @@
         <div class="middle-stage">
           <div class="scene-with-ext" id="scene-with-ext">
 
-            <!-- Tags EXT / INT alignés à gauche -->
             <div class="band-tag-bar is-top">
               <button type="button" class="band-tag is-toggle-ext is-ext-active" id="tag-top-ext" onclick="toggleOuter('top')" title="Activer / Désactiver EXT Haut">EXT</button>
               <span class="band-tag">INT</span>
@@ -899,7 +896,6 @@
               <button type="button" class="band-tag is-toggle-ext is-ext-active" id="tag-bottom-ext" onclick="toggleOuter('bottom')" title="Activer / Désactiver EXT Bas">EXT</button>
             </div>
 
-            <!-- Carton central -->
             <div class="center-unified-frame" id="carton-frame">
               <svg class="carton-bg-svg" viewBox="0 0 800 500" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
                 <defs>
@@ -935,14 +931,12 @@
               </svg>
             </div>
 
-            <!-- Couche de placement : EXT en dehors du carton, INT sur le carton -->
             <div class="sliders-overlay-layer" id="sliders-overlay-layer">
               <div id="free-units-container"></div>
             </div>
 
           </div>
 
-          <!-- Sens de la marche sous la zone -->
           <div class="walk-direction-bar" aria-label="Sens de la marche">
             <div class="walk-arrow-block">
               <span class="walk-label">Sens de la marche</span>
@@ -999,30 +993,28 @@
       }
     }
 
-    /* Coordonnées X (%) et Y (%) figées en dur :
-       EXT en dehors du carton (y ~ 0.01 en haut, y ~ 0.96 en bas)
-       INT sur le carton (y ~ 0.14 en haut, y ~ 0.77 en bas)
-       Alignées horizontalement de gauche à droite (x: 0.20, 0.42, 0.64, 0.84) */
+    /* Mauves (V11..V8) et Bleus (V15..V12) : ordre normal sans miroir (deg-nom-dot en haut, dot-nom-deg en bas)
+       Rouges (V3..V0) et Verts (V7..V4) : conservés tels quels */
     const HARDCODED_XY_CONFIG = {
-      V11: { band: "top", isOuter: true,  order: "top",    x: 0.20, y: 0.01, deg: 288 },
-      V10: { band: "top", isOuter: true,  order: "top",    x: 0.42, y: 0.01, deg: 216 },
-      V9:  { band: "top", isOuter: true,  order: "top",    x: 0.64, y: 0.01, deg: 144 },
-      V8:  { band: "top", isOuter: true,  order: "top",    x: 0.84, y: 0.01, deg: 72  },
+      V11: { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.20, y: 0.00, deg: 288 },
+      V10: { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.42, y: 0.00, deg: 216 },
+      V9:  { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.64, y: 0.00, deg: 144 },
+      V8:  { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.84, y: 0.00, deg: 72  },
 
-      V3:  { band: "top", isOuter: false, order: "top",    x: 0.20, y: 0.15, deg: 271 },
-      V2:  { band: "top", isOuter: false, order: "top",    x: 0.42, y: 0.15, deg: 195 },
-      V1:  { band: "top", isOuter: false, order: "top",    x: 0.64, y: 0.15, deg: 134 },
-      V0:  { band: "top", isOuter: false, order: "top",    x: 0.84, y: 0.15, deg: 91  },
+      V3:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.20, y: 0.16, deg: 271 },
+      V2:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.42, y: 0.16, deg: 195 },
+      V1:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.64, y: 0.16, deg: 134 },
+      V0:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.84, y: 0.16, deg: 91  },
 
-      V7:  { band: "bottom", isOuter: false, order: "bottom", x: 0.20, y: 0.76, deg: 266 },
-      V6:  { band: "bottom", isOuter: false, order: "bottom", x: 0.42, y: 0.76, deg: 219 },
-      V5:  { band: "bottom", isOuter: false, order: "bottom", x: 0.64, y: 0.76, deg: 167 },
-      V4:  { band: "bottom", isOuter: false, order: "bottom", x: 0.84, y: 0.76, deg: 110 },
+      V7:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.20, y: 0.75, deg: 266 },
+      V6:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.42, y: 0.75, deg: 219 },
+      V5:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.64, y: 0.75, deg: 167 },
+      V4:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.84, y: 0.75, deg: 110 },
 
-      V15: { band: "bottom", isOuter: true,  order: "bottom", x: 0.20, y: 0.96, deg: 276 },
-      V14: { band: "bottom", isOuter: true,  order: "bottom", x: 0.42, y: 0.96, deg: 221 },
-      V13: { band: "bottom", isOuter: true,  order: "bottom", x: 0.64, y: 0.96, deg: 164 },
-      V12: { band: "bottom", isOuter: true,  order: "bottom", x: 0.84, y: 0.96, deg: 72  }
+      V15: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.20, y: 0.99, deg: 276 },
+      V14: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.42, y: 0.99, deg: 221 },
+      V13: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.64, y: 0.99, deg: 164 },
+      V12: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.84, y: 0.99, deg: 72  }
     };
 
     const outerEnabled = {
@@ -1103,14 +1095,13 @@
       }
     }
 
-    /* Ordre visuel comme sur la photo : point -> nom -> degrés */
     function renderAllUnits() {
       const container = document.getElementById('free-units-container');
       if (!container) return;
 
       const htmlParts = pointsData.map(p => {
         const cfg = HARDCODED_XY_CONFIG[p.id];
-        const orderClass = cfg.order === 'top' ? 'order-top' : 'order-bottom';
+        const layoutClass = cfg.layout;
         const val = pointValue[p.id];
         const disabled = !pointActive[p.id];
         const selected = !!pointSelected[p.id];
@@ -1133,7 +1124,7 @@
 
         return `
           <div
-            class="thumb-unit ${orderClass} ${disabled ? 'is-point-disabled' : ''} ${extHidden ? 'is-ext-hidden' : ''}"
+            class="thumb-unit ${layoutClass} ${disabled ? 'is-point-disabled' : ''} ${extHidden ? 'is-ext-hidden' : ''}"
             id="unit-${p.id}"
             data-id="${p.id}"
           >
