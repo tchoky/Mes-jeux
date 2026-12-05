@@ -509,7 +509,7 @@
       transform: translate(0px, 0px);
       z-index: 5;
       pointer-events: auto;
-      touch-action: none;
+      touch-action: manipulation;
     }
 
     .thumb-unit.dot-nom-deg {
@@ -524,7 +524,6 @@
       display: none !important;
     }
 
-    .thumb-unit.is-dragging,
     .thumb-unit:hover {
       z-index: 15;
     }
@@ -595,7 +594,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: ns-resize;
+      cursor: pointer;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
       transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
     }
@@ -617,11 +616,6 @@
       font-weight: 900;
       color: #dc2626;
       pointer-events: none;
-    }
-
-    .thumb-unit.is-dragging .v-thumb {
-      cursor: ns-resize;
-      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.7), 0 3px 8px rgba(0, 0, 0, 0.45);
     }
 
     .xy-notes-panel {
@@ -960,7 +954,7 @@
             </svg>
             <span class="operator-man-label">Opérateur</span>
           </div>
-          <span class="p2-bottom-hint">Alignés · Glisser hauteur (Y) · Toucher : ON/OFF · EXT hors carton</span>
+          <span class="p2-bottom-hint">Hauteur verrouillée · Toucher : ON/OFF · EXT hors carton</span>
         </div>
 
       </div>
@@ -990,30 +984,25 @@
       }
     }
 
-    /* Alignement strict :
-       - 4 colonnes horizontales alignées : x = 0.20, 0.41, 0.60, 0.79
-       - 4 rangées alignées :
-         * EXT Haut (V11..V8)   : y = 0.00 (hors carton, en haut)
-         * INT Haut (V3..V0)    : y = 0.16 (sur carton, en haut)
-         * INT Bas  (V7..V4)    : y = 0.73 (sur carton, en bas)
-         * EXT Bas  (V15..V12)  : y = 0.99 (hors carton, en bas) */
+    /* Alignement horizontal aligné sur V10, V2, V6, V14 (x = 0.41)
+       et déplacement haut/bas (Y) verrouillé */
     const HARDCODED_XY_CONFIG = {
-      V11: { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.20, y: 0.00, deg: 269 },
+      V11: { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.41, y: 0.00, deg: 269 },
       V10: { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.41, y: 0.00, deg: 208 },
       V9:  { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.60, y: 0.00, deg: 150 },
       V8:  { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.79, y: 0.00, deg: 95  },
 
-      V3:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.20, y: 0.16, deg: 266 },
+      V3:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.41, y: 0.16, deg: 266 },
       V2:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.41, y: 0.16, deg: 202 },
       V1:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.60, y: 0.16, deg: 144 },
       V0:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.79, y: 0.16, deg: 92  },
 
-      V7:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.20, y: 0.73, deg: 262 },
+      V7:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.41, y: 0.73, deg: 262 },
       V6:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.41, y: 0.73, deg: 210 },
       V5:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.60, y: 0.73, deg: 147 },
       V4:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.79, y: 0.73, deg: 93  },
 
-      V15: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.20, y: 0.99, deg: 267 },
+      V15: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.41, y: 0.99, deg: 267 },
       V14: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.41, y: 0.99, deg: 209 },
       V13: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.60, y: 0.99, deg: 152 },
       V12: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.79, y: 0.99, deg: 94  }
@@ -1140,7 +1129,7 @@
       container.innerHTML = htmlParts.join('');
 
       pointsData.forEach(p => {
-        attachHeightOnlyDragListeners(p.id);
+        attachLockedTapListeners(p.id);
         applyUnitPosition(p.id);
       });
       updateLiveCoordinatesList();
@@ -1203,65 +1192,15 @@
       updateLiveCoordinatesList();
     }
 
-    function attachHeightOnlyDragListeners(id) {
-      const unit = document.getElementById(`unit-${id}`);
+    /* Déplacement haut / bas verrouillé : seul le tap / clic ON/OFF est actif */
+    function attachLockedTapListeners(id) {
       const thumb = document.getElementById(`thumb-${id}`);
-      const overlay = document.getElementById('sliders-overlay-layer');
-      if (!unit || !thumb || !overlay) return;
+      if (!thumb) return;
 
-      let dragging = false;
-      let moved = false;
-      let startClientY = 0;
-      let startPxY = 0;
-
-      const onStart = (e) => {
-        if (e.target.closest('.thumb-deg-screen')) return;
-        dragging = true;
-        moved = false;
-        const pt = e.touches ? e.touches[0] : e;
-        startClientY = pt.clientY;
-
-        const maxY = Math.max(1, overlay.clientHeight - unit.offsetHeight);
-        startPxY = pointPosRatio[id].y * maxY;
-
-        unit.classList.add('is-dragging');
-      };
-
-      const onMove = (e) => {
-        if (!dragging) return;
-        const pt = e.touches ? e.touches[0] : e;
-        const dy = pt.clientY - startClientY;
-
-        if (Math.abs(dy) > 4) {
-          moved = true;
-        }
-        if (!moved) return;
-
-        const maxY = Math.max(1, overlay.clientHeight - unit.offsetHeight);
-        const nextPxY = Math.max(0, Math.min(maxY, startPxY + dy));
-
-        pointPosRatio[id].y = Number((nextPxY / maxY).toFixed(4));
-        applyUnitPosition(id);
-        updateLiveCoordinatesList();
-      };
-
-      const onEnd = () => {
-        if (!dragging) return;
-        dragging = false;
-        unit.classList.remove('is-dragging');
-
-        if (!moved) {
-          togglePointState(id);
-        }
-      };
-
-      thumb.addEventListener('touchstart', onStart, { passive: true });
-      window.addEventListener('touchmove', onMove, { passive: true });
-      window.addEventListener('touchend', onEnd);
-
-      thumb.addEventListener('mousedown', onStart);
-      window.addEventListener('mousemove', onMove);
-      window.addEventListener('mouseup', onEnd);
+      thumb.addEventListener('click', (e) => {
+        e.stopPropagation();
+        togglePointState(id);
+      });
     }
 
     function setOuterState(position, active) {
