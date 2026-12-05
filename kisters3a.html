@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Schéma des Pistolets & Points V0 à V15</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #1f242b;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #1f2937;
+    }
+
+    /* Fond d'écran split : image 2 en haut, image 1 en bas */
+    .split-wallpaper {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .wallpaper-half {
+      flex: 1;
+      width: 100%;
+      height: 50%;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .wallpaper-top {
+      background-image: url("image_ece839.heic");
+      border-bottom: 2px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .wallpaper-bottom {
+      background-image: url("image_b75401.heic");
+    }
+
+    .view {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: none;
+      flex-direction: column;
+      padding: env(safe-area-inset-top, 2px) env(safe-area-inset-right, 2px) env(safe-area-inset-bottom, 2px) env(safe-area-inset-left, 2px);
+    }
+
+    .view.is-active {
+      display: flex;
+    }
+
+    .board-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: rgba(229, 213, 192, 0.22);
+      backdrop-filter: blur(1px);
+      border-radius: 12px;
+      border: 3px solid rgba(109, 59, 150, 0.85);
+      padding: 2px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      min-height: 0;
+    }
+
+    .board-inner {
+      width: 100%;
+      height: 100%;
+      border: 2px dashed rgba(255, 255, 255, 0.45);
+      border-radius: 9px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 4px 6px;
+      gap: 4px;
+      min-height: 0;
+      position: relative;
+    }
+
+    /* ==================== PAGE 1 : VUE SCHÉMATISÉE RETOURNÉE + CARRÉ ROUGE À GAUCHE + FLÈCHE JAUNE DROITE ==================== */
+    .p1-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid #ffffff;
+      border-radius: 10px;
+      padding: 6px 10px;
+      gap: 6px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+    }
+
+    .p1-title {
+      font-size: 0.7rem;
+      font-weight: 900;
+      color: #1f2937;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-page-btn {
+      background: linear-gradient(135deg, #6d3b96, #4c1d95);
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.68rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      transition: transform 0.12s ease, filter 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .nav-page-btn:hover {
+      filter: brightness(1.1);
+    }
+
+    .nav-page-btn:active {
+      transform: scale(0.95);
+    }
+
+    .p1-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      padding: 4px;
+      gap: 6px;
+    }
+
+    .p1-schematic-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 640px;
+      flex: 1;
+      max-height: 470px;
+      background: rgba(26, 32, 44, 0.88);
+      border: 2.5px solid rgba(255, 255, 255, 0.92);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Carré rouge bien d'équerre serré tout à gauche */
+    .left-square-red {
+      position: absolute;
+      left: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      background-color: #dc2626;
+      border: 2px solid #ffffff;
+      border-radius: 2px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    /* Laissée retournée (+90deg) */
+    .p1-rotatable {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: rotate(90deg) scale(0.78);
+      transform-origin: center center;
+    }
+
+    .p1-svg {
+      width: 100%;
+      height: 100%;
+      min-width: 440px;
+      min-height: 440px;
+      display: block;
+    }
+
+    .clickable-gun {
+      cursor: pointer;
+      transition: opacity 0.16s ease;
+    }
+
+    .clickable-gun:active {
+      opacity: 0.85;
+    }
+
+    /* Zone du bas : Petit monsieur opérateur + bouton page suivante */
+    .p1-bottom-bar {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 2px solid #ffffff;
+      border-radius: 10px;
+      padding: 4px 10px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+
+    .operator-man-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .operator-man-svg {
+      width: 34px;
+      height: 38px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .operator-man-label {
+      font-size: 0.64rem;
+      font-weight: 900;
+      color: #1f2937;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    /* ==================== PAGE 2 : CARTON PLEINE HAUTEUR + CURSEURS SANS FOND BLANC ==================== */
+    .p2-nav-strip {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .p2-status-pill {
+      font-size: 0.58rem;
+      font-weight: 800;
+      color: #1f2937;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1.5px solid #ffffff;
+      border-radius: 7px;
+      padding: 4px 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Carton prenant toute la hauteur disponible de la page */
+    .middle-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: stretch;
+      padding: 0 14%;
+      min-height: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .center-unified-frame {
+      position: relative;
+      width: 100%;
+      max-width: 580px;
+      height: 100%;
+      flex: 1;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 8px 6%;
+      border-radius: 10px;
+      overflow: visible;
+      background-color: #6b3fa0;
+      border: 2px solid rgba(109, 59, 150, 0.92);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+      min-height: 0;
+    }
+
+    .carton-bg-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      border-radius: 8px;
+    }
+
+    /* Grille de ronds répartis sur la hauteur du carton pour recevoir les ronds des curseurs */
+    .carton-dots-overlay {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 6px;
+      gap: 6px;
+      min-height: 0;
+    }
+
+    .dot-band-row {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .dots {
+      width: 44px;
+      height: 12px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      overflow: visible;
+    }
+
+    .dot {
+      position: relative;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 1.2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+      transform: translate(0, 0);
+      transition: transform 0.14s ease-out, opacity 0.15s ease;
+      flex-shrink: 0;
+      opacity: 1;
+    }
+
+    .dot.is-dimmed,
+    .dot-band-row.is-grayed .dot {
+      opacity: 0.45;
+    }
+
+    .grp-0-3 {
+      background-color: #dc2626 !important;
+      border-color: #991b1b !important;
+    }
+
+    .grp-4-7 {
+      background-color: #16a34a !important;
+      border-color: #166534 !important;
+    }
+
+    .grp-8-11 {
+      background-color: #7c3aed !important;
+      border-color: #5b21b6 !important;
+    }
+
+    .grp-12-15 {
+      background-color: #2563eb !important;
+      border-color: #1d4ed8 !important;
+    }
+
+    .walk-direction-bar {
+      position: relative;
+      z-index: 3;
+      width: 94%;
+      margin: 2px auto;
+      height: 20px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+      gap: 6px;
+      color: #1f2937;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px dashed rgba(31, 41, 55, 0.45);
+      border-radius: 6px;
+    }
+
+    .walk-arrow-block {
+      flex: 1;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .walk-label {
+      font-size: 0.5rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      color: #1f2937;
+      white-space: nowrap;
+    }
+
+    .walk-arrow-svg {
+      width: 82px;
+      max-width: 45%;
+      height: 10px;
+      display: block;
+    }
+
+    .global-reset-btn {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      border: 1.2px solid #6b7280;
+      background: rgba(255, 255, 255, 0.92);
+      color: #1f2937;
+      font-size: 0.56rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .global-reset-btn:hover {
+      background: #fef3c7;
+      border-color: #d97706;
+    }
+
+    .global-reset-btn:active {
+      transform: rotate(-120deg) scale(0.92);
+    }
+
+    /* ==================== CURSEURS SANS FOND BLANC (SUPERPOSÉS SUR LA HAUTEUR DU CARTON) ==================== */
+    .sliders-overlay-layer {
+      position: absolute;
+      inset: 28px 6px 4px 6px;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .slider-dock-box {
+      width: 100%;
+      background-color: transparent;
+      border: none;
+      padding: 2px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      pointer-events: auto;
+    }
+
+    .slider-dock-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.56rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+      padding: 0 4px 2px 4px;
+      gap: 6px;
+    }
+
+    .header-center-info {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .zone-badge {
+      background: rgba(254, 243, 199, 0.92);
+      color: #78350f;
+      border: 1px solid #f59e0b;
+      border-radius: 4px;
+      padding: 0 5px;
+      font-size: 0.52rem;
+      font-weight: 900;
+      text-shadow: none;
+    }
+
+    .slider-tracks-container {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding: 2px 0;
+    }
+
+    .multi-track-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: opacity 0.15s ease;
+    }
+
+    .multi-track-group.is-band-disabled {
+      opacity: 0.42;
+    }
+
+    .shared-track-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .band-tag {
+      width: 30px;
+      font-size: 0.52rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      text-align: center;
+      border-radius: 4px;
+      padding: 3px 0;
+      flex-shrink: 0;
+      letter-spacing: 0.3px;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .band-tag.is-toggle-ext {
+      cursor: pointer;
+    }
+
+    .band-tag.is-ext-active {
+      background-color: #16a34a;
+      color: #ffffff;
+      border: 1.5px solid #ffffff;
+    }
+
+    .band-tag.is-ext-inactive {
+      background-color: #dc2626;
+      color: #ffffff;
+      border: 1.5px solid #ffffff;
+    }
+
+    .band-tag:not(.is-toggle-ext) {
+      color: #1f2937;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+    }
+
+    /* Piste sans fond blanc */
+    .shared-slider-track {
+      flex: 1;
+      height: 36px;
+      background-color: transparent;
+      border: none;
+      box-shadow: none;
+      border-radius: 6px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      touch-action: none;
+      min-width: 0;
+      overflow: visible;
+    }
+
+    .thumb-unit {
+      position: absolute;
+      left: 3px;
+      top: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      transform: translate(0px, -50%);
+      z-index: 2;
+      transition: transform 0.14s ease-out, opacity 0.15s ease;
+    }
+
+    .thumb-unit.screen-above {
+      flex-direction: column;
+    }
+
+    .thumb-unit.screen-below {
+      flex-direction: column-reverse;
+    }
+
+    .thumb-unit.is-dragging,
+    .thumb-unit:hover {
+      z-index: 10;
+    }
+
+    .thumb-unit.is-point-disabled {
+      opacity: 0.38;
+    }
+
+    .thumb-unit.is-point-disabled .thumb-deg-screen,
+    .thumb-unit.is-point-disabled .thumb-companion-dot {
+      pointer-events: none;
+    }
+
+    .thumb-companion-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    .thumb-deg-screen {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 36px;
+      background-color: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(31, 41, 55, 0.35);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      border-radius: 3px;
+      padding: 0 3px;
+      height: 13px;
+      cursor: pointer;
+    }
+
+    .thumb-deg-screen.is-selected {
+      border-color: #d97706;
+      background-color: #fffbeb;
+      box-shadow: 0 0 0 1.5px #f59e0b, 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    .deg-readout {
+      font-size: 0.54rem;
+      font-weight: 900;
+      color: #1f2937;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .deg-readout.active-val {
+      color: #15803d;
+    }
+
+    .deg-unit {
+      font-size: 0.5rem;
+      font-weight: 900;
+      color: #4b5563;
+      line-height: 1;
+    }
+
+    .v-thumb {
+      position: relative;
+      height: 17px;
+      min-width: 36px;
+      padding: 0 5px;
+      border-radius: 4px;
+      border: 1.5px solid #ffffff;
+      color: #ffffff;
+      font-size: 0.6rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .v-thumb.is-off {
+      background-color: rgba(229, 231, 235, 0.95) !important;
+      color: #b91c1c !important;
+      border-color: #ef4444 !important;
+    }
+
+    .v-thumb.is-off::after {
+      content: "✕";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: #dc2626;
+      pointer-events: none;
+    }
+
+    .thumb-unit.is-dragging .v-thumb {
+      cursor: grabbing;
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.45), 0 2px 5px rgba(0, 0, 0, 0.35);
+    }
+
+    /* ==================== ADAPTATION MODE PORTRAIT ==================== */
+    @media (orientation: portrait) {
+      .board-inner {
+        padding: 6px;
+        gap: 6px;
+        justify-content: space-between;
+      }
+
+      .slider-dock-header {
+        font-size: 0.66rem;
+      }
+
+      .header-v-summary {
+        display: none;
+      }
+
+      .zone-badge {
+        font-size: 0.6rem;
+        padding: 1px 6px;
+      }
+
+      .slider-tracks-container {
+        gap: 24px;
+      }
+
+      .band-tag {
+        width: 34px;
+        font-size: 0.6rem;
+        padding: 4px 0;
+      }
+
+      .shared-slider-track {
+        height: 46px;
+      }
+
+      .thumb-unit {
+        gap: 2px;
+      }
+
+      .thumb-companion-dot {
+        width: 12px;
+        height: 12px;
+      }
+
+      .thumb-deg-screen {
+        height: 16px;
+        min-width: 44px;
+        padding: 0 4px;
+        border-radius: 4px;
+      }
+
+      .deg-readout {
+        font-size: 0.64rem;
+      }
+
+      .deg-unit {
+        font-size: 0.56rem;
+      }
+
+      .v-thumb {
+        height: 22px;
+        min-width: 44px;
+        padding: 0 6px;
+        font-size: 0.7rem;
+        border-radius: 5px;
+      }
+
+      .middle-stage {
+        padding: 0 12%;
+      }
+
+      .center-unified-frame {
+        padding: 8px 5%;
+      }
+
+      .dots {
+        width: 36px;
+        height: 10px;
+      }
+
+      .dot {
+        width: 7px;
+        height: 7px;
+      }
+
+      .walk-direction-bar {
+        width: 94%;
+        height: 22px;
+        padding: 0 6px;
+      }
+
+      .walk-label {
+        font-size: 0.54rem;
+        letter-spacing: 0.35px;
+      }
+
+      .walk-arrow-svg {
+        width: 68px;
+        height: 11px;
+      }
+
+      .global-reset-btn {
+        width: 18px;
+        height: 18px;
+        font-size: 0.62rem;
+        border-radius: 5px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FOND D'ÉCRAN : IMAGE 2 EN HAUT, IMAGE 1 EN BAS -->
+  <div class="split-wallpaper" aria-hidden="true">
+    <div class="wallpaper-half wallpaper-top"></div>
+    <div class="wallpaper-half wallpaper-bottom"></div>
+  </div>
+
+  <!-- ==================== PAGE 1 : VUE SCHÉMATISÉE RETOURNÉE + CARRÉ ROUGE À GAUCHE + FLÈCHE JAUNE DROITE ==================== -->
+  <section class="view is-active" id="page-1">
+    <div class="board-container">
+      <div class="board-inner">
+
+        <div class="p1-topbar">
+          <span class="p1-title">Pistolets EXT (INT actifs)</span>
+          <button type="button" class="nav-page-btn" onclick="goToPage(2)">Suivant ▶</button>
+        </div>
+
+        <div class="p1-stage">
+          <div class="p1-schematic-wrapper">
+
+            <!-- Carré rouge bien d'équerre serré tout à gauche -->
+            <div class="left-square-red" aria-hidden="true"></div>
+
+            <!-- Schéma laissé retourné (+90deg), sélection directe sur pistolet tout en haut ou tout en bas -->
+            <div class="p1-rotatable" id="p1-rotatable">
+              <svg class="p1-svg" viewBox="0 0 600 500" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <pattern id="metalGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                    <rect width="20" height="20" fill="#334155"/>
+                    <circle cx="10" cy="10" r="1.5" fill="#475569"/>
+                  </pattern>
+                </defs>
+
+                <!-- Plaque inox / convoyeur -->
+                <rect x="0" y="0" width="600" height="500" fill="url(#metalGrid)"/>
+
+                <!-- Couloir central du convoyeur -->
+                <rect x="195" y="0" width="210" height="500" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+                <rect x="225" y="0" width="38" height="500" fill="#0f172a"/>
+                <rect x="337" y="0" width="38" height="500" fill="#0f172a"/>
+                <line x1="300" y1="0" x2="300" y2="500" stroke="#475569" stroke-width="2" stroke-dasharray="10,10"/>
+
+                <!-- Barquette rouge au centre -->
+                <polygon points="188,225 412,225 432,375 168,375" fill="#dc2626" stroke="#991b1b" stroke-width="3"/>
+                <polygon points="198,235 402,235 418,362 182,362" fill="#7f1d1d"/>
+
+                <!-- 6 Pots avec couvercles verts -->
+                <circle cx="232" cy="268" r="28" fill="#16a34a" stroke="#dcfce7" stroke-width="2.5"/>
+                <circle cx="232" cy="268" r="7" fill="#dc2626"/>
+                <circle cx="300" cy="268" r="28" fill="#16a34a" stroke="#dcfce7" stroke-width="2.5"/>
+                <circle cx="300" cy="268" r="7" fill="#dc2626"/>
+                <circle cx="368" cy="268" r="28" fill="#16a34a" stroke="#dcfce7" stroke-width="2.5"/>
+                <circle cx="368" cy="268" r="7" fill="#dc2626"/>
+
+                <circle cx="232" cy="332" r="29" fill="#22c55e" stroke="#dcfce7" stroke-width="2.5"/>
+                <circle cx="232" cy="332" r="7" fill="#dc2626"/>
+                <circle cx="300" cy="332" r="29" fill="#22c55e" stroke="#dcfce7" stroke-width="2.5"/>
+                <circle cx="300" cy="332" r="7" fill="#dc2626"/>
+                <circle cx="368" cy="332" r="29" fill="#22c55e" stroke="#dcfce7" stroke-width="2.5"/>
+                <circle cx="368" cy="332" r="7" fill="#dc2626"/>
+
+                <!-- PISTOLET TOUT EN HAUT (clic/toucher direct pour activer/désactiver le HAUT EXT) -->
+                <g id="svg-gun-top" class="clickable-gun" onclick="toggleGunBand('top')" role="button" tabindex="0" aria-label="Pistolet extérieur haut">
+                  <g id="svg-gun-top-body">
+                    <rect x="24" y="148" width="144" height="104" rx="12" fill="#475569" stroke="#22c55e" stroke-width="3.5"/>
+                    <rect x="52" y="90" width="14" height="58" fill="#94a3b8"/>
+                    <rect x="115" y="90" width="14" height="58" fill="#94a3b8"/>
+                    <circle cx="62" cy="212" r="22" fill="#eab308" stroke="#fef08a" stroke-width="2"/>
+                    <rect x="54" y="200" width="16" height="26" rx="3" fill="#facc15" transform="rotate(-18 62 212)"/>
+                    <!-- Rond jaune extérieur -->
+                    <circle cx="125" cy="212" r="22" fill="#eab308" stroke="#fef08a" stroke-width="2"/>
+                    <rect x="117" y="200" width="16" height="26" rx="3" fill="#facc15" transform="rotate(-18 125 212)"/>
+                    <line x1="168" y1="222" x2="205" y2="255" stroke="#fde047" stroke-width="2.5" stroke-dasharray="5,4"/>
+                  </g>
+                  <!-- Croix rouge uniquement sur le rond jaune extérieur du haut -->
+                  <g id="cross-gun-top" style="display:none; pointer-events:none;">
+                    <line x1="107" y1="194" x2="143" y2="230" stroke="#ef4444" stroke-width="6.5" stroke-linecap="round"/>
+                    <line x1="143" y1="194" x2="107" y2="230" stroke="#ef4444" stroke-width="6.5" stroke-linecap="round"/>
+                  </g>
+                </g>
+
+                <!-- PISTOLET TOUT EN BAS (clic/toucher direct pour activer/désactiver le BAS EXT) -->
+                <g id="svg-gun-bottom" class="clickable-gun" onclick="toggleGunBand('bottom')" role="button" tabindex="0" aria-label="Pistolet extérieur bas">
+                  <g id="svg-gun-bottom-body">
+                    <rect x="432" y="148" width="144" height="104" rx="12" fill="#475569" stroke="#22c55e" stroke-width="3.5"/>
+                    <rect x="470" y="90" width="14" height="58" fill="#94a3b8"/>
+                    <rect x="532" y="90" width="14" height="58" fill="#94a3b8"/>
+                    <circle cx="475" cy="212" r="22" fill="#eab308" stroke="#fef08a" stroke-width="2"/>
+                    <rect x="467" y="200" width="16" height="26" rx="3" fill="#facc15" transform="rotate(18 475 212)"/>
+                    <!-- Rond jaune extérieur -->
+                    <circle cx="538" cy="212" r="22" fill="#eab308" stroke="#fef08a" stroke-width="2"/>
+                    <rect x="530" y="200" width="16" height="26" rx="3" fill="#facc15" transform="rotate(18 538 212)"/>
+                    <line x1="432" y1="222" x2="395" y2="255" stroke="#fde047" stroke-width="2.5" stroke-dasharray="5,4"/>
+                  </g>
+                  <!-- Croix rouge uniquement sur le rond jaune extérieur du bas -->
+                  <g id="cross-gun-bottom" style="display:none; pointer-events:none;">
+                    <line x1="520" y1="194" x2="556" y2="230" stroke="#ef4444" stroke-width="6.5" stroke-linecap="round"/>
+                    <line x1="556" y1="194" x2="520" y2="230" stroke="#ef4444" stroke-width="6.5" stroke-linecap="round"/>
+                  </g>
+                </g>
+
+                <!-- Belle flèche jaune orientée vers la droite -->
+                <g id="p1-flow-arrow" transform="translate(300, 445) rotate(-90)">
+                  <line x1="-54" y1="0" x2="36" y2="0" stroke="#facc15" stroke-width="7" stroke-linecap="round"/>
+                  <polygon points="34,-12 58,0 34,12" fill="#facc15" stroke="#fef08a" stroke-width="1.5"/>
+                </g>
+              </svg>
+            </div>
+
+          </div>
+
+          <!-- Barre inférieure avec petit monsieur opérateur + bouton page suivante -->
+          <div class="p1-bottom-bar">
+            <div class="operator-man-box" aria-label="Opérateur">
+              <svg class="operator-man-svg" viewBox="0 0 40 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 11 C12 6, 28 6, 28 11 L31 12 L12 12 Z" fill="#2563eb" stroke="#1f2937" stroke-width="1.4"/>
+                <circle cx="20" cy="15" r="6.5" fill="#fbd3bc" stroke="#1f2937" stroke-width="1.5"/>
+                <circle cx="17.8" cy="14.5" r="0.9" fill="#1f2937"/>
+                <circle cx="22.2" cy="14.5" r="0.9" fill="#1f2937"/>
+                <path d="M18 17.5 Q20 19.2 22 17.5" stroke="#1f2937" stroke-width="1.2" stroke-linecap="round"/>
+                <path d="M11 24 C11 22, 29 22, 29 24 L30 33 L10 33 Z" fill="#f59e0b" stroke="#1f2937" stroke-width="1.5"/>
+                <rect x="13" y="33" width="5.5" height="8.5" rx="2" fill="#334155" stroke="#1f2937" stroke-width="1.4"/>
+                <rect x="21.5" y="33" width="5.5" height="8.5" rx="2" fill="#334155" stroke="#1f2937" stroke-width="1.4"/>
+              </svg>
+              <span class="operator-man-label">Opérateur</span>
+            </div>
+
+            <button type="button" class="nav-page-btn" onclick="goToPage(2)">Page Suivante ▶</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 2 : CARTON PLEINE HAUTEUR + RONDS DES CURSEURS DESSUS ==================== -->
+  <section class="view" id="page-2">
+    <div class="board-container">
+      <div class="board-inner">
+
+        <div class="p2-nav-strip">
+          <button type="button" class="nav-page-btn" onclick="goToPage(1)">◀ Précédent</button>
+          <span class="p2-status-pill" id="p2-ext-status">EXT Haut : ON · EXT Bas : ON · INT : ACTIFS</span>
+        </div>
+
+        <!-- CARTON PRENANT TOUTE LA HAUTEUR DE LA PAGE -->
+        <div class="middle-stage">
+          <div class="center-unified-frame">
+
+            <!-- DESSIN DU PATRON DE CARTON -->
+            <svg class="carton-bg-svg" viewBox="0 0 800 400" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <pattern id="kraftWaves" width="800" height="6" patternUnits="userSpaceOnUse">
+                  <rect width="800" height="6" fill="#dfcbb1"/>
+                  <line x1="0" y1="2" x2="800" y2="2" stroke="#d2ba9c" stroke-width="1.5"/>
+                  <line x1="0" y1="5" x2="800" y2="5" stroke="#e9d8c2" stroke-width="1"/>
+                </pattern>
+              </defs>
+
+              <!-- Fond violet -->
+              <rect x="0" y="0" width="800" height="400" fill="#6b3fa0"/>
+
+              <!-- Forme découpée du carton étirée sur toute la hauteur -->
+              <path d="
+                M 12,10
+                L 84,10 L 92,82 L 98,10
+                L 342,10 L 348,82 L 354,10
+                L 446,10 L 452,82 L 458,10
+                L 702,10 L 708,82 L 716,10
+                L 788,10
+                L 788,390
+                L 716,390 L 708,318 L 702,390
+                L 458,390 L 452,318 L 446,390
+                L 354,390 L 348,318 L 342,390
+                L 98,390 L 92,318 L 84,390
+                L 12,390
+                Z"
+                fill="url(#kraftWaves)" stroke="#8c6d4f" stroke-width="1.5"/>
+
+              <!-- Lignes de pliage verticales -->
+              <line x1="92" y1="82" x2="92" y2="318" stroke="#7c5e42" stroke-width="1.3"/>
+              <line x1="348" y1="82" x2="348" y2="318" stroke="#7c5e42" stroke-width="1.3"/>
+              <line x1="452" y1="82" x2="452" y2="318" stroke="#7c5e42" stroke-width="1.3"/>
+              <line x1="708" y1="82" x2="708" y2="318" stroke="#7c5e42" stroke-width="1.3"/>
+
+              <!-- Lignes de pliage horizontales pointillées -->
+              <line x1="12" y1="46" x2="788" y2="46" stroke="#6b5139" stroke-width="1.2" stroke-dasharray="6,5"/>
+              <line x1="12" y1="82" x2="788" y2="82" stroke="#6b5139" stroke-width="1.4" stroke-dasharray="7,5"/>
+              <line x1="12" y1="318" x2="788" y2="318" stroke="#6b5139" stroke-width="1.4" stroke-dasharray="7,5"/>
+              <line x1="12" y1="354" x2="788" y2="354" stroke="#6b5139" stroke-width="1.2" stroke-dasharray="6,5"/>
+
+              <!-- Lignes verticales intérieures des rabats latéraux -->
+              <line x1="46" y1="46" x2="46" y2="354" stroke="#6b5139" stroke-width="1.2" stroke-dasharray="5,5"/>
+              <line x1="754" y1="46" x2="754" y2="354" stroke="#6b5139" stroke-width="1.2" stroke-dasharray="5,5"/>
+            </svg>
+
+            <!-- RONDS DES CURSEURS POSITIONNÉS SUR LA HAUTEUR DU CARTON (SANS INSCRIPTIONS NI POINTS V0..V15) -->
+            <div class="carton-dots-overlay">
+              <div class="dot-band-row top-outer-row">
+                <div class="dots">
+                  <span class="dot grp-8-11" id="dot-V11"></span>
+                  <span class="dot grp-8-11" id="dot-V10"></span>
+                </div>
+                <div class="dots">
+                  <span class="dot grp-8-11" id="dot-V9"></span>
+                  <span class="dot grp-8-11" id="dot-V8"></span>
+                </div>
+              </div>
+
+              <div class="dot-band-row">
+                <div class="dots">
+                  <span class="dot grp-0-3" id="dot-V3"></span>
+                  <span class="dot grp-0-3" id="dot-V2"></span>
+                </div>
+                <div class="dots">
+                  <span class="dot grp-0-3" id="dot-V1"></span>
+                  <span class="dot grp-0-3" id="dot-V0"></span>
+                </div>
+              </div>
+
+              <!-- SENS DE LA MARCHE AU MILIEU -->
+              <div class="walk-direction-bar" aria-label="Sens de la marche">
+                <div class="walk-arrow-block">
+                  <span class="walk-label">Sens de la marche</span>
+                  <svg class="walk-arrow-svg" viewBox="0 0 110 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <line x1="4" y1="6" x2="96" y2="6" stroke="#1f2937" stroke-width="2.4" stroke-linecap="round"/>
+                    <polygon points="94,1.5 106,6 94,10.5" fill="#1f2937"/>
+                  </svg>
+                </div>
+                <button type="button" class="global-reset-btn" title="Réinitialiser tous les curseurs" aria-label="Réinitialiser tous les curseurs" onclick="resetAllSliders()">🔄</button>
+              </div>
+
+              <div class="dot-band-row">
+                <div class="dots">
+                  <span class="dot grp-4-7" id="dot-V7"></span>
+                  <span class="dot grp-4-7" id="dot-V6"></span>
+                </div>
+                <div class="dots">
+                  <span class="dot grp-4-7" id="dot-V5"></span>
+                  <span class="dot grp-4-7" id="dot-V4"></span>
+                </div>
+              </div>
+
+              <div class="dot-band-row bottom-outer-row">
+                <div class="dots">
+                  <span class="dot grp-12-15" id="dot-V15"></span>
+                  <span class="dot grp-12-15" id="dot-V14"></span>
+                </div>
+                <div class="dots">
+                  <span class="dot grp-12-15" id="dot-V13"></span>
+                  <span class="dot grp-12-15" id="dot-V12"></span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- CURSEURS SANS FOND BLANC SUPERPOSÉS SUR LE CARTON -->
+        <div class="sliders-overlay-layer">
+          <div class="slider-dock-box" id="box-top-sliders">
+            <div class="slider-dock-header">
+              <span>◀ 360°</span>
+              <div class="header-center-info">
+                <span class="zone-badge">HAUT</span>
+                <span class="header-v-summary">V11 · V10 · V9 · V8 / V3 · V2 · V1 · V0</span>
+              </div>
+              <span>0° ▶</span>
+            </div>
+            <div id="list-top-sliders" class="slider-tracks-container"></div>
+          </div>
+
+          <div class="slider-dock-box" id="box-bottom-sliders">
+            <div class="slider-dock-header">
+              <span>◀ 360°</span>
+              <div class="header-center-info">
+                <span class="zone-badge">BAS</span>
+                <span class="header-v-summary">V7 · V6 · V5 · V4 / V15 · V14 · V13 · V12</span>
+              </div>
+              <span>0° ▶</span>
+            </div>
+            <div id="list-bottom-sliders" class="slider-tracks-container"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const MIN_VAL = 0;
+    const MAX_VAL = 360;
+
+    // Désactive copier / coller / couper / menu contextuel
+    ['copy', 'cut', 'paste', 'contextmenu', 'selectstart'].forEach(evt => {
+      window.addEventListener(evt, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      }, { capture: true });
+    });
+
+    function goToPage(pageNum) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('is-active'));
+      const target = document.getElementById(`page-${pageNum}`);
+      if (target) target.classList.add('is-active');
+      if (pageNum === 2) {
+        setTimeout(refreshAllPositions, 20);
+      }
+    }
+
+    const sliderLinesConfig = {
+      top: [
+        {
+          id: "top-ext",
+          tag: "EXT",
+          isOuter: true,
+          outerSide: "top",
+          screenPos: "above",
+          ids: ["V11", "V10", "V9", "V8"]
+        },
+        {
+          id: "top-int",
+          tag: "INT",
+          isOuter: false,
+          outerSide: "top",
+          screenPos: "below",
+          ids: ["V3", "V2", "V1", "V0"]
+        }
+      ],
+      bottom: [
+        {
+          id: "bottom-int",
+          tag: "INT",
+          isOuter: false,
+          outerSide: "bottom",
+          screenPos: "above",
+          ids: ["V7", "V6", "V5", "V4"]
+        },
+        {
+          id: "bottom-ext",
+          tag: "EXT",
+          isOuter: true,
+          outerSide: "bottom",
+          screenPos: "below",
+          ids: ["V15", "V14", "V13", "V12"]
+        }
+      ]
+    };
+
+    const outerEnabled = {
+      top: true,
+      bottom: true
+    };
+
+    function syncGunSelectorsUI() {
+      ['top', 'bottom'].forEach(band => {
+        const active = outerEnabled[band];
+        const bodyEl = document.getElementById(`svg-gun-${band}-body`);
+        const crossEl = document.getElementById(`cross-gun-${band}`);
+
+        if (bodyEl) {
+          bodyEl.style.opacity = active ? '1' : '0.78';
+        }
+        if (crossEl) {
+          crossEl.style.display = active ? 'none' : 'block';
+        }
+      });
+
+      const statusEl = document.getElementById('p2-ext-status');
+      if (statusEl) {
+        statusEl.textContent = `EXT Haut : ${outerEnabled.top ? 'ON' : 'OFF'} · EXT Bas : ${outerEnabled.bottom ? 'ON' : 'OFF'} · INT : ACTIFS`;
+      }
+    }
+
+    function toggleGunBand(band) {
+      setOuterState(band, !outerEnabled[band]);
+    }
+
+    function getGroupClass(num) {
+      if (num <= 3) return "grp-0-3";
+      if (num <= 7) return "grp-4-7";
+      if (num <= 11) return "grp-8-11";
+      return "grp-12-15";
+    }
+
+    const pointsData = Array.from({ length: 16 }, (_, i) => ({
+      id: `V${i}`,
+      num: i,
+      groupClass: getGroupClass(i)
+    }));
+
+    const defaultSpacedValues = [288, 216, 144, 72];
+
+    const pointActive = {};
+    const pointValue = {};
+    const pointSelected = {};
+    const pointTrackMap = {};
+    const lastScreenTap = {};
+
+    [...sliderLinesConfig.top, ...sliderLinesConfig.bottom].forEach(line => {
+      line.ids.forEach((id, idx) => {
+        pointActive[id] = true;
+        pointValue[id] = defaultSpacedValues[idx];
+        pointSelected[id] = false;
+        pointTrackMap[id] = line.id;
+        lastScreenTap[id] = 0;
+      });
+    });
+
+    function toggleScreenSelection(id) {
+      if (!pointActive[id]) return;
+      pointSelected[id] = !pointSelected[id];
+      const screenEl = document.getElementById(`screen-${id}`);
+      if (screenEl) {
+        screenEl.classList.toggle('is-selected', pointSelected[id]);
+      }
+    }
+
+    function onScreenTap(e, id) {
+      e.stopPropagation();
+      const now = Date.now();
+      if (now - (lastScreenTap[id] || 0) <= 320) {
+        lastScreenTap[id] = 0;
+        toggleScreenSelection(id);
+      } else {
+        lastScreenTap[id] = now;
+      }
+    }
+
+    function buildTrackRowHtml(line) {
+      const posClass = line.screenPos === 'above' ? 'screen-above' : 'screen-below';
+      const extClass = line.isOuter
+        ? `is-toggle-ext ${outerEnabled[line.outerSide] ? 'is-ext-active' : 'is-ext-inactive'}`
+        : '';
+      const clickAttr = line.isOuter ? `onclick="toggleOuter('${line.outerSide}')"` : '';
+      const titleAttr = line.isOuter ? `title="Activer / Désactiver EXT"` : '';
+
+      const units = line.ids.map(id => {
+        const p = pointsData.find(item => item.id === id);
+        const val = pointValue[id];
+        const disabled = !pointActive[id];
+        const selected = !!pointSelected[id];
+
+        const screenHtml = `
+          <div
+            class="thumb-deg-screen ${selected ? 'is-selected' : ''}"
+            id="screen-${id}"
+            data-id="${id}"
+            ontouchend="onScreenTap(event, '${id}')"
+            onclick="onScreenTap(event, '${id}')"
+          >
+            <span class="deg-readout ${val > 0 ? 'active-val' : ''}" id="input-${id}">${val}</span>
+            <span class="deg-unit">°</span>
+          </div>
+        `;
+
+        const thumbHtml = `<div class="v-thumb ${p.groupClass} ${disabled ? 'is-off' : ''}" id="thumb-${id}" data-id="${id}">${id}</div>`;
+        const dotHtml = `<span class="thumb-companion-dot ${p.groupClass}" id="companion-dot-${id}"></span>`;
+
+        return `
+          <div class="thumb-unit ${posClass} ${disabled ? 'is-point-disabled' : ''}" id="unit-${id}" data-id="${id}">
+            ${screenHtml}
+            ${thumbHtml}
+            ${dotHtml}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="shared-track-row">
+          <button type="button" class="band-tag ${extClass}" ${clickAttr} ${titleAttr}>${line.tag}</button>
+          <div class="shared-slider-track" id="track-${line.id}">
+            ${units}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAllTracks() {
+      ['top', 'bottom'].forEach(pos => {
+        const container = document.getElementById(`list-${pos}-sliders`);
+        container.innerHTML = sliderLinesConfig[pos].map(line => {
+          return `<div class="multi-track-group" id="group-${line.id}">${buildTrackRowHtml(line)}</div>`;
+        }).join('');
+      });
+
+      [...sliderLinesConfig.top, ...sliderLinesConfig.bottom].forEach(line => {
+        attachSharedTrackListeners(line);
+        line.ids.forEach(id => syncPointVisual(id, pointValue[id], false, false));
+      });
+    }
+
+    function syncClusterDotPosition(id, ratioFromLeft, animate = false) {
+      const dot = document.getElementById(`dot-${id}`);
+      if (!dot || !dot.parentElement) return;
+      const clampedRatio = Math.max(0, Math.min(1, ratioFromLeft));
+      const containerWidth = dot.parentElement.clientWidth;
+      const dotWidth = dot.offsetWidth || 8;
+      const usableSpan = Math.max(0, (containerWidth / 2) - dotWidth);
+      const offsetX = (clampedRatio - 0.5) * 2 * usableSpan;
+
+      dot.style.transition = animate
+        ? 'transform 0.14s ease-out, opacity 0.15s ease'
+        : 'transform 0s linear, opacity 0.15s ease';
+      dot.style.transform = `translate(${offsetX}px, 0)`;
+    }
+
+    function syncPointVisual(id, val, animate = false, skipInputUpdate = false) {
+      const clampedVal = Math.max(MIN_VAL, Math.min(MAX_VAL, Math.round(val)));
+      pointValue[id] = clampedVal;
+      const ratioFromLeft = (MAX_VAL - clampedVal) / MAX_VAL;
+
+      const trackId = pointTrackMap[id];
+      const track = document.getElementById(`track-${trackId}`);
+      const unit = document.getElementById(`unit-${id}`);
+      const readoutEl = document.getElementById(`input-${id}`);
+
+      if (track && unit) {
+        const usableWidth = Math.max(0, track.clientWidth - unit.offsetWidth - 6);
+        const x = ratioFromLeft * usableWidth;
+        unit.style.transition = animate
+          ? 'transform 0.14s ease-out, opacity 0.15s ease'
+          : 'opacity 0.15s ease';
+        unit.style.transform = `translate(${x}px, -50%)`;
+      }
+
+      if (readoutEl) {
+        if (!skipInputUpdate) {
+          readoutEl.textContent = clampedVal;
+        }
+        readoutEl.classList.toggle('active-val', clampedVal > 0);
+      }
+
+      syncClusterDotPosition(id, ratioFromLeft, animate);
+    }
+
+    function resetAllSliders() {
+      [...sliderLinesConfig.top, ...sliderLinesConfig.bottom].forEach(line => {
+        line.ids.forEach((id, idx) => {
+          syncPointVisual(id, defaultSpacedValues[idx], true, false);
+        });
+      });
+    }
+
+    function togglePointState(id) {
+      pointActive[id] = !pointActive[id];
+      const active = pointActive[id];
+
+      if (!active && pointSelected[id]) {
+        pointSelected[id] = false;
+        const screenEl = document.getElementById(`screen-${id}`);
+        if (screenEl) screenEl.classList.remove('is-selected');
+      }
+
+      const dot = document.getElementById(`dot-${id}`);
+      if (dot) dot.classList.toggle('is-dimmed', !active);
+
+      const unit = document.getElementById(`unit-${id}`);
+      if (unit) unit.classList.toggle('is-point-disabled', !active);
+
+      const thumb = document.getElementById(`thumb-${id}`);
+      if (thumb) thumb.classList.toggle('is-off', !active);
+    }
+
+    function attachSharedTrackListeners(line) {
+      const track = document.getElementById(`track-${line.id}`);
+      if (!track) return;
+
+      let activeId = null;
+      let startX = 0;
+      let moved = false;
+
+      const getValueFromClientX = (clientX, id) => {
+        const unit = document.getElementById(`unit-${id}`);
+        const rect = track.getBoundingClientRect();
+        const unitW = unit ? unit.offsetWidth : 36;
+        const usableWidth = Math.max(1, rect.width - unitW - 6);
+        let relX = clientX - rect.left - 3 - (unitW / 2);
+        relX = Math.max(0, Math.min(usableWidth, relX));
+        const ratioFromLeft = relX / usableWidth;
+        return Math.round((1 - ratioFromLeft) * MAX_VAL);
+      };
+
+      const onStart = (e) => {
+        if (e.target.closest('.thumb-deg-screen')) return;
+        const targetThumb = e.target.closest('.v-thumb');
+        if (!targetThumb) return;
+
+        const id = targetThumb.dataset.id;
+        activeId = id;
+        startX = e.touches ? e.touches[0].clientX : e.clientX;
+        moved = false;
+
+        line.ids.forEach(itemId => {
+          const el = document.getElementById(`unit-${itemId}`);
+          if (el) el.classList.toggle('is-dragging', itemId === activeId);
+        });
+      };
+
+      const onMove = (e) => {
+        if (!activeId) return;
+        if (!pointActive[activeId]) return;
+
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        if (Math.abs(clientX - startX) > 3) {
+          moved = true;
+        }
+        if (moved) {
+          const val = getValueFromClientX(clientX, activeId);
+          syncPointVisual(activeId, val, false, false);
+        }
+      };
+
+      const onEnd = () => {
+        if (!activeId) return;
+        const id = activeId;
+        const el = document.getElementById(`unit-${id}`);
+        if (el) el.classList.remove('is-dragging');
+
+        if (!moved) {
+          togglePointState(id);
+        } else {
+          syncPointVisual(id, pointValue[id], true, false);
+        }
+
+        activeId = null;
+        moved = false;
+      };
+
+      track.addEventListener('touchstart', onStart, { passive: true });
+      window.addEventListener('touchmove', onMove, { passive: true });
+      window.addEventListener('touchend', onEnd);
+
+      track.addEventListener('mousedown', onStart);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onEnd);
+    }
+
+    function setOuterState(position, active) {
+      outerEnabled[position] = active;
+
+      const groupEl = document.getElementById(`group-${position}-ext`);
+      const extBtn = groupEl ? groupEl.querySelector('.band-tag.is-toggle-ext') : null;
+      const rows = document.querySelectorAll(`.${position}-outer-row`);
+
+      if (extBtn) {
+        extBtn.classList.toggle('is-ext-active', active);
+        extBtn.classList.toggle('is-ext-inactive', !active);
+      }
+
+      if (groupEl) {
+        groupEl.classList.toggle('is-band-disabled', !active);
+      }
+
+      rows.forEach(r => r.classList.toggle('is-grayed', !active));
+      syncGunSelectorsUI();
+    }
+
+    function toggleOuter(position) {
+      setOuterState(position, !outerEnabled[position]);
+    }
+
+    function refreshAllPositions() {
+      pointsData.forEach(p => syncPointVisual(p.id, pointValue[p.id], false, false));
+    }
+
+    window.addEventListener('resize', refreshAllPositions);
+    window.addEventListener('orientationchange', () => {
+      setTimeout(refreshAllPositions, 60);
+    });
+
+    renderAllTracks();
+    syncGunSelectorsUI();
+  </script>
+
+</body>
+</html>
