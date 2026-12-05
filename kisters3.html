@@ -25,7 +25,6 @@
       color: #1f2937;
     }
 
-    /* Fond d'écran split : image 2 en haut, image 1 en bas */
     .split-wallpaper {
       position: fixed;
       inset: 0;
@@ -247,10 +246,10 @@
       letter-spacing: 0.3px;
     }
 
-    /* ==================== PAGE 2 : CARTON + CURSEURS RECENTRÉS + SENS DE LA MARCHE DESSOUS ==================== */
+    /* ==================== PAGE 2 ==================== */
     .p2-nav-strip {
       position: relative;
-      z-index: 6;
+      z-index: 20;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -258,8 +257,15 @@
       flex-shrink: 0;
     }
 
+    .p2-nav-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
     .p2-status-pill {
-      font-size: 0.56rem;
+      font-size: 0.54rem;
       font-weight: 800;
       color: #1f2937;
       background: rgba(255, 255, 255, 0.88);
@@ -269,6 +275,25 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .notes-toggle-btn {
+      background: #fef3c7;
+      color: #78350f;
+      border: 1.5px solid #d97706;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 0.58rem;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    .notes-toggle-btn.is-open {
+      background: #f59e0b;
+      color: #ffffff;
     }
 
     .middle-stage {
@@ -333,7 +358,6 @@
       border-color: #1d4ed8 !important;
     }
 
-    /* Barre "Sens de la marche" placée sous le carton pour ne pas gêner */
     .walk-direction-bar {
       position: relative;
       z-index: 3;
@@ -406,92 +430,40 @@
       transform: rotate(-120deg) scale(0.92);
     }
 
-    /* ==================== CURSEURS RECENTRÉS SUR LE CARTON ==================== */
+    /* Couche libre X & Y sur le carton */
     .sliders-overlay-layer {
       position: absolute;
-      inset: 28px 24px 28px 24px;
+      inset: 8px;
       z-index: 4;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
       pointer-events: none;
     }
 
-    .slider-dock-box {
-      width: 100%;
-      background-color: transparent;
-      border: none;
-      padding: 0 2px;
+    .band-tag-bar {
+      position: absolute;
+      left: 4px;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 4px;
+      z-index: 6;
       pointer-events: auto;
     }
 
-    .slider-dock-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.54rem;
-      font-weight: 900;
-      color: #1f2937;
-      padding: 0 4px;
-      gap: 4px;
+    .band-tag-bar.is-top {
+      top: 12px;
     }
 
-    .header-center-info {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .zone-badge {
-      background: rgba(254, 243, 199, 0.94);
-      color: #78350f;
-      border: 1px solid #f59e0b;
-      border-radius: 4px;
-      padding: 0 4px;
-      font-size: 0.5rem;
-      font-weight: 900;
-    }
-
-    .slider-tracks-container {
-      display: flex;
-      flex-direction: column;
-      gap: 28px;
-      padding: 2px 0;
-    }
-
-    .multi-track-group {
-      display: flex;
-      flex-direction: column;
-      gap: 1px;
-      transition: opacity 0.15s ease;
-    }
-
-    .multi-track-group.is-band-disabled {
-      opacity: 0.42;
-    }
-
-    .shared-track-row {
-      display: flex;
-      align-items: center;
-      gap: 4px;
+    .band-tag-bar.is-bottom {
+      bottom: 12px;
     }
 
     .band-tag {
-      width: 28px;
+      width: 30px;
       font-size: 0.5rem;
       font-weight: 900;
       text-transform: uppercase;
       text-align: center;
       border-radius: 4px;
       padding: 2px 0;
-      flex-shrink: 0;
       letter-spacing: 0.25px;
       transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
@@ -514,51 +486,30 @@
 
     .band-tag:not(.is-toggle-ext) {
       color: #1f2937;
-      background: rgba(255, 255, 255, 0.88);
-      border: 1px solid rgba(31, 41, 55, 0.25);
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(31, 41, 55, 0.3);
     }
 
-    .shared-slider-track {
-      flex: 1;
-      height: 30px;
-      background-color: transparent;
-      border: none;
-      box-shadow: none;
-      border-radius: 5px;
-      position: relative;
-      display: flex;
-      align-items: center;
-      touch-action: none;
-      min-width: 0;
-      overflow: visible;
-    }
-
-    /* Bloc haut : V tout au-dessus -> degrés -> point écarté sur le carton */
-    .thumb-unit.v-topmost {
+    .thumb-unit {
       position: absolute;
-      left: 2px;
-      top: 50%;
-      display: flex;
-      flex-direction: column-reverse;
-      align-items: center;
-      gap: 3px;
-      transform: translate(0px, -50%);
-      z-index: 2;
-      transition: transform 0.14s ease-out, opacity 0.15s ease;
-    }
-
-    /* Bloc bas : point écarté sur le carton -> degrés -> V tout en dessous */
-    .thumb-unit.v-bottommost {
-      position: absolute;
-      left: 2px;
-      top: 50%;
+      left: 0;
+      top: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
-      transform: translate(0px, -50%);
-      z-index: 2;
-      transition: transform 0.14s ease-out, opacity 0.15s ease;
+      gap: 2px;
+      transform: translate(0px, 0px);
+      z-index: 5;
+      pointer-events: auto;
+      touch-action: none;
+    }
+
+    .thumb-unit.v-topmost {
+      flex-direction: column-reverse;
+    }
+
+    .thumb-unit.v-bottommost {
+      flex-direction: column;
     }
 
     .thumb-unit.is-ext-hidden {
@@ -567,28 +518,22 @@
 
     .thumb-unit.is-dragging,
     .thumb-unit:hover {
-      z-index: 10;
+      z-index: 15;
     }
 
     .thumb-unit.is-point-disabled {
       opacity: 0.38;
     }
 
-    .thumb-unit.is-point-disabled .thumb-deg-screen,
-    .thumb-unit.is-point-disabled .thumb-companion-dot {
-      pointer-events: none;
-    }
-
-    /* Point coloré sur le carton, écarté du nom V */
     .thumb-companion-dot {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       border: 1.5px solid #ffffff;
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
       flex-shrink: 0;
       pointer-events: none;
-      margin: 2px 0;
+      margin: 1px 0;
     }
 
     .thumb-deg-screen {
@@ -596,7 +541,7 @@
       align-items: center;
       justify-content: center;
       min-width: 34px;
-      background-color: rgba(255, 255, 255, 0.94);
+      background-color: rgba(255, 255, 255, 0.95);
       border: 1px solid rgba(31, 41, 55, 0.35);
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
       border-radius: 3px;
@@ -643,7 +588,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
+      cursor: grab;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
       transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
     }
@@ -669,7 +614,95 @@
 
     .thumb-unit.is-dragging .v-thumb {
       cursor: grabbing;
-      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.45), 0 2px 5px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.7), 0 3px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Panneau de prise de notes X / Y */
+    .xy-notes-panel {
+      display: none;
+      position: absolute;
+      top: 34px;
+      right: 8px;
+      width: min(340px, 94vw);
+      max-height: 76dvh;
+      background: rgba(15, 23, 42, 0.96);
+      color: #f8fafc;
+      border: 2px solid #f59e0b;
+      border-radius: 10px;
+      padding: 8px;
+      z-index: 30;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .xy-notes-panel.is-open {
+      display: flex;
+    }
+
+    .xy-notes-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .xy-notes-title {
+      font-size: 0.64rem;
+      font-weight: 900;
+      color: #fbbf24;
+      text-transform: uppercase;
+    }
+
+    .xy-notes-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .xy-mini-btn {
+      background: #334155;
+      color: #ffffff;
+      border: 1px solid #64748b;
+      border-radius: 5px;
+      padding: 3px 6px;
+      font-size: 0.54rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .xy-mini-btn.primary {
+      background: #16a34a;
+      border-color: #4ade80;
+    }
+
+    .xy-notes-textarea {
+      width: 100%;
+      height: 155px;
+      background: #020617;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.54rem;
+      line-height: 1.35;
+      resize: vertical;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .xy-live-list {
+      max-height: 110px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 3px;
+      font-size: 0.52rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #cbd5e1;
+      background: rgba(30, 41, 59, 0.8);
+      padding: 5px;
+      border-radius: 6px;
     }
 
     .p2-bottom-bar {
@@ -694,105 +727,6 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-
-    @media (orientation: portrait) {
-      .sliders-overlay-layer {
-        inset: 30px 16px 30px 16px;
-      }
-
-      .board-inner {
-        padding: 4px 5px;
-        gap: 4px;
-        justify-content: space-between;
-      }
-
-      .slider-dock-header {
-        font-size: 0.58rem;
-      }
-
-      .header-v-summary {
-        display: none;
-      }
-
-      .zone-badge {
-        font-size: 0.54rem;
-        padding: 1px 5px;
-      }
-
-      .slider-tracks-container {
-        gap: 34px;
-      }
-
-      .band-tag {
-        width: 30px;
-        font-size: 0.54rem;
-        padding: 2px 0;
-      }
-
-      .shared-slider-track {
-        height: 34px;
-      }
-
-      .thumb-companion-dot {
-        width: 11px;
-        height: 11px;
-        margin: 3px 0;
-      }
-
-      .thumb-deg-screen {
-        height: 13px;
-        min-width: 38px;
-        padding: 0 2px;
-        border-radius: 3px;
-      }
-
-      .deg-readout {
-        font-size: 0.56rem;
-      }
-
-      .deg-unit {
-        font-size: 0.5rem;
-      }
-
-      .v-thumb {
-        height: 17px;
-        min-width: 38px;
-        padding: 0 4px;
-        font-size: 0.6rem;
-        border-radius: 4px;
-      }
-
-      .middle-stage {
-        padding: 2px 2%;
-      }
-
-      .center-unified-frame {
-        max-height: 410px;
-        padding: 6px 2.5%;
-      }
-
-      .walk-direction-bar {
-        height: 19px;
-        padding: 0 5px;
-      }
-
-      .walk-label {
-        font-size: 0.5rem;
-        letter-spacing: 0.3px;
-      }
-
-      .walk-arrow-svg {
-        width: 68px;
-        height: 9px;
-      }
-
-      .global-reset-btn {
-        width: 16px;
-        height: 16px;
-        font-size: 0.56rem;
-        border-radius: 4px;
-      }
     }
   </style>
 </head>
@@ -914,20 +848,36 @@
     </div>
   </section>
 
-  <!-- ==================== PAGE 2 : CARTON DU SCHÉMA + CURSEURS RECENTRÉS ==================== -->
+  <!-- ==================== PAGE 2 ==================== -->
   <section class="view" id="page-2">
     <div class="board-container">
       <div class="board-inner">
 
         <div class="p2-nav-strip">
           <button type="button" class="nav-page-btn" onclick="goToPage(1)">◀ Précédent</button>
-          <span class="p2-status-pill" id="p2-ext-status">EXT Haut : ON · EXT Bas : ON · INT : ACTIFS</span>
+          <div class="p2-nav-right">
+            <span class="p2-status-pill" id="p2-ext-status">EXT Haut : ON · EXT Bas : ON · INT : ACTIFS</span>
+            <button type="button" class="notes-toggle-btn" id="notes-toggle-btn" onclick="toggleNotesPanel()">📋 Notes X/Y</button>
+          </div>
+        </div>
+
+        <!-- Panneau de notes des coordonnées X et Y -->
+        <div class="xy-notes-panel" id="xy-notes-panel">
+          <div class="xy-notes-header">
+            <span class="xy-notes-title">Relevé des positions X / Y</span>
+            <div class="xy-notes-actions">
+              <button type="button" class="xy-mini-btn primary" onclick="takeCoordinateNote()">📸 Prendre note</button>
+              <button type="button" class="xy-mini-btn" onclick="copyNotesText()">Copier</button>
+              <button type="button" class="xy-mini-btn" onclick="toggleNotesPanel()">✕</button>
+            </div>
+          </div>
+          <div class="xy-live-list" id="xy-live-list"></div>
+          <textarea class="xy-notes-textarea" id="xy-notes-textarea" placeholder="Clique sur 'Prendre note' pour enregistrer tes positions X (%) et Y (%) à me renvoyer..."></textarea>
         </div>
 
         <div class="middle-stage">
-          <div class="center-unified-frame">
+          <div class="center-unified-frame" id="carton-frame">
 
-            <!-- PATRON DE CARTON AVEC GRAND PANNEAU CENTRAL, DÉCOUPES ET LIGNES DE PLIAGE -->
             <svg class="carton-bg-svg" viewBox="0 0 800 500" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <pattern id="kraftWaves" width="800" height="7" patternUnits="userSpaceOnUse">
@@ -961,36 +911,24 @@
               <line x1="10" y1="448" x2="790" y2="448" stroke="#6b5139" stroke-width="1.3" stroke-dasharray="7,6"/>
             </svg>
 
-            <!-- CURSEURS RECENTRÉS SUR LE CARTON -->
-            <div class="sliders-overlay-layer">
-              <div class="slider-dock-box" id="box-top-sliders">
-                <div class="slider-dock-header">
-                  <span>◀ 360°</span>
-                  <div class="header-center-info">
-                    <span class="zone-badge">HAUT</span>
-                    <span class="header-v-summary">V11 · V10 · V9 · V8 / V3 · V2 · V1 · V0</span>
-                  </div>
-                  <span>0° ▶</span>
-                </div>
-                <div id="list-top-sliders" class="slider-tracks-container"></div>
+            <!-- Zone libre X et Y -->
+            <div class="sliders-overlay-layer" id="sliders-overlay-layer">
+              <div class="band-tag-bar is-top">
+                <button type="button" class="band-tag is-toggle-ext is-ext-active" id="tag-top-ext" onclick="toggleOuter('top')" title="Activer / Désactiver EXT Haut">EXT</button>
+                <span class="band-tag">INT</span>
               </div>
 
-              <div class="slider-dock-box" id="box-bottom-sliders">
-                <div id="list-bottom-sliders" class="slider-tracks-container"></div>
-                <div class="slider-dock-header">
-                  <span>◀ 360°</span>
-                  <div class="header-center-info">
-                    <span class="zone-badge">BAS</span>
-                    <span class="header-v-summary">V7 · V6 · V5 · V4 / V15 · V14 · V13 · V12</span>
-                  </div>
-                  <span>0° ▶</span>
-                </div>
+              <div class="band-tag-bar is-bottom">
+                <span class="band-tag">INT</span>
+                <button type="button" class="band-tag is-toggle-ext is-ext-active" id="tag-bottom-ext" onclick="toggleOuter('bottom')" title="Activer / Désactiver EXT Bas">EXT</button>
               </div>
+
+              <div id="free-units-container"></div>
             </div>
 
           </div>
 
-          <!-- SENS DE LA MARCHE DESCENDU SOUS LE CARTON -->
+          <!-- Sens de la marche descendu sous le carton -->
           <div class="walk-direction-bar" aria-label="Sens de la marche">
             <div class="walk-arrow-block">
               <span class="walk-label">Sens de la marche</span>
@@ -1003,7 +941,6 @@
           </div>
         </div>
 
-        <!-- OPÉRATEUR EN BAS DE LA PAGE -->
         <div class="p2-bottom-bar">
           <div class="operator-man-box" aria-label="Opérateur">
             <svg class="operator-man-svg" viewBox="0 0 40 44" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1018,7 +955,7 @@
             </svg>
             <span class="operator-man-label">Opérateur</span>
           </div>
-          <span class="p2-bottom-hint">Glisser : angle · Toucher : ON/OFF · EXT : masque points</span>
+          <span class="p2-bottom-hint">Glisser : libre en X et Y · Toucher : ON/OFF · Notes X/Y en haut</span>
         </div>
 
       </div>
@@ -1031,6 +968,9 @@
 
     ['copy', 'cut', 'paste', 'contextmenu', 'selectstart'].forEach(evt => {
       window.addEventListener(evt, (e) => {
+        if (e.target && e.target.classList && e.target.classList.contains('xy-notes-textarea')) {
+          return;
+        }
         e.preventDefault();
         e.stopPropagation();
       }, { capture: true });
@@ -1041,7 +981,10 @@
       const target = document.getElementById(`page-${pageNum}`);
       if (target) target.classList.add('is-active');
       if (pageNum === 2) {
-        setTimeout(refreshAllPositions, 20);
+        setTimeout(() => {
+          initDefaultXYIfNeeded();
+          refreshAllPositions();
+        }, 25);
       }
     }
 
@@ -1053,6 +996,7 @@
           isOuter: true,
           outerSide: "top",
           vPlacement: "topmost",
+          defaultYRatio: 0.14,
           ids: ["V11", "V10", "V9", "V8"]
         },
         {
@@ -1061,6 +1005,7 @@
           isOuter: false,
           outerSide: "top",
           vPlacement: "topmost",
+          defaultYRatio: 0.34,
           ids: ["V3", "V2", "V1", "V0"]
         }
       ],
@@ -1071,6 +1016,7 @@
           isOuter: false,
           outerSide: "bottom",
           vPlacement: "bottommost",
+          defaultYRatio: 0.56,
           ids: ["V7", "V6", "V5", "V4"]
         },
         {
@@ -1079,6 +1025,7 @@
           isOuter: true,
           outerSide: "bottom",
           vPlacement: "bottommost",
+          defaultYRatio: 0.76,
           ids: ["V15", "V14", "V13", "V12"]
         }
       ]
@@ -1094,12 +1041,13 @@
         const active = outerEnabled[band];
         const bodyEl = document.getElementById(`svg-gun-${band}-body`);
         const crossEl = document.getElementById(`cross-gun-${band}`);
+        const tagBtn = document.getElementById(`tag-${band}-ext`);
 
-        if (bodyEl) {
-          bodyEl.style.opacity = active ? '1' : '0.78';
-        }
-        if (crossEl) {
-          crossEl.style.display = active ? 'none' : 'block';
+        if (bodyEl) bodyEl.style.opacity = active ? '1' : '0.78';
+        if (crossEl) crossEl.style.display = active ? 'none' : 'block';
+        if (tagBtn) {
+          tagBtn.classList.toggle('is-ext-active', active);
+          tagBtn.classList.toggle('is-ext-inactive', !active);
         }
       });
 
@@ -1127,22 +1075,35 @@
     }));
 
     const defaultSpacedValues = [288, 216, 144, 72];
-
+    const pointMeta = {};
     const pointActive = {};
     const pointValue = {};
     const pointSelected = {};
-    const pointTrackMap = {};
+    const pointPosRatio = {}; // { x: 0..1, y: 0..1 } relatif à la zone du carton
     const lastScreenTap = {};
 
     [...sliderLinesConfig.top, ...sliderLinesConfig.bottom].forEach(line => {
       line.ids.forEach((id, idx) => {
+        pointMeta[id] = line;
         pointActive[id] = true;
         pointValue[id] = defaultSpacedValues[idx];
         pointSelected[id] = false;
-        pointTrackMap[id] = line.id;
+        const defaultXRatio = (MAX_VAL - defaultSpacedValues[idx]) / MAX_VAL;
+        pointPosRatio[id] = {
+          x: 0.08 + defaultXRatio * 0.82,
+          y: line.defaultYRatio
+        };
         lastScreenTap[id] = 0;
       });
     });
+
+    function initDefaultXYIfNeeded() {
+      pointsData.forEach(p => {
+        if (!pointPosRatio[p.id]) {
+          pointPosRatio[p.id] = { x: 0.5, y: 0.5 };
+        }
+      });
+    }
 
     function toggleScreenSelection(id) {
       if (!pointActive[id]) return;
@@ -1164,105 +1125,95 @@
       }
     }
 
-    function buildTrackRowHtml(line) {
-      const placementClass = line.vPlacement === 'topmost' ? 'v-topmost' : 'v-bottommost';
-      const extClass = line.isOuter
-        ? `is-toggle-ext ${outerEnabled[line.outerSide] ? 'is-ext-active' : 'is-ext-inactive'}`
-        : '';
-      const clickAttr = line.isOuter ? `onclick="toggleOuter('${line.outerSide}')"` : '';
-      const titleAttr = line.isOuter ? `title="Activer / Désactiver EXT"` : '';
+    function renderAllUnits() {
+      const container = document.getElementById('free-units-container');
+      if (!container) return;
 
-      const units = line.ids.map(id => {
-        const p = pointsData.find(item => item.id === id);
-        const val = pointValue[id];
-        const disabled = !pointActive[id];
-        const selected = !!pointSelected[id];
-        const extHidden = line.isOuter && !outerEnabled[line.outerSide];
-
-        const screenHtml = `
-          <div
-            class="thumb-deg-screen ${selected ? 'is-selected' : ''}"
-            id="screen-${id}"
-            data-id="${id}"
-            ontouchend="onScreenTap(event, '${id}')"
-            onclick="onScreenTap(event, '${id}')"
-          >
-            <span class="deg-readout ${val > 0 ? 'active-val' : ''}" id="input-${id}">${val}</span>
-            <span class="deg-unit">°</span>
-          </div>
-        `;
-
-        const thumbHtml = `<div class="v-thumb ${p.groupClass} ${disabled ? 'is-off' : ''}" id="thumb-${id}" data-id="${id}">${id}</div>`;
-        const dotHtml = `<span class="thumb-companion-dot ${p.groupClass}" id="companion-dot-${id}"></span>`;
-
-        /* v-topmost (column-reverse): ordre DOM [dot, screen, thumb] => visuel [thumb (tout en haut), screen, dot (sur le carton)] */
-        /* v-bottommost (column): ordre DOM [dot, screen, thumb] => visuel [dot (sur le carton), screen, thumb (tout en bas)] */
-        return `
-          <div class="thumb-unit ${placementClass} ${disabled ? 'is-point-disabled' : ''} ${extHidden ? 'is-ext-hidden' : ''}" id="unit-${id}" data-id="${id}">
-            ${dotHtml}
-            ${screenHtml}
-            ${thumbHtml}
-          </div>
-        `;
-      }).join('');
-
-      return `
-        <div class="shared-track-row">
-          <button type="button" class="band-tag ${extClass}" ${clickAttr} ${titleAttr}>${line.tag}</button>
-          <div class="shared-slider-track" id="track-${line.id}">
-            ${units}
-          </div>
-        </div>
-      `;
-    }
-
-    function renderAllTracks() {
-      ['top', 'bottom'].forEach(pos => {
-        const container = document.getElementById(`list-${pos}-sliders`);
-        container.innerHTML = sliderLinesConfig[pos].map(line => {
-          return `<div class="multi-track-group" id="group-${line.id}">${buildTrackRowHtml(line)}</div>`;
-        }).join('');
-      });
-
+      const htmlParts = [];
       [...sliderLinesConfig.top, ...sliderLinesConfig.bottom].forEach(line => {
-        attachSharedTrackListeners(line);
-        line.ids.forEach(id => syncPointVisual(id, pointValue[id], false, false));
+        const placementClass = line.vPlacement === 'topmost' ? 'v-topmost' : 'v-bottommost';
+        line.ids.forEach(id => {
+          const p = pointsData.find(item => item.id === id);
+          const val = pointValue[id];
+          const disabled = !pointActive[id];
+          const selected = !!pointSelected[id];
+          const extHidden = line.isOuter && !outerEnabled[line.outerSide];
+
+          htmlParts.push(`
+            <div
+              class="thumb-unit ${placementClass} ${disabled ? 'is-point-disabled' : ''} ${extHidden ? 'is-ext-hidden' : ''}"
+              id="unit-${id}"
+              data-id="${id}"
+            >
+              <span class="thumb-companion-dot ${p.groupClass}" id="companion-dot-${id}"></span>
+              <div
+                class="thumb-deg-screen ${selected ? 'is-selected' : ''}"
+                id="screen-${id}"
+                data-id="${id}"
+                ontouchend="onScreenTap(event, '${id}')"
+                onclick="onScreenTap(event, '${id}')"
+              >
+                <span class="deg-readout ${val > 0 ? 'active-val' : ''}" id="input-${id}">${val}</span>
+                <span class="deg-unit">°</span>
+              </div>
+              <div class="v-thumb ${p.groupClass} ${disabled ? 'is-off' : ''}" id="thumb-${id}" data-id="${id}">${id}</div>
+            </div>
+          `);
+        });
       });
+
+      container.innerHTML = htmlParts.join('');
+
+      pointsData.forEach(p => {
+        attachFreeDragListeners(p.id);
+        applyUnitPosition(p.id);
+      });
+      updateLiveCoordinatesList();
     }
 
-    function syncPointVisual(id, val, animate = false, skipInputUpdate = false) {
-      const clampedVal = Math.max(MIN_VAL, Math.min(MAX_VAL, Math.round(val)));
-      pointValue[id] = clampedVal;
-      const ratioFromLeft = (MAX_VAL - clampedVal) / MAX_VAL;
-
-      const trackId = pointTrackMap[id];
-      const track = document.getElementById(`track-${trackId}`);
+    function applyUnitPosition(id) {
+      const overlay = document.getElementById('sliders-overlay-layer');
       const unit = document.getElementById(`unit-${id}`);
       const readoutEl = document.getElementById(`input-${id}`);
+      if (!overlay || !unit) return;
 
-      if (track && unit) {
-        const usableWidth = Math.max(0, track.clientWidth - unit.offsetWidth - 4);
-        const x = ratioFromLeft * usableWidth;
-        unit.style.transition = animate
-          ? 'transform 0.14s ease-out, opacity 0.15s ease'
-          : 'opacity 0.15s ease';
-        unit.style.transform = `translate(${x}px, -50%)`;
-      }
+      const maxX = Math.max(1, overlay.clientWidth - unit.offsetWidth);
+      const maxY = Math.max(1, overlay.clientHeight - unit.offsetHeight);
 
+      const ratioX = Math.max(0, Math.min(1, pointPosRatio[id].x));
+      const ratioY = Math.max(0, Math.min(1, pointPosRatio[id].y));
+
+      const pxX = Math.round(ratioX * maxX);
+      const pxY = Math.round(ratioY * maxY);
+
+      unit.style.transform = `translate(${pxX}px, ${pxY}px)`;
+
+      const deg = Math.round((1 - ratioX) * MAX_VAL);
+      pointValue[id] = deg;
       if (readoutEl) {
-        if (!skipInputUpdate) {
-          readoutEl.textContent = clampedVal;
-        }
-        readoutEl.classList.toggle('active-val', clampedVal > 0);
+        readoutEl.textContent = deg;
+        readoutEl.classList.toggle('active-val', deg > 0);
       }
     }
 
     function resetAllSliders() {
       [...sliderLinesConfig.top, ...sliderLinesConfig.bottom].forEach(line => {
         line.ids.forEach((id, idx) => {
-          syncPointVisual(id, defaultSpacedValues[idx], true, false);
+          pointActive[id] = true;
+          pointValue[id] = defaultSpacedValues[idx];
+          const defaultXRatio = (MAX_VAL - defaultSpacedValues[idx]) / MAX_VAL;
+          pointPosRatio[id] = {
+            x: 0.08 + defaultXRatio * 0.82,
+            y: line.defaultYRatio
+          };
+          const unit = document.getElementById(`unit-${id}`);
+          const thumb = document.getElementById(`thumb-${id}`);
+          if (unit) unit.classList.remove('is-point-disabled');
+          if (thumb) thumb.classList.remove('is-off');
+          applyUnitPosition(id);
         });
       });
+      updateLiveCoordinatesList();
     }
 
     function togglePointState(id) {
@@ -1280,107 +1231,90 @@
 
       const thumb = document.getElementById(`thumb-${id}`);
       if (thumb) thumb.classList.toggle('is-off', !active);
+      updateLiveCoordinatesList();
     }
 
-    function attachSharedTrackListeners(line) {
-      const track = document.getElementById(`track-${line.id}`);
-      if (!track) return;
+    function attachFreeDragListeners(id) {
+      const unit = document.getElementById(`unit-${id}`);
+      const thumb = document.getElementById(`thumb-${id}`);
+      const overlay = document.getElementById('sliders-overlay-layer');
+      if (!unit || !thumb || !overlay) return;
 
-      let activeId = null;
-      let startX = 0;
+      let dragging = false;
       let moved = false;
-
-      const getValueFromClientX = (clientX, id) => {
-        const unit = document.getElementById(`unit-${id}`);
-        const rect = track.getBoundingClientRect();
-        const unitW = unit ? unit.offsetWidth : 34;
-        const usableWidth = Math.max(1, rect.width - unitW - 4);
-        let relX = clientX - rect.left - 2 - (unitW / 2);
-        relX = Math.max(0, Math.min(usableWidth, relX));
-        const ratioFromLeft = relX / usableWidth;
-        return Math.round((1 - ratioFromLeft) * MAX_VAL);
-      };
+      let startClientX = 0;
+      let startClientY = 0;
+      let startPxX = 0;
+      let startPxY = 0;
 
       const onStart = (e) => {
         if (e.target.closest('.thumb-deg-screen')) return;
-        const targetThumb = e.target.closest('.v-thumb');
-        if (!targetThumb) return;
-
-        const id = targetThumb.dataset.id;
-        activeId = id;
-        startX = e.touches ? e.touches[0].clientX : e.clientX;
+        dragging = true;
         moved = false;
+        const pt = e.touches ? e.touches[0] : e;
+        startClientX = pt.clientX;
+        startClientY = pt.clientY;
 
-        line.ids.forEach(itemId => {
-          const el = document.getElementById(`unit-${itemId}`);
-          if (el) el.classList.toggle('is-dragging', itemId === activeId);
-        });
+        const maxX = Math.max(1, overlay.clientWidth - unit.offsetWidth);
+        const maxY = Math.max(1, overlay.clientHeight - unit.offsetHeight);
+        startPxX = pointPosRatio[id].x * maxX;
+        startPxY = pointPosRatio[id].y * maxY;
+
+        unit.classList.add('is-dragging');
       };
 
       const onMove = (e) => {
-        if (!activeId) return;
-        if (!pointActive[activeId]) return;
+        if (!dragging) return;
+        const pt = e.touches ? e.touches[0] : e;
+        const dx = pt.clientX - startClientX;
+        const dy = pt.clientY - startClientY;
 
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        if (Math.abs(clientX - startX) > 3) {
+        if (Math.hypot(dx, dy) > 4) {
           moved = true;
         }
-        if (moved) {
-          const val = getValueFromClientX(clientX, activeId);
-          syncPointVisual(activeId, val, false, false);
-        }
+        if (!moved) return;
+
+        const maxX = Math.max(1, overlay.clientWidth - unit.offsetWidth);
+        const maxY = Math.max(1, overlay.clientHeight - unit.offsetHeight);
+
+        const nextPxX = Math.max(0, Math.min(maxX, startPxX + dx));
+        const nextPxY = Math.max(0, Math.min(maxY, startPxY + dy));
+
+        pointPosRatio[id].x = Number((nextPxX / maxX).toFixed(4));
+        pointPosRatio[id].y = Number((nextPxY / maxY).toFixed(4));
+
+        applyUnitPosition(id);
+        updateLiveCoordinatesList();
       };
 
       const onEnd = () => {
-        if (!activeId) return;
-        const id = activeId;
-        const el = document.getElementById(`unit-${id}`);
-        if (el) el.classList.remove('is-dragging');
+        if (!dragging) return;
+        dragging = false;
+        unit.classList.remove('is-dragging');
 
         if (!moved) {
           togglePointState(id);
-        } else {
-          syncPointVisual(id, pointValue[id], true, false);
         }
-
-        activeId = null;
-        moved = false;
       };
 
-      track.addEventListener('touchstart', onStart, { passive: true });
+      thumb.addEventListener('touchstart', onStart, { passive: true });
       window.addEventListener('touchmove', onMove, { passive: true });
       window.addEventListener('touchend', onEnd);
 
-      track.addEventListener('mousedown', onStart);
+      thumb.addEventListener('mousedown', onStart);
       window.addEventListener('mousemove', onMove);
       window.addEventListener('mouseup', onEnd);
     }
 
     function setOuterState(position, active) {
       outerEnabled[position] = active;
-
-      const groupEl = document.getElementById(`group-${position}-ext`);
-      const extBtn = groupEl ? groupEl.querySelector('.band-tag.is-toggle-ext') : null;
-
-      if (extBtn) {
-        extBtn.classList.toggle('is-ext-active', active);
-        extBtn.classList.toggle('is-ext-inactive', !active);
-      }
-
-      if (groupEl) {
-        groupEl.classList.toggle('is-band-disabled', !active);
-      }
-
       const lineCfg = sliderLinesConfig[position].find(l => l.isOuter);
       if (lineCfg) {
         lineCfg.ids.forEach(id => {
           const unit = document.getElementById(`unit-${id}`);
-          if (unit) {
-            unit.classList.toggle('is-ext-hidden', !active);
-          }
+          if (unit) unit.classList.toggle('is-ext-hidden', !active);
         });
       }
-
       syncGunSelectorsUI();
       setTimeout(refreshAllPositions, 10);
     }
@@ -1390,7 +1324,68 @@
     }
 
     function refreshAllPositions() {
-      pointsData.forEach(p => syncPointVisual(p.id, pointValue[p.id], false, false));
+      pointsData.forEach(p => applyUnitPosition(p.id));
+      updateLiveCoordinatesList();
+    }
+
+    function getFormattedCoordsSnapshot() {
+      const overlay = document.getElementById('sliders-overlay-layer');
+      const w = overlay ? overlay.clientWidth : 0;
+      const h = overlay ? overlay.clientHeight : 0;
+
+      const lines = pointsData.map(p => {
+        const rx = pointPosRatio[p.id].x;
+        const ry = pointPosRatio[p.id].y;
+        const pctX = (rx * 100).toFixed(1);
+        const pctY = (ry * 100).toFixed(1);
+        const pxX = Math.round(rx * w);
+        const pxY = Math.round(ry * h);
+        const state = pointActive[p.id] ? 'ON' : 'OFF';
+        return `${p.id} (${state}, ${pointValue[p.id]}°): x=${pctX}% (${pxX}px), y=${pctY}% (${pxY}px)`;
+      });
+      return lines.join('\n');
+    }
+
+    function updateLiveCoordinatesList() {
+      const listEl = document.getElementById('xy-live-list');
+      if (!listEl) return;
+      listEl.innerHTML = pointsData.map(p => {
+        const pctX = (pointPosRatio[p.id].x * 100).toFixed(0);
+        const pctY = (pointPosRatio[p.id].y * 100).toFixed(0);
+        return `<div><b>${p.id}</b>: X ${pctX}% · Y ${pctY}%</div>`;
+      }).join('');
+    }
+
+    function toggleNotesPanel() {
+      const panel = document.getElementById('xy-notes-panel');
+      const btn = document.getElementById('notes-toggle-btn');
+      if (!panel || !btn) return;
+      const open = !panel.classList.contains('is-open');
+      panel.classList.toggle('is-open', open);
+      btn.classList.toggle('is-open', open);
+      if (open) {
+        updateLiveCoordinatesList();
+      }
+    }
+
+    function takeCoordinateNote() {
+      const ta = document.getElementById('xy-notes-textarea');
+      if (!ta) return;
+      const stamp = new Date().toLocaleTimeString('fr-FR');
+      const snapshot = `--- Relevé ${stamp} ---\n` + getFormattedCoordsSnapshot();
+      ta.value = ta.value ? `${ta.value}\n\n${snapshot}` : snapshot;
+      ta.scrollTop = ta.scrollHeight;
+    }
+
+    function copyNotesText() {
+      const ta = document.getElementById('xy-notes-textarea');
+      if (!ta) return;
+      const text = ta.value.trim() || getFormattedCoordsSnapshot();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      ta.focus();
+      ta.select();
     }
 
     window.addEventListener('resize', refreshAllPositions);
@@ -1398,7 +1393,7 @@
       setTimeout(refreshAllPositions, 60);
     });
 
-    renderAllTracks();
+    renderAllUnits();
     syncGunSelectorsUI();
   </script>
 
