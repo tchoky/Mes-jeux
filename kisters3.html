@@ -347,7 +347,7 @@
       flex-shrink: 0;
     }
 
-    /* Inscriptions extérieures V11, V8, V15, V12 sorties à l'extérieur du carton */
+    /* Inscriptions V11, V3, V7, V15 à gauche du carton et V8, V0, V4, V12 à droite du carton */
     .point-item.outside-left .v-tag {
       position: absolute;
       right: calc(100% + 5px);
@@ -418,7 +418,7 @@
       pointer-events: none;
     }
 
-    /* Ronds à l'intérieur, mieux répartis */
+    /* Ponts / Ronds à l'intérieur : toujours préservés sur le carton */
     .dots {
       width: 34px;
       height: 10px;
@@ -428,8 +428,7 @@
       justify-content: space-between;
       margin: 0 3px;
       flex-shrink: 0;
-      overflow: hidden;
-      transition: opacity 0.18s ease;
+      overflow: visible;
     }
 
     .dot {
@@ -442,12 +441,12 @@
       transform: translate(0, 0);
       transition: transform 0.14s ease-out, opacity 0.15s ease;
       flex-shrink: 0;
+      opacity: 1;
     }
 
-    .dot.is-hidden,
+    .dot.is-dimmed,
     .pair-row.is-grayed .dot {
-      opacity: 0;
-      pointer-events: none;
+      opacity: 0.45;
     }
 
     .walk-direction-bar {
@@ -1127,7 +1126,7 @@
               <line x1="754" y1="46" x2="754" y2="354" stroke="#6b5139" stroke-width="1.2" stroke-dasharray="5,5"/>
             </svg>
 
-            <!-- RANGÉE DU HAUT (V11 & V8 à l'extérieur du carton ; V10 & V9 en place) -->
+            <!-- RANGÉE DU HAUT (V11, V3 à gauche hors carton ; V8, V0 à droite hors carton ; V10, V2, V9, V1 alignés à l'intérieur) -->
             <div class="row-zones">
               <div class="side-cluster">
                 <div class="pair-row top-outer-row">
@@ -1143,7 +1142,7 @@
                   </div>
                 </div>
                 <div class="pair-row">
-                  <div class="point-item" id="item-V3">
+                  <div class="point-item outside-left" id="item-V3">
                     <span class="v-tag grp-0-3">V3</span>
                   </div>
                   <div class="dots">
@@ -1177,7 +1176,7 @@
                     <span class="dot grp-0-3" id="dot-V1"></span>
                     <span class="dot grp-0-3" id="dot-V0"></span>
                   </div>
-                  <div class="point-item" id="item-V0">
+                  <div class="point-item outside-right" id="item-V0">
                     <span class="v-tag grp-0-3">V0</span>
                   </div>
                 </div>
@@ -1196,11 +1195,11 @@
               <button type="button" class="global-reset-btn" title="Réinitialiser tous les curseurs" aria-label="Réinitialiser tous les curseurs" onclick="resetAllSliders()">🔄</button>
             </div>
 
-            <!-- RANGÉE DU BAS (V15 & V12 à l'extérieur du carton ; V14 & V13 en place) -->
+            <!-- RANGÉE DU BAS (V7, V15 à gauche hors carton ; V4, V12 à droite hors carton ; V6, V14, V5, V13 alignés à l'intérieur) -->
             <div class="row-zones">
               <div class="side-cluster">
                 <div class="pair-row">
-                  <div class="point-item" id="item-V7">
+                  <div class="point-item outside-left" id="item-V7">
                     <span class="v-tag grp-4-7">V7</span>
                   </div>
                   <div class="dots">
@@ -1234,7 +1233,7 @@
                     <span class="dot grp-4-7" id="dot-V5"></span>
                     <span class="dot grp-4-7" id="dot-V4"></span>
                   </div>
-                  <div class="point-item" id="item-V4">
+                  <div class="point-item outside-right" id="item-V4">
                     <span class="v-tag grp-4-7">V4</span>
                   </div>
                 </div>
@@ -1541,8 +1540,9 @@
       const itemEl = document.getElementById(`item-${id}`);
       if (itemEl) itemEl.classList.toggle('is-off', !active);
 
+      /* Le pont / rond reste affiché sur le carton même lorsque le point est inactif */
       const dot = document.getElementById(`dot-${id}`);
-      if (dot) dot.classList.toggle('is-hidden', !active);
+      if (dot) dot.classList.toggle('is-dimmed', !active);
 
       const unit = document.getElementById(`unit-${id}`);
       if (unit) unit.classList.toggle('is-point-disabled', !active);
