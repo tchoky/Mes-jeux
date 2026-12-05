@@ -247,7 +247,7 @@
       letter-spacing: 0.3px;
     }
 
-    /* ==================== PAGE 2 ==================== */
+    /* ==================== PAGE 2 : DÉCOUPES EXTÉRIEURES CONSERVÉES + TAILLE DU CARTON REFAITE SANS RONDS ==================== */
     .p2-nav-strip {
       position: relative;
       z-index: 6;
@@ -277,23 +277,24 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 2px 11%;
+      padding: 4px 10%;
       min-height: 0;
       position: relative;
       z-index: 1;
     }
 
+    /* Carton redimensionné pour occuper la zone centrale à la place des ronds */
     .center-unified-frame {
       position: relative;
       width: 100%;
-      max-width: 560px;
-      height: 82%;
-      max-height: 315px;
-      min-height: 155px;
+      max-width: 520px;
+      height: 74%;
+      max-height: 265px;
+      min-height: 135px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: flex-end;
       padding: 6px 4%;
       border-radius: 9px;
       overflow: visible;
@@ -310,54 +311,6 @@
       z-index: 0;
       pointer-events: none;
       border-radius: 7px;
-    }
-
-    /* 6 bocaux prenant toute la place dans la zone centrale */
-    .carton-jars-center {
-      position: relative;
-      z-index: 2;
-      flex: 1;
-      width: 82%;
-      margin: 2px auto;
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      justify-content: space-evenly;
-      gap: 4px;
-      pointer-events: none;
-      min-height: 0;
-    }
-
-    .jars-row {
-      flex: 1;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-evenly;
-      gap: 6px;
-      min-height: 0;
-    }
-
-    .jar-unit {
-      height: 92%;
-      max-height: 44px;
-      aspect-ratio: 1 / 1;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #4ade80, #16a34a 70%, #15803d);
-      border: 2px solid #dcfce7;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .jar-cap-center {
-      width: 34%;
-      height: 34%;
-      border-radius: 50%;
-      background-color: #dc2626;
-      border: 1px solid #fef2f2;
     }
 
     .grp-0-3 {
@@ -384,7 +337,7 @@
       position: relative;
       z-index: 3;
       width: 92%;
-      margin: 2px auto 0 auto;
+      margin: 0 auto 2px auto;
       height: 17px;
       flex-shrink: 0;
       display: flex;
@@ -451,7 +404,7 @@
       transform: rotate(-120deg) scale(0.92);
     }
 
-    /* ==================== CURSEURS SANS FOND BLANC REPLACÉS LÉGÈREMENT VERS LE CENTRE ==================== */
+    /* ==================== CURSEURS SANS FOND BLANC RECENTRÉS ==================== */
     .sliders-overlay-layer {
       position: absolute;
       inset: 44px 4px 54px 4px;
@@ -805,12 +758,12 @@
       }
 
       .middle-stage {
-        padding: 2px 9%;
+        padding: 4px 8%;
       }
 
       .center-unified-frame {
-        height: 84%;
-        max-height: 285px;
+        height: 76%;
+        max-height: 240px;
         padding: 6px 3%;
       }
 
@@ -957,7 +910,7 @@
     </div>
   </section>
 
-  <!-- ==================== PAGE 2 : CARTON DROIT SANS DÉCOUPE + 6 BOCAUX LARGE + CURSEURS RECENTRÉS ==================== -->
+  <!-- ==================== PAGE 2 : DÉCOUPES EXTÉRIEURES CONSERVÉES + CARTON CENTRAL SANS RONDS ==================== -->
   <section class="view" id="page-2">
     <div class="board-container">
       <div class="board-inner">
@@ -970,7 +923,7 @@
         <div class="middle-stage">
           <div class="center-unified-frame">
 
-            <!-- CARTON RECTANGULAIRE PROPRE SANS DÉCOUPE EN HAUT OU EN BAS -->
+            <!-- PATRON DE CARTON AVEC DÉCOUPES EXTÉRIEURES CONSERVÉES (SANS RONDS) -->
             <svg class="carton-bg-svg" viewBox="0 0 800 400" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <pattern id="kraftWaves" width="800" height="6" patternUnits="userSpaceOnUse">
@@ -982,33 +935,39 @@
 
               <rect x="0" y="0" width="800" height="400" fill="#6b3fa0"/>
 
-              <!-- Rectangle propre du carton sans découpe/encoches en haut et en bas -->
-              <rect x="14" y="14" width="772" height="372" fill="url(#kraftWaves)" stroke="#8c6d4f" stroke-width="2"/>
+              <!-- Forme découpée extérieure conservée -->
+              <path d="
+                M 12,10
+                L 84,10 L 92,82 L 98,10
+                L 342,10 L 348,82 L 354,10
+                L 446,10 L 452,82 L 458,10
+                L 702,10 L 708,82 L 716,10
+                L 788,10
+                L 788,390
+                L 716,390 L 708,318 L 702,390
+                L 458,390 L 452,318 L 446,390
+                L 354,390 L 348,318 L 342,390
+                L 98,390 L 92,318 L 84,390
+                L 12,390
+                Z"
+                fill="url(#kraftWaves)" stroke="#8c6d4f" stroke-width="1.6"/>
 
               <!-- Lignes de pliage verticales -->
-              <line x1="92" y1="14" x2="92" y2="386" stroke="#7c5e42" stroke-width="1.3"/>
-              <line x1="348" y1="14" x2="348" y2="386" stroke="#7c5e42" stroke-width="1.3"/>
-              <line x1="452" y1="14" x2="452" y2="386" stroke="#7c5e42" stroke-width="1.3"/>
-              <line x1="708" y1="14" x2="708" y2="386" stroke="#7c5e42" stroke-width="1.3"/>
+              <line x1="92" y1="82" x2="92" y2="318" stroke="#7c5e42" stroke-width="1.3"/>
+              <line x1="348" y1="82" x2="348" y2="318" stroke="#7c5e42" stroke-width="1.3"/>
+              <line x1="452" y1="82" x2="452" y2="318" stroke="#7c5e42" stroke-width="1.3"/>
+              <line x1="708" y1="82" x2="708" y2="318" stroke="#7c5e42" stroke-width="1.3"/>
 
               <!-- Lignes de pliage horizontales pointillées -->
-              <line x1="14" y1="82" x2="786" y2="82" stroke="#6b5139" stroke-width="1.4" stroke-dasharray="7,5"/>
-              <line x1="14" y1="318" x2="786" y2="318" stroke="#6b5139" stroke-width="1.4" stroke-dasharray="7,5"/>
-            </svg>
+              <line x1="12" y1="46" x2="788" y2="46" stroke="#6b5139" stroke-width="1.2" stroke-dasharray="6,5"/>
+              <line x1="12" y1="82" x2="788" y2="82" stroke="#6b5139" stroke-width="1.4" stroke-dasharray="7,5"/>
+              <line x1="12" y1="318" x2="788" y2="318" stroke="#6b5139" stroke-width="1.4" stroke-dasharray="7,5"/>
+              <line x1="12" y1="354" x2="788" y2="354" stroke="#6b5139" stroke-width="1.2" stroke-dasharray="6,5"/>
 
-            <!-- 6 BOCAUX PRENANT TOUTE LA PLACE AU CENTRE -->
-            <div class="carton-jars-center" aria-label="6 bocaux au centre">
-              <div class="jars-row">
-                <span class="jar-unit"><span class="jar-cap-center"></span></span>
-                <span class="jar-unit"><span class="jar-cap-center"></span></span>
-                <span class="jar-unit"><span class="jar-cap-center"></span></span>
-              </div>
-              <div class="jars-row">
-                <span class="jar-unit"><span class="jar-cap-center"></span></span>
-                <span class="jar-unit"><span class="jar-cap-center"></span></span>
-                <span class="jar-unit"><span class="jar-cap-center"></span></span>
-              </div>
-            </div>
+              <!-- Lignes verticales intérieures des rabats latéraux -->
+              <line x1="46" y1="46" x2="46" y2="354" stroke="#6b5139" stroke-width="1.2" stroke-dasharray="5,5"/>
+              <line x1="754" y1="46" x2="754" y2="354" stroke="#6b5139" stroke-width="1.2" stroke-dasharray="5,5"/>
+            </svg>
 
             <!-- SENS DE LA MARCHE -->
             <div class="walk-direction-bar" aria-label="Sens de la marche">
