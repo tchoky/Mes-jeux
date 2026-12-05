@@ -960,7 +960,7 @@
             </svg>
             <span class="operator-man-label">Opérateur</span>
           </div>
-          <span class="p2-bottom-hint">Mauves & bleus sur carton · Glisser gauche/droite (X) · Toucher : ON/OFF</span>
+          <span class="p2-bottom-hint">Haut & bas espacés symétriquement · Glisser X · Toucher : ON/OFF</span>
         </div>
 
       </div>
@@ -990,28 +990,28 @@
       }
     }
 
-    /* Mauves (V11..V8) et Bleus (V15..V12) ramenés franchement vers le carton (y = 0.09 et y = 0.88),
-       avec espace net vis-à-vis des rouges (y = 0.19) et verts (y = 0.70) */
+    /* Espacement vertical légèrement augmenté en haut (0.06 et 0.22)
+       et recopié à l'identique en bas (0.67 et 0.83) */
     const HARDCODED_XY_CONFIG = {
-      V11: { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.20, y: 0.09, deg: 269 },
-      V10: { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.41, y: 0.09, deg: 208 },
-      V9:  { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.60, y: 0.09, deg: 150 },
-      V8:  { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.79, y: 0.09, deg: 95  },
+      V11: { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.20, y: 0.06, deg: 269 },
+      V10: { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.41, y: 0.06, deg: 208 },
+      V9:  { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.60, y: 0.06, deg: 150 },
+      V8:  { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.79, y: 0.06, deg: 95  },
 
-      V3:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.20, y: 0.19, deg: 266 },
-      V2:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.41, y: 0.19, deg: 202 },
-      V1:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.60, y: 0.19, deg: 144 },
-      V0:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.79, y: 0.19, deg: 92  },
+      V3:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.20, y: 0.22, deg: 266 },
+      V2:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.41, y: 0.22, deg: 202 },
+      V1:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.60, y: 0.22, deg: 144 },
+      V0:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.79, y: 0.22, deg: 92  },
 
-      V7:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.20, y: 0.70, deg: 262 },
-      V6:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.41, y: 0.70, deg: 210 },
-      V5:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.60, y: 0.70, deg: 147 },
-      V4:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.79, y: 0.70, deg: 93  },
+      V7:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.20, y: 0.67, deg: 262 },
+      V6:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.41, y: 0.67, deg: 210 },
+      V5:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.60, y: 0.67, deg: 147 },
+      V4:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.79, y: 0.67, deg: 93  },
 
-      V15: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.20, y: 0.88, deg: 267 },
-      V14: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.41, y: 0.88, deg: 209 },
-      V13: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.60, y: 0.88, deg: 152 },
-      V12: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.79, y: 0.88, deg: 94  }
+      V15: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.20, y: 0.83, deg: 267 },
+      V14: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.41, y: 0.83, deg: 209 },
+      V13: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.60, y: 0.83, deg: 152 },
+      V12: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.79, y: 0.83, deg: 94  }
     };
 
     const outerEnabled = {
