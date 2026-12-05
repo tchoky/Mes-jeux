@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+´<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
@@ -90,6 +90,7 @@
       padding: 4px 6px;
       gap: 4px;
       min-height: 0;
+      position: relative;
     }
 
     /* ==================== PAGE 1 : VUE SCHÉMATISÉE RETOURNÉE + CARRÉ ROUGE À GAUCHE + FLÈCHE JAUNE DROITE ==================== */
@@ -249,8 +250,10 @@
       letter-spacing: 0.3px;
     }
 
-    /* ==================== PAGE 2 : BARRE NAVIGATION HAUT + SCHÉMA V0..V15 ==================== */
+    /* ==================== PAGE 2 : CARTON PLEINE HAUTEUR + CURSEURS SANS FOND BLANC ==================== */
     .p2-nav-strip {
+      position: relative;
+      z-index: 6;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -262,7 +265,7 @@
       font-size: 0.58rem;
       font-weight: 800;
       color: #1f2937;
-      background: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.88);
       border: 1.5px solid #ffffff;
       border-radius: 7px;
       padding: 4px 8px;
@@ -271,29 +274,30 @@
       text-overflow: ellipsis;
     }
 
-    /* ==================== ZONE CENTRALE PAGE 2 : MÊME LARGEUR, TOUTE LA HAUTEUR DISPO ==================== */
+    /* Carton prenant toute la hauteur disponible de la page */
     .middle-stage {
       flex: 1;
       display: flex;
       flex-direction: column;
       align-items: stretch;
       justify-content: stretch;
-      padding: 2px 15%;
+      padding: 0 14%;
       min-height: 0;
+      position: relative;
+      z-index: 1;
     }
 
     .center-unified-frame {
       position: relative;
       width: 100%;
-      max-width: 560px;
+      max-width: 580px;
       height: 100%;
       flex: 1;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 6px;
-      padding: 10px 10%;
+      padding: 8px 6%;
       border-radius: 10px;
       overflow: visible;
       background-color: #6b3fa0;
@@ -310,72 +314,6 @@
       z-index: 0;
       pointer-events: none;
       border-radius: 8px;
-    }
-
-    .row-zones {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .side-cluster {
-      flex: 0 1 auto;
-      background: transparent;
-      border: none;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .pair-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 2px;
-    }
-
-    .point-item {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    /* Inscriptions V11, V3, V7, V15 à gauche du carton et V8, V0, V4, V12 à droite du carton */
-    .point-item.outside-left .v-tag {
-      position: absolute;
-      right: calc(100% + 5px);
-      top: 50%;
-      transform: translateY(-50%);
-    }
-
-    .point-item.outside-right .v-tag {
-      position: absolute;
-      left: calc(100% + 5px);
-      top: 50%;
-      transform: translateY(-50%);
-    }
-
-    .v-tag {
-      position: relative;
-      color: #ffffff;
-      font-weight: 900;
-      font-size: 0.54rem;
-      min-width: 22px;
-      text-align: center;
-      padding: 1.5px 3px;
-      border-radius: 4px;
-      border: 1px solid rgba(255, 255, 255, 0.8);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
-      transition: background-color 0.15s ease, opacity 0.15s ease;
-      line-height: 1.05;
-      letter-spacing: -0.2px;
     }
 
     .grp-0-3 {
@@ -398,61 +336,10 @@
       border-color: #1d4ed8 !important;
     }
 
-    .point-item.is-off .v-tag {
-      background-color: rgba(229, 231, 235, 0.92) !important;
-      color: #b91c1c !important;
-      border-color: #ef4444 !important;
-      opacity: 0.88;
-    }
-
-    .point-item.is-off .v-tag::after {
-      content: "✕";
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.7rem;
-      font-weight: 900;
-      color: #dc2626;
-      pointer-events: none;
-    }
-
-    /* Ponts / Ronds à l'intérieur : toujours préservés sur le carton */
-    .dots {
-      width: 34px;
-      height: 10px;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin: 0 3px;
-      flex-shrink: 0;
-      overflow: visible;
-    }
-
-    .dot {
-      position: relative;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      border: 1.1px solid #ffffff;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-      transform: translate(0, 0);
-      transition: transform 0.14s ease-out, opacity 0.15s ease;
-      flex-shrink: 0;
-      opacity: 1;
-    }
-
-    .dot.is-dimmed,
-    .pair-row.is-grayed .dot {
-      opacity: 0.45;
-    }
-
     .walk-direction-bar {
       position: relative;
-      z-index: 2;
-      width: 92%;
+      z-index: 3;
+      width: 94%;
       margin: auto;
       height: 20px;
       flex-shrink: 0;
@@ -463,7 +350,7 @@
       padding: 0 6px;
       gap: 6px;
       color: #1f2937;
-      background: rgba(255, 255, 255, 0.68);
+      background: rgba(255, 255, 255, 0.72);
       border: 1px dashed rgba(31, 41, 55, 0.45);
       border-radius: 6px;
     }
@@ -520,29 +407,37 @@
       transform: rotate(-120deg) scale(0.92);
     }
 
-    /* ==================== RECTANGLES BLANCS AVEC POURTOUR BLANC (HAUT & BAS) ==================== */
-    .slider-dock-box {
-      width: 100%;
-      flex-shrink: 0;
-      background-color: #ffffff;
-      border: 2.5px solid #ffffff;
-      border-radius: 10px;
-      padding: 5px 8px;
+    /* ==================== CURSEURS SANS FOND BLANC (SUPERPOSÉS SUR LA HAUTEUR DU CARTON) ==================== */
+    .sliders-overlay-layer {
+      position: absolute;
+      inset: 28px 6px 4px 6px;
+      z-index: 4;
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9), 0 3px 10px rgba(0, 0, 0, 0.18);
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .slider-dock-box {
+      width: 100%;
+      background-color: transparent;
+      border: none;
+      padding: 2px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      pointer-events: auto;
     }
 
     .slider-dock-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.58rem;
-      font-weight: 800;
-      color: #1f2937;
-      padding-bottom: 2px;
-      border-bottom: 1px solid #e5e7eb;
+      font-size: 0.56rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+      padding: 0 4px 2px 4px;
       gap: 6px;
     }
 
@@ -557,23 +452,23 @@
     }
 
     .zone-badge {
-      background: #fef3c7;
+      background: rgba(254, 243, 199, 0.92);
       color: #78350f;
       border: 1px solid #f59e0b;
       border-radius: 4px;
       padding: 0 5px;
       font-size: 0.52rem;
       font-weight: 900;
+      text-shadow: none;
     }
 
     .slider-tracks-container {
       display: flex;
       flex-direction: column;
-      gap: 22px;
-      padding: 3px 0;
+      gap: 20px;
+      padding: 2px 0;
     }
 
-    /* ==================== PISTES MULTI-CURSEURS (SANS ÉCHELLE 360/0) ==================== */
     .multi-track-group {
       display: flex;
       flex-direction: column;
@@ -611,27 +506,28 @@
     .band-tag.is-ext-active {
       background-color: #16a34a;
       color: #ffffff;
-      border: 1.5px solid #15803d;
+      border: 1.5px solid #ffffff;
     }
 
     .band-tag.is-ext-inactive {
       background-color: #dc2626;
       color: #ffffff;
-      border: 1.5px solid #991b1b;
+      border: 1.5px solid #ffffff;
     }
 
     .band-tag:not(.is-toggle-ext) {
       color: #1f2937;
-      background: #f9fafb;
-      border: 1px solid #d1d5db;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.95);
     }
 
+    /* Piste sans fond blanc */
     .shared-slider-track {
       flex: 1;
       height: 36px;
-      background-color: #ffffff;
-      border: 2px solid #ffffff;
-      box-shadow: inset 0 0 0 1px #d1d5db;
+      background-color: transparent;
+      border: none;
+      box-shadow: none;
       border-radius: 6px;
       position: relative;
       display: flex;
@@ -691,9 +587,9 @@
       align-items: center;
       justify-content: center;
       min-width: 36px;
-      background-color: #ffffff;
-      border: 1.5px solid #ffffff;
-      box-shadow: 0 0 0 1px #9ca3af, 0 1px 2px rgba(0, 0, 0, 0.14);
+      background-color: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(31, 41, 55, 0.35);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
       border-radius: 3px;
       padding: 0 3px;
       height: 13px;
@@ -703,7 +599,7 @@
     .thumb-deg-screen.is-selected {
       border-color: #d97706;
       background-color: #fffbeb;
-      box-shadow: 0 0 0 1.5px #f59e0b, 0 1px 3px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 0 0 1.5px #f59e0b, 0 1px 3px rgba(0, 0, 0, 0.25);
     }
 
     .deg-readout {
@@ -739,7 +635,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
       transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
     }
 
@@ -770,26 +666,13 @@
     /* ==================== ADAPTATION MODE PORTRAIT ==================== */
     @media (orientation: portrait) {
       .board-inner {
-        padding: 7px 6px;
-        gap: 7px;
+        padding: 6px;
+        gap: 6px;
         justify-content: space-between;
       }
 
-      .slider-dock-box {
-        padding: 7px 8px;
-        gap: 6px;
-        border-width: 2.5px;
-        border-radius: 12px;
-      }
-
       .slider-dock-header {
-        font-size: 0.68rem;
-        padding-bottom: 4px;
-        gap: 4px;
-      }
-
-      .header-center-info {
-        gap: 5px;
+        font-size: 0.66rem;
       }
 
       .header-v-summary {
@@ -797,24 +680,22 @@
       }
 
       .zone-badge {
-        font-size: 0.62rem;
+        font-size: 0.6rem;
         padding: 1px 6px;
       }
 
       .slider-tracks-container {
-        gap: 28px;
-        padding: 4px 0;
+        gap: 24px;
       }
 
       .band-tag {
         width: 34px;
-        font-size: 0.62rem;
+        font-size: 0.6rem;
         padding: 4px 0;
       }
 
       .shared-slider-track {
-        height: 48px;
-        border-radius: 8px;
+        height: 46px;
       }
 
       .thumb-unit {
@@ -850,45 +731,11 @@
       }
 
       .middle-stage {
-        padding: 2px 13%;
-        justify-content: stretch;
+        padding: 0 12%;
       }
 
       .center-unified-frame {
-        height: 100%;
-        padding: 10px 7%;
-        gap: 6px;
-        border-radius: 11px;
-      }
-
-      .row-zones {
-        gap: 6px;
-      }
-
-      .side-cluster {
-        gap: 5px;
-      }
-
-      .pair-row {
-        gap: 2px;
-      }
-
-      .v-tag {
-        font-size: 0.53rem;
-        min-width: 21px;
-        padding: 1.5px 2px;
-        border-radius: 4px;
-      }
-
-      .dots {
-        width: 26px;
-        height: 10px;
-        margin: 0 2px;
-      }
-
-      .dot {
-        width: 7px;
-        height: 7px;
+        padding: 8px 5%;
       }
 
       .walk-direction-bar {
@@ -1052,7 +899,7 @@
     </div>
   </section>
 
-  <!-- ==================== PAGE 2 : SCHÉMA DES POINTS V0 À V15 ==================== -->
+  <!-- ==================== PAGE 2 : CARTON PLEINE HAUTEUR + CURSEURS SANS FOND BLANC ==================== -->
   <section class="view" id="page-2">
     <div class="board-container">
       <div class="board-inner">
@@ -1062,20 +909,7 @@
           <span class="p2-status-pill" id="p2-ext-status">EXT Haut : ON · EXT Bas : ON · INT : ACTIFS</span>
         </div>
 
-        <!-- RECTANGLE BLANC DU HAUT (EXT: V11..V8 | INT: V3..V0) -->
-        <div class="slider-dock-box" id="box-top-sliders">
-          <div class="slider-dock-header">
-            <span>◀ 360°</span>
-            <div class="header-center-info">
-              <span class="zone-badge">HAUT</span>
-              <span class="header-v-summary">V11 · V10 · V9 · V8 / V3 · V2 · V1 · V0</span>
-            </div>
-            <span>0° ▶</span>
-          </div>
-          <div id="list-top-sliders" class="slider-tracks-container"></div>
-        </div>
-
-        <!-- ZONE CENTRALE : MÊME LARGEUR, TOUTE LA HAUTEUR DISPO AVANT LES CURSEURS -->
+        <!-- CARTON PRENANT TOUTE LA HAUTEUR DE LA PAGE -->
         <div class="middle-stage">
           <div class="center-unified-frame">
 
@@ -1126,63 +960,6 @@
               <line x1="754" y1="46" x2="754" y2="354" stroke="#6b5139" stroke-width="1.2" stroke-dasharray="5,5"/>
             </svg>
 
-            <!-- RANGÉE DU HAUT (V11, V3 à gauche hors carton ; V8, V0 à droite hors carton ; V10, V2, V9, V1 alignés à l'intérieur) -->
-            <div class="row-zones">
-              <div class="side-cluster">
-                <div class="pair-row top-outer-row">
-                  <div class="point-item outside-left" id="item-V11">
-                    <span class="v-tag grp-8-11">V11</span>
-                  </div>
-                  <div class="dots">
-                    <span class="dot grp-8-11" id="dot-V11"></span>
-                    <span class="dot grp-8-11" id="dot-V10"></span>
-                  </div>
-                  <div class="point-item" id="item-V10">
-                    <span class="v-tag grp-8-11">V10</span>
-                  </div>
-                </div>
-                <div class="pair-row">
-                  <div class="point-item outside-left" id="item-V3">
-                    <span class="v-tag grp-0-3">V3</span>
-                  </div>
-                  <div class="dots">
-                    <span class="dot grp-0-3" id="dot-V3"></span>
-                    <span class="dot grp-0-3" id="dot-V2"></span>
-                  </div>
-                  <div class="point-item" id="item-V2">
-                    <span class="v-tag grp-0-3">V2</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="side-cluster">
-                <div class="pair-row top-outer-row">
-                  <div class="point-item" id="item-V9">
-                    <span class="v-tag grp-8-11">V9</span>
-                  </div>
-                  <div class="dots">
-                    <span class="dot grp-8-11" id="dot-V9"></span>
-                    <span class="dot grp-8-11" id="dot-V8"></span>
-                  </div>
-                  <div class="point-item outside-right" id="item-V8">
-                    <span class="v-tag grp-8-11">V8</span>
-                  </div>
-                </div>
-                <div class="pair-row">
-                  <div class="point-item" id="item-V1">
-                    <span class="v-tag grp-0-3">V1</span>
-                  </div>
-                  <div class="dots">
-                    <span class="dot grp-0-3" id="dot-V1"></span>
-                    <span class="dot grp-0-3" id="dot-V0"></span>
-                  </div>
-                  <div class="point-item outside-right" id="item-V0">
-                    <span class="v-tag grp-0-3">V0</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
             <!-- SENS DE LA MARCHE AU MILIEU -->
             <div class="walk-direction-bar" aria-label="Sens de la marche">
               <div class="walk-arrow-block">
@@ -1195,77 +972,34 @@
               <button type="button" class="global-reset-btn" title="Réinitialiser tous les curseurs" aria-label="Réinitialiser tous les curseurs" onclick="resetAllSliders()">🔄</button>
             </div>
 
-            <!-- RANGÉE DU BAS (V7, V15 à gauche hors carton ; V4, V12 à droite hors carton ; V6, V14, V5, V13 alignés à l'intérieur) -->
-            <div class="row-zones">
-              <div class="side-cluster">
-                <div class="pair-row">
-                  <div class="point-item outside-left" id="item-V7">
-                    <span class="v-tag grp-4-7">V7</span>
-                  </div>
-                  <div class="dots">
-                    <span class="dot grp-4-7" id="dot-V7"></span>
-                    <span class="dot grp-4-7" id="dot-V6"></span>
-                  </div>
-                  <div class="point-item" id="item-V6">
-                    <span class="v-tag grp-4-7">V6</span>
-                  </div>
-                </div>
-                <div class="pair-row bottom-outer-row">
-                  <div class="point-item outside-left" id="item-V15">
-                    <span class="v-tag grp-12-15">V15</span>
-                  </div>
-                  <div class="dots">
-                    <span class="dot grp-12-15" id="dot-V15"></span>
-                    <span class="dot grp-12-15" id="dot-V14"></span>
-                  </div>
-                  <div class="point-item" id="item-V14">
-                    <span class="v-tag grp-12-15">V14</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="side-cluster">
-                <div class="pair-row">
-                  <div class="point-item" id="item-V5">
-                    <span class="v-tag grp-4-7">V5</span>
-                  </div>
-                  <div class="dots">
-                    <span class="dot grp-4-7" id="dot-V5"></span>
-                    <span class="dot grp-4-7" id="dot-V4"></span>
-                  </div>
-                  <div class="point-item outside-right" id="item-V4">
-                    <span class="v-tag grp-4-7">V4</span>
-                  </div>
-                </div>
-                <div class="pair-row bottom-outer-row">
-                  <div class="point-item" id="item-V13">
-                    <span class="v-tag grp-12-15">V13</span>
-                  </div>
-                  <div class="dots">
-                    <span class="dot grp-12-15" id="dot-V13"></span>
-                    <span class="dot grp-12-15" id="dot-V12"></span>
-                  </div>
-                  <div class="point-item outside-right" id="item-V12">
-                    <span class="v-tag grp-12-15">V12</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
           </div>
         </div>
 
-        <!-- RECTANGLE BLANC DU BAS (INT: V7..V4 | EXT: V15..V12) -->
-        <div class="slider-dock-box" id="box-bottom-sliders">
-          <div class="slider-dock-header">
-            <span>◀ 360°</span>
-            <div class="header-center-info">
-              <span class="zone-badge">BAS</span>
-              <span class="header-v-summary">V7 · V6 · V5 · V4 / V15 · V14 · V13 · V12</span>
+        <!-- CURSEURS SANS FOND BLANC SUPERPOSÉS SUR LE CARTON -->
+        <div class="sliders-overlay-layer">
+          <div class="slider-dock-box" id="box-top-sliders">
+            <div class="slider-dock-header">
+              <span>◀ 360°</span>
+              <div class="header-center-info">
+                <span class="zone-badge">HAUT</span>
+                <span class="header-v-summary">V11 · V10 · V9 · V8 / V3 · V2 · V1 · V0</span>
+              </div>
+              <span>0° ▶</span>
             </div>
-            <span>0° ▶</span>
+            <div id="list-top-sliders" class="slider-tracks-container"></div>
           </div>
-          <div id="list-bottom-sliders" class="slider-tracks-container"></div>
+
+          <div class="slider-dock-box" id="box-bottom-sliders">
+            <div class="slider-dock-header">
+              <span>◀ 360°</span>
+              <div class="header-center-info">
+                <span class="zone-badge">BAS</span>
+                <span class="header-v-summary">V7 · V6 · V5 · V4 / V15 · V14 · V13 · V12</span>
+              </div>
+              <span>0° ▶</span>
+            </div>
+            <div id="list-bottom-sliders" class="slider-tracks-container"></div>
+          </div>
         </div>
 
       </div>
@@ -1475,21 +1209,6 @@
       });
     }
 
-    function syncClusterDotPosition(id, ratioFromLeft, animate = false) {
-      const dot = document.getElementById(`dot-${id}`);
-      if (!dot || !dot.parentElement) return;
-      const clampedRatio = Math.max(0, Math.min(1, ratioFromLeft));
-      const containerWidth = dot.parentElement.clientWidth;
-      const dotWidth = dot.offsetWidth || 7;
-      const usableSpan = Math.max(0, (containerWidth / 2) - dotWidth);
-      const offsetX = (clampedRatio - 0.5) * 2 * usableSpan;
-
-      dot.style.transition = animate
-        ? 'transform 0.14s ease-out, opacity 0.15s ease'
-        : 'transform 0s linear, opacity 0.15s ease';
-      dot.style.transform = `translate(${offsetX}px, 0)`;
-    }
-
     function syncPointVisual(id, val, animate = false, skipInputUpdate = false) {
       const clampedVal = Math.max(MIN_VAL, Math.min(MAX_VAL, Math.round(val)));
       pointValue[id] = clampedVal;
@@ -1515,8 +1234,6 @@
         }
         readoutEl.classList.toggle('active-val', clampedVal > 0);
       }
-
-      syncClusterDotPosition(id, ratioFromLeft, animate);
     }
 
     function resetAllSliders() {
@@ -1536,13 +1253,6 @@
         const screenEl = document.getElementById(`screen-${id}`);
         if (screenEl) screenEl.classList.remove('is-selected');
       }
-
-      const itemEl = document.getElementById(`item-${id}`);
-      if (itemEl) itemEl.classList.toggle('is-off', !active);
-
-      /* Le pont / rond reste affiché sur le carton même lorsque le point est inactif */
-      const dot = document.getElementById(`dot-${id}`);
-      if (dot) dot.classList.toggle('is-dimmed', !active);
 
       const unit = document.getElementById(`unit-${id}`);
       if (unit) unit.classList.toggle('is-point-disabled', !active);
@@ -1630,7 +1340,6 @@
 
       const groupEl = document.getElementById(`group-${position}-ext`);
       const extBtn = groupEl ? groupEl.querySelector('.band-tag.is-toggle-ext') : null;
-      const rows = document.querySelectorAll(`.${position}-outer-row`);
 
       if (extBtn) {
         extBtn.classList.toggle('is-ext-active', active);
@@ -1641,7 +1350,6 @@
         groupEl.classList.toggle('is-band-disabled', !active);
       }
 
-      rows.forEach(r => r.classList.toggle('is-grayed', !active));
       syncGunSelectorsUI();
     }
 
