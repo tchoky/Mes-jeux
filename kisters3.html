@@ -92,7 +92,7 @@
       min-height: 0;
     }
 
-    /* ==================== PAGE 1 : VUE SCHÉMATISÉE RETOURNÉE + SÉLECTION DIRECTE PISTOLETS ==================== */
+    /* ==================== PAGE 1 : VUE SCHÉMATISÉE RETOURNÉE + CARRÉ ROUGE À GAUCHE + FLÈCHE JAUNE DROITE ==================== */
     .p1-topbar {
       display: flex;
       align-items: center;
@@ -166,6 +166,22 @@
       display: flex;
       align-items: center;
       justify-content: center;
+    }
+
+    /* Carré rouge bien d'équerre serré tout à gauche */
+    .left-square-red {
+      position: absolute;
+      left: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      background-color: #dc2626;
+      border: 2px solid #ffffff;
+      border-radius: 2px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      z-index: 6;
+      pointer-events: none;
     }
 
     /* Laissée retournée (+90deg) */
@@ -279,7 +295,7 @@
       gap: 6px;
       padding: 10px 10%;
       border-radius: 10px;
-      overflow: hidden;
+      overflow: visible;
       background-color: #6b3fa0;
       border: 2px solid rgba(109, 59, 150, 0.92);
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
@@ -293,6 +309,7 @@
       height: 100%;
       z-index: 0;
       pointer-events: none;
+      border-radius: 8px;
     }
 
     .row-zones {
@@ -328,6 +345,21 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+    }
+
+    /* Inscriptions extérieures V11, V8, V15, V12 sorties à l'extérieur du carton */
+    .point-item.outside-left .v-tag {
+      position: absolute;
+      right: calc(100% + 5px);
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .point-item.outside-right .v-tag {
+      position: absolute;
+      left: calc(100% + 5px);
+      top: 50%;
+      transform: translateY(-50%);
     }
 
     .v-tag {
@@ -386,28 +418,30 @@
       pointer-events: none;
     }
 
+    /* Ronds à l'intérieur, mieux répartis */
     .dots {
-      width: 24px;
+      width: 34px;
       height: 10px;
       position: relative;
       display: flex;
       align-items: center;
-      margin: 0 2px;
+      justify-content: space-between;
+      margin: 0 3px;
       flex-shrink: 0;
       overflow: hidden;
       transition: opacity 0.18s ease;
     }
 
     .dot {
-      position: absolute;
-      left: 50%;
+      position: relative;
       width: 7px;
       height: 7px;
       border-radius: 50%;
       border: 1.1px solid #ffffff;
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-      transform: translate(-50%, 0);
+      transform: translate(0, 0);
       transition: transform 0.14s ease-out, opacity 0.15s ease;
+      flex-shrink: 0;
     }
 
     .dot.is-hidden,
@@ -848,9 +882,9 @@
       }
 
       .dots {
-        width: 18px;
+        width: 26px;
         height: 10px;
-        margin: 0 1px;
+        margin: 0 2px;
       }
 
       .dot {
@@ -891,7 +925,7 @@
     <div class="wallpaper-half wallpaper-bottom"></div>
   </div>
 
-  <!-- ==================== PAGE 1 : VUE SCHÉMATISÉE RETOURNÉE + SÉLECTION DIRECTE PISTOLETS ==================== -->
+  <!-- ==================== PAGE 1 : VUE SCHÉMATISÉE RETOURNÉE + CARRÉ ROUGE À GAUCHE + FLÈCHE JAUNE DROITE ==================== -->
   <section class="view is-active" id="page-1">
     <div class="board-container">
       <div class="board-inner">
@@ -903,6 +937,9 @@
 
         <div class="p1-stage">
           <div class="p1-schematic-wrapper">
+
+            <!-- Carré rouge bien d'équerre serré tout à gauche -->
+            <div class="left-square-red" aria-hidden="true"></div>
 
             <!-- Schéma laissé retourné (+90deg), sélection directe sur pistolet tout en haut ou tout en bas -->
             <div class="p1-rotatable" id="p1-rotatable">
@@ -950,14 +987,15 @@
                     <rect x="115" y="90" width="14" height="58" fill="#94a3b8"/>
                     <circle cx="62" cy="212" r="22" fill="#eab308" stroke="#fef08a" stroke-width="2"/>
                     <rect x="54" y="200" width="16" height="26" rx="3" fill="#facc15" transform="rotate(-18 62 212)"/>
+                    <!-- Rond jaune extérieur -->
                     <circle cx="125" cy="212" r="22" fill="#eab308" stroke="#fef08a" stroke-width="2"/>
                     <rect x="117" y="200" width="16" height="26" rx="3" fill="#facc15" transform="rotate(-18 125 212)"/>
                     <line x1="168" y1="222" x2="205" y2="255" stroke="#fde047" stroke-width="2.5" stroke-dasharray="5,4"/>
                   </g>
-                  <!-- Grosse croix rouge quand le pistolet du haut est inactif -->
+                  <!-- Croix rouge uniquement sur le rond jaune extérieur du haut -->
                   <g id="cross-gun-top" style="display:none; pointer-events:none;">
-                    <line x1="34" y1="158" x2="158" y2="242" stroke="#ef4444" stroke-width="11" stroke-linecap="round"/>
-                    <line x1="158" y1="158" x2="34" y2="242" stroke="#ef4444" stroke-width="11" stroke-linecap="round"/>
+                    <line x1="107" y1="194" x2="143" y2="230" stroke="#ef4444" stroke-width="6.5" stroke-linecap="round"/>
+                    <line x1="143" y1="194" x2="107" y2="230" stroke="#ef4444" stroke-width="6.5" stroke-linecap="round"/>
                   </g>
                 </g>
 
@@ -969,21 +1007,22 @@
                     <rect x="532" y="90" width="14" height="58" fill="#94a3b8"/>
                     <circle cx="475" cy="212" r="22" fill="#eab308" stroke="#fef08a" stroke-width="2"/>
                     <rect x="467" y="200" width="16" height="26" rx="3" fill="#facc15" transform="rotate(18 475 212)"/>
+                    <!-- Rond jaune extérieur -->
                     <circle cx="538" cy="212" r="22" fill="#eab308" stroke="#fef08a" stroke-width="2"/>
                     <rect x="530" y="200" width="16" height="26" rx="3" fill="#facc15" transform="rotate(18 538 212)"/>
                     <line x1="432" y1="222" x2="395" y2="255" stroke="#fde047" stroke-width="2.5" stroke-dasharray="5,4"/>
                   </g>
-                  <!-- Grosse croix rouge quand le pistolet du bas est inactif -->
+                  <!-- Croix rouge uniquement sur le rond jaune extérieur du bas -->
                   <g id="cross-gun-bottom" style="display:none; pointer-events:none;">
-                    <line x1="442" y1="158" x2="566" y2="242" stroke="#ef4444" stroke-width="11" stroke-linecap="round"/>
-                    <line x1="566" y1="158" x2="442" y2="242" stroke="#ef4444" stroke-width="11" stroke-linecap="round"/>
+                    <line x1="520" y1="194" x2="556" y2="230" stroke="#ef4444" stroke-width="6.5" stroke-linecap="round"/>
+                    <line x1="556" y1="194" x2="520" y2="230" stroke="#ef4444" stroke-width="6.5" stroke-linecap="round"/>
                   </g>
                 </g>
 
-                <!-- Flèche jaune horizontale vers la droite -->
+                <!-- Belle flèche jaune orientée vers la droite -->
                 <g id="p1-flow-arrow" transform="translate(300, 445) rotate(-90)">
-                  <line x1="-42" y1="0" x2="32" y2="0" stroke="#facc15" stroke-width="5.5" stroke-linecap="round"/>
-                  <polygon points="30,-9 48,0 30,9" fill="#facc15"/>
+                  <line x1="-54" y1="0" x2="36" y2="0" stroke="#facc15" stroke-width="7" stroke-linecap="round"/>
+                  <polygon points="34,-12 58,0 34,12" fill="#facc15" stroke="#fef08a" stroke-width="1.5"/>
                 </g>
               </svg>
             </div>
@@ -1088,11 +1127,11 @@
               <line x1="754" y1="46" x2="754" y2="354" stroke="#6b5139" stroke-width="1.2" stroke-dasharray="5,5"/>
             </svg>
 
-            <!-- RANGÉE DU HAUT -->
+            <!-- RANGÉE DU HAUT (V11 & V8 à l'extérieur du carton ; V10 & V9 en place) -->
             <div class="row-zones">
               <div class="side-cluster">
                 <div class="pair-row top-outer-row">
-                  <div class="point-item" id="item-V11">
+                  <div class="point-item outside-left" id="item-V11">
                     <span class="v-tag grp-8-11">V11</span>
                   </div>
                   <div class="dots">
@@ -1126,7 +1165,7 @@
                     <span class="dot grp-8-11" id="dot-V9"></span>
                     <span class="dot grp-8-11" id="dot-V8"></span>
                   </div>
-                  <div class="point-item" id="item-V8">
+                  <div class="point-item outside-right" id="item-V8">
                     <span class="v-tag grp-8-11">V8</span>
                   </div>
                 </div>
@@ -1157,7 +1196,7 @@
               <button type="button" class="global-reset-btn" title="Réinitialiser tous les curseurs" aria-label="Réinitialiser tous les curseurs" onclick="resetAllSliders()">🔄</button>
             </div>
 
-            <!-- RANGÉE DU BAS -->
+            <!-- RANGÉE DU BAS (V15 & V12 à l'extérieur du carton ; V14 & V13 en place) -->
             <div class="row-zones">
               <div class="side-cluster">
                 <div class="pair-row">
@@ -1173,7 +1212,7 @@
                   </div>
                 </div>
                 <div class="pair-row bottom-outer-row">
-                  <div class="point-item" id="item-V15">
+                  <div class="point-item outside-left" id="item-V15">
                     <span class="v-tag grp-12-15">V15</span>
                   </div>
                   <div class="dots">
@@ -1207,7 +1246,7 @@
                     <span class="dot grp-12-15" id="dot-V13"></span>
                     <span class="dot grp-12-15" id="dot-V12"></span>
                   </div>
-                  <div class="point-item" id="item-V12">
+                  <div class="point-item outside-right" id="item-V12">
                     <span class="v-tag grp-12-15">V12</span>
                   </div>
                 </div>
@@ -1306,7 +1345,7 @@
         const crossEl = document.getElementById(`cross-gun-${band}`);
 
         if (bodyEl) {
-          bodyEl.style.opacity = active ? '1' : '0.32';
+          bodyEl.style.opacity = active ? '1' : '0.78';
         }
         if (crossEl) {
           crossEl.style.display = active ? 'none' : 'block';
@@ -1443,13 +1482,13 @@
       const clampedRatio = Math.max(0, Math.min(1, ratioFromLeft));
       const containerWidth = dot.parentElement.clientWidth;
       const dotWidth = dot.offsetWidth || 7;
-      const usableSpan = Math.max(0, containerWidth - dotWidth);
-      const offsetX = (clampedRatio - 0.5) * usableSpan;
+      const usableSpan = Math.max(0, (containerWidth / 2) - dotWidth);
+      const offsetX = (clampedRatio - 0.5) * 2 * usableSpan;
 
       dot.style.transition = animate
         ? 'transform 0.14s ease-out, opacity 0.15s ease'
         : 'transform 0s linear, opacity 0.15s ease';
-      dot.style.transform = `translate(calc(-50% + ${offsetX}px), 0)`;
+      dot.style.transform = `translate(${offsetX}px, 0)`;
     }
 
     function syncPointVisual(id, val, animate = false, skipInputUpdate = false) {
