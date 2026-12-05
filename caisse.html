@@ -1,424 +1,2422 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Caisse Enregistreuse iPad</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            user-select: none;
-            -webkit-user-select: none; /* Spécial Safari iPad */
-            touch-action: manipulation; /* Réactivité instantanée au toucher */
-            font-family: 'Arial Rounded MT Bold', 'Chalkboard SE', 'Comic Sans MS', sans-serif;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Ma Super Caisse Enregistreuse 🛒</title>
+  <style>
+    :root {
+      --bg-app: #f0f4f8;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #f59e0b;
+      --success: #16a34a;
+      --danger: #ef4444;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+    }
 
-        html, body {
-            margin: 0;
-            padding: 0;
-            width: 100vw;
-            height: 100dvh; /* S'adapte pile à l'écran de l'iPad sans barres */
-            overflow: hidden;
-            background-color: #e8eef5;
-            display: flex;
-            flex-direction: column;
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
 
-        /* Barre du haut compacte */
-        header {
-            background: linear-gradient(135deg, #ff6b6b, #ff8e53);
-            color: white;
-            text-align: center;
-            padding: 8px;
-            font-size: 1.3rem;
-            font-weight: bold;
-            letter-spacing: 1px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            flex-shrink: 0;
-        }
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
 
-        /* Grille 3 colonnes optimisée iPad Paysage */
-        .main-container {
-            display: grid;
-            grid-template-columns: 1fr 1.35fr 0.95fr;
-            gap: 14px;
-            padding: 14px;
-            flex: 1;
-            min-height: 0; /* Empêche le débordement vertical */
-        }
+    header {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: white;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+      flex-shrink: 0;
+      gap: 10px;
+    }
 
-        .panel {
-            background: white;
-            border-radius: 24px;
-            padding: 14px;
-            box-shadow: 0 6px 15px rgba(0,0,0,0.06);
-            display: flex;
-            flex-direction: column;
-            min-height: 0;
-        }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
 
-        .step-title {
-            text-align: center;
-            color: #636e72;
-            font-size: 1rem;
-            font-weight: bold;
-            margin-bottom: 8px;
-            flex-shrink: 0;
-        }
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
 
-        /* --- COLONNE 1 : CLAVIER NUMÉRIQUE --- */
-        .numpad-display {
-            background-color: #2d3436;
-            color: #55efc4;
-            font-size: 2.6rem;
-            text-align: right;
-            padding: 10px 15px;
-            border-radius: 16px;
-            margin-bottom: 12px;
-            font-family: 'Courier New', monospace;
-            font-weight: bold;
-            flex-shrink: 0;
-            box-shadow: inset 0 3px 6px rgba(0,0,0,0.4);
-        }
+    .btn-add-xxl {
+      background: linear-gradient(135deg, #8b5cf6, #ec4899);
+      border: 3px solid #fce7f3;
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 11px 20px;
+      font-weight: 900;
+      font-size: 1.15rem;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(236, 72, 153, 0.35);
+      transition: transform 0.12s ease;
+    }
 
-        .numpad-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            grid-template-rows: repeat(4, 1fr);
-            gap: 10px;
-            flex: 1;
-        }
+    .btn-add-xxl:active {
+      transform: scale(0.93);
+    }
 
-        .num-btn {
-            background-color: #f1f2f6;
-            border: none;
-            border-radius: 18px;
-            font-size: 2rem;
-            font-weight: bold;
-            color: #2d3436;
-            box-shadow: 0 4px 0 #ced6e0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+    .btn-camera-xxl {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      border: 3px solid #fef3c7;
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 12px 24px;
+      font-weight: 900;
+      font-size: 1.25rem;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 6px 18px rgba(234, 88, 12, 0.45);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      animation: pulseScan 2.2s infinite;
+    }
 
-        .num-btn:active {
-            transform: translateY(4px);
-            box-shadow: none;
-            background-color: #dfe4ea;
-        }
+    @keyframes pulseScan {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
 
-        .btn-clear {
-            background-color: #ff7675;
-            color: white;
-            box-shadow: 0 4px 0 #d63031;
-            grid-column: span 2;
-            font-size: 1.4rem;
-        }
+    .btn-camera-xxl:active {
+      transform: scale(0.93);
+      animation: none;
+    }
 
-        /* --- COLONNE 2 : LES 8 GROUPES / PIÈCES --- */
-        .groups-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            grid-template-rows: repeat(4, 1fr);
-            gap: 10px;
-            flex: 1;
-        }
+    .btn-camera-xxl span.cam-icon,
+    .btn-add-xxl span.add-icon {
+      font-size: 1.5rem;
+    }
 
-        .group-btn {
-            border: none;
-            border-radius: 18px;
-            display: flex;
-            flex-direction: row; /* Côte à côte pour gagner de la hauteur sur iPad */
-            align-items: center;
-            justify-content: flex-start;
-            padding: 0 15px;
-            gap: 12px;
-            color: white;
-            box-shadow: 0 4px 0 rgba(0,0,0,0.18);
-        }
+    .btn-sound {
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      color: white;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.1s;
+    }
 
-        .group-btn:active {
-            transform: translateY(4px);
-            box-shadow: none;
-        }
+    .btn-sound:active {
+      transform: scale(0.94);
+    }
 
-        .group-emoji { font-size: 2.2rem; }
-        .group-name { font-size: 1.15rem; font-weight: bold; text-align: left; }
+    .main-layout {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      gap: 12px;
+      padding: 12px;
+    }
 
-        /* Palette de couleurs contrastées */
-        .g1 { background-color: #ff6b6b; } /* Chambre */
-        .g2 { background-color: #feca57; color: #2d3436; } /* Cuisine */
-        .g3 { background-color: #54a0ff; } /* Salle de bain */
-        .g4 { background-color: #5f27cd; } /* Salon */
-        .g5 { background-color: #1dd1a1; color: #2d3436; } /* Jardin */
-        .g6 { background-color: #ff9ff3; color: #2d3436; } /* École & Livres */
-        .g7 { background-color: #f368e0; } /* Vêtements */
-        .g8 { background-color: #00d2d3; color: #2d3436; } /* Goûter */
+    .catalog-section {
+      flex: 1.45;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
 
-        /* --- COLONNE 3 : TICKET DE CAISSE --- */
-        .receipt-list {
-            flex: 1;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-            padding: 5px;
-            list-style: none;
-            margin: 0 0 10px 0;
-            border-top: 2px dashed #dfe6e9;
-            border-bottom: 2px dashed #dfe6e9;
-        }
+    .categories-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      flex-shrink: 0;
+    }
 
-        .receipt-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 1.15rem;
-            padding: 8px 4px;
-            border-bottom: 1px solid #f1f2f6;
-            animation: popIn 0.2s ease-out;
-        }
+    .categories-bar::-webkit-scrollbar {
+      height: 6px;
+    }
+    .categories-bar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
 
-        @keyframes popIn {
-            0% { transform: scale(0.85); opacity: 0; }
-            100% { transform: scale(1); opacity: 1; }
-        }
+    .cat-btn {
+      background: white;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 8px 14px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
 
-        .total-box {
-            background-color: #ffeaa7;
-            padding: 12px 15px;
-            border-radius: 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 1.6rem;
-            font-weight: bold;
-            color: #d63031;
-            margin-bottom: 10px;
-            flex-shrink: 0;
-        }
+    .cat-btn.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.2);
+      transform: translateY(-1px);
+    }
 
-        .pay-btn {
-            background-color: #2ecc71;
-            color: white;
-            border: none;
-            border-radius: 18px;
-            padding: 16px;
-            font-size: 1.4rem;
-            font-weight: bold;
-            box-shadow: 0 5px 0 #27ae60;
-            flex-shrink: 0;
-        }
+    .items-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+      gap: 10px;
+      overflow-y: auto;
+      padding: 4px;
+      align-content: start;
+    }
 
-        .pay-btn:active {
-            transform: translateY(5px);
-            box-shadow: none;
-        }
+    .item-card {
+      background: var(--card-bg);
+      border-radius: 18px;
+      border: 2.5px solid #e2e8f0;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.04);
+      transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
 
-        /* Fenêtre Bravo */
-        .modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.75);
-            align-items: center;
-            justify-content: center;
-            z-index: 100;
-        }
+    .item-card:hover {
+      border-color: #93c5fd;
+    }
 
-        .modal-content {
-            background: white;
-            padding: 40px 60px;
-            border-radius: 30px;
-            text-align: center;
-            animation: popIn 0.3s ease-out;
-        }
+    .item-card:active {
+      transform: scale(0.92);
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
 
-        .modal-content h2 { font-size: 2.8rem; color: #2ecc71; margin: 0 0 15px 0; }
-        .modal-content p { font-size: 1.6rem; color: #2d3436; }
-        .new-client-btn {
-            background: #3498db; color: white; border: none; padding: 18px 36px;
-            font-size: 1.5rem; border-radius: 18px; margin-top: 20px; font-weight: bold;
-            box-shadow: 0 5px 0 #2980b9;
-        }
-    </style>
+    .item-emoji {
+      font-size: 2.8rem;
+      line-height: 1.1;
+      margin-bottom: 6px;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.1));
+    }
+
+    .scanned-logo-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #f59e0b;
+      box-shadow: 0 3px 8px rgba(245, 158, 11, 0.35);
+      margin-bottom: 6px;
+      background: #fffbeb;
+    }
+
+    .scanned-logo-mini {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #f59e0b;
+      flex-shrink: 0;
+    }
+
+    .item-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .item-price {
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .register-section {
+      flex: 1;
+      max-width: 390px;
+      min-width: 280px;
+      background: white;
+      border-radius: 20px;
+      border: 3px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .scanner-display {
+      background: #0f172a;
+      color: #4ade80;
+      font-family: 'Courier New', Courier, monospace;
+      padding: 12px 14px;
+      border-bottom: 3px solid #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .scanner-last-item {
+      font-size: 0.95rem;
+      font-weight: bold;
+      color: #a7f3d0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-height: 1.2em;
+    }
+
+    .scanner-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .scanner-label {
+      font-size: 0.9rem;
+      color: #94a3b8;
+      font-weight: bold;
+    }
+
+    .scanner-total {
+      font-size: 2.1rem;
+      font-weight: 900;
+      color: #4ade80;
+      text-shadow: 0 0 10px rgba(74, 222, 128, 0.35);
+    }
+
+    .receipt-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #fafafa;
+    }
+
+    .receipt-empty {
+      margin: auto;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 1rem;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .receipt-row {
+      background: white;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      animation: popIn 0.14s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .receipt-item-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .receipt-item-emoji {
+      font-size: 1.6rem;
+    }
+
+    .receipt-item-details {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .receipt-item-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .receipt-item-unit {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .receipt-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 900;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-minus {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .qty-plus {
+      background: #dcfce7;
+      color: #16a34a;
+    }
+
+    .qty-val {
+      font-weight: 800;
+      min-width: 18px;
+      text-align: center;
+      font-size: 0.95rem;
+    }
+
+    .receipt-row-total {
+      font-weight: 800;
+      font-size: 0.95rem;
+      min-width: 54px;
+      text-align: right;
+      color: var(--text-main);
+    }
+
+    .register-footer {
+      padding: 10px;
+      background: white;
+      border-top: 2px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-clear {
+      flex: 1;
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 2px solid #fca5a5;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-clear:active {
+      transform: scale(0.96);
+    }
+
+    .btn-pay {
+      flex: 2;
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-pay:active {
+      transform: scale(0.96);
+    }
+
+    .btn-pay:disabled {
+      background: #cbd5e1;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 100;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: white;
+      border-radius: 24px;
+      width: 100%;
+      max-width: 440px;
+      padding: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      text-align: center;
+      animation: popIn 0.14s ease-out;
+      max-height: 96dvh;
+      overflow-y: auto;
+    }
+
+    .modal-title {
+      font-size: 1.3rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    /* ================= AJOUT D'ARTICLE + LOGO DESSIN ================= */
+    .custom-name-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fdf4ff;
+      border: 2.5px solid #e879f9;
+      border-radius: 16px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+    }
+
+    .custom-name-input {
+      flex: 1;
+      border: 2px solid #d8b4fe;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #1e293b;
+      background: #ffffff;
+      user-select: text;
+      -webkit-user-select: text;
+      outline: none;
+    }
+
+    .custom-name-input:focus {
+      border-color: #a855f7;
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
+    }
+
+    .btn-regen-logo {
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      color: #b45309;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 1.2rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* ================= SCANNER OBJET FIXE ================= */
+    .camera-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #0f172a;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 4px solid #3b82f6;
+      margin-bottom: 10px;
+      transition: border-color 0.1s ease;
+    }
+
+    .camera-viewport.detecting {
+      border-color: #22c55e;
+      box-shadow: 0 0 22px rgba(34, 197, 94, 0.75);
+    }
+
+    .camera-viewport video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .scanner-reticle {
+      position: absolute;
+      inset: 14%;
+      border: 3px dashed rgba(255, 255, 255, 0.85);
+      border-radius: 18px;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scanner-laser {
+      width: 92%;
+      height: 4px;
+      background: #ef4444;
+      box-shadow: 0 0 12px #ef4444, 0 0 24px #ef4444;
+      animation: scanMove 0.75s infinite alternate ease-in-out;
+    }
+
+    @keyframes scanMove {
+      from { transform: translateY(-42px); }
+      to { transform: translateY(42px); }
+    }
+
+    .auto-scan-bar-wrap {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .auto-scan-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #22c55e);
+      transition: width 0.08s linear;
+    }
+
+    .auto-scan-status {
+      font-size: 1rem;
+      font-weight: 900;
+      color: #1d4ed8;
+      margin-bottom: 10px;
+      min-height: 1.4em;
+    }
+
+    .camera-controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .btn-capture {
+      flex: 2;
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .btn-switch-cam {
+      background: #f1f5f9;
+      border: 2px solid #cbd5e1;
+      color: #1e293b;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    /* En-tête logo + Total deviné */
+    .scanned-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 8px 12px;
+    }
+
+    .scanned-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-preview-img {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3.5px solid #f59e0b;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+      background: #fffbeb;
+      flex-shrink: 0;
+    }
+
+    .guessed-total-box {
+      text-align: right;
+    }
+
+    .guessed-total-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #64748b;
+      text-transform: uppercase;
+    }
+
+    .guessed-total-val {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #2563eb;
+    }
+
+    /* Écran LCD du prix */
+    .price-lcd-box {
+      background: #0f172a;
+      border: 3px solid #22c55e;
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .price-lcd-label {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .price-lcd-value {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: #4ade80;
+      text-shadow: 0 0 10px rgba(74, 222, 128, 0.35);
+    }
+
+    /* ================= GRAND CLAVIER NUMÉRIQUE + ENTER ================= */
+    .numpad-container {
+      background: #f1f5f9;
+      border: 2px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .numpad-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .numpad-key {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-bottom-width: 4px;
+      border-radius: 14px;
+      height: 58px;
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: #0f172a;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.06s ease, background 0.08s ease;
+    }
+
+    .numpad-key:active {
+      transform: translateY(2px) scale(0.96);
+      border-bottom-width: 2px;
+      background: #e2e8f0;
+    }
+
+    .numpad-key.key-back {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #b45309;
+      font-size: 1.45rem;
+    }
+
+    .numpad-key.key-clear {
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #b91c1c;
+      font-size: 1.35rem;
+    }
+
+    .numpad-key.key-enter {
+      grid-row: span 2;
+      height: 124px;
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      border-color: #15803d;
+      color: #ffffff;
+      font-size: 1.1rem;
+      flex-direction: column;
+      gap: 2px;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);
+    }
+
+    .numpad-key.key-enter:active {
+      background: #15803d;
+    }
+
+    .numpad-key.key-zero {
+      grid-column: span 2;
+    }
+
+    /* ================= PAIEMENT ================= */
+    .modal-amount {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--primary);
+      margin-bottom: 16px;
+    }
+
+    .pay-methods {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .pay-method-btn {
+      background: #f8fafc;
+      border: 3px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 16px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--text-main);
+      transition: all 0.15s;
+    }
+
+    .pay-method-btn:hover, .pay-method-btn:active {
+      border-color: var(--primary);
+      background: #eff6ff;
+      transform: scale(0.97);
+    }
+
+    .pay-method-btn span.icon {
+      font-size: 2.8rem;
+    }
+
+    .cash-zone {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      background: #f0fdf4;
+      border: 2px solid #86efac;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .cash-zone.visible {
+      display: flex;
+    }
+
+    .bills-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .bill-btn {
+      background: #16a34a;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+    }
+
+    .bill-btn:active {
+      transform: scale(0.93);
+    }
+
+    .cash-status {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #166534;
+    }
+
+    .btn-validate-cash {
+      background: #16a34a;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 1.1rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .btn-validate-cash:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .btn-close-modal {
+      background: #e2e8f0;
+      color: #475569;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .success-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+    }
+
+    .success-screen.visible {
+      display: flex;
+    }
+
+    .success-emoji {
+      font-size: 4rem;
+      animation: bounce 0.6s infinite alternate;
+    }
+
+    @keyframes bounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(-10px); }
+    }
+
+    @media (max-width: 720px) {
+      .brand-text {
+        font-size: 0.95rem;
+      }
+      .btn-add-xxl {
+        padding: 10px 14px;
+        font-size: 1rem;
+      }
+      .btn-camera-xxl {
+        padding: 10px 14px;
+        font-size: 1rem;
+      }
+      .main-layout {
+        flex-direction: column;
+        padding: 8px;
+        gap: 8px;
+      }
+      .catalog-section {
+        flex: 1.25;
+      }
+      .register-section {
+        flex: 1;
+        max-width: 100%;
+      }
+      .items-grid {
+        grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+        gap: 8px;
+      }
+      .item-emoji {
+        font-size: 2.2rem;
+      }
+      .scanned-logo-badge {
+        width: 52px;
+        height: 52px;
+      }
+      .numpad-key {
+        height: 54px;
+        font-size: 1.5rem;
+      }
+      .numpad-key.key-enter {
+        height: 116px;
+      }
+    }
+  </style>
 </head>
 <body>
 
-    <header>🛒 MA SUPER CAISSE ENREGISTREUSE 🏪</header>
-
-    <div class="main-container">
-        <!-- COLONNE 1 : PRIX -->
-        <div class="panel">
-            <div class="step-title">1️⃣ Tape le prix</div>
-            <div class="numpad-display" id="numpad-display">0 €</div>
-            <div class="numpad-grid">
-                <button class="num-btn" onclick="pressNum(1)">1</button>
-                <button class="num-btn" onclick="pressNum(2)">2</button>
-                <button class="num-btn" onclick="pressNum(3)">3</button>
-                <button class="num-btn" onclick="pressNum(4)">4</button>
-                <button class="num-btn" onclick="pressNum(5)">5</button>
-                <button class="num-btn" onclick="pressNum(6)">6</button>
-                <button class="num-btn" onclick="pressNum(7)">7</button>
-                <button class="num-btn" onclick="pressNum(8)">8</button>
-                <button class="num-btn" onclick="pressNum(9)">9</button>
-                <button class="num-btn" onclick="pressNum(0)">0</button>
-                <button class="num-btn btn-clear" onclick="clearNum()">Effacer ❌</button>
-            </div>
-        </div>
-
-        <!-- COLONNE 2 : PIÈCES / GROUPES -->
-        <div class="panel">
-            <div class="step-title">2️⃣ Choisis le rayon</div>
-            <div class="groups-grid">
-                <button class="group-btn g1" onclick="addGroup('🛏️ Chambre')">
-                    <span class="group-emoji">🛏️</span>
-                    <span class="group-name">Chambre</span>
-                </button>
-                <button class="group-btn g2" onclick="addGroup('🍳 Cuisine')">
-                    <span class="group-emoji">🍳</span>
-                    <span class="group-name">Cuisine</span>
-                </button>
-                <button class="group-btn g3" onclick="addGroup('🛁 Bain')">
-                    <span class="group-emoji">🛁</span>
-                    <span class="group-name">Salle de bain</span>
-                </button>
-                <button class="group-btn g4" onclick="addGroup('🛋️ Salon')">
-                    <span class="group-emoji">🛋️</span>
-                    <span class="group-name">Salon</span>
-                </button>
-                <button class="group-btn g5" onclick="addGroup('🌳 Jardin')">
-                    <span class="group-emoji">🌳</span>
-                    <span class="group-name">Jardin</span>
-                </button>
-                <button class="group-btn g6" onclick="addGroup('🎒 École')">
-                    <span class="group-emoji">🎒</span>
-                    <span class="group-name">École & Livres</span>
-                </button>
-                <button class="group-btn g7" onclick="addGroup('👕 Habits')">
-                    <span class="group-emoji">👕</span>
-                    <span class="group-name">Vêtements</span>
-                </button>
-                <button class="group-btn g8" onclick="addGroup('🍬 Goûter')">
-                    <span class="group-emoji">🍬</span>
-                    <span class="group-name">Goûter</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- COLONNE 3 : TICKET -->
-        <div class="panel">
-            <div class="step-title">🧾 Ticket de caisse</div>
-            <ul class="receipt-list" id="receipt-list"></ul>
-            <div class="total-box">
-                <span>TOTAL</span>
-                <span id="total-amount">0 €</span>
-            </div>
-            <button class="pay-btn" onclick="validateSale()">💰 ENCAISSER</button>
-        </div>
+  <header>
+    <div class="brand">
+      <span>🏪</span>
+      <span class="brand-text">Supermarché</span>
     </div>
-
-    <!-- FENÊTRE BRAVO -->
-    <div class="modal" id="success-modal">
-        <div class="modal-content">
-            <h2>🎉 BRAVO ! 🎉</h2>
-            <p>Le client a payé <strong id="final-paid">0 €</strong> !</p>
-            <button class="new-client-btn" onclick="resetRegister()">Client suivant ➡️</button>
-        </div>
+    <div class="header-actions">
+      <button class="btn-add-xxl" onclick="openAddArticleModal()">
+        <span class="add-icon">➕</span>
+        <span>AJOUTER</span>
+      </button>
+      <button class="btn-camera-xxl" onclick="openCameraScanner()">
+        <span class="cam-icon">📷</span>
+        <span>SCANNER</span>
+      </button>
+      <button class="btn-sound" id="btnSound" onclick="toggleSound()">
+        <span id="soundIcon">🔊</span>
+        <span id="soundLabel">Son</span>
+      </button>
     </div>
+  </header>
 
-    <script>
-        let currentInput = "";
-        let total = 0;
+  <div class="main-layout">
+    <section class="catalog-section">
+      <div class="categories-bar" id="categoriesBar"></div>
+      <div class="items-grid" id="itemsGrid"></div>
+    </section>
 
-        // Initialisation audio au premier toucher (obligatoire sur iPad/iOS)
-        let audioCtx;
-        function initAudio() {
-            if (!audioCtx) {
-                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    <aside class="register-section">
+      <div class="scanner-display">
+        <div class="scanner-last-item" id="lastScanned">Prêt à scanner...</div>
+        <div class="scanner-total-row">
+          <span class="scanner-label">TOTAL À PAYER</span>
+          <span class="scanner-total" id="totalDisplay">0,00 €</span>
+        </div>
+      </div>
+
+      <div class="receipt-list" id="receiptList">
+        <div class="receipt-empty">
+          <button class="btn-camera-xxl" style="font-size: 1.15rem; padding: 14px 22px;" onclick="openCameraScanner()">
+            <span class="cam-icon">📷</span>
+            <span>SCANNER UN ARTICLE</span>
+          </button>
+          <div>Ou touche un article dans les rayons !</div>
+        </div>
+      </div>
+
+      <div class="register-footer">
+        <div class="action-buttons">
+          <button class="btn-clear" onclick="clearCart()">🗑️ Vider</button>
+          <button class="btn-pay" id="btnPay" onclick="openPaymentModal()" disabled>💳 Payer</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- MODALE AJOUT D'ARTICLE AVEC LOGO-DESSIN AUTO + CLAVIER CHIFFRES -->
+  <div class="modal-overlay" id="addArticleModal">
+    <div class="modal-box">
+      <div class="modal-title">🎨 Créer un article & son logo</div>
+
+      <div class="scanned-header-row">
+        <div class="scanned-left">
+          <img id="customGeneratedLogoImg" class="logo-preview-img" src="" alt="Logo dessiné">
+          <div style="text-align:left;">
+            <div style="font-weight:900; font-size:0.95rem;" id="customLogoPreviewTitle">Nouvel article</div>
+            <div style="font-size:0.78rem; color:#9333ea; font-weight:800;">Logo dessiné auto</div>
+          </div>
+        </div>
+        <button type="button" class="btn-regen-logo" onclick="regenerateCustomLogo()" title="Changer le style du logo">
+          🎲 Style
+        </button>
+      </div>
+
+      <div class="custom-name-box">
+        <span style="font-size:1.3rem;">✏️</span>
+        <input
+          type="text"
+          id="customArticleNameInput"
+          class="custom-name-input"
+          placeholder="Écris ce que c'est (ex: licorne...)"
+          maxlength="24"
+          oninput="onCustomNameInput()"
+          onkeydown="if(event.key === 'Enter'){ event.preventDefault(); confirmCustomArticle(); }"
+        />
+      </div>
+
+      <div class="price-lcd-box">
+        <span class="price-lcd-label">PRIX (€)</span>
+        <span class="price-lcd-value" id="customPriceLcdDisplay">0,00 €</span>
+      </div>
+
+      <div class="numpad-container">
+        <div class="numpad-grid">
+          <button type="button" class="numpad-key" onclick="customNumpadPress('7')">7</button>
+          <button type="button" class="numpad-key" onclick="customNumpadPress('8')">8</button>
+          <button type="button" class="numpad-key" onclick="customNumpadPress('9')">9</button>
+          <button type="button" class="numpad-key key-back" onclick="customNumpadBackspace()">⌫</button>
+
+          <button type="button" class="numpad-key" onclick="customNumpadPress('4')">4</button>
+          <button type="button" class="numpad-key" onclick="customNumpadPress('5')">5</button>
+          <button type="button" class="numpad-key" onclick="customNumpadPress('6')">6</button>
+          <button type="button" class="numpad-key key-clear" onclick="customNumpadClear()">C</button>
+
+          <button type="button" class="numpad-key" onclick="customNumpadPress('1')">1</button>
+          <button type="button" class="numpad-key" onclick="customNumpadPress('2')">2</button>
+          <button type="button" class="numpad-key" onclick="customNumpadPress('3')">3</button>
+          <button type="button" class="numpad-key key-enter" onclick="confirmCustomArticle()">
+            <span style="font-size: 1.4rem;">✅</span>
+            <span>AJOUTER</span>
+          </button>
+
+          <button type="button" class="numpad-key key-zero" onclick="customNumpadPress('0')">0</button>
+          <button type="button" class="numpad-key" onclick="customNumpadPress('.')">,</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn-close-modal" onclick="closeAddArticleModal()">✖ Fermer</button>
+    </div>
+  </div>
+
+  <!-- MODALE SCAN OBJET FIXE + LOGO-DESSIN + CLAVIER CHIFFRES -->
+  <div class="modal-overlay" id="cameraModal">
+    <div class="modal-box">
+      <div id="cameraCaptureStep">
+        <div class="modal-title">📷 Garde l'objet fixe</div>
+        <div class="auto-scan-status" id="autoScanStatus">
+          Place l'objet fixe dans le cadre...
+        </div>
+
+        <div class="camera-viewport" id="cameraViewport">
+          <video id="cameraVideo" autoplay playsinline muted></video>
+          <div class="scanner-reticle">
+            <div class="scanner-laser"></div>
+          </div>
+        </div>
+
+        <div class="auto-scan-bar-wrap">
+          <div class="auto-scan-bar-fill" id="autoScanProgress"></div>
+        </div>
+
+        <div id="cameraErrorMsg" style="display:none; color:#dc2626; font-weight:700; font-size:0.9rem; margin-bottom:10px;"></div>
+
+        <div class="camera-controls">
+          <button class="btn-switch-cam" onclick="switchCamera()" title="Changer de caméra">🔄</button>
+          <button class="btn-capture" id="btnCapturePhoto" onclick="captureScannedPhoto()">
+            📸 Capturer
+          </button>
+        </div>
+
+        <button class="btn-close-modal" onclick="closeCameraScanner()">✖ Fermer</button>
+      </div>
+
+      <div id="cameraPriceStep" style="display: none;">
+        <div class="scanned-header-row">
+          <div class="scanned-left">
+            <img id="generatedLogoImg" class="logo-preview-img" src="" alt="Logo-dessin scanné">
+            <div style="text-align:left;">
+              <div style="font-weight:900; font-size:1rem;" id="autoItemLabel">Scan #1</div>
+              <div style="font-size:0.78rem; color:#ea580c; font-weight:800;">Logo-dessin créé !</div>
+            </div>
+          </div>
+          <div class="guessed-total-box">
+            <div class="guessed-total-label">Total deviné</div>
+            <div class="guessed-total-val" id="guessedTotalDisplay">0,00 €</div>
+          </div>
+        </div>
+
+        <div class="price-lcd-box">
+          <span class="price-lcd-label">PRIX (€)</span>
+          <span class="price-lcd-value" id="priceLcdDisplay">0,00 €</span>
+        </div>
+
+        <div class="numpad-container" id="priceNumpad">
+          <div class="numpad-grid">
+            <button type="button" class="numpad-key" onclick="numpadPress('7')">7</button>
+            <button type="button" class="numpad-key" onclick="numpadPress('8')">8</button>
+            <button type="button" class="numpad-key" onclick="numpadPress('9')">9</button>
+            <button type="button" class="numpad-key key-back" onclick="numpadBackspace()">⌫</button>
+
+            <button type="button" class="numpad-key" onclick="numpadPress('4')">4</button>
+            <button type="button" class="numpad-key" onclick="numpadPress('5')">5</button>
+            <button type="button" class="numpad-key" onclick="numpadPress('6')">6</button>
+            <button type="button" class="numpad-key key-clear" onclick="numpadClear()">C</button>
+
+            <button type="button" class="numpad-key" onclick="numpadPress('1')">1</button>
+            <button type="button" class="numpad-key" onclick="numpadPress('2')">2</button>
+            <button type="button" class="numpad-key" onclick="numpadPress('3')">3</button>
+            <button type="button" class="numpad-key key-enter" onclick="enterAndBackToScan()">
+              <span style="font-size: 1.5rem;">📷</span>
+              <span>ENTER</span>
+            </button>
+
+            <button type="button" class="numpad-key key-zero" onclick="numpadPress('0')">0</button>
+            <button type="button" class="numpad-key" onclick="numpadPress('.')">,</button>
+          </div>
+        </div>
+
+        <button class="btn-close-modal" onclick="closeCameraScanner()">✖ Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE DE PAIEMENT -->
+  <div class="modal-overlay" id="paymentModal">
+    <div class="modal-box">
+      <div id="paymentChoiceStep">
+        <div class="modal-title">Comment veux-tu payer ?</div>
+        <div class="modal-amount" id="modalTotalAmount">0,00 €</div>
+
+        <div class="pay-methods">
+          <button class="pay-method-btn" onclick="payByCard()">
+            <span class="icon">💳</span>
+            <span>Carte Bancaire</span>
+          </button>
+          <button class="pay-method-btn" onclick="showCashZone()">
+            <span class="icon">💶</span>
+            <span>Billets & Pièces</span>
+          </button>
+        </div>
+
+        <div class="cash-zone" id="cashZone">
+          <div style="font-weight: 800; color: #15803d;">Clique sur les billets donnés par le client :</div>
+          <div class="bills-row">
+            <button class="bill-btn" onclick="addCash(1)">+ 1 €</button>
+            <button class="bill-btn" onclick="addCash(2)">+ 2 €</button>
+            <button class="bill-btn" onclick="addCash(5)">+ 5 €</button>
+            <button class="bill-btn" onclick="addCash(10)">+ 10 €</button>
+            <button class="bill-btn" onclick="addCash(20)">+ 20 €</button>
+          </div>
+          <div class="cash-status" id="cashGivenText">Donné : 0,00 € — Manque : 0,00 €</div>
+          <button class="btn-validate-cash" id="btnValidateCash" onclick="finishCashPayment()" disabled>
+            ✅ Encaisser et rendre la monnaie
+          </button>
+        </div>
+
+        <button class="btn-close-modal" onclick="closePaymentModal()">Retour aux articles</button>
+      </div>
+
+      <div class="success-screen" id="successStep">
+        <div class="success-emoji">🎉</div>
+        <div class="modal-title" style="color: #16a34a;">Merci pour vos achats !</div>
+        <div id="changeMessage" style="font-size: 1.15rem; font-weight: 800; color: #1e293b;"></div>
+        <div style="font-size: 0.95rem; color: #64748b;">Voici votre ticket de caisse 🧾</div>
+        <button class="btn-pay" style="width: 100%; margin-top: 8px;" onclick="startNewClient()">
+          🛍️ Client suivant !
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="logoCanvas" width="160" height="160" style="display: none;"></canvas>
+  <canvas id="drawFilterCanvas" width="120" height="120" style="display: none;"></canvas>
+  <canvas id="customLogoCanvas" width="160" height="160" style="display: none;"></canvas>
+  <canvas id="motionCanvas" width="32" height="24" style="display: none;"></canvas>
+
+  <script>
+    // ==================== CATALOGUE ====================
+    const storeData = [
+      { id: 'mes_scans', name: 'Mes Scans', icon: '📸', items: [] },
+      {
+        id: 'fruits', name: 'Fruits & Légumes', icon: '🍎',
+        items: [
+          { id: 'pomme', name: 'Pomme', emoji: '🍎', price: 0.80 },
+          { id: 'banane', name: 'Banane', emoji: '🍌', price: 0.60 },
+          { id: 'fraise', name: 'Fraises', emoji: '🍓', price: 2.50 },
+          { id: 'orange', name: 'Orange', emoji: '🍊', price: 0.90 },
+          { id: 'pasteque', name: 'Pastèque', emoji: '🍉', price: 3.50 },
+          { id: 'raisin', name: 'Raisin', emoji: '🍇', price: 2.20 },
+          { id: 'carotte', name: 'Carotte', emoji: '🥕', price: 0.70 },
+          { id: 'tomate', name: 'Tomate', emoji: '🍅', price: 0.85 },
+          { id: 'brocoli', name: 'Brocoli', emoji: '🥦', price: 1.60 },
+          { id: 'mais', name: 'Maïs', emoji: '🌽', price: 1.20 }
+        ]
+      },
+      {
+        id: 'boulangerie', name: 'Boulangerie', icon: '🥐',
+        items: [
+          { id: 'baguette', name: 'Baguette', emoji: '🥖', price: 1.10 },
+          { id: 'croissant', name: 'Croissant', emoji: '🥐', price: 1.20 },
+          { id: 'pain_mie', name: 'Pain de mie', emoji: '🍞', price: 1.80 },
+          { id: 'bretzel', name: 'Bretzel', emoji: '🥨', price: 1.50 },
+          { id: 'pancakes', name: 'Pancakes', emoji: '🥞', price: 2.40 },
+          { id: 'gaufre', name: 'Gaufre', emoji: '🧇', price: 2.00 }
+        ]
+      },
+      {
+        id: 'frais', name: 'Crèmerie & Frais', icon: '🧀',
+        items: [
+          { id: 'lait', name: 'Bouteille de lait', emoji: '🥛', price: 1.30 },
+          { id: 'fromage', name: 'Fromage', emoji: '🧀', price: 2.80 },
+          { id: 'oeufs', name: 'Boîte d’œufs', emoji: '🥚', price: 2.40 },
+          { id: 'beurre', name: 'Beurre', emoji: '🧈', price: 2.10 },
+          { id: 'poulet', name: 'Poulet rôti', emoji: '🍗', price: 5.50 },
+          { id: 'poisson', name: 'Poisson frais', emoji: '🐟', price: 4.20 }
+        ]
+      },
+      {
+        id: 'epicerie', name: 'Épicerie & Plats', icon: '🍝',
+        items: [
+          { id: 'pates', name: 'Pâtes', emoji: '🍝', price: 1.50 },
+          { id: 'riz', name: 'Bol de riz', emoji: '🍚', price: 1.70 },
+          { id: 'pizza', name: 'Pizza', emoji: '🍕', price: 4.50 },
+          { id: 'burger', name: 'Hamburger', emoji: '🍔', price: 3.80 },
+          { id: 'frites', name: 'Frites', emoji: '🍟', price: 2.20 },
+          { id: 'miel', name: 'Pot de miel', emoji: '🍯', price: 3.90 },
+          { id: 'cereales', name: 'Céréales', emoji: '🥣', price: 2.90 }
+        ]
+      },
+      {
+        id: 'gouter', name: 'Goûter & Sucreries', icon: '🍪',
+        items: [
+          { id: 'cookie', name: 'Cookie', emoji: '🍪', price: 1.00 },
+          { id: 'chocolat', name: 'Chocolat', emoji: '🍫', price: 1.90 },
+          { id: 'donut', name: 'Donut', emoji: '🍩', price: 1.50 },
+          { id: 'glace', name: 'Glace', emoji: '🍦', price: 2.30 },
+          { id: 'cupcake', name: 'Cupcake', emoji: '🧁', price: 2.10 },
+          { id: 'bonbons', name: 'Bonbons', emoji: '🍬', price: 1.40 },
+          { id: 'sucette', name: 'Sucette', emoji: '🍭', price: 0.90 }
+        ]
+      },
+      {
+        id: 'boissons', name: 'Boissons', icon: '🧃',
+        items: [
+          { id: 'jus', name: 'Jus de fruits', emoji: '🧃', price: 1.20 },
+          { id: 'eau', name: 'Bouteille d’eau', emoji: '💧', price: 0.80 },
+          { id: 'soda', name: 'Soda', emoji: '🥤', price: 1.60 },
+          { id: 'bubble_tea', name: 'Bubble Tea', emoji: '🧋', price: 3.50 },
+          { id: 'chocolat_chaud', name: 'Chocolat chaud', emoji: '☕', price: 2.00 }
+        ]
+      },
+      {
+        id: 'hygiene', name: 'Maison & Hygiène', icon: '🧼',
+        items: [
+          { id: 'savon', name: 'Savon', emoji: '🧼', price: 1.80 },
+          { id: 'brosse_dents', name: 'Brosse à dents', emoji: '🪥', price: 2.20 },
+          { id: 'papier', name: 'Papier toilette', emoji: '🧻', price: 3.20 },
+          { id: 'eponge', name: 'Éponge', emoji: '🧽', price: 1.10 },
+          { id: 'lessive', name: 'Lessive', emoji: '🧴', price: 4.90 }
+        ]
+      },
+      {
+        id: 'jouets', name: 'Jouets & Papeterie', icon: '🧸',
+        items: [
+          { id: 'ours', name: 'Ours en peluche', emoji: '🧸', price: 6.50 },
+          { id: 'ballon', name: 'Ballon', emoji: '⚽', price: 5.00 },
+          { id: 'livre', name: 'Livre d’histoires', emoji: '📚', price: 4.50 },
+          { id: 'crayons', name: 'Crayons couleur', emoji: '🖍️', price: 2.60 },
+          { id: 'cadeau', name: 'Boîte surprise', emoji: '🎁', price: 3.90 }
+        ]
+      }
+    ];
+
+    // ==================== BRUITAGES ====================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('soundLabel').textContent = soundEnabled ? 'Son' : 'Muet';
+      if (soundEnabled) playBeep();
+    }
+
+    function playBeep() {
+      if (!soundEnabled) return;
+      initAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(2150, now);
+      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.09);
+    }
+
+    function playClick() {
+      if (!soundEnabled) return;
+      initAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(600, now);
+      osc.frequency.exponentialRampToValueAtTime(300, now + 0.04);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.04);
+    }
+
+    function playTrash() {
+      if (!soundEnabled) return;
+      initAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.linearRampToValueAtTime(140, now + 0.16);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.16);
+    }
+
+    function playCashRegister() {
+      if (!soundEnabled) return;
+      initAudio();
+      const now = audioCtx.currentTime;
+      const notes = [1046.5, 1318.5, 1567.98, 2093.0];
+      notes.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        const start = now + idx * 0.06;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.22, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.4);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 0.4);
+      });
+    }
+
+    // ==================== GÉNÉRATEUR DE LOGO-DESSIN (MOT + SCAN) ====================
+    const keywordIcons = [
+      { keys: ['licorne'], icon: '🦄' },
+      { keys: ['dragon'], icon: '🐉' },
+      { keys: ['dino', 'dinosaure'], icon: '🦕' },
+      { keys: ['chat', 'chaton'], icon: '🐱' },
+      { keys: ['chien', 'chiot'], icon: '🐶' },
+      { keys: ['lapin'], icon: '🐰' },
+      { keys: ['ours', 'peluche'], icon: '🧸' },
+      { keys: ['cheval', 'poney'], icon: '🐴' },
+      { keys: ['renard'], icon: '🦊' },
+      { keys: ['panda'], icon: '🐼' },
+      { keys: ['fraise'], icon: '🍓' },
+      { keys: ['pomme'], icon: '🍎' },
+      { keys: ['banane'], icon: '🍌' },
+      { keys: ['gateau', 'gâteau', 'anniversaire'], icon: '🎂' },
+      { keys: ['glace'], icon: '🍦' },
+      { keys: ['bonbon', 'bonbons'], icon: '🍬' },
+      { keys: ['chocolat'], icon: '🍫' },
+      { keys: ['pizza'], icon: '🍕' },
+      { keys: ['burger', 'hamburger'], icon: '🍔' },
+      { keys: ['fusée', 'fusee', 'espace', 'etoile', 'étoile'], icon: '🚀' },
+      { keys: ['voiture', 'auto', 'camion'], icon: '🚗' },
+      { keys: ['velo', 'vélo', 'trottinette'], icon: '🚲' },
+      { keys: ['ballon', 'foot', 'balle'], icon: '⚽' },
+      { keys: ['livre', 'bd', 'histoire', 'cahier'], icon: '📚' },
+      { keys: ['crayon', 'feutre', 'dessin', 'peinture'], icon: '🖍️' },
+      { keys: ['fleur', 'rose', 'jardin'], icon: '🌸' },
+      { keys: ['arc', 'arc-en-ciel', 'rainbow'], icon: '🌈' },
+      { keys: ['coeur', 'cœur', 'amour'], icon: '💖' },
+      { keys: ['couronne', 'princesse', 'roi'], icon: '👑' },
+      { keys: ['magie', 'baguette', 'sorcier'], icon: '🪄' },
+      { keys: ['cadeau', 'surprise'], icon: '🎁' },
+      { keys: ['musique', 'guitare', 'piano', 'chant'], icon: '🎵' },
+      { keys: ['soleil'], icon: '☀️' },
+      { keys: ['lune'], icon: '🌙' }
+    ];
+
+    const fallbackIcons = ['⭐', '🌟', '🎨', '🧩', '🎈', '💎', '🦋', '🍀', '🎯', '🧸'];
+
+    const logoPalettes = [
+      ['#ff6b6b', '#feca57'],
+      ['#a55eea', '#fd79a8'],
+      ['#45aaf2', '#2bcbba'],
+      ['#ff9f43', '#ee5253'],
+      ['#26de81', '#20bf6b'],
+      ['#8854d0', '#3867d6'],
+      ['#f78fb3', '#f8a5c2'],
+      ['#00d2d3', '#54a0ff']
+    ];
+
+    let customLogoStyleSeed = 0;
+    let currentCustomLogoUrl = '';
+
+    function hashString(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return Math.abs(h);
+    }
+
+    function pickIconForName(rawName, seedOffset) {
+      const lower = (rawName || '').toLowerCase().trim();
+      for (const entry of keywordIcons) {
+        if (entry.keys.some(k => lower.includes(k))) {
+          return entry.icon;
+        }
+      }
+      if (!lower) return '✨';
+      const idx = (hashString(lower) + seedOffset) % fallbackIcons.length;
+      return fallbackIcons[idx];
+    }
+
+    function buildArticleLogoDataUrl(name, seedOffset = 0) {
+      const canvas = document.getElementById('customLogoCanvas');
+      const ctx = canvas.getContext('2d');
+      const size = canvas.width;
+      const cx = size / 2;
+      const cy = size / 2;
+      const cleanName = (name || 'Article').trim();
+      const h = hashString(cleanName.toLowerCase()) + seedOffset;
+      const palette = logoPalettes[h % logoPalettes.length];
+      const icon = pickIconForName(cleanName, seedOffset);
+
+      ctx.clearRect(0, 0, size, size);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, cx - 6, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, palette[0]);
+      grad.addColorStop(1, palette[1]);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+      const rays = 8 + (h % 5);
+      for (let i = 0; i < rays; i++) {
+        ctx.rotate((Math.PI * 2) / rays);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-10, -cx);
+        ctx.lineTo(10, -cx);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy - 6, 46, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      ctx.font = '52px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(icon, cx, cy - 4);
+
+      const initials = cleanName
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(w => w[0].toUpperCase())
+        .join('') || '★';
+
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.roundRect(cx - 34, size - 40, 68, 24, 12);
+      ctx.fill();
+
+      ctx.fillStyle = '#fef08a';
+      ctx.font = '900 13px "Segoe UI", Arial, sans-serif';
+      ctx.fillText(initials, cx, size - 27);
+
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, cx - 5, 0, Math.PI * 2);
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#f59e0b';
+      ctx.stroke();
+
+      return canvas.toDataURL('image/png');
+    }
+
+    // Transforme la photo de l'objet scanné en logo-dessin pop-art/BD
+    function buildScanDrawingLogoDataUrl(videoEl, mirrored, badgeNumber) {
+      const filterCanvas = document.getElementById('drawFilterCanvas');
+      const fCtx = filterCanvas.getContext('2d', { willReadFrequently: true });
+      const fw = filterCanvas.width;
+      const fh = filterCanvas.height;
+
+      const minSide = Math.min(videoEl.videoWidth, videoEl.videoHeight) * 0.72;
+      const sx = (videoEl.videoWidth - minSide) / 2;
+      const sy = (videoEl.videoHeight - minSide) / 2;
+
+      fCtx.clearRect(0, 0, fw, fh);
+      fCtx.save();
+      if (mirrored) {
+        fCtx.translate(fw, 0);
+        fCtx.scale(-1, 1);
+      }
+      fCtx.drawImage(videoEl, sx, sy, minSide, minSide, 0, 0, fw, fh);
+      fCtx.restore();
+
+      // Effet dessin / aplats de couleur pop-art + contour foncé
+      const imgData = fCtx.getImageData(0, 0, fw, fh);
+      const data = imgData.data;
+      const posterLevels = 5;
+      const step = 255 / posterLevels;
+
+      for (let i = 0; i < data.length; i += 4) {
+        let r = data[i];
+        let g = data[i + 1];
+        let b = data[i + 2];
+
+        // Booste légèrement la saturation et le contraste façon dessin feutre
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        r = lum + (r - lum) * 1.45;
+        g = lum + (g - lum) * 1.45;
+        b = lum + (b - lum) * 1.45;
+
+        // Postérisation en aplats
+        r = Math.min(255, Math.max(0, Math.round(r / step) * step));
+        g = Math.min(255, Math.max(0, Math.round(g / step) * step));
+        b = Math.min(255, Math.max(0, Math.round(b / step) * step));
+
+        data[i] = r;
+        data[i + 1] = g;
+        data[i + 2] = b;
+      }
+
+      // Ajout léger de contours façon croquis sur les forts contrastes
+      const copy = new Uint8ClampedArray(data);
+      for (let y = 1; y < fh - 1; y++) {
+        for (let x = 1; x < fw - 1; x++) {
+          const idx = (y * fw + x) * 4;
+          const rightIdx = (y * fw + (x + 1)) * 4;
+          const downIdx = ((y + 1) * fw + x) * 4;
+
+          const edge =
+            Math.abs(copy[idx] - copy[rightIdx]) +
+            Math.abs(copy[idx + 1] - copy[rightIdx + 1]) +
+            Math.abs(copy[idx + 2] - copy[rightIdx + 2]) +
+            Math.abs(copy[idx] - copy[downIdx]) +
+            Math.abs(copy[idx + 1] - copy[downIdx + 1]) +
+            Math.abs(copy[idx + 2] - copy[downIdx + 2]);
+
+          if (edge > 135) {
+            data[idx] = 20;
+            data[idx + 1] = 24;
+            data[idx + 2] = 39;
+          }
+        }
+      }
+
+      fCtx.putImageData(imgData, 0, 0);
+
+      // Composition finale du logo-dessin
+      const outCanvas = document.getElementById('logoCanvas');
+      const ctx = outCanvas.getContext('2d');
+      const size = outCanvas.width;
+      const cx = size / 2;
+      const cy = size / 2;
+      const palette = logoPalettes[(badgeNumber - 1) % logoPalettes.length];
+
+      ctx.clearRect(0, 0, size, size);
+
+      // Fond étoilé / burst de logo
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, cx - 5, 0, Math.PI * 2);
+      ctx.clip();
+
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, palette[0]);
+      grad.addColorStop(1, palette[1]);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+      for (let i = 0; i < 10; i++) {
+        ctx.rotate((Math.PI * 2) / 10);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-9, -cx);
+        ctx.lineTo(9, -cx);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Médaillon dessin central
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy - 6, 52, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(filterCanvas, cx - 54, cy - 58, 108, 108);
+      ctx.restore();
+
+      // Contour noir & blanc BD autour du dessin central
+      ctx.beginPath();
+      ctx.arc(cx, cy - 6, 52, 0, Math.PI * 2);
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy - 6, 55, 0, Math.PI * 2);
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#0f172a';
+      ctx.stroke();
+
+      // Petite étincelle dessin en haut à droite
+      ctx.font = '24px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('✨', cx + 42, cy - 42);
+
+      // Badge bas du logo
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.roundRect(cx - 38, size - 38, 76, 24, 12);
+      ctx.fill();
+
+      ctx.fillStyle = '#fef08a';
+      ctx.font = '900 12px "Segoe UI", Arial, sans-serif';
+      ctx.fillText(`LOGO #${badgeNumber}`, cx, size - 25);
+
+      ctx.restore();
+
+      // Bordure extérieure
+      ctx.beginPath();
+      ctx.arc(cx, cy, cx - 5, 0, Math.PI * 2);
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#f59e0b';
+      ctx.stroke();
+
+      return outCanvas.toDataURL('image/png');
+    }
+
+    // ==================== MODALE AJOUT D'ARTICLE ====================
+    let customPriceBuffer = '';
+
+    function refreshCustomLogoPreview() {
+      const nameVal = document.getElementById('customArticleNameInput').value.trim();
+      document.getElementById('customLogoPreviewTitle').textContent = nameVal || 'Nouvel article';
+      currentCustomLogoUrl = buildArticleLogoDataUrl(nameVal || 'Article', customLogoStyleSeed);
+      document.getElementById('customGeneratedLogoImg').src = currentCustomLogoUrl;
+    }
+
+    function onCustomNameInput() {
+      refreshCustomLogoPreview();
+    }
+
+    function regenerateCustomLogo() {
+      playClick();
+      customLogoStyleSeed += 1;
+      refreshCustomLogoPreview();
+    }
+
+    function updateCustomPriceLcd() {
+      const lcd = document.getElementById('customPriceLcdDisplay');
+      lcd.textContent = customPriceBuffer ? (customPriceBuffer.replace('.', ',') + ' €') : '0,00 €';
+    }
+
+    function customNumpadPress(char) {
+      playClick();
+      if (char === '.') {
+        if (customPriceBuffer.includes('.')) return;
+        customPriceBuffer = customPriceBuffer === '' ? '0.' : customPriceBuffer + '.';
+      } else {
+        if (customPriceBuffer.includes('.')) {
+          const decimals = customPriceBuffer.split('.')[1];
+          if (decimals.length >= 2) return;
+        } else if (customPriceBuffer.length >= 4) {
+          return;
+        }
+        customPriceBuffer = customPriceBuffer === '0' ? char : customPriceBuffer + char;
+      }
+      updateCustomPriceLcd();
+    }
+
+    function customNumpadBackspace() {
+      playClick();
+      customPriceBuffer = customPriceBuffer.slice(0, -1);
+      updateCustomPriceLcd();
+    }
+
+    function customNumpadClear() {
+      playTrash();
+      customPriceBuffer = '';
+      updateCustomPriceLcd();
+    }
+
+    function openAddArticleModal() {
+      playClick();
+      customLogoStyleSeed = 0;
+      customPriceBuffer = '';
+      const input = document.getElementById('customArticleNameInput');
+      input.value = '';
+      updateCustomPriceLcd();
+      refreshCustomLogoPreview();
+      document.getElementById('addArticleModal').classList.add('open');
+      setTimeout(() => input.focus(), 80);
+    }
+
+    function closeAddArticleModal() {
+      playClick();
+      document.getElementById('addArticleModal').classList.remove('open');
+    }
+
+    function confirmCustomArticle() {
+      const input = document.getElementById('customArticleNameInput');
+      const name = input.value.trim();
+      const rawPrice = parseFloat(customPriceBuffer);
+
+      if (!name) {
+        playTrash();
+        input.style.borderColor = '#ef4444';
+        input.focus();
+        setTimeout(() => input.style.borderColor = '#d8b4fe', 400);
+        return;
+      }
+
+      if (isNaN(rawPrice) || rawPrice <= 0) {
+        playTrash();
+        const lcdBox = document.querySelector('#addArticleModal .price-lcd-box');
+        lcdBox.style.borderColor = '#ef4444';
+        setTimeout(() => lcdBox.style.borderColor = '#22c55e', 400);
+        return;
+      }
+
+      const finalPrice = Math.round(rawPrice * 100) / 100;
+      const logoUrl = buildArticleLogoDataUrl(name, customLogoStyleSeed);
+      const iconChar = pickIconForName(name, customLogoStyleSeed);
+
+      const newItem = {
+        id: 'custom_' + Date.now(),
+        name: name,
+        emoji: iconChar,
+        logoUrl: logoUrl,
+        price: finalPrice
+      };
+
+      const scansCategory = storeData.find(c => c.id === 'mes_scans');
+      scansCategory.items.unshift(newItem);
+      cart.push({ ...newItem, qty: 1 });
+
+      playBeep();
+      document.getElementById('lastScanned').textContent =
+        `${iconChar} ${name} : +${formatPrice(finalPrice)}`;
+
+      activeCategory = 'mes_scans';
+      renderCategories();
+      renderItems();
+      updateRegister();
+      document.getElementById('addArticleModal').classList.remove('open');
+    }
+
+    // ==================== CLAVIER NUMÉRIQUE SCAN + TOTAL DEVINÉ ====================
+    let priceInputBuffer = '';
+    let currentDraftItem = null;
+
+    function updatePriceLcdAndGuessedTotal() {
+      const lcd = document.getElementById('priceLcdDisplay');
+      const guessedEl = document.getElementById('guessedTotalDisplay');
+
+      lcd.textContent = priceInputBuffer ? (priceInputBuffer.replace('.', ',') + ' €') : '0,00 €';
+
+      const currentTyped = parseFloat(priceInputBuffer);
+      const addedVal = (!isNaN(currentTyped) && currentTyped > 0) ? currentTyped : 0;
+      const guessedTotal = getCartTotal() + addedVal;
+      guessedEl.textContent = formatPrice(guessedTotal);
+    }
+
+    function numpadPress(char) {
+      playClick();
+      if (char === '.') {
+        if (priceInputBuffer.includes('.')) return;
+        priceInputBuffer = priceInputBuffer === '' ? '0.' : priceInputBuffer + '.';
+      } else {
+        if (priceInputBuffer.includes('.')) {
+          const decimals = priceInputBuffer.split('.')[1];
+          if (decimals.length >= 2) return;
+        } else if (priceInputBuffer.length >= 4) {
+          return;
+        }
+        priceInputBuffer = priceInputBuffer === '0' ? char : priceInputBuffer + char;
+      }
+      updatePriceLcdAndGuessedTotal();
+    }
+
+    function numpadBackspace() {
+      playClick();
+      priceInputBuffer = priceInputBuffer.slice(0, -1);
+      updatePriceLcdAndGuessedTotal();
+    }
+
+    function numpadClear() {
+      playTrash();
+      priceInputBuffer = '';
+      updatePriceLcdAndGuessedTotal();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const addOpen = document.getElementById('addArticleModal').classList.contains('open');
+      if (addOpen) {
+        if (document.activeElement === document.getElementById('customArticleNameInput')) {
+          return;
+        }
+        if (/^[0-9]$/.test(e.key)) {
+          e.preventDefault();
+          customNumpadPress(e.key);
+        } else if (e.key === ',' || e.key === '.') {
+          e.preventDefault();
+          customNumpadPress('.');
+        } else if (e.key === 'Backspace') {
+          e.preventDefault();
+          customNumpadBackspace();
+        } else if (e.key === 'Delete' || e.key === 'Escape') {
+          e.preventDefault();
+          customNumpadClear();
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          confirmCustomArticle();
+        }
+        return;
+      }
+
+      const modalOpen = document.getElementById('cameraModal').classList.contains('open');
+      const priceStepVisible = document.getElementById('cameraPriceStep').style.display !== 'none';
+
+      if (!modalOpen || !priceStepVisible) return;
+
+      if (/^[0-9]$/.test(e.key)) {
+        e.preventDefault();
+        numpadPress(e.key);
+      } else if (e.key === ',' || e.key === '.') {
+        e.preventDefault();
+        numpadPress('.');
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        numpadBackspace();
+      } else if (e.key === 'Delete' || e.key === 'Escape') {
+        e.preventDefault();
+        numpadClear();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        enterAndBackToScan();
+      }
+    });
+
+    // ==================== SCAN AUTO SUR OBJET FIXE ====================
+    let cameraStream = null;
+    let useFrontCamera = false;
+    let capturedLogoDataUrl = '';
+    let scanCounter = 1;
+    let fixedScanInterval = null;
+    let baselineFrame = null;
+    let lastFrame = null;
+    let fixedFramesCount = 0;
+    let isCapturing = false;
+
+    async function openCameraScanner() {
+      playClick();
+      isCapturing = false;
+      currentDraftItem = null;
+
+      document.getElementById('cameraCaptureStep').style.display = 'block';
+      document.getElementById('cameraPriceStep').style.display = 'none';
+      document.getElementById('cameraErrorMsg').style.display = 'none';
+      document.getElementById('autoScanProgress').style.width = '0%';
+      document.getElementById('autoScanStatus').textContent = "Place l'objet fixe dans le cadre...";
+      document.getElementById('cameraViewport').classList.remove('detecting');
+      document.getElementById('cameraModal').classList.add('open');
+
+      await startCameraStream();
+    }
+
+    async function startCameraStream() {
+      stopCameraStream();
+      const video = document.getElementById('cameraVideo');
+      const errorEl = document.getElementById('cameraErrorMsg');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        errorEl.textContent = "Ton navigateur n'autorise pas la caméra (essaie en HTTPS).";
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: useFrontCamera ? 'user' : 'environment',
+            width: { ideal: 480 },
+            height: { ideal: 360 }
+          },
+          audio: false
+        });
+        video.srcObject = cameraStream;
+        video.onloadedmetadata = () => {
+          video.play().catch(() => {});
+          startFixedObjectScan();
+        };
+      } catch (err) {
+        errorEl.textContent = "Impossible d'ouvrir l'appareil photo. Vérifie les permissions !";
+        errorEl.style.display = 'block';
+      }
+    }
+
+    function startFixedObjectScan() {
+      stopFixedObjectScan();
+      baselineFrame = null;
+      lastFrame = null;
+      fixedFramesCount = 0;
+
+      const video = document.getElementById('cameraVideo');
+      const canvas = document.getElementById('motionCanvas');
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      const w = canvas.width;
+      const h = canvas.height;
+
+      setTimeout(() => {
+        if (!cameraStream || isCapturing) return;
+        ctx.drawImage(video, 0, 0, w, h);
+        baselineFrame = new Uint8ClampedArray(ctx.getImageData(0, 0, w, h).data);
+        lastFrame = new Uint8ClampedArray(baselineFrame);
+
+        fixedScanInterval = setInterval(() => {
+          if (!cameraStream || isCapturing || !video.videoWidth) return;
+
+          ctx.drawImage(video, 0, 0, w, h);
+          const currentData = ctx.getImageData(0, 0, w, h).data;
+
+          let diffFromBg = 0;
+          let frameMotion = 0;
+          let sampled = 0;
+
+          for (let y = 3; y < h - 3; y++) {
+            for (let x = 4; x < w - 4; x++) {
+              const idx = (y * w + x) * 4;
+              const bgDiff =
+                Math.abs(currentData[idx] - baselineFrame[idx]) +
+                Math.abs(currentData[idx + 1] - baselineFrame[idx + 1]) +
+                Math.abs(currentData[idx + 2] - baselineFrame[idx + 2]);
+
+              const motDiff =
+                Math.abs(currentData[idx] - lastFrame[idx]) +
+                Math.abs(currentData[idx + 1] - lastFrame[idx + 1]) +
+                Math.abs(currentData[idx + 2] - lastFrame[idx + 2]);
+
+              if (bgDiff > 60) diffFromBg++;
+              if (motDiff > 35) frameMotion++;
+              sampled++;
             }
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
+          }
+
+          lastFrame.set(currentData);
+
+          const objectPresent = (diffFromBg / sampled) > 0.15;
+          const isStill = (frameMotion / sampled) < 0.09;
+          const viewportEl = document.getElementById('cameraViewport');
+          const statusEl = document.getElementById('autoScanStatus');
+          const progressEl = document.getElementById('autoScanProgress');
+
+          if (objectPresent && isStill) {
+            fixedFramesCount += 1;
+            viewportEl.classList.add('detecting');
+            statusEl.textContent = "🎯 Objet fixe détecté...";
+          } else if (objectPresent && !isStill) {
+            fixedFramesCount = Math.max(0, fixedFramesCount - 0.5);
+            viewportEl.classList.remove('detecting');
+            statusEl.textContent = "✋ Garde l'objet bien fixe...";
+          } else {
+            fixedFramesCount = Math.max(0, fixedFramesCount - 1);
+            viewportEl.classList.remove('detecting');
+            statusEl.textContent = "Place l'objet fixe dans le cadre...";
+          }
+
+          const pct = Math.min(100, Math.round((fixedFramesCount / 5) * 100));
+          progressEl.style.width = pct + '%';
+
+          if (fixedFramesCount >= 5) {
+            captureScannedPhoto();
+          }
+        }, 80);
+      }, 350);
+    }
+
+    function stopFixedObjectScan() {
+      if (fixedScanInterval) {
+        clearInterval(fixedScanInterval);
+        fixedScanInterval = null;
+      }
+    }
+
+    function stopCameraStream() {
+      stopFixedObjectScan();
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+      }
+    }
+
+    async function switchCamera() {
+      playClick();
+      useFrontCamera = !useFrontCamera;
+      await startCameraStream();
+    }
+
+    function closeCameraScanner() {
+      playClick();
+      stopCameraStream();
+      document.getElementById('cameraModal').classList.remove('open');
+    }
+
+    function captureScannedPhoto() {
+      if (isCapturing) return;
+      const video = document.getElementById('cameraVideo');
+      if (!video.videoWidth) return;
+
+      isCapturing = true;
+      playBeep();
+
+      capturedLogoDataUrl = buildScanDrawingLogoDataUrl(video, useFrontCamera, scanCounter);
+      stopCameraStream();
+
+      const itemName = `Scan #${scanCounter}`;
+      currentDraftItem = {
+        id: 'scan_' + Date.now(),
+        name: itemName,
+        emoji: '🎨',
+        logoUrl: capturedLogoDataUrl,
+        price: 0
+      };
+
+      priceInputBuffer = '';
+      updatePriceLcdAndGuessedTotal();
+
+      document.getElementById('generatedLogoImg').src = capturedLogoDataUrl;
+      document.getElementById('autoItemLabel').textContent = itemName;
+      document.getElementById('cameraCaptureStep').style.display = 'none';
+      document.getElementById('cameraPriceStep').style.display = 'block';
+    }
+
+    async function enterAndBackToScan() {
+      const rawPrice = parseFloat(priceInputBuffer);
+      if (isNaN(rawPrice) || rawPrice <= 0) {
+        playTrash();
+        const lcdBox = document.querySelector('#cameraPriceStep .price-lcd-box');
+        lcdBox.style.borderColor = '#ef4444';
+        setTimeout(() => lcdBox.style.borderColor = '#22c55e', 350);
+        return;
+      }
+
+      const finalPrice = Math.round(rawPrice * 100) / 100;
+      currentDraftItem.price = finalPrice;
+      scanCounter += 1;
+
+      const scansCategory = storeData.find(c => c.id === 'mes_scans');
+      scansCategory.items.unshift(currentDraftItem);
+      cart.push({ ...currentDraftItem, qty: 1 });
+
+      playBeep();
+      document.getElementById('lastScanned').textContent =
+        `🎨 ${currentDraftItem.name} : +${formatPrice(finalPrice)}`;
+
+      activeCategory = 'mes_scans';
+      renderCategories();
+      renderItems();
+      updateRegister();
+
+      isCapturing = false;
+      currentDraftItem = null;
+      priceInputBuffer = '';
+      document.getElementById('cameraPriceStep').style.display = 'none';
+      document.getElementById('cameraCaptureStep').style.display = 'block';
+      document.getElementById('autoScanProgress').style.width = '0%';
+      document.getElementById('cameraViewport').classList.remove('detecting');
+      document.getElementById('autoScanStatus').textContent = "Place l'objet fixe suivant...";
+      await startCameraStream();
+    }
+
+    // ==================== LOGIQUE DE LA CAISSE ====================
+    let activeCategory = 'fruits';
+    let cart = [];
+    let cashGiven = 0;
+
+    function formatPrice(num) {
+      return num.toFixed(2).replace('.', ',') + ' €';
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById('categoriesBar');
+      const scansCat = storeData.find(c => c.id === 'mes_scans');
+
+      bar.innerHTML = storeData
+        .filter(cat => cat.id !== 'mes_scans' || scansCat.items.length > 0)
+        .map(cat => `
+          <button class="cat-btn ${cat.id === activeCategory ? 'active' : ''}"
+                  onclick="selectCategory('${cat.id}')">
+            <span>${cat.icon}</span>
+            <span>${cat.name}${cat.id === 'mes_scans' ? ` (${cat.items.length})` : ''}</span>
+          </button>
+        `).join('');
+    }
+
+    function selectCategory(catId) {
+      playClick();
+      activeCategory = catId;
+      renderCategories();
+      renderItems();
+    }
+
+    function renderItems() {
+      const grid = document.getElementById('itemsGrid');
+      const category = storeData.find(c => c.id === activeCategory);
+      grid.innerHTML = category.items.map(item => `
+        <div class="item-card" onclick="scanItem('${category.id}', '${item.id}')">
+          ${item.logoUrl
+            ? `<img src="${item.logoUrl}" class="scanned-logo-badge" alt="${item.name}">`
+            : `<div class="item-emoji">${item.emoji}</div>`
+          }
+          <div class="item-name">${item.name}</div>
+          <div class="item-price">${formatPrice(item.price)}</div>
+        </div>
+      `).join('');
+    }
+
+    function scanItem(catId, itemId) {
+      playBeep();
+      const category = storeData.find(c => c.id === catId);
+      const product = category.items.find(i => i.id === itemId);
+
+      const existing = cart.find(c => c.id === product.id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...product, qty: 1 });
+      }
+
+      document.getElementById('lastScanned').textContent =
+        `${product.emoji} ${product.name} : +${formatPrice(product.price)}`;
+
+      updateRegister();
+    }
+
+    function changeQty(itemId, delta) {
+      playClick();
+      const index = cart.findIndex(c => c.id === itemId);
+      if (index === -1) return;
+
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) {
+        cart.splice(index, 1);
+      }
+      updateRegister();
+    }
+
+    function clearCart() {
+      if (cart.length === 0) return;
+      playTrash();
+      cart = [];
+      document.getElementById('lastScanned').textContent = 'Ticket effacé — Prêt !';
+      updateRegister();
+    }
+
+    function getCartTotal() {
+      return cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    }
+
+    function updateRegister() {
+      const list = document.getElementById('receiptList');
+      const totalDisplay = document.getElementById('totalDisplay');
+      const btnPay = document.getElementById('btnPay');
+
+      const total = getCartTotal();
+      totalDisplay.textContent = formatPrice(total);
+      btnPay.disabled = cart.length === 0;
+
+      if (cart.length === 0) {
+        list.innerHTML = `
+          <div class="receipt-empty">
+            <button class="btn-camera-xxl" style="font-size: 1.15rem; padding: 14px 22px;" onclick="openCameraScanner()">
+              <span class="cam-icon">📷</span>
+              <span>SCANNER UN ARTICLE</span>
+            </button>
+            <div>Ou touche un article dans les rayons !</div>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = cart.map(item => `
+        <div class="receipt-row">
+          <div class="receipt-item-info">
+            ${item.logoUrl
+              ? `<img src="${item.logoUrl}" class="scanned-logo-mini" alt="${item.name}">`
+              : `<span class="receipt-item-emoji">${item.emoji}</span>`
             }
-        }
-        
-        function playBeep(freq = 600, type = 'sine', duration = 0.08) {
-            initAudio();
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = type;
-            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-            gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start();
-            osc.stop(audioCtx.currentTime + duration);
-        }
+            <div class="receipt-item-details">
+              <span class="receipt-item-name">${item.name}</span>
+              <span class="receipt-item-unit">${formatPrice(item.price)} / unité</span>
+            </div>
+          </div>
+          <div class="receipt-controls">
+            <button class="qty-btn qty-minus" onclick="changeQty('${item.id}', -1)">−</button>
+            <span class="qty-val">${item.qty}</span>
+            <button class="qty-btn qty-plus" onclick="changeQty('${item.id}', 1)">+</button>
+          </div>
+          <div class="receipt-row-total">${formatPrice(item.price * item.qty)}</div>
+        </div>
+      `).join('');
 
-        function playChaChing() {
-            playBeep(900, 'triangle', 0.1);
-            setTimeout(() => playBeep(1350, 'triangle', 0.3), 110);
-        }
+      list.scrollTop = list.scrollHeight;
+    }
 
-        function pressNum(num) {
-            playBeep(550, 'sine', 0.05);
-            if (currentInput.length < 3) {
-                if (currentInput === "0") currentInput = "";
-                currentInput += num.toString();
-                updateNumpadDisplay();
-            }
-        }
+    // ==================== PAIEMENT ====================
+    function openPaymentModal() {
+      playClick();
+      const total = getCartTotal();
+      cashGiven = 0;
+      document.getElementById('modalTotalAmount').textContent = formatPrice(total);
+      document.getElementById('paymentChoiceStep').style.display = 'block';
+      document.getElementById('successStep').classList.remove('visible');
+      document.getElementById('cashZone').classList.remove('visible');
+      document.getElementById('paymentModal').classList.add('open');
+    }
 
-        function clearNum() {
-            playBeep(300, 'sawtooth', 0.09);
-            currentInput = "";
-            updateNumpadDisplay();
-        }
+    function closePaymentModal() {
+      playClick();
+      document.getElementById('paymentModal').classList.remove('open');
+    }
 
-        function updateNumpadDisplay() {
-            const display = document.getElementById('numpad-display');
-            display.innerText = (currentInput === "" ? "0" : currentInput) + " €";
-        }
+    function payByCard() {
+      playCashRegister();
+      document.getElementById('paymentChoiceStep').style.display = 'none';
+      document.getElementById('changeMessage').textContent =
+        `Paiement par carte validé (${formatPrice(getCartTotal())}) 💳`;
+      document.getElementById('successStep').classList.add('visible');
+    }
 
-        function addGroup(groupLabel) {
-            const val = parseInt(currentInput);
-            if (val > 0) {
-                playBeep(880, 'sine', 0.09);
-                const list = document.getElementById('receipt-list');
-                const li = document.createElement('li');
-                li.className = 'receipt-item';
-                li.innerHTML = `<span>${groupLabel}</span> <strong>${val} €</strong>`;
-                list.appendChild(li);
-                list.scrollTop = list.scrollHeight;
+    function showCashZone() {
+      playClick();
+      cashGiven = 0;
+      document.getElementById('cashZone').classList.add('visible');
+      updateCashDisplay();
+    }
 
-                total += val;
-                document.getElementById('total-amount').innerText = total + " €";
+    function addCash(amount) {
+      playBeep();
+      cashGiven += amount;
+      updateCashDisplay();
+    }
 
-                currentInput = "";
-                updateNumpadDisplay();
-            } else {
-                playBeep(200, 'sawtooth', 0.14);
-            }
-        }
+    function updateCashDisplay() {
+      const total = getCartTotal();
+      const diff = cashGiven - total;
+      const statusEl = document.getElementById('cashGivenText');
+      const btnVal = document.getElementById('btnValidateCash');
 
-        function validateSale() {
-            if (total === 0) {
-                playBeep(200, 'sawtooth', 0.18);
-                return;
-            }
-            playChaChing();
-            document.getElementById('final-paid').innerText = total + " €";
-            document.getElementById('success-modal').style.display = 'flex';
-        }
+      if (diff < -0.001) {
+        statusEl.textContent = `Donné : ${formatPrice(cashGiven)} — Manque : ${formatPrice(Math.abs(diff))}`;
+        btnVal.disabled = true;
+      } else {
+        statusEl.textContent = `Donné : ${formatPrice(cashGiven)} — À rendre : ${formatPrice(diff)}`;
+        btnVal.disabled = false;
+      }
+    }
 
-        function resetRegister() {
-            playBeep(500, 'sine', 0.08);
-            total = 0;
-            currentInput = "";
-            updateNumpadDisplay();
-            document.getElementById('total-amount').innerText = "0 €";
-            document.getElementById('receipt-list').innerHTML = "";
-            document.getElementById('success-modal').style.display = 'none';
-        }
-    </script>
+    function finishCashPayment() {
+      playCashRegister();
+      const total = getCartTotal();
+      const change = Math.max(0, cashGiven - total);
+      document.getElementById('paymentChoiceStep').style.display = 'none';
+      document.getElementById('changeMessage').textContent =
+        change > 0
+          ? `Monnaie à rendre : ${formatPrice(change)} 🪙`
+          : `Compte exact ! Aucune monnaie à rendre 👏`;
+      document.getElementById('successStep').classList.add('visible');
+    }
+
+    function startNewClient() {
+      playClick();
+      cart = [];
+      document.getElementById('lastScanned').textContent = 'Client suivant — Prêt !';
+      updateRegister();
+      document.getElementById('paymentModal').classList.remove('open');
+    }
+
+    renderCategories();
+    renderItems();
+  </script>
 </body>
 </html>
