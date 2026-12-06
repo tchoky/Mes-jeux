@@ -39,22 +39,53 @@
     header {
       background: linear-gradient(135deg, #2563eb, #3b82f6);
       color: white;
-      padding: 10px 16px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
       flex-shrink: 0;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 1.2rem;
-      font-weight: 800;
+      font-size: 1.15rem;
+      font-weight: 900;
       white-space: nowrap;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.22);
+      padding: 4px;
+      border-radius: 16px;
+    }
+
+    .nav-tab-btn {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.88);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 0.95rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .nav-tab-btn.active {
+      background: #ffffff;
+      color: #1e3a8a;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.2);
     }
 
     .header-actions {
@@ -69,10 +100,10 @@
       background: #ffffff;
       border: 2.5px solid #bfdbfe;
       color: #1e3a8a;
-      border-radius: 16px;
-      padding: 10px 14px;
+      border-radius: 15px;
+      padding: 9px 13px;
       font-weight: 900;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -87,18 +118,18 @@
 
     .btn-add-xxl {
       background: linear-gradient(135deg, #8b5cf6, #ec4899);
-      border: 3px solid #fce7f3;
+      border: 2.5px solid #fce7f3;
       color: #ffffff;
-      border-radius: 18px;
-      padding: 10px 18px;
+      border-radius: 16px;
+      padding: 9px 15px;
       font-weight: 900;
-      font-size: 1.05rem;
+      font-size: 0.98rem;
       letter-spacing: 0.3px;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 7px;
-      box-shadow: 0 6px 16px rgba(236, 72, 153, 0.35);
+      gap: 6px;
+      box-shadow: 0 5px 14px rgba(236, 72, 153, 0.35);
       transition: transform 0.12s ease;
     }
 
@@ -108,35 +139,23 @@
 
     .btn-camera-xxl {
       background: linear-gradient(135deg, #f59e0b, #ea580c);
-      border: 3px solid #fef3c7;
+      border: 2.5px solid #fef3c7;
       color: #ffffff;
-      border-radius: 18px;
-      padding: 10px 20px;
+      border-radius: 16px;
+      padding: 9px 16px;
       font-weight: 900;
-      font-size: 1.1rem;
-      letter-spacing: 0.4px;
+      font-size: 1rem;
+      letter-spacing: 0.3px;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 8px;
-      box-shadow: 0 6px 18px rgba(234, 88, 12, 0.45);
+      gap: 7px;
+      box-shadow: 0 5px 16px rgba(234, 88, 12, 0.42);
       transition: transform 0.12s ease, box-shadow 0.12s ease;
-      animation: pulseScan 2.2s infinite;
-    }
-
-    @keyframes pulseScan {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.04); }
     }
 
     .btn-camera-xxl:active {
       transform: scale(0.93);
-      animation: none;
-    }
-
-    .btn-camera-xxl span.cam-icon,
-    .btn-add-xxl span.add-icon {
-      font-size: 1.35rem;
     }
 
     .btn-sound {
@@ -146,7 +165,7 @@
       border-radius: 999px;
       padding: 8px 12px;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -158,12 +177,18 @@
       transform: scale(0.94);
     }
 
+    /* ================= VUE CAISSE ================= */
     .main-layout {
       flex: 1;
       display: flex;
       overflow: hidden;
       gap: 12px;
       padding: 12px;
+      min-height: 0;
+    }
+
+    .main-layout.hidden {
+      display: none;
     }
 
     .catalog-section {
@@ -221,7 +246,7 @@
       flex: 1;
       min-height: 0;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
       gap: 10px;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
@@ -270,22 +295,17 @@
     }
 
     .scanned-logo-badge {
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 3px solid #f59e0b;
-      box-shadow: 0 3px 8px rgba(245, 158, 11, 0.35);
+      width: 76px;
+      height: 58px;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.16));
       margin-bottom: 6px;
-      background: #fffbeb;
     }
 
     .scanned-logo-mini {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid #f59e0b;
+      width: 40px;
+      height: 30px;
+      object-fit: contain;
       flex-shrink: 0;
     }
 
@@ -536,6 +556,104 @@
       cursor: not-allowed;
     }
 
+    /* ================= MENU PARAMÈTRES ================= */
+    .settings-screen {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px;
+      display: none;
+    }
+
+    .settings-screen.visible {
+      display: block;
+    }
+
+    .settings-container {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-bottom: 24px;
+    }
+
+    .settings-card {
+      background: #ffffff;
+      border: 2.5px solid #e2e8f0;
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    .settings-card-title {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .settings-card-desc {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    .settings-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    .settings-big-btn {
+      border: none;
+      border-radius: 18px;
+      padding: 16px 14px;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 5px 14px rgba(15, 23, 42, 0.12);
+      transition: transform 0.12s ease;
+    }
+
+    .settings-big-btn:active {
+      transform: scale(0.96);
+    }
+
+    .settings-big-btn span.big-ico {
+      font-size: 2rem;
+    }
+
+    .btn-enc-scan {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
+    }
+
+    .btn-enc-add {
+      background: linear-gradient(135deg, #8b5cf6, #ec4899);
+      color: #ffffff;
+    }
+
+    .btn-enc-pdf {
+      background: #eff6ff;
+      border: 2.5px solid #2563eb;
+      color: #1e3a8a;
+    }
+
+    .btn-enc-caisse {
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      color: #ffffff;
+    }
+
+    /* ================= MODALES ================= */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -572,7 +690,6 @@
       color: var(--text-main);
     }
 
-    /* ================= AJOUT D'ARTICLE + MICRO + LOGO DESSIN ================= */
     .custom-name-box {
       display: flex;
       align-items: center;
@@ -590,7 +707,7 @@
       border: 2px solid #d8b4fe;
       border-radius: 12px;
       padding: 10px 12px;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 800;
       color: #1e293b;
       background: #ffffff;
@@ -609,13 +726,13 @@
       border: 2px solid #dbeafe;
       color: #ffffff;
       border-radius: 12px;
-      padding: 9px 12px;
-      font-size: 0.95rem;
+      padding: 9px 11px;
+      font-size: 0.92rem;
       font-weight: 900;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       white-space: nowrap;
       box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25);
       transition: transform 0.1s ease, background 0.15s ease;
@@ -637,11 +754,11 @@
     }
 
     .add-feedback-banner {
-      min-height: 1.35em;
-      font-size: 0.88rem;
+      min-height: 1.3em;
+      font-size: 0.86rem;
       font-weight: 800;
       color: #15803d;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .add-feedback-banner.error {
@@ -654,12 +771,11 @@
       color: #b45309;
       border-radius: 12px;
       padding: 8px 10px;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 900;
       cursor: pointer;
     }
 
-    /* ================= SCANNER OBJET FIXE ================= */
     .camera-viewport {
       position: relative;
       width: 100%;
@@ -780,13 +896,9 @@
     }
 
     .logo-preview-img {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 3.5px solid #f59e0b;
-      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
-      background: #fffbeb;
+      width: 78px;
+      height: 58px;
+      object-fit: contain;
       flex-shrink: 0;
     }
 
@@ -853,8 +965,8 @@
       border: 2px solid #cbd5e1;
       border-bottom-width: 4px;
       border-radius: 14px;
-      height: 58px;
-      font-size: 1.6rem;
+      height: 56px;
+      font-size: 1.55rem;
       font-weight: 900;
       color: #0f172a;
       cursor: pointer;
@@ -886,11 +998,11 @@
 
     .numpad-key.key-enter {
       grid-row: span 2;
-      height: 124px;
+      height: 120px;
       background: linear-gradient(135deg, #16a34a, #22c55e);
       border-color: #15803d;
       color: #ffffff;
-      font-size: 1.05rem;
+      font-size: 0.98rem;
       flex-direction: column;
       gap: 2px;
       box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);
@@ -1057,6 +1169,7 @@
 
       header,
       .main-layout,
+      .settings-screen,
       .modal-overlay {
         display: none !important;
       }
@@ -1112,11 +1225,9 @@
       }
 
       .pdf-thumb {
-        width: 44px;
-        height: 44px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 2px solid #f59e0b;
+        width: 52px;
+        height: 40px;
+        object-fit: contain;
       }
     }
 
@@ -1124,13 +1235,17 @@
       .brand-text {
         font-size: 0.95rem;
       }
+      .nav-tab-btn {
+        padding: 7px 11px;
+        font-size: 0.85rem;
+      }
       .btn-add-xxl, .btn-camera-xxl {
-        padding: 9px 12px;
-        font-size: 0.95rem;
+        padding: 8px 11px;
+        font-size: 0.88rem;
       }
       .btn-pdf-export {
         padding: 8px 10px;
-        font-size: 0.85rem;
+        font-size: 0.82rem;
       }
       .main-layout {
         flex-direction: column;
@@ -1145,22 +1260,22 @@
         max-width: 100%;
       }
       .items-grid {
-        grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
         gap: 8px;
       }
       .item-emoji {
         font-size: 2.2rem;
       }
       .scanned-logo-badge {
-        width: 56px;
-        height: 56px;
+        width: 64px;
+        height: 48px;
       }
       .numpad-key {
-        height: 54px;
-        font-size: 1.5rem;
+        height: 52px;
+        font-size: 1.45rem;
       }
       .numpad-key.key-enter {
-        height: 116px;
+        height: 112px;
       }
     }
   </style>
@@ -1172,27 +1287,36 @@
       <span>🏪</span>
       <span class="brand-text">Supermarché</span>
     </div>
-    <div class="header-actions">
-      <button class="btn-pdf-export" onclick="exportArticlesToPdf()" title="Créer le PDF des articles">
-        <span>📄</span>
-        <span>Export PDF</span>
+
+    <nav class="nav-tabs" aria-label="Menu principal">
+      <button type="button" class="nav-tab-btn active" id="tabCaisse" onclick="switchView('caisse')">
+        <span>🛒</span>
+        <span>Caisse</span>
       </button>
-      <button class="btn-add-xxl" onclick="openAddArticleModal()">
-        <span class="add-icon">➕</span>
+      <button type="button" class="nav-tab-btn" id="tabParametres" onclick="switchView('parametres')">
+        <span>⚙️</span>
+        <span>Paramètres</span>
+      </button>
+    </nav>
+
+    <div class="header-actions" id="headerCaisseActions">
+      <button type="button" class="btn-add-xxl" onclick="openAddArticleModal()">
+        <span>➕</span>
         <span>AJOUTER</span>
       </button>
-      <button class="btn-camera-xxl" onclick="openCameraScanner()">
-        <span class="cam-icon">📷</span>
+      <button type="button" class="btn-camera-xxl" onclick="openCameraScanner()">
+        <span>📷</span>
         <span>SCANNER</span>
       </button>
-      <button class="btn-sound" id="btnSound" onclick="toggleSound()">
+      <button type="button" class="btn-sound" id="btnSound" onclick="toggleSound()">
         <span id="soundIcon">🔊</span>
         <span id="soundLabel">Son</span>
       </button>
     </div>
   </header>
 
-  <div class="main-layout">
+  <!-- VUE CAISSE (JEU & ADDITIONS) -->
+  <div class="main-layout" id="caisseView">
     <section class="catalog-section">
       <div class="categories-bar" id="categoriesBar"></div>
       <div class="items-grid" id="itemsGrid"></div>
@@ -1200,7 +1324,7 @@
 
     <aside class="register-section">
       <div class="scanner-display">
-        <div class="scanner-last-item" id="lastScanned">Prêt à scanner...</div>
+        <div class="scanner-last-item" id="lastScanned">Prêt pour l'addition...</div>
         <div class="scanner-total-row">
           <span class="scanner-label">TOTAL À PAYER</span>
           <span class="scanner-total" id="totalDisplay">0,00 €</span>
@@ -1209,38 +1333,77 @@
 
       <div class="receipt-list" id="receiptList">
         <div class="receipt-empty">
-          <button class="btn-camera-xxl" style="font-size: 1.15rem; padding: 14px 22px;" onclick="openCameraScanner()">
-            <span class="cam-icon">📷</span>
+          <button type="button" class="btn-camera-xxl" style="font-size: 1.1rem; padding: 13px 20px;" onclick="openCameraScanner()">
+            <span>📷</span>
             <span>SCANNER UN ARTICLE</span>
           </button>
-          <div>Ou touche un article dans les rayons !</div>
+          <div>Ou touche un article pour faire l'addition !</div>
         </div>
       </div>
 
       <div class="register-footer">
         <div class="action-buttons">
-          <button class="btn-clear" onclick="clearCart()">🗑️ Vider</button>
-          <button class="btn-pay" id="btnPay" onclick="openPaymentModal()" disabled>💳 Payer</button>
+          <button type="button" class="btn-clear" onclick="clearCart()">🗑️ Vider</button>
+          <button type="button" class="btn-pay" id="btnPay" onclick="openPaymentModal()" disabled>💳 Payer</button>
         </div>
       </div>
     </aside>
   </div>
 
+  <!-- VUE MENU PARAMÈTRES (ENCODAGE SCAN & AJOUT + EXPORT) -->
+  <section class="settings-screen" id="parametresView">
+    <div class="settings-container">
+      <div class="settings-card">
+        <div class="settings-card-title">🛠️ Encoder des articles (Scan & Ajout)</div>
+        <div class="settings-card-desc">
+          Scanne un objet ou ajoute un article avec son nom au micro, son prix au clavier et clique sur <strong>SUIVANT</strong> pour enchaîner.
+        </div>
+        <div class="settings-actions-grid">
+          <button type="button" class="settings-big-btn btn-enc-scan" onclick="openCameraScanner()">
+            <span class="big-ico">📷</span>
+            <span>Encoder par Scan</span>
+          </button>
+          <button type="button" class="settings-big-btn btn-enc-add" onclick="openAddArticleModal()">
+            <span class="big-ico">➕</span>
+            <span>Encoder un Ajout</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <div class="settings-card-title">📄 Export & Réglages</div>
+        <div class="settings-card-desc">
+          Exporte la liste complète de tes articles et logos en PDF, ou retourne jouer à la caisse.
+        </div>
+        <div class="settings-actions-grid">
+          <button type="button" class="settings-big-btn btn-enc-pdf" onclick="exportArticlesToPdf()">
+            <span class="big-ico">📄</span>
+            <span>Export PDF</span>
+          </button>
+          <button type="button" class="settings-big-btn btn-enc-caisse" onclick="switchView('caisse')">
+            <span class="big-ico">🛒</span>
+            <span>Aller à la Caisse</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- FEUILLE DÉDIÉE À L'EXPORT PDF -->
   <div id="printExportSheet"></div>
 
-  <!-- MODALE AJOUT D'ARTICLE AVEC MICRO + LOGO DESSIN + CLAVIER CHIFFRES -->
+  <!-- MODALE AJOUT D'ARTICLE AVEC MICRO + VRAI LOGO + CLAVIER CHIFFRES + SUIVANT -->
   <div class="modal-overlay" id="addArticleModal">
     <div class="modal-box">
-      <div class="modal-title">🎨 Créer un article & son logo</div>
+      <div class="modal-title">➕ Encoder un article</div>
       <div class="add-feedback-banner" id="addFeedbackBanner"></div>
 
       <div class="scanned-header-row">
         <div class="scanned-left">
-          <img id="customGeneratedLogoImg" class="logo-preview-img" src="" alt="Logo dessiné">
+          <img id="customGeneratedLogoImg" class="logo-preview-img" src="" alt="Logo de marque">
           <div style="text-align:left;">
             <div style="font-weight:900; font-size:0.95rem;" id="customLogoPreviewTitle">Nouvel article</div>
-            <div style="font-size:0.78rem; color:#9333ea; font-weight:800;">Logo dessiné auto</div>
+            <div style="font-size:0.78rem; color:#9333ea; font-weight:800;">Logo de marque auto</div>
           </div>
         </div>
         <button type="button" class="btn-regen-logo" onclick="regenerateCustomLogo()" title="Changer le style du logo">
@@ -1253,14 +1416,14 @@
           type="text"
           id="customArticleNameInput"
           class="custom-name-input"
-          placeholder="Nom de l'article..."
+          placeholder="Nom au micro ou clavier..."
           maxlength="28"
           oninput="onCustomNameInput()"
           onkeydown="if(event.key === 'Enter'){ event.preventDefault(); confirmCustomArticle(); }"
         />
-        <button type="button" class="btn-mic-name" id="btnMicName" onclick="toggleVoiceName()" title="Dicter le nom au micro">
-          <span id="micIcon">🎤</span>
-          <span id="micLabel">Micro</span>
+        <button type="button" class="btn-mic-name" id="btnMicName" onclick="toggleVoiceName('add')" title="Dicter le nom au micro">
+          <span>🎤</span>
+          <span id="micLabelAdd">Micro</span>
         </button>
       </div>
 
@@ -1285,7 +1448,7 @@
           <button type="button" class="numpad-key" onclick="customNumpadPress('2')">2</button>
           <button type="button" class="numpad-key" onclick="customNumpadPress('3')">3</button>
           <button type="button" class="numpad-key key-enter" onclick="confirmCustomArticle()">
-            <span style="font-size: 1.35rem;">✅</span>
+            <span style="font-size: 1.35rem;">➡️</span>
             <span>SUIVANT</span>
           </button>
 
@@ -1298,7 +1461,7 @@
     </div>
   </div>
 
-  <!-- MODALE SCAN OBJET FIXE + LOGO-DESSIN + CLAVIER CHIFFRES -->
+  <!-- MODALE SCAN OBJET FIXE + NOM VOCAL + PRIX CLAVIER + SUIVANT -->
   <div class="modal-overlay" id="cameraModal">
     <div class="modal-box">
       <div id="cameraCaptureStep">
@@ -1321,28 +1484,47 @@
         <div id="cameraErrorMsg" style="display:none; color:#dc2626; font-weight:700; font-size:0.9rem; margin-bottom:10px;"></div>
 
         <div class="camera-controls">
-          <button class="btn-switch-cam" onclick="switchCamera()" title="Changer de caméra">🔄</button>
-          <button class="btn-capture" id="btnCapturePhoto" onclick="captureScannedPhoto()">
+          <button type="button" class="btn-switch-cam" onclick="switchCamera()" title="Changer de caméra">🔄</button>
+          <button type="button" class="btn-capture" id="btnCapturePhoto" onclick="captureScannedPhoto()">
             📸 Capturer
           </button>
         </div>
 
-        <button class="btn-close-modal" onclick="closeCameraScanner()">✖ Fermer</button>
+        <button type="button" class="btn-close-modal" onclick="closeCameraScanner()">✖ Fermer</button>
       </div>
 
       <div id="cameraPriceStep" style="display: none;">
+        <div class="modal-title">🎤 Nom & 💶 Prix du scan</div>
+        <div class="add-feedback-banner" id="scanFeedbackBanner"></div>
+
         <div class="scanned-header-row">
           <div class="scanned-left">
-            <img id="generatedLogoImg" class="logo-preview-img" src="" alt="Logo-dessin scanné">
+            <img id="generatedLogoImg" class="logo-preview-img" src="" alt="Logo scanné">
             <div style="text-align:left;">
-              <div style="font-weight:900; font-size:1rem;" id="autoItemLabel">Scan #1</div>
-              <div style="font-size:0.78rem; color:#ea580c; font-weight:800;">Logo-dessin créé !</div>
+              <div style="font-weight:900; font-size:0.95rem;" id="autoItemLabel">Scan #1</div>
+              <div style="font-size:0.78rem; color:#ea580c; font-weight:800;">Parle ou tape le nom</div>
             </div>
           </div>
           <div class="guessed-total-box">
-            <div class="guessed-total-label">Total deviné</div>
+            <div class="guessed-total-label">Total caisse</div>
             <div class="guessed-total-val" id="guessedTotalDisplay">0,00 €</div>
           </div>
+        </div>
+
+        <div class="custom-name-box">
+          <input
+            type="text"
+            id="scanArticleNameInput"
+            class="custom-name-input"
+            placeholder="Nom au micro..."
+            maxlength="28"
+            oninput="onScanNameInput()"
+            onkeydown="if(event.key === 'Enter'){ event.preventDefault(); enterAndBackToScan(); }"
+          />
+          <button type="button" class="btn-mic-name" id="btnMicScan" onclick="toggleVoiceName('scan')" title="Dicter le nom au micro">
+            <span>🎤</span>
+            <span id="micLabelScan">Micro</span>
+          </button>
         </div>
 
         <div class="price-lcd-box">
@@ -1366,8 +1548,8 @@
             <button type="button" class="numpad-key" onclick="numpadPress('2')">2</button>
             <button type="button" class="numpad-key" onclick="numpadPress('3')">3</button>
             <button type="button" class="numpad-key key-enter" onclick="enterAndBackToScan()">
-              <span style="font-size: 1.5rem;">📷</span>
-              <span>ENTER</span>
+              <span style="font-size: 1.35rem;">➡️</span>
+              <span>SUIVANT</span>
             </button>
 
             <button type="button" class="numpad-key key-zero" onclick="numpadPress('0')">0</button>
@@ -1375,7 +1557,7 @@
           </div>
         </div>
 
-        <button class="btn-close-modal" onclick="closeCameraScanner()">✖ Fermer</button>
+        <button type="button" class="btn-close-modal" onclick="closeCameraScanner()">✖ Fermer</button>
       </div>
     </div>
   </div>
@@ -1388,11 +1570,11 @@
         <div class="modal-amount" id="modalTotalAmount">0,00 €</div>
 
         <div class="pay-methods">
-          <button class="pay-method-btn" onclick="payByCard()">
+          <button type="button" class="pay-method-btn" onclick="payByCard()">
             <span class="icon">💳</span>
             <span>Carte Bancaire</span>
           </button>
-          <button class="pay-method-btn" onclick="showCashZone()">
+          <button type="button" class="pay-method-btn" onclick="showCashZone()">
             <span class="icon">💶</span>
             <span>Billets & Pièces</span>
           </button>
@@ -1401,19 +1583,19 @@
         <div class="cash-zone" id="cashZone">
           <div style="font-weight: 800; color: #15803d;">Clique sur les billets donnés par le client :</div>
           <div class="bills-row">
-            <button class="bill-btn" onclick="addCash(1)">+ 1 €</button>
-            <button class="bill-btn" onclick="addCash(2)">+ 2 €</button>
-            <button class="bill-btn" onclick="addCash(5)">+ 5 €</button>
-            <button class="bill-btn" onclick="addCash(10)">+ 10 €</button>
-            <button class="bill-btn" onclick="addCash(20)">+ 20 €</button>
+            <button type="button" class="bill-btn" onclick="addCash(1)">+ 1 €</button>
+            <button type="button" class="bill-btn" onclick="addCash(2)">+ 2 €</button>
+            <button type="button" class="bill-btn" onclick="addCash(5)">+ 5 €</button>
+            <button type="button" class="bill-btn" onclick="addCash(10)">+ 10 €</button>
+            <button type="button" class="bill-btn" onclick="addCash(20)">+ 20 €</button>
           </div>
           <div class="cash-status" id="cashGivenText">Donné : 0,00 € — Manque : 0,00 €</div>
-          <button class="btn-validate-cash" id="btnValidateCash" onclick="finishCashPayment()" disabled>
+          <button type="button" class="btn-validate-cash" id="btnValidateCash" onclick="finishCashPayment()" disabled>
             ✅ Encaisser et rendre la monnaie
           </button>
         </div>
 
-        <button class="btn-close-modal" onclick="closePaymentModal()">Retour aux articles</button>
+        <button type="button" class="btn-close-modal" onclick="closePaymentModal()">Retour aux articles</button>
       </div>
 
       <div class="success-screen" id="successStep">
@@ -1421,19 +1603,33 @@
         <div class="modal-title" style="color: #16a34a;">Merci pour vos achats !</div>
         <div id="changeMessage" style="font-size: 1.15rem; font-weight: 800; color: #1e293b;"></div>
         <div style="font-size: 0.95rem; color: #64748b;">Voici votre ticket de caisse 🧾</div>
-        <button class="btn-pay" style="width: 100%; margin-top: 8px;" onclick="startNewClient()">
+        <button type="button" class="btn-pay" style="width: 100%; margin-top: 8px;" onclick="startNewClient()">
           🛍️ Client suivant !
         </button>
       </div>
     </div>
   </div>
 
-  <canvas id="logoCanvas" width="160" height="160" style="display: none;"></canvas>
+  <canvas id="logoCanvas" width="220" height="170" style="display: none;"></canvas>
   <canvas id="drawFilterCanvas" width="120" height="120" style="display: none;"></canvas>
-  <canvas id="customLogoCanvas" width="160" height="160" style="display: none;"></canvas>
+  <canvas id="customLogoCanvas" width="220" height="170" style="display: none;"></canvas>
   <canvas id="motionCanvas" width="32" height="24" style="display: none;"></canvas>
 
   <script>
+    // ==================== NAVIGATION CAISSE / PARAMÈTRES ====================
+    function switchView(viewName) {
+      playClick();
+      stopVoiceRecognition();
+      const isParametres = viewName === 'parametres';
+
+      document.getElementById('tabCaisse').classList.toggle('active', !isParametres);
+      document.getElementById('tabParametres').classList.toggle('active', isParametres);
+
+      document.getElementById('caisseView').classList.toggle('hidden', isParametres);
+      document.getElementById('parametresView').classList.toggle('visible', isParametres);
+      document.getElementById('headerCaisseActions').style.display = isParametres ? 'none' : 'flex';
+    }
+
     // ==================== ARTICLES CLASSÉS DANS LES BONNES CATÉGORIES ====================
     const classifiedExistingItems = [
       { categoryId: 'fruits', id: 'photo_pomme', name: 'Pomme', emoji: '🍎', price: 1.00, seed: 0 },
@@ -1447,7 +1643,6 @@
       { categoryId: 'jouets', id: 'photo_petit_prince', name: 'Petit prince', emoji: '👑', price: 10.00, seed: 4 }
     ];
 
-    // Articles de la photo sans catégorie existante -> gardés dans Mes Scans / Ajouts
     const uncategorizedPhotoItems = [
       { id: 'photo_pringles', name: "Pringles's", emoji: '🥔', price: 3.00, seed: 2 },
       { id: 'photo_pringles_epice', name: "Pringles's épicé", emoji: '🌶️', price: 5.00, seed: 3 },
@@ -1551,7 +1746,7 @@
     ];
 
     // ==================== SAUVEGARDE LOCALE & EXPORT PDF ====================
-    const STORAGE_KEY = 'supermarche_mes_scans_v3';
+    const STORAGE_KEY = 'supermarche_mes_scans_v5';
 
     function saveScannedItems() {
       try {
@@ -1666,7 +1861,7 @@
           <thead>
             <tr>
               <th style="width:8%;">#</th>
-              <th style="width:14%;">Aperçu</th>
+              <th style="width:14%;">Logo</th>
               <th style="width:36%;">Nom de l'article</th>
               <th style="width:22%;">Catégorie</th>
               <th style="width:20%;">Prix</th>
@@ -1772,7 +1967,7 @@
       });
     }
 
-    // ==================== GÉNÉRATEUR DE LOGO-DESSIN (MOT + SCAN) ====================
+    // ==================== VRAI LOGO DE MARQUE (SANS ROND) ====================
     const keywordIcons = [
       { keys: ['poisson'], icon: '🐟' },
       { keys: ['petits pois', 'carotte'], icon: '🥕' },
@@ -1818,17 +2013,17 @@
       { keys: ['lune'], icon: '🌙' }
     ];
 
-    const fallbackIcons = ['⭐', '🌟', '🎨', '🧩', '🎈', '💎', '🦋', '🍀', '🎯', '🧸'];
+    const fallbackIcons = ['⭐', '🌟', '⚡', '🔥', '🎈', '💎', '🦋', '🍀', '🎯', '🧸'];
 
-    const logoPalettes = [
-      ['#ff6b6b', '#feca57'],
-      ['#a55eea', '#fd79a8'],
-      ['#45aaf2', '#2bcbba'],
-      ['#ff9f43', '#ee5253'],
-      ['#26de81', '#20bf6b'],
-      ['#8854d0', '#3867d6'],
-      ['#f78fb3', '#f8a5c2'],
-      ['#00d2d3', '#54a0ff']
+    const brandThemes = [
+      { bg1: '#e11d48', bg2: '#fb7185', accent: '#fef08a', text: '#ffffff' },
+      { bg1: '#1d4ed8', bg2: '#38bdf8', accent: '#fde047', text: '#ffffff' },
+      { bg1: '#ea580c', bg2: '#facc15', accent: '#0f172a', text: '#ffffff' },
+      { bg1: '#059669', bg2: '#34d399', accent: '#fef9c3', text: '#ffffff' },
+      { bg1: '#7c3aed', bg2: '#e879f9', accent: '#fef08a', text: '#ffffff' },
+      { bg1: '#b45309', bg2: '#f59e0b', accent: '#fffbeb', text: '#ffffff' },
+      { bg1: '#0284c7', bg2: '#2dd4bf', accent: '#fef08a', text: '#ffffff' },
+      { bg1: '#be185d', bg2: '#f472b6', accent: '#fef08a', text: '#ffffff' }
     ];
 
     let customLogoStyleSeed = 0;
@@ -1850,92 +2045,131 @@
           return entry.icon;
         }
       }
-      if (!lower) return '✨';
+      if (!lower) return '⚡';
       const idx = (hashString(lower) + seedOffset) % fallbackIcons.length;
       return fallbackIcons[idx];
+    }
+
+    function traceShieldPath(ctx, x, y, w, h) {
+      const topH = h * 0.62;
+      ctx.beginPath();
+      ctx.moveTo(x, y + 10);
+      ctx.quadraticCurveTo(x, y, x + 12, y);
+      ctx.lineTo(x + w - 12, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + 10);
+      ctx.lineTo(x + w, y + topH);
+      ctx.quadraticCurveTo(x + w * 0.85, y + h * 0.88, x + w * 0.5, y + h);
+      ctx.quadraticCurveTo(x + w * 0.15, y + h * 0.88, x, y + topH);
+      ctx.closePath();
+    }
+
+    function traceRibbonTagPath(ctx, x, y, w, h) {
+      const notch = 12;
+      ctx.beginPath();
+      ctx.moveTo(x + notch, y);
+      ctx.lineTo(x + w - notch, y);
+      ctx.lineTo(x + w, y + h * 0.5);
+      ctx.lineTo(x + w - notch, y + h);
+      ctx.lineTo(x + notch, y + h);
+      ctx.lineTo(x, y + h * 0.5);
+      ctx.closePath();
     }
 
     function buildArticleLogoDataUrl(name, seedOffset = 0, forcedIcon = null) {
       const canvas = document.getElementById('customLogoCanvas');
       const ctx = canvas.getContext('2d');
-      const size = canvas.width;
-      const cx = size / 2;
-      const cy = size / 2;
-      const cleanName = (name || 'Article').trim();
-      const h = hashString(cleanName.toLowerCase()) + seedOffset;
-      const palette = logoPalettes[h % logoPalettes.length];
+      const w = canvas.width;
+      const h = canvas.height;
+      const cleanName = (name || 'Marque').trim();
+      const hashVal = hashString(cleanName.toLowerCase()) + seedOffset;
+      const theme = brandThemes[hashVal % brandThemes.length];
+      const variant = hashVal % 3;
       const icon = forcedIcon || pickIconForName(cleanName, seedOffset);
+      const shortTitle = cleanName.length > 13 ? cleanName.slice(0, 12) + '…' : cleanName;
 
-      ctx.clearRect(0, 0, size, size);
+      ctx.clearRect(0, 0, w, h);
 
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, cx - 6, 0, Math.PI * 2);
-      ctx.closePath();
-      ctx.clip();
+      const grad = ctx.createLinearGradient(10, 10, w - 10, h - 10);
+      grad.addColorStop(0, theme.bg1);
+      grad.addColorStop(1, theme.bg2);
 
-      const grad = ctx.createLinearGradient(0, 0, size, size);
-      grad.addColorStop(0, palette[0]);
-      grad.addColorStop(1, palette[1]);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, size, size);
-
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
-      const rays = 8 + (h % 5);
-      for (let i = 0; i < rays; i++) {
-        ctx.rotate((Math.PI * 2) / rays);
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(-10, -cx);
-        ctx.lineTo(10, -cx);
-        ctx.closePath();
+      if (variant === 0) {
+        ctx.save();
+        traceShieldPath(ctx, 24, 12, w - 48, h - 22);
+        ctx.fillStyle = grad;
         ctx.fill();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        ctx.clip();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.fillRect(0, 24, w, 16);
+        ctx.restore();
+
+        ctx.font = '44px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(icon, w / 2, 54);
+
+        ctx.font = '900 22px "Segoe UI", Arial, sans-serif';
+        ctx.fillStyle = theme.accent;
+        ctx.fillText(shortTitle.toUpperCase(), w / 2, 114);
+      } else if (variant === 1) {
+        ctx.save();
+        traceRibbonTagPath(ctx, 10, 28, w - 20, h - 56);
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.lineWidth = 4.5;
+        ctx.strokeStyle = '#0f172a';
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.font = '34px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(icon, w / 2, 18);
+
+        ctx.font = '900 23px "Segoe UI", Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = theme.text;
+        ctx.fillText(shortTitle, w / 2, h / 2);
+
+        ctx.fillStyle = theme.accent;
+        ctx.fillRect(w / 2 - 42, h / 2 + 16, 84, 5);
+      } else {
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(14, 18, w - 28, h - 36, 26);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = theme.bg2;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.roundRect(14, 18, w - 28, 66, [26, 26, 6, 6]);
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.restore();
+
+        ctx.font = '38px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(icon, w / 2, 51);
+
+        ctx.font = '900 21px "Segoe UI", Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = theme.accent;
+        ctx.fillText(shortTitle, w / 2, 118);
       }
-      ctx.restore();
-
-      ctx.beginPath();
-      ctx.arc(cx, cy - 6, 46, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-      ctx.fill();
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = '#ffffff';
-      ctx.stroke();
-
-      ctx.font = '52px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(icon, cx, cy - 4);
-
-      const initials = cleanName
-        .split(/\s+/)
-        .filter(Boolean)
-        .slice(0, 2)
-        .map(w => w[0].toUpperCase())
-        .join('') || '★';
-
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath();
-      ctx.roundRect(cx - 34, size - 40, 68, 24, 12);
-      ctx.fill();
-
-      ctx.fillStyle = '#fef08a';
-      ctx.font = '900 13px "Segoe UI", Arial, sans-serif';
-      ctx.fillText(initials, cx, size - 27);
-
-      ctx.restore();
-
-      ctx.beginPath();
-      ctx.arc(cx, cy, cx - 5, 0, Math.PI * 2);
-      ctx.lineWidth = 6;
-      ctx.strokeStyle = '#f59e0b';
-      ctx.stroke();
 
       return canvas.toDataURL('image/png');
     }
 
-    function buildScanDrawingLogoDataUrl(videoEl, mirrored, badgeNumber) {
+    function buildScanDrawingLogoDataUrl(videoEl, mirrored, customName = '', badgeNumber = 1) {
       const filterCanvas = document.getElementById('drawFilterCanvas');
       const fCtx = filterCanvas.getContext('2d', { willReadFrequently: true });
       const fw = filterCanvas.width;
@@ -1956,8 +2190,7 @@
 
       const imgData = fCtx.getImageData(0, 0, fw, fh);
       const data = imgData.data;
-      const posterLevels = 5;
-      const step = 255 / posterLevels;
+      const step = 255 / 5;
 
       for (let i = 0; i < data.length; i += 4) {
         let r = data[i];
@@ -1965,13 +2198,9 @@
         let b = data[i + 2];
 
         const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-        r = lum + (r - lum) * 1.45;
-        g = lum + (g - lum) * 1.45;
-        b = lum + (b - lum) * 1.45;
-
-        r = Math.min(255, Math.max(0, Math.round(r / step) * step));
-        g = Math.min(255, Math.max(0, Math.round(g / step) * step));
-        b = Math.min(255, Math.max(0, Math.round(b / step) * step));
+        r = Math.min(255, Math.max(0, Math.round((lum + (r - lum) * 1.45) / step) * step));
+        g = Math.min(255, Math.max(0, Math.round((lum + (g - lum) * 1.45) / step) * step));
+        b = Math.min(255, Math.max(0, Math.round((lum + (b - lum) * 1.45) / step) * step));
 
         data[i] = r;
         data[i + 1] = g;
@@ -1994,100 +2223,67 @@
             Math.abs(copy[idx + 2] - copy[downIdx + 2]);
 
           if (edge > 135) {
-            data[idx] = 20;
-            data[idx + 1] = 24;
-            data[idx + 2] = 39;
+            data[idx] = 15;
+            data[idx + 1] = 23;
+            data[idx + 2] = 42;
           }
         }
       }
 
       fCtx.putImageData(imgData, 0, 0);
 
+      const labelText = (customName || '').trim()
+        ? ((customName || '').trim().length > 13
+            ? (customName || '').trim().slice(0, 12) + '…'
+            : (customName || '').trim())
+        : `SCAN #${badgeNumber}`;
+
       const outCanvas = document.getElementById('logoCanvas');
       const ctx = outCanvas.getContext('2d');
-      const size = outCanvas.width;
-      const cx = size / 2;
-      const cy = size / 2;
-      const palette = logoPalettes[(badgeNumber - 1) % logoPalettes.length];
+      const w = outCanvas.width;
+      const h = outCanvas.height;
+      const theme = brandThemes[(hashString(labelText.toLowerCase()) + badgeNumber) % brandThemes.length];
 
-      ctx.clearRect(0, 0, size, size);
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, cx - 5, 0, Math.PI * 2);
-      ctx.clip();
-
-      const grad = ctx.createLinearGradient(0, 0, size, size);
-      grad.addColorStop(0, palette[0]);
-      grad.addColorStop(1, palette[1]);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, size, size);
-
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
-      for (let i = 0; i < 10; i++) {
-        ctx.rotate((Math.PI * 2) / 10);
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(-9, -cx);
-        ctx.lineTo(9, -cx);
-        ctx.closePath();
-        ctx.fill();
-      }
-      ctx.restore();
+      ctx.clearRect(0, 0, w, h);
 
       ctx.save();
       ctx.beginPath();
-      ctx.arc(cx, cy - 6, 52, 0, Math.PI * 2);
-      ctx.closePath();
-      ctx.clip();
-      ctx.drawImage(filterCanvas, cx - 54, cy - 58, 108, 108);
-      ctx.restore();
-
-      ctx.beginPath();
-      ctx.arc(cx, cy - 6, 52, 0, Math.PI * 2);
-      ctx.lineWidth = 5;
-      ctx.strokeStyle = '#ffffff';
+      ctx.roundRect(14, 14, w - 28, h - 28, 24);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = theme.bg2;
       ctx.stroke();
 
-      ctx.beginPath();
-      ctx.arc(cx, cy - 6, 55, 0, Math.PI * 2);
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = '#0f172a';
-      ctx.stroke();
+      ctx.clip();
+      ctx.drawImage(filterCanvas, 22, 20, w - 44, h - 56);
 
-      ctx.font = '24px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.fillRect(0, h - 42, w, 42);
+
+      ctx.font = '900 18px "Segoe UI", Arial, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('✨', cx + 42, cy - 42);
-
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath();
-      ctx.roundRect(cx - 38, size - 38, 76, 24, 12);
-      ctx.fill();
-
-      ctx.fillStyle = '#fef08a';
-      ctx.font = '900 12px "Segoe UI", Arial, sans-serif';
-      ctx.fillText(`LOGO #${badgeNumber}`, cx, size - 25);
-
+      ctx.fillStyle = theme.accent;
+      ctx.fillText(labelText, w / 2, h - 21);
       ctx.restore();
-
-      ctx.beginPath();
-      ctx.arc(cx, cy, cx - 5, 0, Math.PI * 2);
-      ctx.lineWidth = 6;
-      ctx.strokeStyle = '#f59e0b';
-      ctx.stroke();
 
       return outCanvas.toDataURL('image/png');
     }
 
-    // ==================== MICRO VOCAL POUR LE NOM ====================
+    // ==================== MICRO VOCAL PARTAGÉ (AJOUT & SCAN) ====================
     let voiceRecognition = null;
     let isVoiceListening = false;
+    let activeVoiceTarget = null;
 
     function setAddFeedback(msg, isError = false) {
       const banner = document.getElementById('addFeedbackBanner');
+      banner.textContent = msg || '';
+      banner.classList.toggle('error', Boolean(isError));
+    }
+
+    function setScanFeedback(msg, isError = false) {
+      const banner = document.getElementById('scanFeedbackBanner');
       banner.textContent = msg || '';
       banner.classList.toggle('error', Boolean(isError));
     }
@@ -2100,23 +2296,35 @@
         voiceRecognition = null;
       }
       isVoiceListening = false;
-      const btn = document.getElementById('btnMicName');
-      const label = document.getElementById('micLabel');
-      if (btn) btn.classList.remove('listening');
-      if (label) label.textContent = 'Micro';
+      activeVoiceTarget = null;
+
+      const btnAdd = document.getElementById('btnMicName');
+      const lblAdd = document.getElementById('micLabelAdd');
+      if (btnAdd) btnAdd.classList.remove('listening');
+      if (lblAdd) lblAdd.textContent = 'Micro';
+
+      const btnScan = document.getElementById('btnMicScan');
+      const lblScan = document.getElementById('micLabelScan');
+      if (btnScan) btnScan.classList.remove('listening');
+      if (lblScan) lblScan.textContent = 'Micro';
     }
 
-    function toggleVoiceName() {
+    function toggleVoiceName(target) {
       playClick();
-      if (isVoiceListening) {
-        stopVoiceRecognition();
-        setAddFeedback('Micro arrêté');
+      const isSameTarget = isVoiceListening && activeVoiceTarget === target;
+      stopVoiceRecognition();
+
+      if (isSameTarget) {
+        if (target === 'scan') setScanFeedback('Micro arrêté');
+        else setAddFeedback('Micro arrêté');
         return;
       }
 
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRecognition) {
-        setAddFeedback('Micro non supporté ici, écris le nom au clavier.', true);
+        const msg = 'Micro non supporté ici, écris le nom au clavier.';
+        if (target === 'scan') setScanFeedback(msg, true);
+        else setAddFeedback(msg, true);
         return;
       }
 
@@ -2126,32 +2334,45 @@
         rec.interimResults = false;
         rec.maxAlternatives = 1;
         voiceRecognition = rec;
-
         isVoiceListening = true;
-        document.getElementById('btnMicName').classList.add('listening');
-        document.getElementById('micLabel').textContent = 'Écoute...';
-        setAddFeedback('🎤 Dis le nom de l’article...');
+        activeVoiceTarget = target;
+
+        if (target === 'scan') {
+          document.getElementById('btnMicScan').classList.add('listening');
+          document.getElementById('micLabelScan').textContent = 'Écoute...';
+          setScanFeedback('🎤 Dis le nom de l’article scanné...');
+        } else {
+          document.getElementById('btnMicName').classList.add('listening');
+          document.getElementById('micLabelAdd').textContent = 'Écoute...';
+          setAddFeedback('🎤 Dis le nom de l’article...');
+        }
 
         rec.onresult = (event) => {
           const transcript = event.results?.[0]?.[0]?.transcript || '';
           const cleaned = transcript.replace(/[.!?]+$/g, '').trim();
           if (cleaned) {
             const formatted = cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
-            const input = document.getElementById('customArticleNameInput');
-            input.value = formatted;
-            refreshCustomLogoPreview();
-            setAddFeedback(`🎤 Entendu : "${formatted}"`);
+            if (target === 'scan') {
+              const input = document.getElementById('scanArticleNameInput');
+              input.value = formatted;
+              onScanNameInput();
+              setScanFeedback(`🎤 Entendu : "${formatted}"`);
+            } else {
+              const input = document.getElementById('customArticleNameInput');
+              input.value = formatted;
+              refreshCustomLogoPreview();
+              setAddFeedback(`🎤 Entendu : "${formatted}"`);
+            }
           }
         };
 
         rec.onerror = (event) => {
           const code = event.error || 'erreur';
-          setAddFeedback(
-            code === 'not-allowed'
-              ? 'Autorise le micro dans les réglages pour parler.'
-              : 'Je n’ai pas bien entendu, réessaie !',
-            true
-          );
+          const msg = code === 'not-allowed'
+            ? 'Autorise le micro dans les réglages pour parler.'
+            : 'Je n’ai pas bien entendu, réessaie !';
+          if (target === 'scan') setScanFeedback(msg, true);
+          else setAddFeedback(msg, true);
         };
 
         rec.onend = () => {
@@ -2161,7 +2382,9 @@
         rec.start();
       } catch (err) {
         stopVoiceRecognition();
-        setAddFeedback('Impossible de démarrer le micro.', true);
+        const msg = 'Impossible de démarrer le micro.';
+        if (target === 'scan') setScanFeedback(msg, true);
+        else setAddFeedback(msg, true);
       }
     }
 
@@ -2301,6 +2524,7 @@
     // ==================== CLAVIER NUMÉRIQUE SCAN + TOTAL DEVINÉ ====================
     let priceInputBuffer = '';
     let currentDraftItem = null;
+    let rawScanVideoSnapshot = null;
 
     function updatePriceLcdAndGuessedTotal() {
       const lcd = document.getElementById('priceLcdDisplay');
@@ -2312,6 +2536,23 @@
       const addedVal = (!isNaN(currentTyped) && currentTyped > 0) ? currentTyped : 0;
       const guessedTotal = getCartTotal() + addedVal;
       guessedEl.textContent = formatPrice(guessedTotal);
+    }
+
+    function onScanNameInput() {
+      const typedName = document.getElementById('scanArticleNameInput').value.trim();
+      const labelEl = document.getElementById('autoItemLabel');
+      labelEl.textContent = typedName || `Scan #${scanCounter}`;
+
+      if (rawScanVideoSnapshot) {
+        const updatedLogo = buildScanDrawingLogoDataUrl(
+          rawScanVideoSnapshot,
+          useFrontCamera,
+          typedName,
+          scanCounter
+        );
+        capturedLogoDataUrl = updatedLogo;
+        document.getElementById('generatedLogoImg').src = updatedLogo;
+      }
     }
 
     function numpadPress(char) {
@@ -2372,6 +2613,7 @@
       const priceStepVisible = document.getElementById('cameraPriceStep').style.display !== 'none';
 
       if (!modalOpen || !priceStepVisible) return;
+      if (document.activeElement === document.getElementById('scanArticleNameInput')) return;
 
       if (/^[0-9]$/.test(e.key)) {
         e.preventDefault();
@@ -2404,8 +2646,10 @@
 
     async function openCameraScanner() {
       playClick();
+      stopVoiceRecognition();
       isCapturing = false;
       currentDraftItem = null;
+      rawScanVideoSnapshot = null;
 
       document.getElementById('cameraCaptureStep').style.display = 'block';
       document.getElementById('cameraPriceStep').style.display = 'none';
@@ -2551,6 +2795,7 @@
 
     function closeCameraScanner() {
       playClick();
+      stopVoiceRecognition();
       stopCameraStream();
       document.getElementById('cameraModal').classList.remove('open');
     }
@@ -2563,23 +2808,34 @@
       isCapturing = true;
       playBeep();
 
-      capturedLogoDataUrl = buildScanDrawingLogoDataUrl(video, useFrontCamera, scanCounter);
+      // Garde une copie image de l'objet capturé pour mettre à jour le logo avec le nom vocal
+      const snapCanvas = document.createElement('canvas');
+      snapCanvas.width = video.videoWidth;
+      snapCanvas.height = video.videoHeight;
+      snapCanvas.getContext('2d').drawImage(video, 0, 0);
+      rawScanVideoSnapshot = snapCanvas;
+
+      capturedLogoDataUrl = buildScanDrawingLogoDataUrl(rawScanVideoSnapshot, useFrontCamera, '', scanCounter);
       stopCameraStream();
 
-      const itemName = `Scan #${scanCounter}`;
+      const defaultName = `Scan #${scanCounter}`;
       currentDraftItem = {
         id: 'scan_' + Date.now(),
-        name: itemName,
+        name: defaultName,
         emoji: '🎨',
         logoUrl: capturedLogoDataUrl,
         price: 0
       };
 
+      const nameInput = document.getElementById('scanArticleNameInput');
+      nameInput.value = '';
+      setScanFeedback('🎤 Clique sur Micro pour dire le nom, puis tape le prix !');
+
       priceInputBuffer = '';
       updatePriceLcdAndGuessedTotal();
 
       document.getElementById('generatedLogoImg').src = capturedLogoDataUrl;
-      document.getElementById('autoItemLabel').textContent = itemName;
+      document.getElementById('autoItemLabel').textContent = defaultName;
       document.getElementById('cameraCaptureStep').style.display = 'none';
       document.getElementById('cameraPriceStep').style.display = 'block';
     }
@@ -2588,14 +2844,26 @@
       const rawPrice = parseFloat(priceInputBuffer);
       if (isNaN(rawPrice) || rawPrice <= 0) {
         playTrash();
+        setScanFeedback('Tape un prix avec le clavier avant de faire SUIVANT !', true);
         const lcdBox = document.querySelector('#cameraPriceStep .price-lcd-box');
         lcdBox.style.borderColor = '#ef4444';
         setTimeout(() => lcdBox.style.borderColor = '#22c55e', 350);
         return;
       }
 
+      stopVoiceRecognition();
+
+      const typedName = document.getElementById('scanArticleNameInput').value.trim();
+      const finalName = typedName || `Scan #${scanCounter}`;
       const finalPrice = Math.round(rawPrice * 100) / 100;
+      const finalLogo = rawScanVideoSnapshot
+        ? buildScanDrawingLogoDataUrl(rawScanVideoSnapshot, useFrontCamera, typedName, scanCounter)
+        : capturedLogoDataUrl;
+
+      currentDraftItem.name = finalName;
       currentDraftItem.price = finalPrice;
+      currentDraftItem.logoUrl = finalLogo;
+      currentDraftItem.emoji = pickIconForName(finalName, scanCounter);
       scanCounter += 1;
 
       const scansCategory = storeData.find(c => c.id === 'mes_scans');
@@ -2605,7 +2873,7 @@
 
       playBeep();
       document.getElementById('lastScanned').textContent =
-        `🎨 ${currentDraftItem.name} : +${formatPrice(finalPrice)}`;
+        `${currentDraftItem.emoji} ${finalName} : +${formatPrice(finalPrice)}`;
 
       activeCategory = 'mes_scans';
       renderCategories();
@@ -2614,12 +2882,14 @@
 
       isCapturing = false;
       currentDraftItem = null;
+      rawScanVideoSnapshot = null;
       priceInputBuffer = '';
+      document.getElementById('scanArticleNameInput').value = '';
       document.getElementById('cameraPriceStep').style.display = 'none';
       document.getElementById('cameraCaptureStep').style.display = 'block';
       document.getElementById('autoScanProgress').style.width = '0%';
       document.getElementById('cameraViewport').classList.remove('detecting');
-      document.getElementById('autoScanStatus').textContent = "Place l'objet fixe suivant...";
+      document.getElementById('autoScanStatus').textContent = `✅ "${finalName}" ajouté ! Scan suivant...`;
       await startCameraStream();
     }
 
@@ -2639,7 +2909,7 @@
       bar.innerHTML = storeData
         .filter(cat => cat.id !== 'mes_scans' || scansCat.items.length > 0)
         .map(cat => `
-          <button class="cat-btn ${cat.id === activeCategory ? 'active' : ''}"
+          <button type="button" class="cat-btn ${cat.id === activeCategory ? 'active' : ''}"
                   onclick="selectCategory('${cat.id}')">
             <span>${cat.icon}</span>
             <span>${cat.name}${cat.id === 'mes_scans' ? ` (${cat.items.length})` : ''}</span>
@@ -2724,11 +2994,11 @@
       if (cart.length === 0) {
         list.innerHTML = `
           <div class="receipt-empty">
-            <button class="btn-camera-xxl" style="font-size: 1.15rem; padding: 14px 22px;" onclick="openCameraScanner()">
-              <span class="cam-icon">📷</span>
+            <button type="button" class="btn-camera-xxl" style="font-size: 1.1rem; padding: 13px 20px;" onclick="openCameraScanner()">
+              <span>📷</span>
               <span>SCANNER UN ARTICLE</span>
             </button>
-            <div>Ou touche un article dans les rayons !</div>
+            <div>Ou touche un article pour faire l'addition !</div>
           </div>
         `;
         return;
@@ -2747,9 +3017,9 @@
             </div>
           </div>
           <div class="receipt-controls">
-            <button class="qty-btn qty-minus" onclick="changeQty('${item.id}', -1)">−</button>
+            <button type="button" class="qty-btn qty-minus" onclick="changeQty('${item.id}', -1)">−</button>
             <span class="qty-val">${item.qty}</span>
-            <button class="qty-btn qty-plus" onclick="changeQty('${item.id}', 1)">+</button>
+            <button type="button" class="qty-btn qty-plus" onclick="changeQty('${item.id}', 1)">+</button>
           </div>
           <div class="receipt-row-total">${formatPrice(item.price * item.qty)}</div>
         </div>
