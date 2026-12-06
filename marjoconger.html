@@ -144,7 +144,6 @@
       </div>
     </div>
 
-    <!-- VUE CALENDRIER -->
     <div id="view-calendar">
       <div class="quick-bar" id="quickBar"></div>
 
@@ -163,7 +162,6 @@
       <div class="day-footer" id="dayFooter">Sélectionne un jour pour voir ses détails.</div>
     </div>
 
-    <!-- VUE PARAMÈTRES -->
     <div id="view-params" class="hidden">
       <div class="section">
         <h3>Créer un code (2 lettres) &amp; son compteur</h3>
@@ -227,7 +225,6 @@
       </div>
     </div>
 
-    <!-- VUE RAPPORT -->
     <div id="view-report" class="hidden">
       <div class="report-controls">
         <label>Mois : <input type="month" id="reportMonth" /></label>
@@ -255,7 +252,6 @@
     </div>
   </div>
 
-  <!-- MODALE JOUR -->
   <div class="modal-backdrop" id="dayModal">
     <div class="modal">
       <div class="modal-header">
@@ -285,28 +281,15 @@
       var STORAGE_KEY = "calendrier_compteurs_v4";
       var DOW = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 
-      function pad2(n) {
-        return n < 10 ? "0" + n : String(n);
-      }
-
-      function formatNum(n) {
-        var rounded = Math.round(Number(n || 0) * 100) / 100;
-        return String(rounded);
-      }
-
-      function toISODate(d) {
-        return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
-      }
-
+      function pad2(n) { return n < 10 ? "0" + n : String(n); }
+      function formatNum(n) { return String(Math.round(Number(n || 0) * 100) / 100); }
+      function toISODate(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
       function parseISODate(iso) {
         var parts = String(iso || "").split("-");
         if (parts.length !== 3) return new Date();
         return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
       }
-
-      function sanitizeColor(hex) {
-        return /^#[0-9a-fA-F]{6}$/.test(String(hex || "")) ? hex : "#2563eb";
-      }
+      function sanitizeColor(hex) { return /^#[0-9a-fA-F]{6}$/.test(String(hex || "")) ? hex : "#2563eb"; }
 
       function defaultState() {
         var now = new Date();
@@ -325,9 +308,7 @@
       }
 
       function normalizeEntry(raw) {
-        if (!raw || typeof raw !== "object") {
-          return { codes: [], values: {}, comment: "" };
-        }
+        if (!raw || typeof raw !== "object") return { codes: [], values: {}, comment: "" };
         return {
           codes: Array.isArray(raw.codes) ? raw.codes.slice() : [],
           values: raw.values && typeof raw.values === "object" ? Object.assign({}, raw.values) : {},
@@ -358,9 +339,7 @@
         }
         var cleanEntries = {};
         if (parsed.entries && typeof parsed.entries === "object") {
-          Object.keys(parsed.entries).forEach(function (k) {
-            cleanEntries[k] = normalizeEntry(parsed.entries[k]);
-          });
+          Object.keys(parsed.entries).forEach(function (k) { cleanEntries[k] = normalizeEntry(parsed.entries[k]); });
         }
         base.entries = cleanEntries;
         return base;
@@ -383,32 +362,5 @@
       var clickTimer = null;
 
       function saveState() {
-        try {
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {}
+        try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       }
-
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      function findCode(id) {
-        for (var i = 0; i < state.codes.length; i++) {
-          if (state.codes[i].id === id) return state.codes[i];
-        }
-        return null;
-      }
-
-      function unitSuffix(codeObj) {
-        return codeObj && codeObj.unit === "hours" ? "h" : "j";
-      }
-
-      function getEntryAmount(entry, codeObj) {
-        if (!codeObj) return 0;
-        if (codeObj.promptHours) {
-          var v = entry.values && typeof entry.values[codeObj.id] === "number" ? entry.values[codeObj.id] : 0;
-          return v;
