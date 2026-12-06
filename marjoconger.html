@@ -21,7 +21,6 @@
     .actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     input[type="file"] { display: none; }
 
-    /* 1 ligne défilable gauche -> droite, très compacte */
     .quick-bar {
       display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 5px; align-items: center;
       padding: 4px 6px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 8px;
@@ -81,4 +80,153 @@
     .report-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
     .report-controls input[type="month"] { width: auto; }
 
-    .modal-backdrop { position: fixed; inset: 0
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      display: none; align-items: center; justify-content: center; padding: 12px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 460px; background: #fff; border-radius: 12px;
+      padding: 16px; box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-header h3 { margin: 0; font-size: 16px; }
+    .modal-body { display: flex; flex-direction: column; gap: 10px; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .pill-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill-toggle {
+      border: 1px solid #cbd5e1; background: #fff; color: #0f172a;
+      padding: 4px 8px; border-radius: 6px; font-size: 12px; cursor: pointer;
+    }
+    .pill-toggle.active { color: #fff; border-color: transparent; }
+    .hidden { display: none !important; }
+    #errBox { display:none; background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; padding:8px; border-radius:8px; margin-bottom:8px; font-size:12px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div id="errBox"></div>
+
+    <div class="topbar">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="calendar">Calendrier</button>
+        <button type="button" class="tab-btn" data-tab="params">Codes &amp; Compteurs</button>
+        <button type="button" class="tab-btn" data-tab="report">Rapport mensuel</button>
+      </div>
+      <div class="actions">
+        <button type="button" id="btnExport">Exporter JSON</button>
+        <label class="btn-file">Importer JSON <input type="file" id="fileImport" accept="application/json" /></label>
+        <button type="button" class="danger" id="btnReset">Réinitialiser</button>
+      </div>
+    </div>
+
+    <div id="view-calendar">
+      <div class="quick-bar" id="quickBar"></div>
+
+      <div class="cal-header">
+        <div class="nav">
+          <button type="button" id="prevMonth">&lt;</button>
+          <h2 id="monthLabel"></h2>
+          <button type="button" id="nextMonth">&gt;</button>
+          <button type="button" id="btnToday">Aujourd'hui</button>
+        </div>
+        <div class="hint">Clic : appliquer/retirer le code actif • Double-clic : détail &amp; note</div>
+      </div>
+
+      <div class="grid" id="calGrid"></div>
+
+      <div class="day-footer" id="dayFooter">Sélectionne un jour pour voir ses détails.</div>
+    </div>
+
+    <div id="view-params" class="hidden">
+      <div class="section">
+        <h3>Ajouter un code (2 lettres)</h3>
+        <form class="param-form" id="codeForm">
+          <input type="text" id="inpCode" maxlength="2" placeholder="CP" required />
+          <input type="color" id="inpColor" value="#2563eb" />
+          <input type="text" id="inpLabel" placeholder="Libellé (ex: Congé payé)" required />
+          <input type="number" id="inpQuota" min="0" step="0.5" placeholder="Quota" />
+          <input type="number" id="inpUsedOffset" step="0.5" value="0" placeholder="Déjà pris" />
+          <button type="submit" class="primary">Ajouter</button>
+        </form>
+      </div>
+
+      <div class="section">
+        <h3>Compteurs &amp; codes enregistrés</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Libellé</th>
+              <th>Quota</th>
+              <th>Utilisé</th>
+              <th>Restant</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="codesTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="view-report" class="hidden">
+      <div class="report-controls">
+        <label>Mois : <input type="month" id="reportMonth" /></label>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Libellé</th>
+            <th>Jours sur le mois</th>
+            <th>Quota annuel</th>
+            <th>Restant global</th>
+          </tr>
+        </thead>
+        <tbody id="reportTableBody"></tbody>
+        <tfoot>
+          <tr>
+            <td colspan="2">Total jours sur le mois</td>
+            <td id="reportTotalDays">0</td>
+            <td colspan="2"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="dayModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Détail du jour</h3>
+        <button type="button" id="modalClose">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <div class="hint" style="margin-bottom:6px;">Codes affectés ce jour :</div>
+          <div class="pill-list" id="modalCodeToggles"></div>
+        </div>
+        <div>
+          <label class="hint" for="modalComment">Commentaire / note</label>
+          <textarea id="modalComment" rows="3" placeholder="Ajouter une note..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="modalCancel">Annuler</button>
+        <button type="button" class="primary" id="modalSave">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.onerror = function (msg, src, line) {
+      var box = document.getElementById("errBox");
+      if (box) {
+        box.style.display = "block";
+        box.textContent = "Erreur JS (ligne " + line + ") : " + msg;
+      }
+    };
+
+    (function () {
+      var STORAGE_KEY = "calendrier_compteurs_v1";
+      var DOW = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
