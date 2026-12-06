@@ -4,8 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Calendrier & Compteurs Jours/Heures</title>
-  <!-- Librairie SheetJS pour l'export Excel (.xlsx) -->
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg: #f4f6fa;
@@ -17,24 +15,24 @@
       --danger: #dc2626;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; padding: 10px; background: var(--bg); color: var(--text); }
-    .app { max-width: 1020px; margin: 0 auto; background: var(--card); border-radius: 14px; padding: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.05); }
+    body { margin: 0; padding: 8px; background: var(--bg); color: var(--text); }
+    .app { max-width: 1020px; margin: 0 auto; background: var(--card); border-radius: 12px; padding: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.05); }
 
     /* Navigation supérieure compacte */
     .topbar {
-      display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center;
-      padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center;
+      padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--border);
     }
-    .tabs { display: flex; gap: 4px; background: #f1f5f9; padding: 3px; border-radius: 9px; }
+    .tabs { display: flex; gap: 4px; background: #f1f5f9; padding: 3px; border-radius: 8px; }
     .tab-btn {
-      border: none; background: transparent; padding: 6px 12px; border-radius: 7px;
-      font-weight: 600; font-size: 13px; cursor: pointer; color: var(--muted);
+      border: none; background: transparent; padding: 5px 10px; border-radius: 6px;
+      font-weight: 600; font-size: 12px; cursor: pointer; color: var(--muted);
     }
     .tab-btn.active { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
 
     button, .btn-file {
       border: 1px solid var(--border); background: #fff; color: var(--text);
-      padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 500;
+      padding: 5px 9px; border-radius: 7px; cursor: pointer; font-size: 12px; font-weight: 500;
       display: inline-flex; align-items: center; gap: 5px;
     }
     button:hover, .btn-file:hover { background: #f9fafb; }
@@ -46,18 +44,18 @@
     .actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     input[type="file"] { display: none; }
 
-    /* Barre d'encodage rapide : 1 seule ligne compacte défilable horizontalement */
+    /* Barre d'encodage rapide : 1 ligne, défilement horizontal, très compacte */
     .quick-bar {
       display: flex;
       flex-wrap: nowrap;
       overflow-x: auto;
-      gap: 6px;
+      gap: 5px;
       align-items: center;
-      padding: 5px 8px;
+      padding: 4px 6px;
       background: #f8fafc;
       border: 1px solid var(--border);
-      border-radius: 9px;
-      margin-bottom: 10px;
+      border-radius: 8px;
+      margin-bottom: 8px;
       scrollbar-width: thin;
       -webkit-overflow-scrolling: touch;
     }
@@ -68,30 +66,528 @@
       flex: 0 0 auto;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 4px 8px;
-      border-radius: 7px;
+      gap: 5px;
+      padding: 3px 7px;
+      border-radius: 6px;
       border: 1.5px solid var(--border);
       background: #fff;
       cursor: pointer;
-      font-size: 12px;
+      font-size: 11px;
       white-space: nowrap;
-      transition: border-color .12s, background .12s;
     }
     .code-chip.active { border-color: #111827; background: #eff6ff; }
     .badge-2l {
       display: inline-flex; align-items: center; justify-content: center;
-      min-width: 22px; height: 20px; padding: 0 4px; border-radius: 5px; color: #fff;
-      font-weight: 800; font-size: 11px; letter-spacing: .3px; text-transform: uppercase;
+      min-width: 20px; height: 18px; padding: 0 4px; border-radius: 4px; color: #fff;
+      font-weight: 800; font-size: 10px; letter-spacing: .3px; text-transform: uppercase;
     }
-    .chip-inline { display: inline-flex; align-items: center; gap: 5px; }
-    .chip-name { font-weight: 600; font-size: 12px; }
+    .chip-name { font-weight: 600; font-size: 11px; }
     .chip-rem {
-      font-size: 11px; color: var(--muted); background: #f1f5f9;
-      padding: 1px 5px; border-radius: 4px; font-weight: 600;
+      font-size: 10px; color: var(--muted); background: #f1f5f9;
+      padding: 1px 4px; border-radius: 4px; font-weight: 700;
     }
     .chip-rem.low { color: var(--danger); background: #fef2f2; }
 
     /* Navigation mois */
-    .cal-header { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .cal-header { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; margin-bottom: 6px; }
     .nav { display: flex; align-items: center; gap: 6px; }
+    .nav h2 { margin: 0 4px; min-width: 145px; text-align: center; text-transform: capitalize; font-size: 15px; }
+    .hint { font-size: 11px; color: var(--muted); }
+
+    /* Grille calendrier */
+    .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .dow { text-align: center; font-weight: 600; font-size: 11px; color: var(--muted); padding-bottom: 2px; }
+    .day {
+      min-height: 74px; border: 1px solid var(--border); border-radius: 8px; padding: 4px;
+      background: #fff; display: flex; flex-direction: column; gap: 2px; cursor: pointer;
+      user-select: none; position: relative;
+    }
+    .day.other { background: #fafafa; color: var(--muted); }
+    .day.selected { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+    .day.today .num { background: var(--accent); color: #fff; border-radius: 999px; padding: 1px 5px; }
+    .day-top { display: flex; justify-content: space-between; align-items: center; }
+    .num { font-size: 11px; font-weight: 700; }
+    .comment-dot { font-size: 11px; }
+
+    .entry-tags { display: flex; flex-wrap: wrap; gap: 2px; }
+    .entry-pill {
+      display: inline-flex; align-items: center;
+      font-size: 10px; font-weight: 700; color: #fff;
+      padding: 1px 4px; border-radius: 4px;
+    }
+    .day-comment-preview {
+      font-size: 10px; color: var(--muted); white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; margin-top: auto;
+    }
+
+    /* Détail jour sélectionné */
+    .day-footer {
+      margin-top: 8px; padding: 8px 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: #f9fafb;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    }
+
+    /* Page Paramètres & Rapports */
+    .section { margin-bottom: 20px; }
+    .section h3 { margin: 0 0 10px 0; font-size: 15px; }
+    .param-form {
+      display: grid; grid-template-columns: 75px 55px 1fr 110px 110px auto; gap: 8px;
+      align-items: center; margin-bottom: 12px;
+    }
+    @media (max-width: 780px) {
+      .param-form { grid-template-columns: 1fr 1fr; }
+      .day { min-height: 60px; padding: 3px; }
+    }
+    input, select, textarea {
+      width: 100%; padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px;
+    }
+    input[type="color"] { padding: 2px; height: 34px; cursor: pointer; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; background: #f8fafc; }
+    tfoot td {
+      background: #f1f5f9; font-weight: 700; border-top: 2px solid var(--border);
+      border-bottom: none; color: var(--text);
+    }
+
+    .report-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .report-controls input[type="month"] { width: auto; }
+
+    /* Modale */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, .45);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 12px; padding: 18px; width: 100%; max-width: 400px;
+      box-shadow: 0 20px 40px rgba(0,0,0,.2);
+    }
+    .modal h4 { margin: 0 0 10px 0; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="calendarTab">Calendrier</button>
+        <button class="tab-btn" data-tab="settingsTab">Paramètres & Rapport</button>
+      </div>
+      <div class="actions">
+        <button id="exportExcelGlobalBtn" class="success">Export Excel (12 mois)</button>
+        <button id="exportBtn">Exporter (JSON)</button>
+        <label class="btn-file">
+          Importer (JSON)
+          <input type="file" id="importFile" accept=".json,application/json" />
+        </label>
+      </div>
+    </div>
+
+    <!-- VUE 1 : CALENDRIER -->
+    <div id="calendarTab">
+      <div class="quick-bar" id="quickBar"></div>
+
+      <div class="cal-header">
+        <div class="nav">
+          <button id="prevMonth" title="Mois précédent">◀</button>
+          <h2 id="monthLabel"></h2>
+          <button id="nextMonth" title="Mois suivant">▶</button>
+          <button id="todayBtn">Aujourd'hui</button>
+        </div>
+        <span class="hint">1 clic = remplir/retirer · Double-clic = commentaire</span>
+      </div>
+
+      <div class="grid" id="dowRow"></div>
+      <div class="grid" id="calendarGrid"></div>
+
+      <div class="day-footer" id="dayFooter"></div>
+    </div>
+
+    <!-- VUE 2 : PARAMÈTRES & RAPPORT MENSUEL -->
+    <div id="settingsTab" style="display:none;">
+      <div class="section">
+        <h3>1. Configurer les boutons d'encodage rapide</h3>
+        <form class="param-form" id="codeForm">
+          <input type="text" id="codeLetters" maxlength="2" placeholder="2 lettres" required style="text-transform:uppercase; text-align:center; font-weight:700;" />
+          <input type="color" id="codeColor" value="#2563eb" title="Couleur" />
+          <input type="text" id="codeLabel" placeholder="Dénomination (ex: Congés, Heures sup...)" required />
+          <select id="codeUnit">
+            <option value="days">Jours</option>
+            <option value="hours">Heures</option>
+          </select>
+          <input type="number" id="codeInitial" step="0.5" min="0" placeholder="Compteur (ex: 20)" required />
+          <button type="submit" class="primary">Ajouter</button>
+        </form>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Dénomination</th>
+                <th>Unité</th>
+                <th>Initial</th>
+                <th>Décompté</th>
+                <th>Restant</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="codesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>2. Rapport mensuel</h3>
+        <div class="report-controls">
+          <label for="reportMonth">Mois :</label>
+          <input type="month" id="reportMonth" />
+          <button id="exportReportExcelBtn" class="success">Exporter Excel (Aujourd'hui + 12 mois)</button>
+          <button id="exportReportCsvBtn">Exporter le mois (CSV)</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Dénomination</th>
+                <th>Total du mois</th>
+                <th>Dates concernées</th>
+              </tr>
+            </thead>
+            <tbody id="reportTableBody"></tbody>
+            <tfoot id="reportTableFoot"></tfoot>
+          </table>
+        </div>
+        <div id="reportCommentsBox" style="margin-top:12px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE HEURES -->
+  <div class="modal-backdrop" id="hoursModal">
+    <div class="modal">
+      <h4 id="hoursModalTitle">Décompter des heures</h4>
+      <p style="font-size:13px; color:var(--muted); margin:0 0 10px 0;" id="hoursModalDesc"></p>
+      <input type="number" id="hoursInput" step="0.25" min="0.25" max="24" placeholder="Ex: 2 ou 3.5" />
+      <div class="modal-actions">
+        <button id="cancelHoursBtn">Annuler</button>
+        <button id="removeHoursEntryBtn" class="danger" style="display:none;">Retirer ce code</button>
+        <button id="confirmHoursBtn" class="primary">Valider</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE COMMENTAIRE (DOUBLE-CLIC UNIQUEMENT) -->
+  <div class="modal-backdrop" id="commentModal">
+    <div class="modal">
+      <h4 id="commentModalTitle">Commentaire du jour</h4>
+      <textarea id="commentInput" rows="3" placeholder="Écris ton commentaire pour cette journée..."></textarea>
+      <div class="modal-actions">
+        <button id="cancelCommentBtn">Annuler</button>
+        <button id="deleteCommentBtn" class="danger">Effacer</button>
+        <button id="saveCommentBtn" class="primary">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "calendrier_compteurs_v1";
+    const DAYS_FR = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+
+    function getDefaultState() {
+      return {
+        codes: [
+          { id: "c1", letters: "CP", color: "#2563eb", label: "Congés payés", unit: "days", initial: 20 },
+          { id: "c2", letters: "TT", color: "#16a34a", label: "Télétravail", unit: "days", initial: 15 },
+          { id: "c3", letters: "RC", color: "#d97706", label: "Récupération heures", unit: "hours", initial: 24 }
+        ],
+        entries: {},
+        comments: {}
+      };
+    }
+
+    let state = loadState();
+    let current = new Date();
+    let selectedDate = toISODate(new Date());
+    let activeTool = (state.codes[0] && state.codes[0].id) || "ERASE";
+
+    let pendingHoursContext = null;
+    let editingCommentDate = null;
+
+    function toISODate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function toISOMonth(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      return `${y}-${m}`;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        const fallback = getDefaultState();
+        return {
+          codes: Array.isArray(parsed.codes) ? parsed.codes : fallback.codes,
+          entries: parsed.entries && typeof parsed.entries === "object" ? parsed.entries : {},
+          comments: parsed.comments && typeof parsed.comments === "object" ? parsed.comments : {}
+        };
+      } catch (err) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getUsedAmount(codeId, monthPrefix) {
+      let total = 0;
+      for (const [date, list] of Object.entries(state.entries)) {
+        if (monthPrefix && !date.startsWith(monthPrefix)) continue;
+        if (!Array.isArray(list)) continue;
+        for (const item of list) {
+          if (item.codeId === codeId) {
+            total += Number(item.amount) || 0;
+          }
+        }
+      }
+      return Math.round(total * 100) / 100;
+    }
+
+    function formatUnit(amount, unit) {
+      return unit === "hours" ? `${amount} h` : `${amount} j`;
+    }
+
+    // --- Navigation entre onglets ---
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        document.getElementById("calendarTab").style.display = target === "calendarTab" ? "block" : "none";
+        document.getElementById("settingsTab").style.display = target === "settingsTab" ? "block" : "none";
+        if (target === "settingsTab") {
+          renderCodesTable();
+          renderMonthlyReport();
+        } else {
+          renderQuickBar();
+          renderCalendar();
+        }
+      });
+    });
+
+    // --- Barre d'encodage rapide : 1 seule ligne compacte ---
+    function renderQuickBar() {
+      const bar = document.getElementById("quickBar");
+      if (activeTool !== "ERASE" && !state.codes.some(c => c.id === activeTool)) {
+        activeTool = (state.codes[0] && state.codes[0].id) || "ERASE";
+      }
+
+      let html = "";
+      for (const code of state.codes) {
+        const used = getUsedAmount(code.id);
+        const rem = Math.round((code.initial - used) * 100) / 100;
+        const isActive = activeTool === code.id;
+        html += `
+          <button type="button" class="code-chip ${isActive ? "active" : ""}" data-tool="${code.id}" title="${escapeHtml(code.label)} — Reste : ${formatUnit(rem, code.unit)}">
+            <span class="badge-2l" style="background:${escapeHtml(code.color)}">${escapeHtml(code.letters)}</span>
+            <span class="chip-name">${escapeHtml(code.label)}</span>
+            <span class="chip-rem ${rem < 0 ? "low" : ""}">${formatUnit(rem, code.unit)}</span>
+          </button>
+        `;
+      }
+
+      html += `
+        <button type="button" class="code-chip ${activeTool === "ERASE" ? "active" : ""}" data-tool="ERASE" title="Effacer le jour">
+          <span class="badge-2l" style="background:#64748b">✕</span>
+          <span class="chip-name">Effacer</span>
+        </button>
+      `;
+
+      bar.innerHTML = html;
+      bar.querySelectorAll(".code-chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          activeTool = chip.dataset.tool;
+          renderQuickBar();
+        });
+      });
+    }
+
+    // --- Simple clic sur un jour : uniquement ajout/retrait de code ---
+    function handleDaySingleClick(iso) {
+      selectedDate = iso;
+
+      if (activeTool === "ERASE") {
+        if (state.entries[iso]) {
+          delete state.entries[iso];
+          saveState();
+        }
+        renderQuickBar();
+        renderCalendar();
+        renderDayFooter();
+        return;
+      }
+
+      const code = state.codes.find(c => c.id === activeTool);
+      if (!code) {
+        renderCalendar();
+        renderDayFooter();
+        return;
+      }
+
+      const dayList = state.entries[iso] ? state.entries[iso].slice() : [];
+      const existingIdx = dayList.findIndex(e => e.codeId === code.id);
+
+      if (code.unit === "days") {
+        if (existingIdx >= 0) {
+          dayList.splice(existingIdx, 1);
+          if (dayList.length === 0) delete state.entries[iso];
+          else state.entries[iso] = dayList;
+        } else {
+          dayList.push({ codeId: code.id, amount: 1 });
+          state.entries[iso] = dayList;
+        }
+        saveState();
+        renderQuickBar();
+        renderCalendar();
+        renderDayFooter();
+      } else {
+        openHoursModal(iso, code, existingIdx >= 0 ? dayList[existingIdx].amount : null);
+      }
+    }
+
+    // --- Modale Heures ---
+    function openHoursModal(iso, code, existingAmount) {
+      pendingHoursContext = { iso, code };
+      document.getElementById("hoursModalTitle").textContent = `${code.letters} — ${code.label} (${iso})`;
+      document.getElementById("hoursModalDesc").textContent = "Combien d'heures dois-tu décompter pour cette date ?";
+      const input = document.getElementById("hoursInput");
+      input.value = existingAmount !== null ? existingAmount : "";
+      document.getElementById("removeHoursEntryBtn").style.display = existingAmount !== null ? "inline-flex" : "none";
+      document.getElementById("hoursModal").classList.add("open");
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeHoursModal() {
+      document.getElementById("hoursModal").classList.remove("open");
+      pendingHoursContext = null;
+      renderCalendar();
+      renderDayFooter();
+    }
+
+    document.getElementById("cancelHoursBtn").addEventListener("click", closeHoursModal);
+
+    document.getElementById("removeHoursEntryBtn").addEventListener("click", () => {
+      if (!pendingHoursContext) return;
+      const { iso, code } = pendingHoursContext;
+      const dayList = (state.entries[iso] || []).filter(e => e.codeId !== code.id);
+      if (dayList.length === 0) delete state.entries[iso];
+      else state.entries[iso] = dayList;
+      saveState();
+      renderQuickBar();
+      closeHoursModal();
+    });
+
+    document.getElementById("confirmHoursBtn").addEventListener("click", () => {
+      if (!pendingHoursContext) return;
+      const val = parseFloat(document.getElementById("hoursInput").value);
+      if (isNaN(val) || val <= 0) {
+        alert("Indique un nombre d'heures valide (supérieur à 0).");
+        return;
+      }
+      const { iso, code } = pendingHoursContext;
+      const dayList = state.entries[iso] ? state.entries[iso].slice() : [];
+      const idx = dayList.findIndex(e => e.codeId === code.id);
+      if (idx >= 0) dayList[idx].amount = val;
+      else dayList.push({ codeId: code.id, amount: val });
+      state.entries[iso] = dayList;
+      saveState();
+      renderQuickBar();
+      closeHoursModal();
+    });
+
+    // --- Modale Commentaire : UNIQUEMENT sur double-clic ---
+    function openCommentModal(iso) {
+      selectedDate = iso;
+      editingCommentDate = iso;
+      document.getElementById("commentModalTitle").textContent = `Commentaire du ${iso}`;
+      const input = document.getElementById("commentInput");
+      input.value = state.comments[iso] || "";
+      document.getElementById("commentModal").classList.add("open");
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeCommentModal() {
+      document.getElementById("commentModal").classList.remove("open");
+      editingCommentDate = null;
+      renderCalendar();
+      renderDayFooter();
+    }
+
+    document.getElementById("cancelCommentBtn").addEventListener("click", closeCommentModal);
+
+    document.getElementById("deleteCommentBtn").addEventListener("click", () => {
+      if (!editingCommentDate) return;
+      delete state.comments[editingCommentDate];
+      saveState();
+      closeCommentModal();
+    });
+
+    document.getElementById("saveCommentBtn").addEventListener("click", () => {
+      if (!editingCommentDate) return;
+      const text = document.getElementById("commentInput").value.trim();
+      if (text) state.comments[editingCommentDate] = text;
+      else delete state.comments[editingCommentDate];
+      saveState();
+      closeCommentModal();
+    });
+
+    // --- Rendu Calendrier ---
+    function renderDow() {
+      document.getElementById("dowRow").innerHTML = DAYS_FR.map(d => `<div class="dow">${d}</div>`).join("");
+    }
+
+    function renderCalendar() {
+      const year = current.getFullYear();
+      const month = current.getMonth();
+      document.getElementById("monthLabel").textContent =
+        current.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+
+      const firstDay = new Date(year, month, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      const startDate = new Date(year, month, 1 - startOffset);
+      const todayStr = toISODate(new Date());
+
+      const grid = document.getElementById("calendarGrid");
+      grid.innerHTML = "";
+
+      for (let i = 0; i < 42; i++) {
+        const d = new Date(startDate);
+        d.setDate(startDate.getDate() + i);
+        const iso = toISODate(d);
+
+        const cell = document.createElement("div");
+        cell.className = "day";
+        if (d.getMonth() !== month) cell.classList.add("other");
+        if (iso === todayStr) cell.classList.add("today");
+        if (iso === selected
