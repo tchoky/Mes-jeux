@@ -242,6 +242,7 @@
       var findCode = function (id) { return state.codes.find(function (c) { return c.id === id; }) || null; };
       var suf = function (c) { return c && c.unit === "hours" ? "h" : "j"; };
       var amt = function (e, c) { return c.promptHours ? (Number(e.values && e.values[c.id]) || 0) : 1; };
+      var $ = function (id) { return document.getElementById(id); };
 
       function usedTotal(id) {
         var c = findCode(id);
@@ -285,7 +286,7 @@
       }
 
       function renderQuickBar() {
-        var bar = document.getElementById("quickBar");
+        var bar = $("quickBar");
         bar.innerHTML = "";
         state.codes.forEach(function (c) {
           var b = document.createElement("button");
@@ -300,7 +301,7 @@
       }
 
       function renderFooter() {
-        var el = document.getElementById("dayFooterText");
+        var el = $("dayFooterText");
         if (!state.selectedDate) { el.textContent = "Sélectionne un jour."; return; }
         var e = normEntry(state.entries[state.selectedDate]);
         var dStr = fromISO(state.selectedDate).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -314,8 +315,8 @@
       var clickTimer = null;
       function renderCalendar() {
         var first = new Date(state.currentYear, state.currentMonth, 1);
-        document.getElementById("monthLabel").textContent = first.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
-        var grid = document.getElementById("calGrid");
+        $("monthLabel").textContent = first.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+        var grid = $("calGrid");
         grid.innerHTML = "";
         DOW.forEach(function (d) { var h = document.createElement("div"); h.className = "dow"; h.textContent = d; grid.appendChild(h); });
         var start = new Date(state.currentYear, state.currentMonth, 1 - ((first.getDay() + 6) % 7));
@@ -336,7 +337,7 @@
               clickTimer = setTimeout(function () {
                 state.selectedDate = iso;
                 if (state.activeCodeId) toggleCode(iso, state.activeCodeId);
-                else { save(); renderCalendar(); renderFooter(); }
+                else { save(); renderCalendar(); }
               }, 180);
             };
             cell.ondblclick = function (ev) { ev.preventDefault(); clearTimeout(clickTimer); openModal(iso); };
@@ -348,7 +349,7 @@
 
       var modISO = null, modIds = [], modVals = {};
       function renderModalBody() {
-        var t = document.getElementById("modalCodeToggles"), s = document.getElementById("modalSpecialValues");
+        var t = $("modalCodeToggles"), s = $("modalSpecialValues");
         t.innerHTML = ""; s.innerHTML = "";
         state.codes.forEach(function (c) {
           var active = modIds.indexOf(c.id) !== -1;
@@ -378,16 +379,143 @@
         modISO = iso; state.selectedDate = iso;
         var e = normEntry(state.entries[iso]);
         modIds = e.codes.slice(); modVals = Object.assign({}, e.values);
-        document.getElementById("modalTitle").textContent = "Détail — " + iso;
-        document.getElementById("modalComment").value = e.comment || "";
+        $("modalTitle").textContent = "Détail — " + iso;
+        $("modalComment").value = e.comment || "";
         renderModalBody();
-        document.getElementById("dayModal").classList.add("open");
+        $("dayModal").classList.add("open");
       }
 
-      function closeModal() { document.getElementById("dayModal").classList.remove("open"); modISO = null; }
+      function closeModal() { $("dayModal").classList.remove("open"); modISO = null; }
 
       function renderParams() {
-        var tb = document.getElementById("codesTableBody"); tb.innerHTML = "";
+        var tb = $("codesTableBody"); tb.innerHTML = "";
         state.codes.forEach(function (c) {
           var tr = document.createElement("tr"), u = suf(c), bal = balance(c);
-          tr.innerHTML = '<td><span class="badge-2l" style="background:' + hexOk(c.color) + '">' + esc(c.code) + '</span></td><td>' + esc(c.label) + '</td><td>' + (c.promptHours ? "+/- " + u : u) + '</td><td>' + (c.quota > 0 ? fmt(c.quota) + u : "—") + '</td><td>' + fmt(used
+          tr.innerHTML = '<td><span class="badge-2l" style="background:' + hexOk(c.color) + '">' + esc(c.code) + '</span></td><td>' + esc(c.label) + '</td><td>' + (c.promptHours ? "+/- " + u : u) + '</td><td>' + (c.quota > 0 ? fmt(c.quota) + u : "—") + '</td><td>' + fmt(usedTotal(c.id)) + u + '</td><td>' + esc(bal.text) + '</td><td><button type="button" class="danger">Suppr.</button></td>';
+          tr.querySelector("button").onclick = function () {
+            if (!confirm("Supprimer le code " + c.code + " ?")) return;
+            state.codes = state.codes.filter(function (x) { return x.id !== c.id; });
+            Object.keys(state.entries).forEach(function (k) {
+              var e = normEntry(state.entries[k]);
+              e.codes = e.codes.filter(function (x) { return x !== c.id; });
+              delete e.values[c.id];
+              cleanEntry(k, e);
+            });
+            if (state.activeCodeId === c.id) state.activeCodeId = null;
+            save(); renderAll();
+          };
+          tb.appendChild(tr);
+        });
+      }
+
+      function renderReport() {
+        var inp = $("reportMonth");
+        if (!inp.value) inp.value = state.currentYear + "-" + pad2(state.currentMonth + 1);
+        var prefix = inp.value + "-";
+        var tb = $("reportTableBody"); tb.innerHTML = "";
+        var total = 0;
+        state.codes.forEach(function (c) {
+          var count = 0, sum = 0;
+          Object.keys(state.entries).forEach(function (k) {
+            if (k.indexOf(prefix) !== 0) return;
+            var e = normEntry(state.entries[k]);
+            if (e.codes.indexOf(c.id) !== -1) { count++; sum += amt(e, c); }
+          });
+          total += count;
+          var u = suf(c), bal = balance(c);
+          var month = c.promptHours ? (sum > 0 ? "+" : "") + fmt(sum) + u + " (" + count + "x)" : count + "x (" + fmt(sum) + u + ")";
+          var tr = document.createElement("tr");
+          tr.innerHTML = '<td><span class="badge-2l" style="background:' + hexOk(c.color) + '">' + esc(c.code) + '</span></td><td>' + esc(c.label) + '</td><td>' + esc(month) + '</td><td>' + (c.quota > 0 ? fmt(c.quota) + u : "—") + '</td><td>' + esc(bal.text) + '</td>';
+          tb.appendChild(tr);
+        });
+        $("reportTotalCount").textContent = total;
+      }
+
+      function renderAll() { renderQuickBar(); renderCalendar(); renderParams(); renderReport(); }
+
+      function showTab(name) {
+        ["calendar", "params", "report"].forEach(function (t) { $("view-" + t).classList.toggle("hidden", t !== name); });
+        document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-tab") === name); });
+        if (name === "report") renderReport();
+      }
+
+      document.querySelectorAll(".tab-btn").forEach(function (b) {
+        b.onclick = function () { showTab(b.getAttribute("data-tab")); };
+      });
+
+      function shiftMonth(delta) {
+        var d = new Date(state.currentYear, state.currentMonth + delta, 1);
+        state.currentYear = d.getFullYear(); state.currentMonth = d.getMonth();
+        save(); renderCalendar();
+      }
+      $("prevMonth").onclick = function () { shiftMonth(-1); };
+      $("nextMonth").onclick = function () { shiftMonth(1); };
+      $("btnToday").onclick = function () {
+        var n = new Date();
+        state.currentYear = n.getFullYear(); state.currentMonth = n.getMonth(); state.selectedDate = toISO(n);
+        save(); renderCalendar();
+      };
+      $("btnOpenModal").onclick = function () { if (state.selectedDate) openModal(state.selectedDate); };
+
+      $("modalClose").onclick = closeModal;
+      $("modalCancel").onclick = closeModal;
+      $("dayModal").onclick = function (ev) { if (ev.target === this) closeModal(); };
+      $("modalSave").onclick = function () {
+        if (!modISO) return;
+        var vals = {};
+        modIds.forEach(function (id) { if (id in modVals) vals[id] = modVals[id]; });
+        cleanEntry(modISO, { codes: modIds.slice(), values: vals, comment: $("modalComment").value });
+        save(); closeModal(); renderAll();
+      };
+
+      $("codeForm").onsubmit = function (ev) {
+        ev.preventDefault();
+        var code = $("inpCode").value.trim().toUpperCase().slice(0, 2);
+        var label = $("inpLabel").value.trim();
+        if (code.length !== 2 || !label) { alert("Code sur 2 lettres et description requis."); return; }
+        if (state.codes.some(function (c) { return c.code === code; })) { alert("Ce code existe déjà."); return; }
+        state.codes.push({
+          id: "c_" + Date.now(), code: code, color: hexOk($("inpColor").value), label: label,
+          unit: $("inpUnit").value === "hours" ? "hours" : "days",
+          quota: Number($("inpQuota").value) || 0, offset: Number($("inpOffset").value) || 0,
+          promptHours: $("inpPromptHours").checked
+        });
+        this.reset(); $("inpColor").value = "#2563eb";
+        save(); renderAll();
+      };
+
+      $("reportMonth").onchange = renderReport;
+      $("btnPdf").onclick = function () { showTab("report"); renderReport(); setTimeout(function () { window.print(); }, 100); };
+      $("btnReportPdf").onclick = function () { window.print(); };
+
+      $("btnExport").onclick = function () {
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "calendrier_" + toISO(new Date()) + ".json";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      };
+
+      $("fileImport").onchange = function (ev) {
+        var f = ev.target.files && ev.target.files[0];
+        if (!f) return;
+        var r = new FileReader();
+        r.onload = function () {
+          try { state = sanitize(JSON.parse(r.result)); save(); renderAll(); alert("Import réussi."); }
+          catch (e) { alert("Fichier JSON invalide."); }
+        };
+        r.readAsText(f);
+        ev.target.value = "";
+      };
+
+      $("btnReset").onclick = function () {
+        if (!confirm("Tout réinitialiser ? Les données seront perdues.")) return;
+        state = defState(); save(); $("reportMonth").value = ""; renderAll();
+      };
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
