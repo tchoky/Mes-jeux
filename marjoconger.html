@@ -364,6 +364,8 @@
 
       var state = loadState();
       var modalDateISO = null;
+      var modalSelectedIds = [];
+      var modalCurrentValues = {};
       var clickTimer = null;
 
       function saveState() {
@@ -397,7 +399,7 @@
           var v = entry.values && typeof entry.values[codeObj.id] === "number" ? entry.values[codeObj.id] : 0;
           return v;
         }
-        return codeObj.unit === "hours" ? 1 : 1;
+        return 1;
       }
 
       function getUsedTotal(codeId) {
@@ -475,6 +477,8 @@
         document.getElementById("view-calendar").classList.toggle("hidden", tab !== "calendar");
         document.getElementById("view-params").classList.toggle("hidden", tab !== "params");
         document.getElementById("view-report").classList.toggle("hidden", tab !== "report");
+        if (tab === "report") renderReport();
+        if (tab === "params") renderParams();
       }
 
       function renderQuickBar() {
@@ -495,7 +499,7 @@
             '<span class="chip-name">' + escapeHtml(c.label) + "</span>" +
             '<span class="' + remClass + '">' + escapeHtml(bal.text) + "</span>";
           chip.addEventListener("click", function () {
-            state.activeCodeId = c.id;
+            state.activeCodeId = state.activeCodeId === c.id ? null : c.id;
             saveState();
             renderQuickBar();
           });
@@ -570,138 +574,4 @@
               }, 190);
             });
 
-            cell.addEventListener("dblclick", function (e) {
-              e.preventDefault();
-              clearTimeout(clickTimer);
-              state.selectedDate = iso;
-              saveState();
-              openDayModal(iso);
-            });
-
-            grid.appendChild(cell);
-          })(i);
-        }
-
-        renderDayFooter();
-      }
-
-      function renderDayFooter() {
-        var footer = document.getElementById("dayFooter");
-        var iso = state.selectedDate;
-        if (!iso) {
-          footer.textContent = "Sélectionne un jour pour voir ses détails.";
-          return;
-        }
-        var entry = normalizeEntry(state.entries[iso]);
-        var names = entry.codes
-          .map(function (id) { return findCode(id); })
-          .filter(Boolean)
-          .map(function (c) {
-            var detail = "";
-            if (c.promptHours && entry.values && typeof entry.values[c.id] === "number") {
-              var v = entry.values[c.id];
-              detail = " [" + (v > 0 ? "+" : "") + formatNum(v) + "h]";
-            }
-            return escapeHtml(c.code) + detail + " (" + escapeHtml(c.label) + ")";
-          })
-          .join(", ");
-        footer.innerHTML =
-          "<strong>" + iso + "</strong> — Codes : " + (names || "aucun") +
-          (entry.comment ? " • Note : <em>" + escapeHtml(entry.comment) + "</em>" : "");
-      }
-
-      function renderParams() {
-        var tbody = document.getElementById("codesTableBody");
-        tbody.innerHTML = "";
-        state.codes.forEach(function (c) {
-          var used = getUsedTotal(c.id);
-          var bal = getBalanceDisplay(c);
-          var suf = unitSuffix(c);
-          var modeBadge = c.promptHours
-            ? '<span class="tag-mode special">Heures (+/-)</span>'
-            : '<span class="tag-mode">' + (c.unit === "hours" ? "Heures (h)" : "Jours (j)") + "</span>";
-
-          var tr = document.createElement("tr");
-          tr.innerHTML =
-            '<td><span class="badge-2l" style="background:' + c.color + '">' + escapeHtml(c.code) + "</span></td>" +
-            "<td>" + escapeHtml(c.label) + "</td>" +
-            "<td>" + modeBadge + "</td>" +
-            "<td>" + (c.quota > 0 ? formatNum(c.quota) + suf : "—") + "</td>" +
-            "<td>" + formatNum(used) + suf + "</td>" +
-            "<td><strong>" + escapeHtml(bal.text) + "</strong></td>" +
-            '<td><button type="button" class="danger">Supprimer</button></td>';
-          tr.querySelector("button").addEventListener("click", function () {
-            state.codes = state.codes.filter(function (item) { return item.id !== c.id; });
-            if (state.activeCodeId === c.id) {
-              state.activeCodeId = state.codes.length ? state.codes[0].id : null;
-            }
-            saveState();
-            renderAll();
-          });
-          tbody.appendChild(tr);
-        });
-      }
-
-      function renderReport() {
-        var input = document.getElementById("reportMonth");
-        if (!input.value) {
-          input.value = state.currentYear + "-" + pad2(state.currentMonth + 1);
-        }
-        var prefix = input.value + "-";
-        var tbody = document.getElementById("reportTableBody");
-        tbody.innerHTML = "";
-        var totalOccurrences = 0;
-
-        state.codes.forEach(function (c) {
-          var monthCount = 0;
-          var monthSum = 0;
-          var suf = unitSuffix(c);
-          var keys = Object.keys(state.entries);
-          for (var i = 0; i < keys.length; i++) {
-            var iso = keys[i];
-            var entry = normalizeEntry(state.entries[iso]);
-            if (iso.indexOf(prefix) === 0 && entry.codes.indexOf(c.id) !== -1) {
-              monthCount += 1;
-              monthSum += getEntryAmount(entry, c);
-            }
-          }
-          totalOccurrences += monthCount;
-          var bal = getBalanceDisplay(c);
-          var monthCell = c.promptHours
-            ? monthCount + " j (" + (monthSum > 0 ? "+" : "") + formatNum(monthSum) + "h)"
-            : monthCount + " (" + formatNum(monthSum) + suf + ")";
-
-          var tr = document.createElement("tr");
-          tr.innerHTML =
-            '<td><span class="badge-2l" style="background:' + c.color + '">' + escapeHtml(c.code) + "</span></td>" +
-            "<td>" + escapeHtml(c.label) + "</td>" +
-            "<td>" + escapeHtml(monthCell) + "</td>" +
-            "<td>" + (c.quota > 0 ? formatNum(c.quota) + suf : "—") + "</td>" +
-            "<td><strong>" + escapeHtml(bal.text) + "</strong></td>";
-          tbody.appendChild(tr);
-        });
-
-        document.getElementById("reportTotalCount").textContent = totalOccurrences;
-      }
-
-      function rebuildModalSpecialInputs(selectedIds, currentValues) {
-        var box = document.getElementById("modalSpecialValues");
-        box.innerHTML = "";
-        selectedIds.forEach(function (cid) {
-          var c = findCode(cid);
-          if (!c || !c.promptHours) return;
-          var row = document.createElement("div");
-          row.className = "hour-adjust-box";
-          var val = typeof currentValues[cid] === "number" ? currentValues[cid] : 0;
-          row.innerHTML =
-            '<label for="specVal_' + c.id + '">' + escapeHtml(c.code) + " (" + escapeHtml(c.label) + ") — Heures (+/-) :</label>" +
-            '<input type="number" step="0.25" id="specVal_' + c.id + '" data-spec-id="' + c.id + '" value="' + formatNum(val) + '" />';
-          box.appendChild(row);
-        });
-      }
-
-      function openDayModal(iso) {
-        modalDateISO = iso;
-        var entry = normalizeEntry(state.entries[iso]);
-        document.getElementById("modalTitle").textContent = "Jour : " + iso;
-        document.getElementBy
+            cell.add
