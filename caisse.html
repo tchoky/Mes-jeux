@@ -628,6 +628,12 @@
       color: #1e3a8a;
     }
 
+    .btn-enc-js {
+      background: #0f172a;
+      border: 2.5px solid #38bdf8;
+      color: #7dd3fc;
+    }
+
     .btn-enc-caisse {
       background: linear-gradient(135deg, #16a34a, #22c55e);
       color: #ffffff;
@@ -661,6 +667,11 @@
       animation: popIn 0.14s ease-out;
       max-height: 96dvh;
       overflow-y: auto;
+    }
+
+    .modal-box.wide-code-box {
+      max-width: 640px;
+      text-align: left;
     }
 
     .modal-title {
@@ -994,6 +1005,48 @@
 
     .numpad-key.key-zero {
       grid-column: span 2;
+    }
+
+    .scan-footer-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .btn-restart-scan {
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      color: #b45309;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 900;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-restart-scan:active {
+      transform: scale(0.95);
+    }
+
+    .code-export-textarea {
+      width: 100%;
+      min-height: 240px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 2px solid #334155;
+      border-radius: 14px;
+      padding: 12px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      user-select: text;
+      -webkit-user-select: text;
+      resize: vertical;
+      margin-bottom: 10px;
     }
 
     .modal-amount {
@@ -1332,7 +1385,7 @@
       <div class="settings-card">
         <div class="settings-card-title">🛠️ Encoder des articles (Scan & Ajout)</div>
         <div class="settings-card-desc">
-          Scanne un objet ou ajoute un article avec son nom au micro, son prix au clavier et clique sur <strong>SUIVANT</strong> pour enchaîner.
+          Scanne un objet ou ajoute un article avec son nom au micro, son prix au clavier et clique sur <strong>SUIVANT</strong> pour enchaîner. Double-clique sur un article dans <strong>Mes Scans</strong> pour le supprimer.
         </div>
         <div class="settings-actions-grid">
           <button type="button" class="settings-big-btn btn-enc-scan" onclick="openCameraScanner()">
@@ -1349,9 +1402,13 @@
       <div class="settings-card">
         <div class="settings-card-title">📄 Export & Réglages</div>
         <div class="settings-card-desc">
-          Exporte la liste complète de tes articles en PDF, ou retourne jouer à la caisse.
+          Exporte tes scans en code JavaScript pour me les coller et les réintégrer dans le code, ou exporte le catalogue en PDF.
         </div>
         <div class="settings-actions-grid">
+          <button type="button" class="settings-big-btn btn-enc-js" onclick="openCodeExportModal()">
+            <span class="big-ico">💻</span>
+            <span>Export Code JS</span>
+          </button>
           <button type="button" class="settings-big-btn btn-enc-pdf" onclick="exportArticlesToPdf()">
             <span class="big-ico">📄</span>
             <span>Export PDF</span>
@@ -1364,6 +1421,24 @@
       </div>
     </div>
   </section>
+
+  <!-- MODALE EXPORT CODE JAVASCRIPT À RÉINTÉGRER -->
+  <div class="modal-overlay" id="codeExportModal">
+    <div class="modal-box wide-code-box">
+      <div class="modal-title">💻 Export Code JavaScript</div>
+      <div class="settings-card-desc" style="margin-bottom:10px;">
+        Copie ce code et colle-le dans notre discussion pour que je le réintègre directement dans le code :
+      </div>
+      <textarea id="codeExportTextarea" class="code-export-textarea" readonly></textarea>
+      <div class="add-feedback-banner" id="codeExportFeedback"></div>
+      <div style="display:flex; gap:10px; justify-content:space-between; flex-wrap:wrap;">
+        <button type="button" class="btn-pay" style="flex:1;" onclick="copyExportedCode()">
+          📋 Copier le code
+        </button>
+        <button type="button" class="btn-close-modal" onclick="closeCodeExportModal()">✖ Fermer</button>
+      </div>
+    </div>
+  </div>
 
   <!-- FEUILLE DÉDIÉE À L'EXPORT PDF -->
   <div id="printExportSheet"></div>
@@ -1437,7 +1512,7 @@
     </div>
   </div>
 
-  <!-- MODALE SCAN OBJET FIXE + NOM VOCAL + PRIX CLAVIER + SUIVANT -->
+  <!-- MODALE SCAN OBJET FIXE + NOM VOCAL + PRIX CLAVIER + SUIVANT + RECOMMENCER -->
   <div class="modal-overlay" id="cameraModal">
     <div class="modal-box">
       <div id="cameraCaptureStep">
@@ -1533,7 +1608,12 @@
           </div>
         </div>
 
-        <button type="button" class="btn-close-modal" onclick="closeCameraScanner()">✖ Fermer</button>
+        <div class="scan-footer-actions">
+          <button type="button" class="btn-restart-scan" onclick="restartCurrentScan()">
+            🔄 Recommencer
+          </button>
+          <button type="button" class="btn-close-modal" onclick="closeCameraScanner()">✖ Fermer</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1721,8 +1801,8 @@
       }
     ];
 
-    // ==================== SAUVEGARDE LOCALE & EXPORT PDF ====================
-    const STORAGE_KEY = 'supermarche_mes_scans_v7';
+    // ==================== SAUVEGARDE LOCALE, EXPORT CODE JS & EXPORT PDF ====================
+    const STORAGE_KEY = 'supermarche_mes_scans_v8';
 
     function saveScannedItems() {
       try {
@@ -1769,10 +1849,8 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const saved = JSON.parse(raw);
-          if (Array.isArray(saved) && saved.length > 0) {
-            const existingIds = new Set(saved.map(i => i.id));
-            const missing = defaultUncategorized.filter(p => !existingIds.has(p.id));
-            scansCat.items = [...saved, ...missing];
+          if (Array.isArray(saved)) {
+            scansCat.items = saved;
           } else {
             scansCat.items = defaultUncategorized;
           }
@@ -1789,6 +1867,95 @@
       }, 0);
       if (maxNum >= scanCounter) {
         scanCounter = maxNum + 1;
+      }
+    }
+
+    function deleteScanItem(itemId) {
+      const scansCat = storeData.find(c => c.id === 'mes_scans');
+      if (!scansCat) return;
+
+      const target = scansCat.items.find(i => i.id === itemId);
+      if (!target) return;
+
+      playClick();
+      const ok = confirm(`Supprimer l'article « ${target.name} » (${formatPrice(target.price)}) ?`);
+      if (!ok) return;
+
+      playTrash();
+      scansCat.items = scansCat.items.filter(i => i.id !== itemId);
+      cart = cart.filter(c => c.id !== itemId);
+      saveScannedItems();
+
+      if (activeCategory === 'mes_scans' && scansCat.items.length === 0) {
+        activeCategory = 'fruits';
+      }
+
+      document.getElementById('lastScanned').textContent = `🗑️ "${target.name}" supprimé`;
+      renderCategories();
+      renderItems();
+      updateRegister();
+    }
+
+    function openCodeExportModal() {
+      playClick();
+      const scansCat = storeData.find(c => c.id === 'mes_scans');
+      const itemsToExport = scansCat ? scansCat.items : [];
+
+      const formattedObjects = itemsToExport.map((item, idx) => {
+        const obj = {
+          id: item.id,
+          name: item.name,
+          emoji: item.emoji || '📸',
+          price: Number(item.price || 0),
+          seed: idx
+        };
+        if (item.logoUrl && item.logoUrl.startsWith('data:image/')) {
+          obj.logoUrl = item.logoUrl;
+        }
+        return JSON.stringify(obj, null, 2);
+      });
+
+      const jsSnippet =
+`// À réintégrer dans uncategorizedPhotoItems (ou classifiedExistingItems avec categoryId) :
+const exportedScans = [
+${formattedObjects.join(',\n')}
+];`;
+
+      document.getElementById('codeExportTextarea').value = jsSnippet;
+      document.getElementById('codeExportFeedback').textContent =
+        itemsToExport.length > 0
+          ? `${itemsToExport.length} article${itemsToExport.length > 1 ? 's' : ''} prêt${itemsToExport.length > 1 ? 's' : ''} à copier.`
+          : 'Aucun scan dans « Mes Scans » pour le moment.';
+      document.getElementById('codeExportFeedback').classList.remove('error');
+      document.getElementById('codeExportModal').classList.add('open');
+    }
+
+    function closeCodeExportModal() {
+      playClick();
+      document.getElementById('codeExportModal').classList.remove('open');
+    }
+
+    async function copyExportedCode() {
+      playClick();
+      const textarea = document.getElementById('codeExportTextarea');
+      const text = textarea.value;
+      const fb = document.getElementById('codeExportFeedback');
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          textarea.focus();
+          textarea.select();
+          document.execCommand('copy');
+        }
+        fb.textContent = '✅ Code copié ! Colle-le ici pour que je le réintègre.';
+        fb.classList.remove('error');
+      } catch (err) {
+        textarea.focus();
+        textarea.select();
+        fb.textContent = 'Sélectionne le texte et fais Copier (Ctrl/Cmd + C).';
+        fb.classList.remove('error');
       }
     }
 
@@ -2068,7 +2235,6 @@
       return canvas.toDataURL('image/png');
     }
 
-    // Génère un visuel fidèle à la capture (sans jamais changer selon le nom saisi)
     function buildScanDrawingLogoDataUrl(snapshotEl, mirrored) {
       const filterCanvas = document.getElementById('drawFilterCanvas');
       const fCtx = filterCanvas.getContext('2d', { willReadFrequently: true });
@@ -2093,7 +2259,6 @@
       const imgData = fCtx.getImageData(0, 0, fw, fh);
       const data = imgData.data;
 
-      // Estime la couleur moyenne du fond sur les bords du cadrage
       let bgR = 0, bgG = 0, bgB = 0, bgCount = 0;
       for (let x = 0; x < fw; x++) {
         for (const y of [0, 1, fh - 2, fh - 1]) {
@@ -2128,7 +2293,6 @@
           let g = data[idx + 1];
           let b = data[idx + 2];
 
-          // Léger contraste pour garder la fidélité à la photo
           r = Math.min(255, Math.max(0, (r - 128) * 1.18 + 128));
           g = Math.min(255, Math.max(0, (g - 128) * 1.18 + 128));
           b = Math.min(255, Math.max(0, (b - 128) * 1.18 + 128));
@@ -2136,7 +2300,6 @@
           data[idx + 1] = g;
           data[idx + 2] = b;
 
-          // Distance au fond et au centre pour détourer l'objet naturellement
           const colorDist = Math.hypot(r - bgR, g - bgG, b - bgB);
           const radialDist = Math.hypot(x - cx, y - cy);
 
@@ -2441,7 +2604,6 @@
       guessedEl.textContent = formatPrice(guessedTotal);
     }
 
-    // Met uniquement à jour le nom affiché, sans régénérer ni modifier le visuel scanné
     function onScanNameInput() {
       const typedName = document.getElementById('scanArticleNameInput').value.trim();
       const labelEl = document.getElementById('autoItemLabel');
@@ -2551,6 +2713,29 @@
       document.getElementById('autoScanStatus').textContent = "Place l'objet fixe dans le cadre...";
       document.getElementById('cameraViewport').classList.remove('detecting');
       document.getElementById('cameraModal').classList.add('open');
+
+      await startCameraStream();
+    }
+
+    async function restartCurrentScan() {
+      playClick();
+      stopVoiceRecognition();
+      isCapturing = false;
+      currentDraftItem = null;
+      rawScanVideoSnapshot = null;
+      capturedLogoDataUrl = '';
+      priceInputBuffer = '';
+
+      document.getElementById('scanArticleNameInput').value = '';
+      setScanFeedback('');
+      updatePriceLcdAndGuessedTotal();
+
+      document.getElementById('cameraPriceStep').style.display = 'none';
+      document.getElementById('cameraCaptureStep').style.display = 'block';
+      document.getElementById('cameraErrorMsg').style.display = 'none';
+      document.getElementById('autoScanProgress').style.width = '0%';
+      document.getElementById('cameraViewport').classList.remove('detecting');
+      document.getElementById('autoScanStatus').textContent = "🔄 Nouveau scan — place l'objet fixe...";
 
       await startCameraStream();
     }
@@ -2817,8 +3002,15 @@
       const grid = document.getElementById('itemsGrid');
       const category = storeData.find(c => c.id === activeCategory);
       grid.scrollTop = 0;
+      const isScansCategory = category.id === 'mes_scans';
+
       grid.innerHTML = category.items.map(item => `
-        <div class="item-card" onclick="scanItem('${category.id}', '${item.id}')">
+        <div
+          class="item-card"
+          onclick="scanItem('${category.id}', '${item.id}')"
+          ${isScansCategory ? `ondblclick="event.stopPropagation(); deleteScanItem('${item.id}')"` : ''}
+          title="${isScansCategory ? 'Clic : ajouter • Double-clic : supprimer' : escapeHtml(item.name)}"
+        >
           ${item.logoUrl
             ? `<img src="${item.logoUrl}" class="scanned-logo-badge" alt="${escapeHtml(item.name)}">`
             : `<div class="item-emoji">${item.emoji}</div>`
