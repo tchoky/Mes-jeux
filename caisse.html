@@ -172,14 +172,16 @@
       flex-direction: column;
       gap: 10px;
       min-width: 0;
+      min-height: 0;
     }
 
     .categories-bar {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding-bottom: 4px;
+      padding-bottom: 6px;
       flex-shrink: 0;
+      -webkit-overflow-scrolling: touch;
     }
 
     .categories-bar::-webkit-scrollbar {
@@ -203,6 +205,7 @@
       align-items: center;
       gap: 6px;
       white-space: nowrap;
+      flex-shrink: 0;
       transition: all 0.15s ease;
     }
 
@@ -216,12 +219,22 @@
 
     .items-grid {
       flex: 1;
+      min-height: 0;
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
       gap: 10px;
       overflow-y: auto;
-      padding: 4px;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 4px 16px 4px;
       align-content: start;
+    }
+
+    .items-grid::-webkit-scrollbar {
+      width: 7px;
+    }
+    .items-grid::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
     }
 
     .item-card {
@@ -257,8 +270,8 @@
     }
 
     .scanned-logo-badge {
-      width: 64px;
-      height: 64px;
+      width: 68px;
+      height: 68px;
       border-radius: 50%;
       object-fit: cover;
       border: 3px solid #f59e0b;
@@ -1125,22 +1138,22 @@
         gap: 8px;
       }
       .catalog-section {
-        flex: 1.25;
+        flex: 1.3;
       }
       .register-section {
         flex: 1;
         max-width: 100%;
       }
       .items-grid {
-        grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
         gap: 8px;
       }
       .item-emoji {
         font-size: 2.2rem;
       }
       .scanned-logo-badge {
-        width: 52px;
-        height: 52px;
+        width: 56px;
+        height: 56px;
       }
       .numpad-key {
         height: 54px;
@@ -1160,7 +1173,7 @@
       <span class="brand-text">Supermarché</span>
     </div>
     <div class="header-actions">
-      <button class="btn-pdf-export" onclick="exportArticlesToPdf()" title="Créer le PDF des articles ajoutés">
+      <button class="btn-pdf-export" onclick="exportArticlesToPdf()" title="Créer le PDF des articles">
         <span>📄</span>
         <span>Export PDF</span>
       </button>
@@ -1213,10 +1226,10 @@
     </aside>
   </div>
 
-  <!-- FEUILLE DÉDIÉE À L'EXPORT PDF (N'APPARAÎT QU'À L'IMPRESSION / PDF) -->
+  <!-- FEUILLE DÉDIÉE À L'EXPORT PDF -->
   <div id="printExportSheet"></div>
 
-  <!-- MODALE AJOUT D'ARTICLE AVEC MICRO + LOGO DESSIN + CLAVIER CHIFFRES RESTANT OUVERT -->
+  <!-- MODALE AJOUT D'ARTICLE AVEC MICRO + LOGO DESSIN + CLAVIER CHIFFRES -->
   <div class="modal-overlay" id="addArticleModal">
     <div class="modal-box">
       <div class="modal-title">🎨 Créer un article & son logo</div>
@@ -1421,6 +1434,26 @@
   <canvas id="motionCanvas" width="32" height="24" style="display: none;"></canvas>
 
   <script>
+    // ==================== ARTICLES CLASSÉS DANS LES BONNES CATÉGORIES ====================
+    const classifiedExistingItems = [
+      { categoryId: 'fruits', id: 'photo_pomme', name: 'Pomme', emoji: '🍎', price: 1.00, seed: 0 },
+      { categoryId: 'fruits', id: 'photo_petits_pois', name: 'Petits pois carottes', emoji: '🥕', price: 15.00, seed: 0 },
+      { categoryId: 'frais', id: 'photo_poisson', name: 'Poisson', emoji: '🐟', price: 15.00, seed: 2 },
+      { categoryId: 'frais', id: 'photo_gervais', name: 'Gervais aux fruits', emoji: '🍓', price: 12.00, seed: 3 },
+      { categoryId: 'gouter', id: 'photo_couki', name: 'Couki', emoji: '🍪', price: 25.00, seed: 3 },
+      { categoryId: 'gouter', id: 'photo_tictac', name: 'Tic-tac', emoji: '🍬', price: 3.00, seed: 2 },
+      { categoryId: 'gouter', id: 'photo_tictac_orange', name: 'Tic tac orange', emoji: '🍊', price: 5.00, seed: 3 },
+      { categoryId: 'jouets', id: 'photo_jouer', name: 'Jouer', emoji: '🎮', price: 5.00, seed: 4 },
+      { categoryId: 'jouets', id: 'photo_petit_prince', name: 'Petit prince', emoji: '👑', price: 10.00, seed: 4 }
+    ];
+
+    // Articles de la photo sans catégorie existante -> gardés dans Mes Scans / Ajouts
+    const uncategorizedPhotoItems = [
+      { id: 'photo_pringles', name: "Pringles's", emoji: '🥔', price: 3.00, seed: 2 },
+      { id: 'photo_pringles_epice', name: "Pringles's épicé", emoji: '🌶️', price: 5.00, seed: 3 },
+      { id: 'photo_fkdj', name: 'Fkdj', emoji: '🎯', price: 1.00, seed: 4 }
+    ];
+
     // ==================== CATALOGUE ====================
     const storeData = [
       { id: 'mes_scans', name: 'Mes Scans', icon: '📸', items: [] },
@@ -1518,7 +1551,7 @@
     ];
 
     // ==================== SAUVEGARDE LOCALE & EXPORT PDF ====================
-    const STORAGE_KEY = 'supermarche_mes_scans_v1';
+    const STORAGE_KEY = 'supermarche_mes_scans_v3';
 
     function saveScannedItems() {
       try {
@@ -1530,29 +1563,61 @@
       }
     }
 
+    function injectClassifiedItemsWithLogos() {
+      classifiedExistingItems.forEach(entry => {
+        const cat = storeData.find(c => c.id === entry.categoryId);
+        if (!cat) return;
+        const alreadyThere = cat.items.some(i => i.id === entry.id);
+        if (!alreadyThere) {
+          cat.items.unshift({
+            id: entry.id,
+            name: entry.name,
+            emoji: entry.emoji,
+            price: entry.price,
+            logoUrl: buildArticleLogoDataUrl(entry.name, entry.seed, entry.emoji)
+          });
+        }
+      });
+    }
+
     function loadScannedItems() {
+      injectClassifiedItemsWithLogos();
+
+      const scansCat = storeData.find(c => c.id === 'mes_scans');
+      if (!scansCat) return;
+
+      const defaultUncategorized = uncategorizedPhotoItems.map(item => ({
+        id: item.id,
+        name: item.name,
+        emoji: item.emoji,
+        price: item.price,
+        logoUrl: buildArticleLogoDataUrl(item.name, item.seed, item.emoji)
+      }));
+
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const saved = JSON.parse(raw);
-        if (!Array.isArray(saved)) return;
-
-        const scansCat = storeData.find(c => c.id === 'mes_scans');
-        if (!scansCat) return;
-
-        scansCat.items = saved;
-        const maxNum = saved.reduce((max, item) => {
-          const m = String(item.name || '').match(/(\d+)/);
-          return m ? Math.max(max, parseInt(m[1], 10)) : max;
-        }, 0);
-        if (maxNum >= scanCounter) {
-          scanCounter = maxNum + 1;
-        }
-        if (saved.length > 0) {
-          activeCategory = 'mes_scans';
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (Array.isArray(saved) && saved.length > 0) {
+            const existingIds = new Set(saved.map(i => i.id));
+            const missing = defaultUncategorized.filter(p => !existingIds.has(p.id));
+            scansCat.items = [...saved, ...missing];
+          } else {
+            scansCat.items = defaultUncategorized;
+          }
+        } else {
+          scansCat.items = defaultUncategorized;
         }
       } catch (err) {
-        console.warn('Chargement local impossible :', err);
+        scansCat.items = defaultUncategorized;
+      }
+
+      const maxNum = scansCat.items.reduce((max, item) => {
+        const m = String(item.name || '').match(/(\d+)/);
+        return m ? Math.max(max, parseInt(m[1], 10)) : max;
+      }, 0);
+      if (maxNum >= scanCounter) {
+        scanCounter = maxNum + 1;
       }
     }
 
@@ -1566,16 +1631,17 @@
 
     function exportArticlesToPdf() {
       playClick();
-      const scansCat = storeData.find(c => c.id === 'mes_scans');
-      const items = scansCat ? scansCat.items : [];
+      const allItems = storeData.flatMap(cat =>
+        cat.items.map(item => ({ ...item, categoryName: cat.name }))
+      );
 
-      if (!items.length) {
-        alert("Ajoute ou scanne d'abord au moins un article (avec son nom et son prix) avant d'exporter en PDF !");
+      if (!allItems.length) {
+        alert("Aucun article à exporter en PDF !");
         return;
       }
 
       const today = new Date().toLocaleDateString('fr-FR');
-      const rowsHtml = items.map((item, idx) => `
+      const rowsHtml = allItems.map((item, idx) => `
         <tr>
           <td><strong>#${idx + 1}</strong></td>
           <td>
@@ -1585,6 +1651,7 @@
             }
           </td>
           <td><strong>${escapeHtml(item.name)}</strong></td>
+          <td>${escapeHtml(item.categoryName)}</td>
           <td><strong>${formatPrice(item.price)}</strong></td>
         </tr>
       `).join('');
@@ -1593,15 +1660,16 @@
       sheet.innerHTML = `
         <div class="pdf-header">
           <h1>Catalogue des articles — Ma Super Caisse</h1>
-          <p>Exporté le ${today} • ${items.length} article${items.length > 1 ? 's' : ''}</p>
+          <p>Exporté le ${today} • ${allItems.length} article${allItems.length > 1 ? 's' : ''}</p>
         </div>
         <table class="pdf-table">
           <thead>
             <tr>
-              <th style="width:10%;">#</th>
-              <th style="width:16%;">Aperçu</th>
-              <th style="width:52%;">Nom de l'article</th>
-              <th style="width:22%;">Prix</th>
+              <th style="width:8%;">#</th>
+              <th style="width:14%;">Aperçu</th>
+              <th style="width:36%;">Nom de l'article</th>
+              <th style="width:22%;">Catégorie</th>
+              <th style="width:20%;">Prix</th>
             </tr>
           </thead>
           <tbody>
@@ -1706,6 +1774,16 @@
 
     // ==================== GÉNÉRATEUR DE LOGO-DESSIN (MOT + SCAN) ====================
     const keywordIcons = [
+      { keys: ['poisson'], icon: '🐟' },
+      { keys: ['petits pois', 'carotte'], icon: '🥕' },
+      { keys: ['pringles', 'chips'], icon: '🥔' },
+      { keys: ['epice', 'épicé', 'piment'], icon: '🌶️' },
+      { keys: ['jouer', 'jeu', 'manette'], icon: '🎮' },
+      { keys: ['couki', 'cookie'], icon: '🍪' },
+      { keys: ['gervais', 'yaourt', 'fruits'], icon: '🍓' },
+      { keys: ['petit prince', 'prince', 'couronne', 'princesse', 'roi'], icon: '👑' },
+      { keys: ['tic tac orange', 'orange'], icon: '🍊' },
+      { keys: ['tic-tac', 'tic tac', 'bonbon', 'bonbons'], icon: '🍬' },
       { keys: ['licorne'], icon: '🦄' },
       { keys: ['dragon'], icon: '🐉' },
       { keys: ['dino', 'dinosaure'], icon: '🦕' },
@@ -1721,7 +1799,6 @@
       { keys: ['banane'], icon: '🍌' },
       { keys: ['gateau', 'gâteau', 'anniversaire'], icon: '🎂' },
       { keys: ['glace'], icon: '🍦' },
-      { keys: ['bonbon', 'bonbons'], icon: '🍬' },
       { keys: ['chocolat'], icon: '🍫' },
       { keys: ['pizza'], icon: '🍕' },
       { keys: ['burger', 'hamburger'], icon: '🍔' },
@@ -1734,7 +1811,6 @@
       { keys: ['fleur', 'rose', 'jardin'], icon: '🌸' },
       { keys: ['arc', 'arc-en-ciel', 'rainbow'], icon: '🌈' },
       { keys: ['coeur', 'cœur', 'amour'], icon: '💖' },
-      { keys: ['couronne', 'princesse', 'roi'], icon: '👑' },
       { keys: ['magie', 'baguette', 'sorcier'], icon: '🪄' },
       { keys: ['cadeau', 'surprise'], icon: '🎁' },
       { keys: ['musique', 'guitare', 'piano', 'chant'], icon: '🎵' },
@@ -1779,7 +1855,7 @@
       return fallbackIcons[idx];
     }
 
-    function buildArticleLogoDataUrl(name, seedOffset = 0) {
+    function buildArticleLogoDataUrl(name, seedOffset = 0, forcedIcon = null) {
       const canvas = document.getElementById('customLogoCanvas');
       const ctx = canvas.getContext('2d');
       const size = canvas.width;
@@ -1788,7 +1864,7 @@
       const cleanName = (name || 'Article').trim();
       const h = hashString(cleanName.toLowerCase()) + seedOffset;
       const palette = logoPalettes[h % logoPalettes.length];
-      const icon = pickIconForName(cleanName, seedOffset);
+      const icon = forcedIcon || pickIconForName(cleanName, seedOffset);
 
       ctx.clearRect(0, 0, size, size);
 
@@ -2089,7 +2165,7 @@
       }
     }
 
-    // ==================== MODALE AJOUT D'ARTICLE (CLAVIER CHIFFRES RESTE OUVERT) ====================
+    // ==================== MODALE AJOUT D'ARTICLE ====================
     let customPriceBuffer = '';
 
     function refreshCustomLogoPreview() {
@@ -2214,7 +2290,6 @@
       renderItems();
       updateRegister();
 
-      // Garde la modale et le clavier chiffres ouverts pour enchaîner un autre article
       input.value = '';
       customPriceBuffer = '';
       customLogoStyleSeed += 1;
@@ -2582,13 +2657,14 @@
     function renderItems() {
       const grid = document.getElementById('itemsGrid');
       const category = storeData.find(c => c.id === activeCategory);
+      grid.scrollTop = 0;
       grid.innerHTML = category.items.map(item => `
         <div class="item-card" onclick="scanItem('${category.id}', '${item.id}')">
           ${item.logoUrl
-            ? `<img src="${item.logoUrl}" class="scanned-logo-badge" alt="${item.name}">`
+            ? `<img src="${item.logoUrl}" class="scanned-logo-badge" alt="${escapeHtml(item.name)}">`
             : `<div class="item-emoji">${item.emoji}</div>`
           }
-          <div class="item-name">${item.name}</div>
+          <div class="item-name">${escapeHtml(item.name)}</div>
           <div class="item-price">${formatPrice(item.price)}</div>
         </div>
       `).join('');
@@ -2662,11 +2738,11 @@
         <div class="receipt-row">
           <div class="receipt-item-info">
             ${item.logoUrl
-              ? `<img src="${item.logoUrl}" class="scanned-logo-mini" alt="${item.name}">`
+              ? `<img src="${item.logoUrl}" class="scanned-logo-mini" alt="${escapeHtml(item.name)}">`
               : `<span class="receipt-item-emoji">${item.emoji}</span>`
             }
             <div class="receipt-item-details">
-              <span class="receipt-item-name">${item.name}</span>
+              <span class="receipt-item-name">${escapeHtml(item.name)}</span>
               <span class="receipt-item-unit">${formatPrice(item.price)} / unité</span>
             </div>
           </div>
