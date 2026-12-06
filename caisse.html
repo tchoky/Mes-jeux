@@ -96,26 +96,6 @@
       justify-content: flex-end;
     }
 
-    .btn-pdf-export {
-      background: #ffffff;
-      border: 2.5px solid #bfdbfe;
-      color: #1e3a8a;
-      border-radius: 15px;
-      padding: 9px 13px;
-      font-weight: 900;
-      font-size: 0.9rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.15);
-      transition: transform 0.12s ease;
-    }
-
-    .btn-pdf-export:active {
-      transform: scale(0.93);
-    }
-
     .btn-add-xxl {
       background: linear-gradient(135deg, #8b5cf6, #ec4899);
       border: 2.5px solid #fce7f3;
@@ -296,15 +276,15 @@
 
     .scanned-logo-badge {
       width: 76px;
-      height: 58px;
+      height: 62px;
       object-fit: contain;
-      filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.16));
+      filter: drop-shadow(0 3px 5px rgba(15, 23, 42, 0.14));
       margin-bottom: 6px;
     }
 
     .scanned-logo-mini {
-      width: 40px;
-      height: 30px;
+      width: 38px;
+      height: 32px;
       object-fit: contain;
       flex-shrink: 0;
     }
@@ -897,7 +877,7 @@
 
     .logo-preview-img {
       width: 78px;
-      height: 58px;
+      height: 62px;
       object-fit: contain;
       flex-shrink: 0;
     }
@@ -1226,7 +1206,7 @@
 
       .pdf-thumb {
         width: 52px;
-        height: 40px;
+        height: 42px;
         object-fit: contain;
       }
     }
@@ -1242,10 +1222,6 @@
       .btn-add-xxl, .btn-camera-xxl {
         padding: 8px 11px;
         font-size: 0.88rem;
-      }
-      .btn-pdf-export {
-        padding: 8px 10px;
-        font-size: 0.82rem;
       }
       .main-layout {
         flex-direction: column;
@@ -1268,7 +1244,7 @@
       }
       .scanned-logo-badge {
         width: 64px;
-        height: 48px;
+        height: 50px;
       }
       .numpad-key {
         height: 52px;
@@ -1373,7 +1349,7 @@
       <div class="settings-card">
         <div class="settings-card-title">📄 Export & Réglages</div>
         <div class="settings-card-desc">
-          Exporte la liste complète de tes articles et logos en PDF, ou retourne jouer à la caisse.
+          Exporte la liste complète de tes articles en PDF, ou retourne jouer à la caisse.
         </div>
         <div class="settings-actions-grid">
           <button type="button" class="settings-big-btn btn-enc-pdf" onclick="exportArticlesToPdf()">
@@ -1392,7 +1368,7 @@
   <!-- FEUILLE DÉDIÉE À L'EXPORT PDF -->
   <div id="printExportSheet"></div>
 
-  <!-- MODALE AJOUT D'ARTICLE AVEC MICRO + VRAI LOGO + CLAVIER CHIFFRES + SUIVANT -->
+  <!-- MODALE AJOUT D'ARTICLE AVEC MICRO + LOGO OBJET + CLAVIER CHIFFRES + SUIVANT -->
   <div class="modal-overlay" id="addArticleModal">
     <div class="modal-box">
       <div class="modal-title">➕ Encoder un article</div>
@@ -1400,13 +1376,13 @@
 
       <div class="scanned-header-row">
         <div class="scanned-left">
-          <img id="customGeneratedLogoImg" class="logo-preview-img" src="" alt="Logo de marque">
+          <img id="customGeneratedLogoImg" class="logo-preview-img" src="" alt="Visuel de l'article">
           <div style="text-align:left;">
             <div style="font-weight:900; font-size:0.95rem;" id="customLogoPreviewTitle">Nouvel article</div>
-            <div style="font-size:0.78rem; color:#9333ea; font-weight:800;">Logo de marque auto</div>
+            <div style="font-size:0.78rem; color:#9333ea; font-weight:800;">Logo objet auto</div>
           </div>
         </div>
-        <button type="button" class="btn-regen-logo" onclick="regenerateCustomLogo()" title="Changer le style du logo">
+        <button type="button" class="btn-regen-logo" onclick="regenerateCustomLogo()" title="Changer le visuel">
           🎲 Style
         </button>
       </div>
@@ -1499,7 +1475,7 @@
 
         <div class="scanned-header-row">
           <div class="scanned-left">
-            <img id="generatedLogoImg" class="logo-preview-img" src="" alt="Logo scanné">
+            <img id="generatedLogoImg" class="logo-preview-img" src="" alt="Visuel scanné">
             <div style="text-align:left;">
               <div style="font-weight:900; font-size:0.95rem;" id="autoItemLabel">Scan #1</div>
               <div style="font-size:0.78rem; color:#ea580c; font-weight:800;">Parle ou tape le nom</div>
@@ -1746,7 +1722,7 @@
     ];
 
     // ==================== SAUVEGARDE LOCALE & EXPORT PDF ====================
-    const STORAGE_KEY = 'supermarche_mes_scans_v5';
+    const STORAGE_KEY = 'supermarche_mes_scans_v6';
 
     function saveScannedItems() {
       try {
@@ -1861,7 +1837,7 @@
           <thead>
             <tr>
               <th style="width:8%;">#</th>
-              <th style="width:14%;">Logo</th>
+              <th style="width:14%;">Visuel</th>
               <th style="width:36%;">Nom de l'article</th>
               <th style="width:22%;">Catégorie</th>
               <th style="width:20%;">Prix</th>
@@ -1967,7 +1943,7 @@
       });
     }
 
-    // ==================== VRAI LOGO DE MARQUE (SANS ROND) ====================
+    // ==================== VISUEL D'ARTICLE (COMME FRAISE / BANANE, SANS ÉTIQUETTE) ====================
     const keywordIcons = [
       { keys: ['poisson'], icon: '🐟' },
       { keys: ['petits pois', 'carotte'], icon: '🥕' },
@@ -2015,17 +1991,6 @@
 
     const fallbackIcons = ['⭐', '🌟', '⚡', '🔥', '🎈', '💎', '🦋', '🍀', '🎯', '🧸'];
 
-    const brandThemes = [
-      { bg1: '#e11d48', bg2: '#fb7185', accent: '#fef08a', text: '#ffffff' },
-      { bg1: '#1d4ed8', bg2: '#38bdf8', accent: '#fde047', text: '#ffffff' },
-      { bg1: '#ea580c', bg2: '#facc15', accent: '#0f172a', text: '#ffffff' },
-      { bg1: '#059669', bg2: '#34d399', accent: '#fef9c3', text: '#ffffff' },
-      { bg1: '#7c3aed', bg2: '#e879f9', accent: '#fef08a', text: '#ffffff' },
-      { bg1: '#b45309', bg2: '#f59e0b', accent: '#fffbeb', text: '#ffffff' },
-      { bg1: '#0284c7', bg2: '#2dd4bf', accent: '#fef08a', text: '#ffffff' },
-      { bg1: '#be185d', bg2: '#f472b6', accent: '#fef08a', text: '#ffffff' }
-    ];
-
     let customLogoStyleSeed = 0;
     let currentCustomLogoUrl = '';
 
@@ -2045,34 +2010,9 @@
           return entry.icon;
         }
       }
-      if (!lower) return '⚡';
+      if (!lower) return '⭐';
       const idx = (hashString(lower) + seedOffset) % fallbackIcons.length;
       return fallbackIcons[idx];
-    }
-
-    function traceShieldPath(ctx, x, y, w, h) {
-      const topH = h * 0.62;
-      ctx.beginPath();
-      ctx.moveTo(x, y + 10);
-      ctx.quadraticCurveTo(x, y, x + 12, y);
-      ctx.lineTo(x + w - 12, y);
-      ctx.quadraticCurveTo(x + w, y, x + w, y + 10);
-      ctx.lineTo(x + w, y + topH);
-      ctx.quadraticCurveTo(x + w * 0.85, y + h * 0.88, x + w * 0.5, y + h);
-      ctx.quadraticCurveTo(x + w * 0.15, y + h * 0.88, x, y + topH);
-      ctx.closePath();
-    }
-
-    function traceRibbonTagPath(ctx, x, y, w, h) {
-      const notch = 12;
-      ctx.beginPath();
-      ctx.moveTo(x + notch, y);
-      ctx.lineTo(x + w - notch, y);
-      ctx.lineTo(x + w, y + h * 0.5);
-      ctx.lineTo(x + w - notch, y + h);
-      ctx.lineTo(x + notch, y + h);
-      ctx.lineTo(x, y + h * 0.5);
-      ctx.closePath();
     }
 
     function buildArticleLogoDataUrl(name, seedOffset = 0, forcedIcon = null) {
@@ -2080,92 +2020,54 @@
       const ctx = canvas.getContext('2d');
       const w = canvas.width;
       const h = canvas.height;
-      const cleanName = (name || 'Marque').trim();
-      const hashVal = hashString(cleanName.toLowerCase()) + seedOffset;
-      const theme = brandThemes[hashVal % brandThemes.length];
-      const variant = hashVal % 3;
-      const icon = forcedIcon || pickIconForName(cleanName, seedOffset);
-      const shortTitle = cleanName.length > 13 ? cleanName.slice(0, 12) + '…' : cleanName;
+      const cleanName = (name || '').trim();
+      const mainIcon = forcedIcon || pickIconForName(cleanName, seedOffset);
+      const secondaryIcon = fallbackIcons[(hashString(cleanName.toLowerCase()) + seedOffset + 3) % fallbackIcons.length];
+      const mode = (hashString(cleanName.toLowerCase()) + seedOffset) % 3;
 
       ctx.clearRect(0, 0, w, h);
 
-      const grad = ctx.createLinearGradient(10, 10, w - 10, h - 10);
-      grad.addColorStop(0, theme.bg1);
-      grad.addColorStop(1, theme.bg2);
+      ctx.save();
+      ctx.shadowColor = 'rgba(15, 23, 42, 0.16)';
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 5;
 
-      if (variant === 0) {
-        ctx.save();
-        traceShieldPath(ctx, 24, 12, w - 48, h - 22);
-        ctx.fillStyle = grad;
-        ctx.fill();
-        ctx.lineWidth = 5;
-        ctx.strokeStyle = '#ffffff';
-        ctx.stroke();
-
-        ctx.clip();
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
-        ctx.fillRect(0, 24, w, 16);
+      if (mode === 0) {
+        // Objet unique centré en grand (comme fraise / banane)
+        ctx.font = '96px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(mainIcon, w / 2, h / 2 + 2);
+      } else if (mode === 1) {
+        // Objet principal légèrement incliné avec petit compagnon sans cadre
+        ctx.translate(w / 2 - 8, h / 2 + 4);
+        ctx.rotate(-0.14);
+        ctx.font = '86px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(mainIcon, 0, 0);
         ctx.restore();
 
+        ctx.save();
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.14)';
+        ctx.shadowBlur = 6;
+        ctx.shadowOffsetY = 3;
         ctx.font = '44px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(icon, w / 2, 54);
-
-        ctx.font = '900 22px "Segoe UI", Arial, sans-serif';
-        ctx.fillStyle = theme.accent;
-        ctx.fillText(shortTitle.toUpperCase(), w / 2, 114);
-      } else if (variant === 1) {
-        ctx.save();
-        traceRibbonTagPath(ctx, 10, 28, w - 20, h - 56);
-        ctx.fillStyle = grad;
-        ctx.fill();
-        ctx.lineWidth = 4.5;
-        ctx.strokeStyle = '#0f172a';
-        ctx.stroke();
-        ctx.restore();
-
-        ctx.font = '34px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(icon, w / 2, 18);
-
-        ctx.font = '900 23px "Segoe UI", Arial, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = theme.text;
-        ctx.fillText(shortTitle, w / 2, h / 2);
-
-        ctx.fillStyle = theme.accent;
-        ctx.fillRect(w / 2 - 42, h / 2 + 16, 84, 5);
+        ctx.fillText(secondaryIcon, w - 42, 42);
       } else {
-        ctx.save();
-        ctx.beginPath();
-        ctx.roundRect(14, 18, w - 28, h - 36, 26);
-        ctx.fillStyle = '#0f172a';
-        ctx.fill();
-        ctx.lineWidth = 4;
-        ctx.strokeStyle = theme.bg2;
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.roundRect(14, 18, w - 28, 66, [26, 26, 6, 6]);
-        ctx.fillStyle = grad;
-        ctx.fill();
-        ctx.restore();
-
-        ctx.font = '38px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+        // Duo d'objets librement posés sans boîte ni texte
+        ctx.font = '76px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(icon, w / 2, 51);
+        ctx.fillText(mainIcon, w / 2 - 24, h / 2 - 6);
 
-        ctx.font = '900 21px "Segoe UI", Arial, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = theme.accent;
-        ctx.fillText(shortTitle, w / 2, 118);
+        ctx.font = '68px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+        ctx.fillText(secondaryIcon, w / 2 + 34, h / 2 + 16);
       }
 
+      ctx.restore();
       return canvas.toDataURL('image/png');
     }
 
@@ -2232,41 +2134,30 @@
 
       fCtx.putImageData(imgData, 0, 0);
 
-      const labelText = (customName || '').trim()
-        ? ((customName || '').trim().length > 13
-            ? (customName || '').trim().slice(0, 12) + '…'
-            : (customName || '').trim())
-        : `SCAN #${badgeNumber}`;
-
       const outCanvas = document.getElementById('logoCanvas');
       const ctx = outCanvas.getContext('2d');
       const w = outCanvas.width;
       const h = outCanvas.height;
-      const theme = brandThemes[(hashString(labelText.toLowerCase()) + badgeNumber) % brandThemes.length];
 
       ctx.clearRect(0, 0, w, h);
 
+      // Si un nom connu est donné, on peut aussi combiner l'icône et le motif scanné sans cadre d'étiquette
+      const cleanName = (customName || '').trim();
+      const matchedIcon = cleanName ? pickIconForName(cleanName, badgeNumber) : null;
+
       ctx.save();
       ctx.beginPath();
-      ctx.roundRect(14, 14, w - 28, h - 28, 24);
-      ctx.fillStyle = '#0f172a';
-      ctx.fill();
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = theme.bg2;
-      ctx.stroke();
-
+      ctx.ellipse(w / 2, h / 2, w * 0.36, h * 0.42, 0, 0, Math.PI * 2);
       ctx.clip();
-      ctx.drawImage(filterCanvas, 22, 20, w - 44, h - 56);
-
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-      ctx.fillRect(0, h - 42, w, 42);
-
-      ctx.font = '900 18px "Segoe UI", Arial, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = theme.accent;
-      ctx.fillText(labelText, w / 2, h - 21);
+      ctx.drawImage(filterCanvas, w * 0.14, h * 0.08, w * 0.72, h * 0.84);
       ctx.restore();
+
+      if (matchedIcon) {
+        ctx.font = '54px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(matchedIcon, w - 46, h - 42);
+      }
 
       return outCanvas.toDataURL('image/png');
     }
@@ -2808,7 +2699,6 @@
       isCapturing = true;
       playBeep();
 
-      // Garde une copie image de l'objet capturé pour mettre à jour le logo avec le nom vocal
       const snapCanvas = document.createElement('canvas');
       snapCanvas.width = video.videoWidth;
       snapCanvas.height = video.videoHeight;
@@ -2822,7 +2712,7 @@
       currentDraftItem = {
         id: 'scan_' + Date.now(),
         name: defaultName,
-        emoji: '🎨',
+        emoji: '⭐',
         logoUrl: capturedLogoDataUrl,
         price: 0
       };
