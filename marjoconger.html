@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Calendrier & Compteurs</title>
+  <title>Calendrier, Compteurs &amp; Export PDF</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; padding: 8px; background: #f1f5f9; color: #0f172a; }
@@ -77,7 +77,7 @@
     th { background: #f8fafc; color: #475569; font-weight: 600; }
     tfoot td { background: #f1f5f9; font-weight: 700; border-top: 2px solid #cbd5e1; }
 
-    .report-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .report-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
     .report-controls input[type="month"] { width: auto; }
 
     .modal-backdrop {
@@ -100,13 +100,17 @@
     }
     .pill-toggle.active { color: #fff; border-color: transparent; }
     .hidden { display: none !important; }
-    #errBox { display:none; background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; padding:8px; border-radius:8px; margin-bottom:8px; font-size:12px; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .app { box-shadow: none; max-width: 100%; padding: 0; }
+      .topbar, .quick-bar, .hint, .actions, .report-controls button, #view-calendar, #view-params { display: none !important; }
+      #view-report { display: block !important; }
+    }
   </style>
 </head>
 <body>
   <div class="app">
-    <div id="errBox"></div>
-
     <div class="topbar">
       <div class="tabs">
         <button type="button" class="tab-btn active" data-tab="calendar">Calendrier</button>
@@ -114,8 +118,9 @@
         <button type="button" class="tab-btn" data-tab="report">Rapport mensuel</button>
       </div>
       <div class="actions">
+        <button type="button" id="btnPdf">Exporter PDF</button>
         <button type="button" id="btnExport">Exporter JSON</button>
-        <label class="btn-file">Importer JSON <input type="file" id="fileImport" accept="application/json" /></label>
+        <label class="btn-file">Importer JSON <input type="file" id="fileImport" accept=".json,application/json" /></label>
         <button type="button" class="danger" id="btnReset">Réinitialiser</button>
       </div>
     </div>
@@ -130,7 +135,7 @@
           <button type="button" id="nextMonth">&gt;</button>
           <button type="button" id="btnToday">Aujourd'hui</button>
         </div>
-        <div class="hint">Clic : appliquer/retirer le code actif • Double-clic : détail &amp; note</div>
+        <div class="hint">1 clic : ajouter/retirer le code actif • 2 clics : détail &amp; note du jour</div>
       </div>
 
       <div class="grid" id="calGrid"></div>
@@ -172,6 +177,7 @@
     <div id="view-report" class="hidden">
       <div class="report-controls">
         <label>Mois : <input type="month" id="reportMonth" /></label>
+        <button type="button" class="primary" id="btnReportPdf">Exporter ce rapport en PDF</button>
       </div>
       <table>
         <thead>
@@ -219,14 +225,411 @@
   </div>
 
   <script>
-    window.onerror = function (msg, src, line) {
-      var box = document.getElementById("errBox");
-      if (box) {
-        box.style.display = "block";
-        box.textContent = "Erreur JS (ligne " + line + ") : " + msg;
-      }
-    };
-
     (function () {
-      var STORAGE_KEY = "calendrier_compteurs_v1";
+      var STORAGE_KEY = "calendrier_compteurs_v3";
       var DOW = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+
+      function pad2(n) {
+        return n < 10 ? "0" + n : String(n);
+      }
+
+      function toISODate(d) {
+        return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+      }
+
+      function defaultState() {
+        var now = new Date();
+        return {
+          currentYear: now.getFullYear(),
+          currentMonth: now.getMonth(),
+          selectedDate: toISODate(now),
+          activeCodeId: "cp",
+          codes: [
+            { id: "cp", code: "CP", color: "#2563eb", label: "Congés payés", quota: 25, offset: 0 },
+            { id: "rt", code: "RT", color: "#0d9488", label: "RTT", quota: 10, offset: 0 },
+            { id: "am", code: "AM", color: "#dc2626", label: "Arrêt / Maladie", quota: 0, offset: 0 }
+          ],
+          entries: {}
+        };
+      }
+
+      function loadState() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          var parsed = JSON.parse(raw);
+          var base = defaultState();
+          base.currentYear = typeof parsed.currentYear === "number" ? parsed.currentYear : base.currentYear;
+          base.currentMonth = typeof parsed.currentMonth === "number" ? parsed.currentMonth : base.currentMonth;
+          base.selectedDate = parsed.selectedDate || base.selectedDate;
+          base.activeCodeId = parsed.activeCodeId !== undefined ? parsed.activeCodeId : base.activeCodeId;
+          base.codes = Array.isArray(parsed.codes) ? parsed.codes : base.codes;
+          base.entries = parsed.entries && typeof parsed.entries === "object" ? parsed.entries : {};
+          return base;
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      var state = loadState();
+      var modalDateISO = null;
+      var clickTimer = null;
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function findCode(id) {
+        for (var i = 0; i < state.codes.length; i++) {
+          if (state.codes[i].id === id) return state.codes[i];
+        }
+        return null;
+      }
+
+      function getUsedCount(codeId) {
+        var codeObj = findCode(codeId);
+        var count = codeObj ? Number(codeObj.offset || 0) : 0;
+        var keys = Object.keys(state.entries);
+        for (var i = 0; i < keys.length; i++) {
+          var dayCodes = (state.entries[keys[i]] && state.entries[keys[i]].codes) || [];
+          if (dayCodes.indexOf(codeId) !== -1) {
+            count += 1;
+          }
+        }
+        return count;
+      }
+
+      function getRemaining(codeObj) {
+        if (!codeObj || !codeObj.quota || Number(codeObj.quota) <= 0) return null;
+        return Number(codeObj.quota) - getUsedCount(codeObj.id);
+      }
+
+      function toggleCodeOnDate(iso, codeId) {
+        if (!codeId) return;
+        var cur = state.entries[iso] || { codes: [], comment: "" };
+        var exists = cur.codes.indexOf(codeId) !== -1;
+        var nextCodes = exists
+          ? cur.codes.filter(function (id) { return id !== codeId; })
+          : cur.codes.concat([codeId]);
+        state.entries[iso] = { codes: nextCodes, comment: cur.comment || "" };
+        saveState();
+        renderAll();
+      }
+
+      function switchTab(tab) {
+        var tabBtns = document.querySelectorAll(".tab-btn");
+        for (var j = 0; j < tabBtns.length; j++) {
+          tabBtns[j].classList.toggle("active", tabBtns[j].getAttribute("data-tab") === tab);
+        }
+        document.getElementById("view-calendar").classList.toggle("hidden", tab !== "calendar");
+        document.getElementById("view-params").classList.toggle("hidden", tab !== "params");
+        document.getElementById("view-report").classList.toggle("hidden", tab !== "report");
+      }
+
+      function renderQuickBar() {
+        var bar = document.getElementById("quickBar");
+        bar.innerHTML = "";
+        state.codes.forEach(function (c) {
+          var chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "code-chip" + (state.activeCodeId === c.id ? " active" : "");
+          var rem = getRemaining(c);
+          var remHtml = rem !== null
+            ? '<span class="chip-rem ' + (rem <= 2 ? "low" : "") + '">' + rem + " rest.</span>"
+            : '<span class="chip-rem">' + getUsedCount(c.id) + "j</span>";
+          chip.innerHTML =
+            '<span class="badge-2l" style="background:' + c.color + '">' + escapeHtml(c.code) + "</span>" +
+            '<span class="chip-name">' + escapeHtml(c.label) + "</span>" +
+            remHtml;
+          chip.addEventListener("click", function () {
+            state.activeCodeId = c.id;
+            saveState();
+            renderQuickBar();
+          });
+          bar.appendChild(chip);
+        });
+      }
+
+      function renderCalendar() {
+        var label = document.getElementById("monthLabel");
+        var firstOfMonth = new Date(state.currentYear, state.currentMonth, 1);
+        label.textContent = firstOfMonth.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+
+        var grid = document.getElementById("calGrid");
+        grid.innerHTML = "";
+
+        DOW.forEach(function (d) {
+          var el = document.createElement("div");
+          el.className = "dow";
+          el.textContent = d;
+          grid.appendChild(el);
+        });
+
+        var startWeekday = (firstOfMonth.getDay() + 6) % 7;
+        var startDate = new Date(state.currentYear, state.currentMonth, 1 - startWeekday);
+        var todayISO = toISODate(new Date());
+
+        for (var i = 0; i < 42; i++) {
+          (function (offsetIdx) {
+            var d = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + offsetIdx);
+            var iso = toISODate(d);
+            var isOther = d.getMonth() !== state.currentMonth;
+            var isSelected = state.selectedDate === iso;
+            var isToday = iso === todayISO;
+            var entry = state.entries[iso] || { codes: [], comment: "" };
+
+            var cell = document.createElement("div");
+            var classes = ["day"];
+            if (isOther) classes.push("other");
+            if (isSelected) classes.push("selected");
+            if (isToday) classes.push("today");
+            cell.className = classes.join(" ");
+
+            var pills = entry.codes
+              .map(function (id) { return findCode(id); })
+              .filter(Boolean)
+              .map(function (c) {
+                return '<span class="entry-pill" style="background:' + c.color + '">' + escapeHtml(c.code) + "</span>";
+              })
+              .join("");
+
+            cell.innerHTML =
+              '<div class="day-top"><span class="num">' + d.getDate() + "</span></div>" +
+              '<div class="entry-tags">' + pills + "</div>" +
+              (entry.comment ? '<div class="day-comment-preview">' + escapeHtml(entry.comment) + "</div>" : "");
+
+            cell.addEventListener("click", function () {
+              clearTimeout(clickTimer);
+              clickTimer = setTimeout(function () {
+                state.selectedDate = iso;
+                if (state.activeCodeId) {
+                  toggleCodeOnDate(iso, state.activeCodeId);
+                } else {
+                  saveState();
+                  renderCalendar();
+                  renderDayFooter();
+                }
+              }, 190);
+            });
+
+            cell.addEventListener("dblclick", function (e) {
+              e.preventDefault();
+              clearTimeout(clickTimer);
+              state.selectedDate = iso;
+              saveState();
+              openDayModal(iso);
+            });
+
+            grid.appendChild(cell);
+          })(i);
+        }
+
+        renderDayFooter();
+      }
+
+      function renderDayFooter() {
+        var footer = document.getElementById("dayFooter");
+        var iso = state.selectedDate;
+        if (!iso) {
+          footer.textContent = "Sélectionne un jour pour voir ses détails.";
+          return;
+        }
+        var entry = state.entries[iso] || { codes: [], comment: "" };
+        var names = entry.codes
+          .map(function (id) { return findCode(id); })
+          .filter(Boolean)
+          .map(function (c) { return escapeHtml(c.code) + " (" + escapeHtml(c.label) + ")"; })
+          .join(", ");
+        footer.innerHTML =
+          "<strong>" + iso + "</strong> — Codes : " + (names || "aucun") +
+          (entry.comment ? " • Note : <em>" + escapeHtml(entry.comment) + "</em>" : "");
+      }
+
+      function renderParams() {
+        var tbody = document.getElementById("codesTableBody");
+        tbody.innerHTML = "";
+        state.codes.forEach(function (c) {
+          var used = getUsedCount(c.id);
+          var rem = getRemaining(c);
+          var tr = document.createElement("tr");
+          tr.innerHTML =
+            '<td><span class="badge-2l" style="background:' + c.color + '">' + escapeHtml(c.code) + "</span></td>" +
+            "<td>" + escapeHtml(c.label) + "</td>" +
+            "<td>" + (c.quota || "—") + "</td>" +
+            "<td>" + used + "</td>" +
+            "<td>" + (rem !== null ? rem : "—") + "</td>" +
+            '<td><button type="button" class="danger">Supprimer</button></td>';
+          tr.querySelector("button").addEventListener("click", function () {
+            state.codes = state.codes.filter(function (item) { return item.id !== c.id; });
+            if (state.activeCodeId === c.id) {
+              state.activeCodeId = state.codes.length ? state.codes[0].id : null;
+            }
+            saveState();
+            renderAll();
+          });
+          tbody.appendChild(tr);
+        });
+      }
+
+      function renderReport() {
+        var input = document.getElementById("reportMonth");
+        if (!input.value) {
+          input.value = state.currentYear + "-" + pad2(state.currentMonth + 1);
+        }
+        var prefix = input.value + "-";
+        var tbody = document.getElementById("reportTableBody");
+        tbody.innerHTML = "";
+        var totalMonth = 0;
+
+        state.codes.forEach(function (c) {
+          var monthCount = 0;
+          var keys = Object.keys(state.entries);
+          for (var i = 0; i < keys.length; i++) {
+            var iso = keys[i];
+            var codesList = (state.entries[iso] && state.entries[iso].codes) || [];
+            if (iso.indexOf(prefix) === 0 && codesList.indexOf(c.id) !== -1) {
+              monthCount += 1;
+            }
+          }
+          totalMonth += monthCount;
+          var rem = getRemaining(c);
+          var tr = document.createElement("tr");
+          tr.innerHTML =
+            '<td><span class="badge-2l" style="background:' + c.color + '">' + escapeHtml(c.code) + "</span></td>" +
+            "<td>" + escapeHtml(c.label) + "</td>" +
+            "<td>" + monthCount + "</td>" +
+            "<td>" + (c.quota || "—") + "</td>" +
+            "<td>" + (rem !== null ? rem : "—") + "</td>";
+          tbody.appendChild(tr);
+        });
+
+        document.getElementById("reportTotalDays").textContent = totalMonth;
+      }
+
+      function openDayModal(iso) {
+        modalDateISO = iso;
+        var entry = state.entries[iso] || { codes: [], comment: "" };
+        document.getElementById("modalTitle").textContent = "Jour : " + iso;
+        document.getElementById("modalComment").value = entry.comment || "";
+
+        var box = document.getElementById("modalCodeToggles");
+        box.innerHTML = "";
+        var selectedIds = (entry.codes || []).slice();
+
+        state.codes.forEach(function (c) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.setAttribute("data-code-id", c.id);
+          var active = selectedIds.indexOf(c.id) !== -1;
+          btn.className = "pill-toggle" + (active ? " active" : "");
+          btn.style.background = active ? c.color : "#fff";
+          btn.textContent = c.code + " — " + c.label;
+          btn.addEventListener("click", function () {
+            var isNowActive = btn.classList.toggle("active");
+            btn.style.background = isNowActive ? c.color : "#fff";
+          });
+          box.appendChild(btn);
+        });
+
+        document.getElementById("dayModal").classList.add("open");
+      }
+
+      function closeDayModal() {
+        modalDateISO = null;
+        document.getElementById("dayModal").classList.remove("open");
+      }
+
+      function exportReportPdf() {
+        switchTab("report");
+        renderReport();
+        window.print();
+      }
+
+      function renderAll() {
+        renderQuickBar();
+        renderCalendar();
+        renderParams();
+        renderReport();
+      }
+
+      var tabBtns = document.querySelectorAll(".tab-btn");
+      for (var t = 0; t < tabBtns.length; t++) {
+        tabBtns[t].addEventListener("click", function () {
+          switchTab(this.getAttribute("data-tab"));
+        });
+      }
+
+      document.getElementById("btnPdf").addEventListener("click", exportReportPdf);
+      document.getElementById("btnReportPdf").addEventListener("click", exportReportPdf);
+
+      document.getElementById("prevMonth").addEventListener("click", function () {
+        state.currentMonth -= 1;
+        if (state.currentMonth < 0) {
+          state.currentMonth = 11;
+          state.currentYear -= 1;
+        }
+        saveState();
+        renderCalendar();
+      });
+
+      document.getElementById("nextMonth").addEventListener("click", function () {
+        state.currentMonth += 1;
+        if (state.currentMonth > 11) {
+          state.currentMonth = 0;
+          state.currentYear += 1;
+        }
+        saveState();
+        renderCalendar();
+      });
+
+      document.getElementById("btnToday").addEventListener("click", function () {
+        var now = new Date();
+        state.currentYear = now.getFullYear();
+        state.currentMonth = now.getMonth();
+        state.selectedDate = toISODate(now);
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("codeForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var rawCode = document.getElementById("inpCode").value.trim().toUpperCase().slice(0, 2);
+        var color = document.getElementById("inpColor").value;
+        var label = document.getElementById("inpLabel").value.trim();
+        var quota = parseFloat(document.getElementById("inpQuota").value) || 0;
+        var offset = parseFloat(document.getElementById("inpUsedOffset").value) || 0;
+        if (!rawCode || !label) return;
+
+        var id = rawCode.toLowerCase() + "_" + Date.now().toString(36);
+        state.codes.push({ id: id, code: rawCode, color: color, label: label, quota: quota, offset: offset });
+        if (!state.activeCodeId) state.activeCodeId = id;
+        saveState();
+        e.target.reset();
+        document.getElementById("inpColor").value = "#2563eb";
+        renderAll();
+      });
+
+      document.getElementById("reportMonth").addEventListener("change", renderReport);
+      document.getElementById("modalClose").addEventListener("click", closeDayModal);
+      document.getElementById("modalCancel").addEventListener("click", closeDayModal);
+      document.getElementById("dayModal").addEventListener("click", function (e) {
+        if (e.target && e.target.id === "dayModal") closeDayModal();
+      });
+
+      document.getElementById("modalSave").addEventListener("click", function () {
+        if (!modalDateISO) return;
+        var activeIds = [];
+        var activeBtns = document.querySelectorAll("#modalCodeToggles .pill-toggle.active");
+        for (var i = 0; i < activeBtns.length; i++) {
+          var cid = activeBtns[i].getAttribute("data-code-id");
+          if (cid) activeIds.push(
