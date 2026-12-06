@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Semainier Interactif (2026 - 2028)</title>
+    <style>
+        :root {
+            --bg: #f4f6f9;
+            --card-bg: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+            --primary: #2563eb;
+
+            --week-even: #bbf7d0;
+            --week-even-text: #14532d;
+            --week-odd: #fed7aa;
+            --week-odd-text: #7c2d12;
+
+            --color-CA: #3b82f6;
+            --color-AC: #8b5cf6;
+            --color-RE: #ec4899;
+            --color-FER: #14b8a6;
+            --color-TP: #f59e0b;
+        }
+
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { margin: 0; background: var(--bg); color: var(--text); }
+
+        /* Première ligne : compacte, sur une ligne */
+        header {
+            background: var(--card-bg);
+            padding: 0.65rem 1.25rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 120;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            white-space: nowrap;
+            overflow-x: auto;
+        }
+
+        .nav-tabs { display: flex; gap: 0.4rem; align-items: center; flex-shrink: 0; }
+        .tab-btn {
+            padding: 0.45rem 0.8rem;
+            border: 1px solid var(--border);
+            background: #f9fafb;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.88rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+        }
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Compteurs compacts sur une ligne */
+        .counters-bar {
+            display: flex;
+            gap: 0.45rem;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .counter-pill {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 0.25rem 0.65rem;
+            font-size: 0.82rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        .counter-pill strong { color: var(--primary); font-size: 0.9rem; }
+
+        .container { max-width: 1140px; margin: 1rem auto; padding: 0 1rem 3rem; }
+        .view { display: none; }
+        .view.active { display: block; }
+
+        /* Bandeau fixe Mois & Année + Sélecteur de modes sur une ligne */
+        .sticky-controls {
+            position: sticky;
+            top: 54px;
+            z-index: 100;
+            background: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            border: 1px solid var(--border);
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .fixed-month-banner {
+            background: #111827;
+            color: #ffffff;
+            padding: 0.55rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .current-month-year {
+            font-size: 1.2rem;
+            font-weight: 800;
+            text-transform: capitalize;
+            letter-spacing: 0.3px;
+        }
+
+        .toolbar-row {
+            padding: 0.6rem 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.6rem;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .mode-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            flex-shrink: 0;
+        }
+
+        .mode-btn {
+            padding: 0.4rem 0.7rem;
+            border: 1px solid var(--border);
+            background: #f9fafb;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.82rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            transition: all 0.15s;
+            flex-shrink: 0;
+        }
+        .mode-btn.active {
+            outline: 2px solid #111827;
+            transform: translateY(-1px);
+        }
+        .mode-btn[data-mode="view"].active { background: #1f2937; color: #fff; }
+        .mode-btn[data-mode="CA"].active { background: var(--color-CA); color: var(--text-CA, #fff); border-color: var(--color-CA); }
+        .mode-btn[data-mode="AC"].active { background: var(--color-AC); color: var(--text-AC, #fff); border-color: var(--color-AC); }
+        .mode-btn[data-mode="RE"].active { background: var(--color-RE); color: var(--text-RE, #fff); border-color: var(--color-RE); }
+        .mode-btn[data-mode="FER"].active { background: var(--color-FER); color: var(--text-FER, #fff); border-color: var(--color-FER); }
+        .mode-btn[data-mode="girl"].active { background: #fdf2f8; color: #9d174d; border-color: #f472b6; }
+        .mode-btn[data-mode="eraser"].active { background: #ef4444; color: #fff; border-color: #ef4444; }
+
+        .swatch {
+            width: 11px;
+            height: 11px;
+            border-radius: 3px;
+            display: inline-block;
+            border: 1px solid rgba(0,0,0,0.25);
+            flex-shrink: 0;
+        }
+
+        .nav-controls {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            flex-shrink: 0;
+        }
+
+        select, input, button {
+            padding: 0.42rem 0.65rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.88rem;
+        }
+
+        button { cursor: pointer; background: #fff; }
+        button:hover { filter: brightness(0.97); }
+
+        /* Grille du semainier */
+        .schedule-wrapper {
+            background: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .week-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr) 75px;
+            border-bottom: 1px solid var(--border);
+        }
+        .week-row:last-child { border-bottom: none; }
+
+        .day-cell {
+            position: relative;
+            padding: 0.7rem 0.4rem;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            min-height: 70px;
+            user-select: none;
+            transition: transform 0.08s, filter 0.12s;
+        }
+        .day-cell.interactive:hover { filter: brightness(0.95); }
+        .day-cell.interactive:active { transform: scale(0.98); }
+
+        .girl-badge {
+            position: absolute;
+            top: 4px;
+            right: 5px;
+            font-size: 1rem;
+            line-height: 1;
+            filter: drop-shadow(0 1px 1px rgba(0,0,0,0.25));
+            pointer-events: none;
+        }
+
+        .day-num {
+            font-weight: 800;
+            font-size: 1.15rem;
+            line-height: 1.1;
+        }
+        .day-tag {
+            margin-top: 4px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.22);
+        }
+
+        .week-even { background-color: var(--week-even); color: var(--week-even-text); }
+        .week-odd { background-color: var(--week-odd); color: var(--week-odd-text); }
+
+        .coded-CA { background-color: var(--color-CA) !important; color: var(--text-CA, #fff) !important; }
+        .coded-AC { background-color: var(--color-AC) !important; color: var(--text-AC, #fff) !important; }
+        .coded-RE { background-color: var(--color-RE) !important; color: var(--text-RE, #fff) !important; }
+        .coded-FER { background-color: var(--color-FER) !important; color: var(--text-FER, #fff) !important; }
+        .coded-TP { background-color: var(--color-TP) !important; color: var(--text-TP, #111827) !important; }
+
+        .today-marker {
+            outline: 3px solid #1d4ed8;
+            outline-offset: -3px;
+        }
+
+        .week-num-cell {
+            background: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 800;
+            font-size: 1.05rem;
+            color: var(--primary);
+        }
+
+        /* Paramètres & Résumé */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+            align-items: start;
+        }
+        @media (max-width: 860px) {
+            .settings-grid { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 1.4rem;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            border: 1px solid var(--border);
+        }
+        .card h2, .card h3 { margin-top: 0; }
+
+        .section-divider {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 1.15rem 0;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.85rem;
+        }
+
+        /* Gestion des types personnalisés */
+        .custom-type-creator {
+            display: grid;
+            grid-template-columns: 1.4fr 54px 1fr auto;
+            gap: 0.5rem;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+        @media (max-width: 520px) {
+            .custom-type-creator { grid-template-columns: 1fr 54px; }
+        }
+        .custom-type-creator input[type="color"] {
+            width: 100%;
+            height: 36px;
+            padding: 2px;
+            cursor: pointer;
+        }
+
+        .custom-types-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .custom-type-item {
+            display: grid;
+            grid-template-columns: 36px 1fr 85px auto;
+            gap: 0.5rem;
+            align-items: center;
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.45rem 0.6rem;
+        }
+        .custom-type-item input[type="color"] {
+            width: 34px;
+            height: 30px;
+            padding: 1px;
+            cursor: pointer;
+        }
+        .custom-type-item input[type="number"] {
+            width: 100%;
+            padding: 0.3rem 0.45rem;
+        }
+        .btn-danger-sm {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+            padding: 0.3rem 0.55rem;
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+
+        .tp-week-block {
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+        .tp-week-title {
+            font-weight: 700;
+            font-size: 0.88rem;
+            margin-bottom: 0.5rem;
+        }
+        .tp-days-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .tp-day-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 0.3rem 0.55rem;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+        }
+        .tp-day-pill input {
+            margin: 0;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .colors-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.7rem;
+        }
+        @media (max-width: 520px) {
+            .colors-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .color-box {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.5rem;
+            background: #f9fafb;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        .color-box label {
+            font-weight: 800;
+            font-size: 0.82rem;
+            margin: 0;
+        }
+        .color-box input[type="color"] {
+            width: 100%;
+            height: 32px;
+            padding: 2px;
+            cursor: pointer;
+            background: #fff;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.86rem;
+            margin-bottom: 0.3rem;
+        }
+        .form-group input { width: 100%; }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            font-weight: 700;
+            padding: 0.55rem 0.95rem;
+        }
+        .btn-secondary {
+            background: #f3f4f6;
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .summary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .export-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            align-items: flex-end;
+        }
+        .annual-export-box {
+            display: inline-flex;
+            gap: 0.35rem;
+            align-items: center;
+        }
+
+        .summary-group { margin-bottom: 1rem; }
+        .summary-group-title {
+            font-weight: 800;
+            font-size: 0.95rem;
+            margin-bottom: 0.35rem;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+        .summary-list {
+            margin: 0;
+            padding-left: 1.2rem;
+            font-size: 0.92rem;
+        }
+        .summary-list li { margin-bottom: 0.25rem; }
+
+        .toast {
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            background: #111827;
+            color: #fff;
+            padding: 0.65rem 1rem;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(8px);
+            transition: all 0.2s;
+            z-index: 300;
+        }
+        .toast.show { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 640px) {
+            .week-row { grid-template-columns: repeat(5, 1fr) 52px; }
+            .day-cell { min-height: 60px; padding: 0.4rem 0.2rem; }
+            .day-num { font-size: 1rem; }
+        }
+
+        /* Zone dédiée à l'export du calendrier annuel */
+        #annual-print-container {
+            display: none;
+        }
+
+        .annual-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #111827;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+        .annual-header h1 {
+            margin: 0;
+            font-size: 1.35rem;
+        }
+        .annual-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+        .annual-legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid rgba(0,0,0,0.2);
+        }
+        .annual-months-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        .mini-month {
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            overflow: hidden;
+            background: #fff;
+        }
+        .mini-month-title {
+            background: #111827;
+            color: #fff;
+            text-align: center;
+            font-weight: 800;
+            font-size: 0.78rem;
+            padding: 3px 0;
+            text-transform: capitalize;
+        }
+        .mini-cal-grid {
+            display: grid;
+            grid-template-columns: 20px repeat(7, 1fr);
+            font-size: 0.66rem;
+            text-align: center;
+        }
+        .mini-cal-head {
+            background: #f1f5f9;
+            font-weight: 700;
+            color: #475569;
+            padding: 2px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .mini-wk {
+            background: #f8fafc;
+            color: var(--primary);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-right: 1px solid #e2e8f0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.6rem;
+        }
+        .mini-day {
+            padding: 2px 1px;
+            min-height: 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.05;
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            border-right: 1px solid rgba(0,0,0,0.06);
+            position: relative;
+        }
+        .mini-day.empty {
+            background: #ffffff;
+        }
+        .mini-day.weekend {
+            background: #f3f4f6;
+            color: #9ca3af;
+        }
+        .mini-day-num {
+            font-weight: 800;
+        }
+        .mini-day-code {
+            font-size: 0.52rem;
+            font-weight: 800;
+            letter-spacing: -0.2px;
+        }
+
+        /* Impression / Export PDF */
+        @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            body { background: #fff; }
+            header, .sticky-controls, .no-print { display: none !important; }
+            .container { max-width: 100%; margin: 0; padding: 0; }
+            .settings-grid { grid-template-columns: 1fr; }
+            .card { box-shadow: none; border: 1px solid #ccc; }
+
+            /* Mode export calendrier annuel uniquement */
+            body.printing-annual .container { display: none !important; }
+            body.printing-annual #annual-print-container {
+                display: block !important;
+                padding: 6mm;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="nav-tabs">
+        <button class="tab-btn active" data-tab="planning" onclick="switchTab('planning', this)" title="Semainier">📅</button>
+        <button class="tab-btn" data-tab="parametres" onclick="switchTab('parametres', this)" title="Paramètres & Résumé" aria-label="Paramètres">⚙️</button>
+    </div>
+
+    <div class="counters-bar" id="counters-bar"></div>
+</header>
+
+<div class="container">
+    <!-- VUE 1 : SEMAINIER -->
+    <div id="view-planning" class="view active">
+        <div class="sticky-controls">
+            <div class="fixed-month-banner">
+                <div class="current-month-year" id="fixed-month-year">Décembre 2026</div>
+            </div>
+
+            <div class="toolbar-row">
+                <div class="mode-group" id="mode-group" role="group" aria-label="Modes d'encodage"></div>
+
+                <div class="nav-controls">
+                    <select id="month-jump" onchange="jumpToMonth(this.value)"></select>
+                    <button onclick="scrollToCurrentWeek()">⬆️</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="schedule-wrapper">
+            <div id="calendar-body"></div>
+        </div>
+    </div>
+
+    <!-- VUE 2 : PARAMÈTRES & RÉSUMÉ -->
+    <div id="view-parametres" class="view">
+        <div class="settings-grid">
+            <div class="card no-print">
+                <h2>Paramètres</h2>
+
+                <form id="settings-form" onsubmit="saveSettings(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="bal-ca-2026">CA 2026</label>
+                            <input type="number" step="0.5" id="bal-ca-2026" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="bal-ca-2027">CA 2027</label>
+                            <input type="number" step="0.5" id="bal-ca-2027" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="bal-ac">AC</label>
+                            <input type="number" step="0.5" id="bal-ac" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="bal-re">RE</label>
+                            <input type="number" step="0.5" id="bal-re" required>
+                        </div>
+                    </div>
+
+                    <hr class="section-divider">
+
+                    <h3 style="margin-bottom: 0.45rem;">Types personnalisés</h3>
+                    <div style="font-size: 0.8rem; color: var(--muted); margin-bottom: 0.65rem;">
+                        Ajoutez un type avec choix de couleur et compteur initial (laisser vide si illimité).
+                    </div>
+
+                    <div class="custom-type-creator">
+                        <input type="text" id="new-type-label" placeholder="Nom (ex: MAL, TT...)" maxlength="10">
+                        <input type="color" id="new-type-color" value="#10b981" title="Couleur du type">
+                        <input type="number" step="0.5" id="new-type-balance" placeholder="Compteur (opt.)">
+                        <button type="button" class="btn-primary" onclick="addCustomType()">+ Ajouter</button>
+                    </div>
+
+                    <div class="custom-types-list" id="custom-types-list"></div>
+
+                    <hr class="section-divider">
+
+                    <h3 style="margin-bottom: 0.65rem;">TP récurrents</h3>
+
+                    <div class="tp-week-block">
+                        <div class="tp-week-title">Semaine paire</div>
+                        <div class="tp-days-row" id="tp-even-days"></div>
+                    </div>
+
+                    <div class="tp-week-block">
+                        <div class="tp-week-title">Semaine impaire</div>
+                        <div class="tp-days-row" id="tp-odd-days"></div>
+                    </div>
+
+                    <hr class="section-divider">
+
+                    <h3 style="margin-bottom: 0.65rem;">Couleurs des semaines</h3>
+                    <div class="form-grid">
+                        <div class="color-box">
+                            <label for="col-week-even">Semaine paire</label>
+                            <input type="color" id="col-week-even">
+                        </div>
+                        <div class="color-box">
+                            <label for="col-week-odd">Semaine impaire</label>
+                            <input type="color" id="col-week-odd">
+                        </div>
+                    </div>
+
+                    <hr class="section-divider">
+
+                    <h3 style="margin-bottom: 0.65rem;">Couleurs des encodages</h3>
+                    <div class="colors-grid">
+                        <div class="color-box">
+                            <label for="col-CA">CA</label>
+                            <input type="color" id="col-CA">
+                        </div>
+                        <div class="color-box">
+                            <label for="col-AC">AC</label>
+                            <input type="color" id="col-AC">
+                        </div>
+                        <div class="color-box">
+                            <label for="col-RE">RE</label>
+                            <input type="color" id="col-RE">
+                        </div>
+                        <div class="color-box">
+                            <label for="col-FER">Férié</label>
+                            <input type="color" id="col-FER">
+                        </div>
+                        <div class="color-box">
+                            <label for="col-TP">TP</label>
+                            <input type="color" id="col-TP">
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 0.6rem; margin-top: 1.15rem; flex-wrap: wrap;">
+                        <button type="submit" class="btn-primary">Enregistrer</button>
+                        <button type="button" class="btn-secondary" onclick="resetDefaultColors()">Couleurs par défaut</button>
+                        <button type="button" class="btn-secondary" onclick="resetAllCodings()">Effacer les encodages</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card" id="summary-card">
+                <div class="summary-header">
+                    <div>
+                        <h2 style="margin-bottom: 0.2rem;">Résumé</h2>
+                        <div style="font-size: 0.82rem; color: var(--muted);" id="summary-subtitle"></div>
+                    </div>
+
+                    <div class="export-actions no-print">
+                        <button class="btn-primary" onclick="exportSummaryPDF()">📄 Exporter Résumé PDF</button>
+                        <div class="annual-export-box">
+                            <select id="export-year-select" aria-label="Année du calendrier">
+                                <option value="2026">2026</option>
+                                <option value="2027">2027</option>
+                                <option value="2028">2028</option>
+                            </select>
+                            <button class="btn-primary" onclick="exportAnnualCalendarPDF()">🗓️ Exporter Calendrier</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="summary-content"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Conteneur dédié à l'impression du calendrier annuel complet -->
+<div id="annual-print-container"></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    const STORAGE_KEY_BALANCES = 'semainier_soldes_v1';
+    const STORAGE_KEY_CODINGS = 'semainier_encodages_v1';
+    const STORAGE_KEY_COLORS = 'semainier_couleurs_v2';
+    const STORAGE_KEY_TP = 'semainier_tp_v1';
+    const STORAGE_KEY_GIRLS = 'semainier_filles_v1';
+    const STORAGE_KEY_CUSTOM_TYPES = 'semainier_custom_types_v1';
+
+    const DAY_NAMES_SHORT = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven'];
+
+    const DEFAULT_COLORS = {
+        weekEven: '#bbf7d0',
+        weekOdd: '#fed7aa',
+        CA: '#3b82f6',
+        AC: '#8b5cf6',
+        RE: '#ec4899',
+        FER: '#14b8a6',
+        TP: '#f59e0b'
+    };
+
+    let balances = JSON.parse(localStorage.getItem(STORAGE_KEY_BALANCES) || 'null') || {
+        ca2026: 20,
+        ca2027: 20,
+        ac: 10,
+        reHours: 40
+    };
+
+    let colors = Object.assign(
+        {},
+        DEFAULT_COLORS,
+        JSON.parse(localStorage.getItem(STORAGE_KEY_COLORS) || '{}')
+    );
+
+    let tpSchedule = Object.assign(
+        { even: [], odd: [] },
+        JSON.parse(localStorage.getItem(STORAGE_KEY_TP) || '{}')
+    );
+
+    // customTypes = [{ id: 'CUSTOM_123', label: 'MAL', color: '#10b981', hasCounter: true, initialBalance: 5 }]
+    let customTypes = JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM_TYPES) || '[]');
+
+    // codings[isoDate] = { type: 'CA' | 'AC' | 'RE' | 'FER' | 'CUSTOM_...', reHoursUsed?: number }
+    let codings = JSON.parse(localStorage.getItem(STORAGE_KEY_CODINGS) || '{}');
+
+    // girlMarks[isoDate] = true
+    let girlMarks = JSON.parse(localStorage.getItem(STORAGE_KEY_GIRLS) || '{}');
+
+    let currentMode = 'view';
+
+    function getCustomTypeById(id) {
+        return customTypes.find(ct => ct.id === id) || null;
+    }
+
+    function getTypeDisplayInfo(typeKey) {
+        if (typeKey === 'CA') return { label: 'CA', color: colors.CA || DEFAULT_COLORS.CA };
+        if (typeKey === 'AC') return { label: 'AC', color: colors.AC || DEFAULT_COLORS.AC };
+        if (typeKey === 'RE') return { label: 'RE', color: colors.RE || DEFAULT_COLORS.RE };
+        if (typeKey === 'FER') return { label: 'Férié', color: colors.FER || DEFAULT_COLORS.FER };
+        if (typeKey === 'TP') return { label: 'TP', color: colors.TP || DEFAULT_COLORS.TP };
+
+        const ct = getCustomTypeById(typeKey);
+        if (ct) return { label: ct.label, color: ct.color };
+
+        return { label: typeKey, color: '#64748b' };
+    }
+
+    function getContrastYIQ(hexcolor) {
+        const clean = (hexcolor || '#3b82f6').replace('#', '');
+        const r = parseInt(clean.substr(0, 2), 16) || 0;
+        const g = parseInt(clean.substr(2, 2), 16) || 0;
+        const b = parseInt(clean.substr(4, 2), 16) || 0;
+        const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
+        return (yiq >= 140) ? '#111827' : '#ffffff';
+    }
+
+    function applyColorsToDOM() {
+        const root = document.documentElement;
+        root.style.setProperty('--week-even', colors.weekEven);
+        root.style.setProperty('--week-even-text', getContrastYIQ(colors.weekEven));
+        root.style.setProperty('--week-odd', colors.weekOdd);
+        root.style.setProperty('--week-odd-text', getContrastYIQ(colors.weekOdd));
+
+        for (const type of ['CA', 'AC', 'RE', 'FER', 'TP']) {
+            const hex = colors[type] || DEFAULT_COLORS[type];
+            root.style.setProperty(`--color-${type}`, hex);
+            root.style.setProperty(`--text-${type}`, getContrastYIQ(hex));
+        }
+
+        renderModeButtons();
+    }
+
+    function renderModeButtons() {
+        const group = document.getElementById('mode-group');
+        if (!group) return;
+
+        const builtInModes = [
+            { mode: 'CA', label: 'CA', color: colors.CA },
+            { mode: 'AC', label: 'AC', color: colors.AC },
+            { mode: 'RE', label: 'RE', color: colors.RE },
+            { mode: 'FER', label: 'Férié', color: colors.FER }
+        ];
+
+        const customModesHtml = customTypes.map(ct => {
+            const isActive = currentMode === ct.id;
+            const activeStyle = isActive
+                ? `style="background:${ct.color}; color:${getContrastYIQ(ct.color)}; border-color:${ct.color};"`
+                : '';
+            return `
+                <button class="mode-btn ${isActive ? 'active' : ''}" data-mode="${ct.id}" ${activeStyle} onclick="setMode('${ct.id}')">
+                    <span class="swatch" style="background:${ct.color};"></span> ${escapeHtml(ct.label)}
+                </button>
+            `;
+        }).join('');
+
+        group.innerHTML = `
+            <button class="mode-btn ${currentMode === 'view' ? 'active' : ''}" data-mode="view" onclick="setMode('view')">👁️ Vue</button>
+            ${builtInModes.map(m => `
+                <button class="mode-btn ${currentMode === m.mode ? 'active' : ''}" data-mode="${m.mode}" onclick="setMode('${m.mode}')">
+                    <span class="swatch" style="background:${m.color};"></span> ${m.label}
+                </button>
+            `).join('')}
+            ${customModesHtml}
+            <button class="mode-btn ${currentMode === 'girl' ? 'active' : ''}" data-mode="girl" onclick="setMode('girl')" title="Logo fille par-dessus">👧</button>
+            <button class="mode-btn ${currentMode === 'eraser' ? 'active' : ''}" data-mode="eraser" onclick="setMode('eraser')">🧽 Gomme</button>
+        `;
+    }
+
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, s => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[s]));
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    function switchTab(tabName, btnEl) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('view-' + tabName).classList.add('active');
+        if (btnEl) btnEl.classList.add('active');
+
+        if (tabName === 'parametres') {
+            populateSettingsForm();
+            renderSummary();
+        } else {
+            applyColorsToDOM();
+            renderSchedule();
+            updateFixedMonthBanner();
+        }
+    }
+
+    function setMode(mode) {
+        currentMode = mode;
+        renderModeButtons();
+        document.querySelectorAll('.day-cell').forEach(cell => {
+            cell.classList.toggle('interactive', mode !== 'view');
+        });
+    }
+
+    function getMonday(d) {
+        const date = new Date(d);
+        date.setHours(0, 0, 0, 0);
+        const day = date.getDay();
+        const diff = date.getDate() - day + (day === 0 ? -6 : 1);
+        return new Date(date.setDate(diff));
+    }
+
+    function formatDateISO(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    function formatDateFR(iso) {
+        const [y, m, d] = iso.split('-');
+        return `${d}/${m}/${y}`;
+    }
+
+    function getISOWeek(date) {
+        const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+        const dayNum = d.getUTCDay() || 7;
+        d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+        return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+    }
+
+    function isRecurringTP(weekNumber, dayIndex) {
+        const list = (weekNumber % 2 === 0) ? tpSchedule.even : tpSchedule.odd;
+        return Array.isArray(list) && list.includes(dayIndex);
+    }
+
+    function getAllEffectiveCodings(startDateOverride = null, endDateOverride = null) {
+        const effective = {};
+        const startMonday = startDateOverride ? getMonday(startDateOverride) : getMonday(new Date());
+        const endDate = endDateOverride || new Date(2028, 11, 31);
+
+        let currentMonday = new Date(startMonday);
+        while (currentMonday <= endDate) {
+            const weekNumber = getISOWeek(currentMonday);
+            for (let d = 0; d < 5; d++) {
+                const cellDate = new Date(currentMonday);
+                cellDate.setDate(currentMonday.getDate() + d);
+                const iso = formatDateISO(cellDate);
+                if (isRecurringTP(weekNumber, d)) {
+                    effective[iso] = { type: 'TP' };
+                }
+            }
+            currentMonday.setDate(currentMonday.getDate() + 7);
+        }
+
+        for (const [iso, entry] of Object.entries(codings)) {
+            if (entry && entry.type) {
+                effective[iso] = entry;
+            }
+        }
+
+        return effective;
+    }
+
+    function computeRemainingCounters() {
+        let ca2026 = Number(balances.ca2026) || 0;
+        let ca2027 = Number(balances.ca2027) || 0;
+        let ac = Number(balances.ac) || 0;
+        let reHours = Number(balances.reHours) || 0;
+
+        const customCounts = {};
+        customTypes.forEach(ct => {
+            customCounts[ct.id] = {
+                id: ct.id,
+                label: ct.label,
+                color: ct.color,
+                hasCounter: Boolean(ct.hasCounter),
+                remaining: Number(ct.initialBalance) || 0,
+                used: 0
+            };
+        });
+
+        for (const [iso, entry] of Object.entries(codings)) {
+            if (!entry || !entry.type) continue;
+            const year = Number(iso.slice(0, 4));
+
+            if (entry.type === 'CA') {
+                if (year === 2026) ca2026 -= 1;
+                else if (year === 2027) ca2027 -= 1;
+            } else if (entry.type === 'AC') {
+                ac -= 1;
+            } else if (entry.type === 'RE') {
+                reHours -= Number(entry.reHoursUsed || 0);
+            } else if (customCounts[entry.type]) {
+                customCounts[entry.type].remaining -= 1;
+                customCounts[entry.type].used += 1;
+            }
+        }
+
+        return { ca2026, ca2027, ac, reHours, customCounts };
+    }
+
+    function renderCountersBar() {
+        const rem = computeRemainingCounters();
+        const customPills = Object.values(rem.customCounts)
+            .filter(c => c.hasCounter)
+            .map(c => `
+                <div class="counter-pill">
+                    <span class="swatch" style="background:${c.color};"></span>
+                    ${escapeHtml(c.label)} : <strong>${c.remaining}</strong>
+                </div>
+            `).join('');
+
+        document.getElementById('counters-bar').innerHTML = `
+            <div class="counter-pill">CA 2026 : <strong>${rem.ca2026}</strong></div>
+            <div class="counter-pill">CA 2027 : <strong>${rem.ca2027}</strong></div>
+            <div class="counter-pill">AC : <strong>${rem.ac}</strong></div>
+            <div class="counter-pill">RE : <strong>${rem.reHours}</strong></div>
+            ${customPills}
+        `;
+    }
+
+    function saveCodings() {
+        localStorage.setItem(STORAGE_KEY_CODINGS, JSON.stringify(codings));
+        renderCountersBar();
+        if (document.getElementById('view-parametres').classList.contains('active')) {
+            renderSummary();
+        }
+    }
+
+    function saveGirls() {
+        localStorage.setItem(STORAGE_KEY_GIRLS, JSON.stringify(girlMarks));
+    }
+
+    function saveCustomTypesStorage() {
+        localStorage.setItem(STORAGE_KEY_CUSTOM_TYPES, JSON.stringify(customTypes));
+    }
+
+    function handleDayClick(iso, dayIndex) {
+        if (currentMode === 'view') return;
+
+        if (currentMode === 'girl') {
+            if (girlMarks[iso]) {
+                delete girlMarks[iso];
+                showToast('Logo retiré');
+            } else {
+                girlMarks[iso] = true;
+                showToast('Logo ajouté');
+            }
+            saveGirls();
+            renderSchedule();
+            return;
+        }
+
+        if (currentMode === 'eraser') {
+            let removed = false;
+            if (girlMarks[iso]) {
+                delete girlMarks[iso];
+                saveGirls();
+                removed = true;
+            }
+            if (codings[iso]) {
+                delete codings[iso];
+                saveCodings();
+                removed = true;
+            }
+            if (removed) {
+                renderSchedule();
+                showToast('Effacé');
+            }
+            return;
+        }
+
+        if (codings[iso] && codings[iso].type === currentMode) {
+            delete codings[iso];
+            saveCodings();
+            renderSchedule();
+            showToast('Retiré');
+            return;
+        }
+
+        const entry = { type: currentMode };
+        if (currentMode === 'RE') {
+            entry.reHoursUsed = (dayIndex === 4) ? 5 : 8;
+        }
+
+        codings[iso] = entry;
+        saveCodings();
+        renderSchedule();
+        const info = getTypeDisplayInfo(currentMode);
+        showToast(`${info.label} (${formatDateFR(iso)})`);
+    }
+
+    function renderSchedule() {
+        const tbody = document.getElementById('calendar-body');
+        const monthSelect = document.getElementById('month-jump');
+        const previousSelection = monthSelect.value;
+
+        tbody.innerHTML = '';
+        monthSelect.innerHTML = '';
+
+        const today = new Date();
+        const todayISO = formatDateISO(today);
+        const startMonday = getMonday(today);
+        const endDate = new Date(2028, 11, 31);
+
+        let currentMonday = new Date(startMonday);
+        const addedMonths = new Set();
+
+        const monthFormatter = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' });
+
+        while (currentMonday <= endDate) {
+            const weekNumber = getISOWeek(currentMonday);
+            const isEvenWeek = (weekNumber % 2 === 0);
+
+            const thursday = new Date(currentMonday);
+            thursday.setDate(currentMonday.getDate() + 3);
+            const monthLabel = monthFormatter.format(thursday);
+            const monthKey = `${thursday.getFullYear()}-${thursday.getMonth()}`;
+
+            const row = document.createElement('div');
+            row.className = 'week-row';
+            row.dataset.monthLabel = monthLabel;
+
+            if (!addedMonths.has(monthKey)) {
+                addedMonths.add(monthKey);
+                row.id = `month-${monthKey}`;
+                const opt = document.createElement('option');
+                opt.value = `month-${monthKey}`;
+                opt.textContent = monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1);
+                monthSelect.appendChild(opt);
+            }
+
+            for (let d = 0; d < 5; d++) {
+                const cellDate = new Date(currentMonday);
+                cellDate.setDate(currentMonday.getDate() + d);
+                const iso = formatDateISO(cellDate);
+                const dayNumber = cellDate.getDate();
+
+                const manualCoded = codings[iso];
+                const hasTP = isRecurringTP(weekNumber, d);
+                const coded = manualCoded || (hasTP ? { type: 'TP' } : null);
+                const hasGirl = Boolean(girlMarks[iso]);
+
+                const cell = document.createElement('div');
+                cell.className = 'day-cell' + (currentMode !== 'view' ? ' interactive' : '');
+                if (iso === todayISO) cell.classList.add('today-marker');
+
+                if (coded) {
+                    const info = getTypeDisplayInfo(coded.type);
+                    const customObj = getCustomTypeById(coded.type);
+                    if (customObj) {
+                        cell.style.backgroundColor = customObj.color;
+                        cell.style.color = getContrastYIQ(customObj.color);
+                    } else {
+                        cell.classList.add(`coded-${coded.type}`);
+                    }
+
+                    cell.innerHTML = `
+                        ${hasGirl ? '<span class="girl-badge" aria-label="Fille">👧</span>' : ''}
+                        <span class="day-num">${dayNumber}</span>
+                        <span class="day-tag">${escapeHtml(info.label)}</span>
+                    `;
+                } else {
+                    cell.classList.add(isEvenWeek ? 'week-even' : 'week-odd');
+                    cell.innerHTML = `
+                        ${hasGirl ? '<span class="girl-badge" aria-label="Fille">👧</span>' : ''}
+                        <span class="day-num">${dayNumber}</span>
+                    `;
+                }
+
+                cell.addEventListener('click', () => handleDayClick(iso, d));
+                row.appendChild(cell);
+            }
+
+            const weekCell = document.createElement('div');
+            weekCell.className = 'week-num-cell';
+            weekCell.textContent = weekNumber;
+            row.appendChild(weekCell);
+
+            tbody.appendChild(row);
+            currentMonday.setDate(currentMonday.getDate() + 7);
+        }
+
+        if (previousSelection && document.getElementById(previousSelection)) {
+            monthSelect.value = previousSelection;
+        }
+    }
+
+    function updateFixedMonthBanner() {
+        const banner = document.getElementById('fixed-month-year');
+        const rows = Array.from(document.querySelectorAll('.week-row'));
+        if (!rows.length) return;
+
+        const referenceY = 165;
+        let activeRow = rows[0];
+
+        for (const row of rows) {
+            const rect = row.getBoundingClientRect();
+            if (rect.top <= referenceY) {
+                activeRow = row;
+            } else {
+                break;
+            }
+        }
+
+        const label = activeRow.dataset.monthLabel || '';
+        banner.textContent = label.charAt(0).toUpperCase() + label.slice(1);
+    }
+
+    function jumpToMonth(elementId) {
+        const el = document.getElementById(elementId);
+        if (el) {
+            const yOffset = -155;
+            const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset;
+            window.scrollTo({ top: y, behavior: 'smooth' });
+        }
+    }
+
+    function scrollToCurrentWeek() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* --- GESTION DES TYPES PERSONNALISÉS --- */
+    function addCustomType() {
+        const labelInput = document.getElementById('new-type-label');
+        const colorInput = document.getElementById('new-type-color');
+        const balInput = document.getElementById('new-type-balance');
+
+        const label = labelInput.value.trim();
+        if (!label) {
+            showToast('Entrez un nom pour le type');
+            labelInput.focus();
+            return;
+        }
+
+        const rawBalance = balInput.value.trim();
+        const hasCounter = rawBalance !== '';
+        const initialBalance = hasCounter ? (Number(rawBalance) || 0) : 0;
+
+        const newType = {
+            id: 'CUSTOM_' + Date.now(),
+            label,
+            color: colorInput.value || '#10b981',
+            hasCounter,
+            initialBalance
+        };
+
+        customTypes.push(newType);
+        saveCustomTypesStorage();
+
+        labelInput.value = '';
+        balInput.value = '';
+
+        renderCustomTypesList();
+        applyColorsToDOM();
+        renderCountersBar();
+        renderSummary();
+        showToast(`Type "${label}" ajouté`);
+    }
+
+    function deleteCustomType(id) {
+        const ct = getCustomTypeById(id);
+        if (!ct) return;
+        if (!confirm(`Supprimer le type "${ct.label}" et ses encodages associés ?`)) return;
+
+        customTypes = customTypes.filter(item => item.id !== id);
+        saveCustomTypesStorage();
+
+        for (const [iso, entry] of Object.entries(codings)) {
+            if (entry && entry.type === id) {
+                delete codings[iso];
+            }
+        }
+        saveCodings();
+
+        if (currentMode === id) currentMode = 'view';
+
+        renderCustomTypesList();
+        applyColorsToDOM();
+        renderCountersBar();
+        renderSummary();
+        showToast('Type supprimé');
+    }
+
+    function renderCustomTypesList() {
+        const container = document.getElementById('custom-types-list');
+        if (!customTypes.length) {
+            container.innerHTML = `<div style="font-size:0.82rem; color:var(--muted);">Aucun type personnalisé.</div>`;
+            return;
+        }
+
+        container.innerHTML = customTypes.map(ct => `
+            <div class="custom-type-item" data-ct-id="${ct.id}">
+                <input type="color" class="ct-color-input" value="${ct.color}" title="Couleur">
+                <input type="text" class="ct-label-input" value="${escapeHtml(ct.label)}" maxlength="10" placeholder="Nom">
+                <input type="number" step="0.5" class="ct-bal-input" value="${ct.hasCounter ? ct.initialBalance : ''}" placeholder="Illimité" title="Compteur initial (vide = sans compteur)">
+                <button type="button" class="btn-danger-sm" onclick="deleteCustomType('${ct.id}')" title="Supprimer">✕</button>
+            </div>
+        `).join('');
+    }
+
+    function readCustomTypesFromDOM() {
+        document.querySelectorAll('.custom-type-item').forEach(row => {
+            const id = row.dataset.ctId;
+            const ct = getCustomTypeById(id);
+            if (!ct) return;
+
+            const newLabel = row.querySelector('.ct-label-input').value.trim();
+            const newColor = row.querySelector('.ct-color-input').value;
+            const rawBal = row.querySelector('.ct-bal-input').value.trim();
+
+            if (newLabel) ct.label = newLabel;
+            ct.color = newColor;
+            ct.hasCounter = rawBal !== '';
+            ct.initialBalance = ct.hasCounter ? (Number(rawBal) || 0) : 0;
+        });
+    }
+
+    function renderTPCheckboxes() {
+        ['even', 'odd'].forEach(parity => {
+            const container = document.getElementById(`tp-${parity}-days`);
+            container.innerHTML = DAY_NAMES_SHORT.map((label, idx) => {
+                const checked = (tpSchedule[parity] || []).includes(idx) ? 'checked' : '';
+                return `
+                    <label class="tp-day-pill">
+                        <input type="checkbox" data-tp-parity="${parity}" data-day-index="${idx}" ${checked}>
+                        <span>${label}</span>
+                    </label>
+                `;
+            }).join('');
+        });
+    }
+
+    function readTPCheckboxes() {
+        const next = { even: [], odd: [] };
+        document.querySelectorAll('input[data-tp-parity]').forEach(cb => {
+            if (cb.checked) {
+                next[cb.dataset.tpParity].push(Number(cb.dataset.dayIndex));
+            }
+        });
+        return next;
+    }
+
+    function populateSettingsForm() {
+        document.getElementById('bal-ca-2026').value = balances.ca2026;
+        document.getElementById('bal-ca-2027').value = balances.ca2027;
+        document.getElementById('bal-ac').value = balances.ac;
+        document.getElementById('bal-re').value = balances.reHours;
+
+        renderCustomTypesList();
+        renderTPCheckboxes();
+
+        document.getElementById('col-week-even').value = colors.weekEven;
+        document.getElementById('col-week-odd').value = colors.weekOdd;
+
+        document.getElementById('col-CA').value = colors.CA;
+        document.getElementById('col-AC').value = colors.AC;
+        document.getElementById('col-RE').value = colors.RE;
+        document.getElementById('col-FER').value = colors.FER;
+        document.getElementById('col-TP').value = colors.TP;
+    }
+
+    function saveSettings(e) {
+        e.preventDefault();
+        balances = {
+            ca2026: Number(document.getElementById('bal-ca-2026').value) || 0,
+            ca2027: Number(document.getElementById('bal-ca-2027').value) || 0,
+            ac: Number(document.getElementById('bal-ac').value) || 0,
+            reHours: Number(document.getElementById('bal-re').value) || 0
+        };
+
+        readCustomTypesFromDOM();
+        tpSchedule = readTPCheckboxes();
+
+        colors = {
+            weekEven: document.getElementById('col-week-even').value,
+            weekOdd: document.getElementById('col-week-odd').value,
+            CA: document.getElementById('col-CA').value,
+            AC: document.getElementById('col-AC').value,
+            RE: document.getElementById('col-RE').value,
+            FER: document.getElementById('col-FER').value,
+            TP: document.getElementById('col-TP').value
+        };
+
+        localStorage.setItem(STORAGE_KEY_BALANCES, JSON.stringify(balances));
+        localStorage.setItem(STORAGE_KEY_TP, JSON.stringify(tpSchedule));
+        localStorage.setItem(STORAGE_KEY_COLORS, JSON.stringify(colors));
+        saveCustomTypesStorage();
+
+        applyColorsToDOM();
+        renderCountersBar();
+        renderSummary();
+        showToast('Enregistré');
+    }
+
+    function resetDefaultColors() {
+        colors = Object.assign({}, DEFAULT_COLORS);
+        localStorage.setItem(STORAGE_KEY_COLORS, JSON.stringify(colors));
+        populateSettingsForm();
+        applyColorsToDOM();
+        renderSummary();
+        showToast('Couleurs par défaut restaurées');
+    }
+
+    function resetAllCodings() {
+        if (!Object.keys(codings).length && !Object.keys(girlMarks).length) return;
+        if (confirm('Supprimer tous les encodages ?')) {
+            codings = {};
+            girlMarks = {};
+            saveGirls();
+            saveCodings();
+            renderSchedule();
+            showToast('Encodages effacés');
+        }
+    }
+
+    function groupConsecutiveDates(datesISO) {
+        if (!datesISO.length) return [];
+        const sorted = [...datesISO].sort();
+        const ranges = [];
+
+        let start = sorted[0];
+        let prev = sorted[0];
+
+        for (let i = 1; i < sorted.length; i++) {
+            const curr = sorted[i];
+            const prevDate = new Date(prev + 'T00:00:00');
+            const currDate = new Date(curr + 'T00:00:00');
+            const diffDays = Math.round((currDate - prevDate) / 86400000);
+
+            if (diffDays === 1) {
+                prev = curr;
+            } else {
+                ranges.push({ start, end: prev });
+                start = curr;
+                prev = curr;
+            }
+        }
+        ranges.push({ start, end: prev });
+        return ranges;
+    }
+
+    function renderSummary() {
+        const container = document.getElementById('summary-content');
+        const subtitle = document.getElementById('summary-subtitle');
+        const rem = computeRemainingCounters();
+        const effective = getAllEffectiveCodings();
+
+        const customSub = Object.values(rem.customCounts)
+            .filter(c => c.hasCounter)
+            .map(c => ` · ${escapeHtml(c.label)} : ${c.remaining}`)
+            .join('');
+
+        subtitle.textContent = `CA 2026 : ${rem.ca2026} · CA 2027 : ${rem.ca2027} · AC : ${rem.ac} · RE : ${rem.reHours}${customSub}`;
+
+        const types = [
+            { key: 'CA', label: 'CA', color: colors.CA || DEFAULT_COLORS.CA },
+            { key: 'AC', label: 'AC', color: colors.AC || DEFAULT_COLORS.AC },
+            { key: 'RE', label: 'RE', color: colors.RE || DEFAULT_COLORS.RE },
+            { key: 'FER', label: 'Férié', color: colors.FER || DEFAULT_COLORS.FER },
+            { key: 'TP', label: 'TP', color: colors.TP || DEFAULT_COLORS.TP },
+            ...customTypes.map(ct => ({ key: ct.id, label: ct.label, color: ct.color }))
+        ];
+
+        const htmlParts = types.map(t => {
+            const matchingDates = Object.entries(effective)
+                .filter(([, v]) => v && v.type === t.key)
+                .map(([iso]) => iso);
+
+            const ranges = groupConsecutiveDates(matchingDates);
+
+            if (!ranges.length) {
+                return `
+                    <div class="summary-group">
+                        <div class="summary-group-title">
+                            <span class="swatch" style="background:${t.color};"></span> ${escapeHtml(t.label)}
+                        </div>
+                        <div style="color: var(--muted); font-size: 0.88rem;">Aucun</div>
+                    </div>
+                `;
+            }
+
+            const items = ranges.map(r => {
+                if (r.start === r.end) {
+                    return `<li>${escapeHtml(t.label)} le ${formatDateFR(r.start)}</li>`;
+                }
+                return `<li>${escapeHtml(t.label)} du ${formatDateFR(r.start)} au ${formatDateFR(r.end)}</li>`;
+            }).join('');
+
+            return `
+                <div class="summary-group">
+                    <div class="summary-group-title">
+                        <span class="swatch" style="background:${t.color};"></span> ${escapeHtml(t.label)}
+                    </div>
+                    <ul class="summary-list">${items}</ul>
+                </div>
+            `;
+        });
+
+        container.innerHTML = htmlParts.join('');
+    }
+
+    function exportSummaryPDF() {
+        document.body.classList.remove('printing-annual');
+        renderSummary();
+        window.print();
+    }
+
+    /* --- DEUXIÈME EXPORT : CALENDRIER ANNUEL COLORÉ --- */
+    function exportAnnualCalendarPDF() {
+        const year = Number(document.getElementById('export-year-select').value) || 2026;
+        const container = document.getElementById('annual-print-container');
+
+        const startOfYear = new Date(year, 0, 1);
+        const endOfYear = new Date(year, 11, 31);
+        const effective = getAllEffectiveCodings(startOfYear, endOfYear);
+
+        const legendItems = [
+            { label: 'Sem. paire', bg: colors.weekEven, fg: getContrastYIQ(colors.weekEven) },
+            { label: 'Sem. impaire', bg: colors.weekOdd, fg: getContrastYIQ(colors.weekOdd) },
+            { label: 'CA', bg: colors.CA, fg: getContrastYIQ(colors.CA) },
+            { label: 'AC', bg: colors.AC, fg: getContrastYIQ(colors.AC) },
+            { label: 'RE', bg: colors.RE, fg: getContrastYIQ(colors.RE) },
+            { label: 'Férié', bg: colors.FER, fg: getContrastYIQ(colors.FER) },
+            { label: 'TP', bg: colors.TP, fg: getContrastYIQ(colors.TP) },
+            ...customTypes.map(ct => ({ label: ct.label, bg: ct.color, fg: getContrastYIQ(ct.color) }))
+        ];
+
+        const legendHtml = legendItems.map(item => `
+            <span class="annual-legend-item" style="background:${item.bg}; color:${item.fg};">
+                ${escapeHtml(item.label)}
+            </span>
+        `).join('');
+
+        const monthFormatter = new Intl.DateTimeFormat('fr-FR', { month: 'long' });
+        let monthsHtml = '';
+
+        for (let m = 0; m < 12; m++) {
+            const monthName = monthFormatter.format(new Date(year, m, 1));
+            const daysInMonth = new Date(year, m + 1, 0).getDate();
+
+            // Lundi = 0 ... Dimanche = 6
+            const firstWeekday = (new Date(year, m, 1).getDay() + 6) % 7;
+
+            let gridCellsHtml = `
+                <div class="mini-cal-head">S</div>
+                <div class="mini-cal-head">L</div>
+                <div class="mini-cal-head">M</div>
+                <div class="mini-cal-head">M</div>
+                <div class="mini-cal-head">J</div>
+                <div class="mini-cal-head">V</div>
+                <div class="mini-cal-head">S</div>
+                <div class="mini-cal-head">D</div>
+            `;
+
+            let currentDay = 1;
+            while (currentDay <= daysInMonth) {
+                // Déterminer le numéro de semaine de la ligne
+                const refDateForWeek = new Date(year, m, currentDay);
+                const weekNum = getISOWeek(refDateForWeek);
+                const isEvenWeek = weekNum % 2 === 0;
+
+                gridCellsHtml += `<div class="mini-wk">${weekNum}</div>`;
+
+                for (let col = 0; col < 7; col++) {
+                    if ((currentDay === 1 && col < firstWeekday) || currentDay > daysInMonth) {
+                        gridCellsHtml += `<div class="mini-day empty"></div>`;
+                    } else {
+                        const dateObj = new Date(year, m, currentDay);
+                        const iso = formatDateISO(dateObj);
+                        const isWeekend = col >= 5;
+                        const coded = effective[iso];
+                        const hasGirl = Boolean(girlMarks[iso]);
+
+                        if (coded) {
+                            const info = getTypeDisplayInfo(coded.type);
+                            const fg = getContrastYIQ(info.color);
+                            gridCellsHtml += `
+                                <div class="mini-day" style="background:${info.color}; color:${fg};">
+                                    <span class="mini-day-num">${currentDay}${hasGirl ? '👧' : ''}</span>
+                                    <span class="mini-day-code">${escapeHtml(info.label)}</span>
+                                </div>
+                            `;
+                        } else if (isWeekend) {
+                            gridCellsHtml += `
+                                <div class="mini-day weekend">
+                                    <span class="mini-day-num">${currentDay}${hasGirl ? '👧' : ''}</span>
+                                </div>
+                            `;
+                        } else {
+                            const bg = isEvenWeek ? colors.weekEven : colors.weekOdd;
+                            const fg = getContrastYIQ(bg);
+                            gridCellsHtml += `
+                                <div class="mini-day" style="background:${bg}; color:${fg};">
+                                    <span class="mini-day-num">${currentDay}${hasGirl ? '👧' : ''}</span>
+                                </div>
+                            `;
+                        }
+                        currentDay++;
+                    }
+                }
+            }
+
+            monthsHtml += `
+                <div class="mini-month">
+                    <div class="mini-month-title">${monthName} ${year}</div>
+                    <div class="mini-cal-grid">${gridCellsHtml}</div>
+                </div>
+            `;
+        }
+
+        container.innerHTML = `
+            <div class="annual-header">
+                <h1>Calendrier ${year}</h1>
+                <div class="annual-legend">${legendHtml}</div>
+            </div>
+            <div class="annual-months-grid">${monthsHtml}</div>
+        `;
+
+        document.body.classList.add('printing-annual');
+        window.print();
+        setTimeout(() => {
+            document.body.classList.remove('printing-annual');
+        }, 500);
+    }
+
+    window.addEventListener('scroll', updateFixedMonthBanner, { passive: true });
+
+    // Initialisation
+    applyColorsToDOM();
+    renderCountersBar();
+    renderSchedule();
+    updateFixedMonthBanner();
+    populateSettingsForm();
+    renderSummary();
+</script>
+
+</body>
+</html>
