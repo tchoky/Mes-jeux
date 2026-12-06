@@ -298,6 +298,16 @@
         return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
       }
 
+      function parseISODate(iso) {
+        var parts = String(iso || "").split("-");
+        if (parts.length !== 3) return new Date();
+        return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      }
+
+      function sanitizeColor(hex) {
+        return /^#[0-9a-fA-F]{6}$/.test(String(hex || "")) ? hex : "#2563eb";
+      }
+
       function defaultState() {
         var now = new Date();
         return {
@@ -325,38 +335,42 @@
         };
       }
 
+      function sanitizeState(parsed) {
+        var base = defaultState();
+        if (!parsed || typeof parsed !== "object") return base;
+        base.currentYear = typeof parsed.currentYear === "number" ? parsed.currentYear : base.currentYear;
+        base.currentMonth = typeof parsed.currentMonth === "number" ? parsed.currentMonth : base.currentMonth;
+        base.selectedDate = typeof parsed.selectedDate === "string" ? parsed.selectedDate : base.selectedDate;
+        base.activeCodeId = parsed.activeCodeId !== undefined ? parsed.activeCodeId : base.activeCodeId;
+        if (Array.isArray(parsed.codes)) {
+          base.codes = parsed.codes.map(function (c, idx) {
+            return {
+              id: String(c.id || ("code_" + idx + "_" + Date.now())),
+              code: String(c.code || "").toUpperCase().slice(0, 2),
+              color: sanitizeColor(c.color),
+              label: String(c.label || ""),
+              unit: c.unit === "hours" ? "hours" : "days",
+              quota: Number(c.quota) || 0,
+              offset: Number(c.offset) || 0,
+              promptHours: Boolean(c.promptHours)
+            };
+          });
+        }
+        var cleanEntries = {};
+        if (parsed.entries && typeof parsed.entries === "object") {
+          Object.keys(parsed.entries).forEach(function (k) {
+            cleanEntries[k] = normalizeEntry(parsed.entries[k]);
+          });
+        }
+        base.entries = cleanEntries;
+        return base;
+      }
+
       function loadState() {
         try {
           var raw = window.localStorage.getItem(STORAGE_KEY);
           if (!raw) return defaultState();
-          var parsed = JSON.parse(raw);
-          var base = defaultState();
-          base.currentYear = typeof parsed.currentYear === "number" ? parsed.currentYear : base.currentYear;
-          base.currentMonth = typeof parsed.currentMonth === "number" ? parsed.currentMonth : base.currentMonth;
-          base.selectedDate = parsed.selectedDate || base.selectedDate;
-          base.activeCodeId = parsed.activeCodeId !== undefined ? parsed.activeCodeId : base.activeCodeId;
-          if (Array.isArray(parsed.codes)) {
-            base.codes = parsed.codes.map(function (c) {
-              return {
-                id: c.id,
-                code: String(c.code || "").toUpperCase().slice(0, 2),
-                color: c.color || "#2563eb",
-                label: c.label || "",
-                unit: c.unit === "hours" ? "hours" : "days",
-                quota: Number(c.quota) || 0,
-                offset: Number(c.offset) || 0,
-                promptHours: Boolean(c.promptHours)
-              };
-            });
-          }
-          var cleanEntries = {};
-          if (parsed.entries && typeof parsed.entries === "object") {
-            Object.keys(parsed.entries).forEach(function (k) {
-              cleanEntries[k] = normalizeEntry(parsed.entries[k]);
-            });
-          }
-          base.entries = cleanEntries;
-          return base;
+          return sanitizeState(JSON.parse(raw));
         } catch (e) {
           return defaultState();
         }
@@ -398,180 +412,3 @@
         if (codeObj.promptHours) {
           var v = entry.values && typeof entry.values[codeObj.id] === "number" ? entry.values[codeObj.id] : 0;
           return v;
-        }
-        return 1;
-      }
-
-      function getUsedTotal(codeId) {
-        var codeObj = findCode(codeId);
-        if (!codeObj) return 0;
-        var total = Number(codeObj.offset || 0);
-        var keys = Object.keys(state.entries);
-        for (var i = 0; i < keys.length; i++) {
-          var entry = normalizeEntry(state.entries[keys[i]]);
-          if (entry.codes.indexOf(codeId) !== -1) {
-            total += getEntryAmount(entry, codeObj);
-          }
-        }
-        return Math.round(total * 100) / 100;
-      }
-
-      function getBalanceDisplay(codeObj) {
-        var used = getUsedTotal(codeObj.id);
-        var suf = unitSuffix(codeObj);
-        if (codeObj.quota && Number(codeObj.quota) > 0) {
-          var rem = Math.round((Number(codeObj.quota) - used) * 100) / 100;
-          return { text: formatNum(rem) + suf + " rest.", raw: rem, hasQuota: true };
-        }
-        var prefix = codeObj.promptHours && used > 0 ? "+" : "";
-        return { text: prefix + formatNum(used) + suf, raw: used, hasQuota: false };
-      }
-
-      function askSignedHours(codeObj, defaultVal) {
-        var defStr = defaultVal !== undefined ? String(defaultVal) : "+1";
-        var ans = window.prompt(
-          codeObj.code + " — " + codeObj.label +
-          "\nCombien d'heures ajouter (+) ou décompter (-) ? (ex: +2, -1.5, 3)",
-          defStr
-        );
-        if (ans === null) return null;
-        var cleaned = ans.trim().replace(",", ".");
-        var num = parseFloat(cleaned);
-        if (isNaN(num)) {
-          window.alert("Valeur invalide. Saisis un nombre, par exemple +2 ou -1.5.");
-          return null;
-        }
-        return Math.round(num * 100) / 100;
-      }
-
-      function toggleCodeOnDate(iso, codeId) {
-        var codeObj = findCode(codeId);
-        if (!codeObj) return;
-        var cur = normalizeEntry(state.entries[iso]);
-        var idx = cur.codes.indexOf(codeId);
-
-        if (idx !== -1) {
-          cur.codes.splice(idx, 1);
-          delete cur.values[codeId];
-        } else {
-          if (codeObj.promptHours) {
-            var delta = askSignedHours(codeObj, "+1");
-            if (delta === null) return;
-            cur.codes.push(codeId);
-            cur.values[codeId] = delta;
-          } else {
-            cur.codes.push(codeId);
-          }
-        }
-
-        state.entries[iso] = cur;
-        saveState();
-        renderAll();
-      }
-
-      function switchTab(tab) {
-        var tabBtns = document.querySelectorAll(".tab-btn");
-        for (var j = 0; j < tabBtns.length; j++) {
-          tabBtns[j].classList.toggle("active", tabBtns[j].getAttribute("data-tab") === tab);
-        }
-        document.getElementById("view-calendar").classList.toggle("hidden", tab !== "calendar");
-        document.getElementById("view-params").classList.toggle("hidden", tab !== "params");
-        document.getElementById("view-report").classList.toggle("hidden", tab !== "report");
-        if (tab === "report") renderReport();
-        if (tab === "params") renderParams();
-      }
-
-      function renderQuickBar() {
-        var bar = document.getElementById("quickBar");
-        bar.innerHTML = "";
-        state.codes.forEach(function (c) {
-          var chip = document.createElement("button");
-          chip.type = "button";
-          chip.className = "code-chip" + (state.activeCodeId === c.id ? " active" : "");
-          var bal = getBalanceDisplay(c);
-          var remClass = "chip-rem";
-          if (bal.hasQuota && bal.raw <= 2) remClass += " low";
-          else if (c.promptHours && bal.raw > 0) remClass += " pos";
-          else if (c.promptHours && bal.raw < 0) remClass += " low";
-
-          chip.innerHTML =
-            '<span class="badge-2l" style="background:' + c.color + '">' + escapeHtml(c.code) + "</span>" +
-            '<span class="chip-name">' + escapeHtml(c.label) + "</span>" +
-            '<span class="' + remClass + '">' + escapeHtml(bal.text) + "</span>";
-          chip.addEventListener("click", function () {
-            state.activeCodeId = state.activeCodeId === c.id ? null : c.id;
-            saveState();
-            renderQuickBar();
-          });
-          bar.appendChild(chip);
-        });
-      }
-
-      function renderCalendar() {
-        var label = document.getElementById("monthLabel");
-        var firstOfMonth = new Date(state.currentYear, state.currentMonth, 1);
-        label.textContent = firstOfMonth.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
-
-        var grid = document.getElementById("calGrid");
-        grid.innerHTML = "";
-
-        DOW.forEach(function (d) {
-          var el = document.createElement("div");
-          el.className = "dow";
-          el.textContent = d;
-          grid.appendChild(el);
-        });
-
-        var startWeekday = (firstOfMonth.getDay() + 6) % 7;
-        var startDate = new Date(state.currentYear, state.currentMonth, 1 - startWeekday);
-        var todayISO = toISODate(new Date());
-
-        for (var i = 0; i < 42; i++) {
-          (function (offsetIdx) {
-            var d = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + offsetIdx);
-            var iso = toISODate(d);
-            var isOther = d.getMonth() !== state.currentMonth;
-            var isSelected = state.selectedDate === iso;
-            var isToday = iso === todayISO;
-            var entry = normalizeEntry(state.entries[iso]);
-
-            var cell = document.createElement("div");
-            var classes = ["day"];
-            if (isOther) classes.push("other");
-            if (isSelected) classes.push("selected");
-            if (isToday) classes.push("today");
-            cell.className = classes.join(" ");
-
-            var pills = entry.codes
-              .map(function (id) { return findCode(id); })
-              .filter(Boolean)
-              .map(function (c) {
-                var extra = "";
-                if (c.promptHours && entry.values && typeof entry.values[c.id] === "number") {
-                  var val = entry.values[c.id];
-                  extra = ' <span class="entry-val">(' + (val > 0 ? "+" : "") + formatNum(val) + "h)</span>";
-                }
-                return '<span class="entry-pill" style="background:' + c.color + '">' + escapeHtml(c.code) + extra + "</span>";
-              })
-              .join("");
-
-            cell.innerHTML =
-              '<div class="day-top"><span class="num">' + d.getDate() + "</span></div>" +
-              '<div class="entry-tags">' + pills + "</div>" +
-              (entry.comment ? '<div class="day-comment-preview">' + escapeHtml(entry.comment) + "</div>" : "");
-
-            cell.addEventListener("click", function () {
-              clearTimeout(clickTimer);
-              clickTimer = setTimeout(function () {
-                state.selectedDate = iso;
-                if (state.activeCodeId) {
-                  toggleCodeOnDate(iso, state.activeCodeId);
-                } else {
-                  saveState();
-                  renderCalendar();
-                  renderDayFooter();
-                }
-              }, 190);
-            });
-
-            cell.add
