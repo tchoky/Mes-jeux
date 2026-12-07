@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Schéma des Pistolets & Points V0 à V15 (360° → 0°)</title>
+  <title>Schéma des Pistolets & Points V0 à V15</title>
   <style>
     * {
       box-sizing: border-box;
@@ -99,10 +99,10 @@
     }
 
     .p2-title {
-      font-size: 0.64rem;
+      font-size: 0.66rem;
       font-weight: 900;
       color: #ffffff;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
       text-transform: uppercase;
       letter-spacing: 0.3px;
       white-space: nowrap;
@@ -375,13 +375,13 @@
     }
 
     .band-tag {
-      min-width: 44px;
-      padding: 2px 4px;
-      font-size: 0.46rem;
+      width: 34px;
+      font-size: 0.48rem;
       font-weight: 900;
       text-transform: uppercase;
       text-align: center;
       border-radius: 4px;
+      padding: 2px 0;
       letter-spacing: 0.2px;
       transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
@@ -457,7 +457,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 36px;
+      min-width: 34px;
       background-color: rgba(255, 255, 255, 0.95);
       border: 1px solid rgba(31, 41, 55, 0.35);
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
@@ -539,7 +539,7 @@
       position: absolute;
       top: 34px;
       right: 8px;
-      width: min(350px, 94vw);
+      width: min(340px, 94vw);
       max-height: 76dvh;
       background: rgba(15, 23, 42, 0.96);
       color: #f8fafc;
@@ -564,7 +564,7 @@
     }
 
     .xy-notes-title {
-      font-size: 0.62rem;
+      font-size: 0.64rem;
       font-weight: 900;
       color: #fbbf24;
       text-transform: uppercase;
@@ -658,7 +658,7 @@
     }
 
     .p2-bottom-hint {
-      font-size: 0.54rem;
+      font-size: 0.56rem;
       font-weight: 800;
       color: #374151;
       white-space: nowrap;
@@ -674,12 +674,13 @@
     <div class="wallpaper-half wallpaper-bottom"></div>
   </div>
 
+  <!-- ==================== VUE UNIQUE (EX-PAGE 2) ==================== -->
   <section class="view" id="page-2">
     <div class="board-container">
       <div class="board-inner">
 
         <div class="p2-nav-strip">
-          <span class="p2-title">Réf. 265 · V0–V15 (360° → 0°)</span>
+          <span class="p2-title">Points V0 à V15</span>
           <div class="p2-nav-right">
             <div class="zoom-4pts-bar" role="group" aria-label="Zoom 4 points par 4 points">
               <button type="button" class="zoom-4pts-btn is-active" data-zoom="all" onclick="setFourPointZoom('all')">Tout (16)</button>
@@ -694,7 +695,7 @@
 
         <div class="xy-notes-panel" id="xy-notes-panel">
           <div class="xy-notes-header">
-            <span class="xy-notes-title">Relevé (360° → 0°) & États</span>
+            <span class="xy-notes-title">Relevé des positions X / Y & Degrés</span>
             <div class="xy-notes-actions">
               <button type="button" class="xy-mini-btn primary" onclick="takeCoordinateNote()">📸 Prendre note</button>
               <button type="button" class="xy-mini-btn" onclick="copyNotesText()">Copier</button>
@@ -702,7 +703,7 @@
             </div>
           </div>
           <div class="xy-live-list" id="xy-live-list"></div>
-          <textarea class="xy-notes-textarea" id="xy-notes-textarea" placeholder="Clique sur 'Prendre note' pour enregistrer tes positions et degrés (360° → 0°)..."></textarea>
+          <textarea class="xy-notes-textarea" id="xy-notes-textarea" placeholder="Clique sur 'Prendre note' pour enregistrer tes positions X (%), Y (%) et degrés..."></textarea>
         </div>
 
         <div class="middle-stage">
@@ -710,13 +711,13 @@
             <div class="zoom-pan-stage" id="zoom-pan-stage">
 
               <div class="band-tag-bar is-top">
-                <button type="button" class="band-tag is-toggle-ext is-ext-inactive" id="tag-top-ext" onclick="toggleOuter('top')" title="Activer / Désactiver EXT Haut">EXT H OFF</button>
-                <span class="band-tag">INT H</span>
+                <button type="button" class="band-tag is-toggle-ext is-ext-active" id="tag-top-ext" onclick="toggleOuter('top')" title="Activer / Désactiver EXT Haut">EXT H</button>
+                <span class="band-tag">INT</span>
               </div>
 
               <div class="band-tag-bar is-bottom">
-                <span class="band-tag">INT B</span>
-                <button type="button" class="band-tag is-toggle-ext is-ext-active" id="tag-bottom-ext" onclick="toggleOuter('bottom')" title="Activer / Désactiver EXT Bas">EXT B ON</button>
+                <span class="band-tag">INT</span>
+                <button type="button" class="band-tag is-toggle-ext is-ext-active" id="tag-bottom-ext" onclick="toggleOuter('bottom')" title="Activer / Désactiver EXT Bas">EXT B</button>
               </div>
 
               <div class="center-unified-frame" id="carton-frame">
@@ -790,7 +791,7 @@
             </svg>
             <span class="operator-man-label">Opérateur</span>
           </div>
-          <span class="p2-bottom-hint">Glisser X = 360° → 0° · Clic = Cochée/Décochée</span>
+          <span class="p2-bottom-hint">Glisser X = degrés (0°–360°) · Clic = ON/OFF</span>
         </div>
 
       </div>
@@ -798,8 +799,8 @@
   </section>
 
   <script>
-    const DEG_MAX = 360;
-    const DEG_MIN = 0;
+    const MIN_VAL = 0;
+    const MAX_VAL = 360;
 
     ['copy', 'cut', 'paste', 'contextmenu', 'selectstart'].forEach(evt => {
       window.addEventListener(evt, (e) => {
@@ -811,39 +812,27 @@
       }, { capture: true });
     });
 
-    // Valeurs lues sur les 2 photos (Page 1/2 et Page 2/2) : active (coché/décoché) et deg (360 -> 0)
-    const PHOTO_CONFIG = {
-      V0:  { band: "top",    isOuter: false, layout: "dot-nom-deg", y: 0.22, active: true,  deg: 331 },
-      V1:  { band: "top",    isOuter: false, layout: "dot-nom-deg", y: 0.22, active: true,  deg: 341 },
-      V2:  { band: "top",    isOuter: false, layout: "dot-nom-deg", y: 0.22, active: true,  deg: 37  },
-      V3:  { band: "top",    isOuter: false, layout: "dot-nom-deg", y: 0.22, active: true,  deg: 47  },
+    const HARDCODED_XY_CONFIG = {
+      V11: { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.20, y: 0.06, deg: 269 },
+      V10: { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.41, y: 0.06, deg: 208 },
+      V9:  { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.60, y: 0.06, deg: 150 },
+      V8:  { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.79, y: 0.06, deg: 95  },
 
-      V4:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", y: 0.78, active: true,  deg: 325 },
-      V5:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", y: 0.78, active: false, deg: 334 },
-      V6:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", y: 0.78, active: true,  deg: 29  },
-      V7:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", y: 0.78, active: true,  deg: 34  },
+      V3:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.20, y: 0.22, deg: 266 },
+      V2:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.41, y: 0.22, deg: 202 },
+      V1:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.60, y: 0.22, deg: 144 },
+      V0:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.79, y: 0.22, deg: 92  },
 
-      V8:  { band: "top",    isOuter: true,  layout: "deg-nom-dot", y: 0.06, active: false, deg: 260 },
-      V9:  { band: "top",    isOuter: true,  layout: "deg-nom-dot", y: 0.06, active: false, deg: 275 },
-      V10: { band: "top",    isOuter: true,  layout: "deg-nom-dot", y: 0.06, active: false, deg: 15  },
-      V11: { band: "top",    isOuter: true,  layout: "deg-nom-dot", y: 0.06, active: false, deg: 25  },
+      V7:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.20, y: 0.78, deg: 262 },
+      V6:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.41, y: 0.78, deg: 210 },
+      V5:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.60, y: 0.78, deg: 147 },
+      V4:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.79, y: 0.78, deg: 93  },
 
-      V12: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", y: 0.94, active: false, deg: 324 },
-      V13: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", y: 0.94, active: true,  deg: 334 },
-      V14: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", y: 0.94, active: true,  deg: 31  },
-      V15: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", y: 0.94, active: true,  deg: 41  }
+      V15: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.20, y: 0.94, deg: 267 },
+      V14: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.41, y: 0.94, deg: 209 },
+      V13: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.60, y: 0.94, deg: 152 },
+      V12: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.79, y: 0.94, deg: 94  }
     };
-
-    // Sens 360° (gauche, ratioX = 0) -> 0° (droite, ratioX = 1)
-    function degToRatioX(deg) {
-      const clamped = Math.max(DEG_MIN, Math.min(DEG_MAX, deg));
-      return Number(((DEG_MAX - clamped) / (DEG_MAX - DEG_MIN)).toFixed(4));
-    }
-
-    function ratioXToDeg(ratioX) {
-      const clamped = Math.max(0, Math.min(1, ratioX));
-      return Math.round(DEG_MAX - clamped * (DEG_MAX - DEG_MIN));
-    }
 
     const ZOOM_PRESETS = {
       all:   { scale: 1,    tx: 0, ty: 0   },
@@ -867,10 +856,8 @@
       });
     }
 
-    // EXT Haut : aucun point actif sur V8-V11 sur les photos -> inactif par défaut (cliquable pour activer)
-    // EXT Bas : V13, V14, V15 actifs sur la photo 2/2 -> actif par défaut (cliquable pour désactiver)
     const outerEnabled = {
-      top: false,
+      top: true,
       bottom: true
     };
 
@@ -907,11 +894,16 @@
     const pointPosRatio = {};
     const lastScreenTap = {};
 
+    function ratioToDeg(ratioX) {
+      const clamped = Math.max(0, Math.min(1, ratioX));
+      return Math.round(MIN_VAL + clamped * (MAX_VAL - MIN_VAL));
+    }
+
     pointsData.forEach(p => {
-      const cfg = PHOTO_CONFIG[p.id];
-      pointActive[p.id] = cfg.active;
-      pointValue[p.id] = cfg.deg;
-      pointPosRatio[p.id] = { x: degToRatioX(cfg.deg), y: cfg.y };
+      const cfg = HARDCODED_XY_CONFIG[p.id];
+      pointActive[p.id] = true;
+      pointPosRatio[p.id] = { x: cfg.x, y: cfg.y };
+      pointValue[p.id] = ratioToDeg(cfg.x);
       pointSelected[p.id] = false;
       lastScreenTap[p.id] = 0;
     });
@@ -941,7 +933,7 @@
       if (!container) return;
 
       const htmlParts = pointsData.map(p => {
-        const cfg = PHOTO_CONFIG[p.id];
+        const cfg = HARDCODED_XY_CONFIG[p.id];
         const layoutClass = cfg.layout;
         const val = pointValue[p.id];
         const disabled = !pointActive[p.id];
@@ -1002,7 +994,7 @@
 
       unit.style.transform = `translate(${pxX}px, ${pxY}px)`;
 
-      pointValue[id] = ratioXToDeg(ratioX);
+      pointValue[id] = ratioToDeg(ratioX);
       const deg = pointValue[id];
       if (readoutEl) {
         readoutEl.textContent = deg;
@@ -1011,20 +1003,183 @@
     }
 
     function resetAllSliders() {
-      outerEnabled.top = false;
-      outerEnabled.bottom = true;
-      syncOuterSelectorsUI();
-
       pointsData.forEach(p => {
-        const cfg = PHOTO_CONFIG[p.id];
-        pointActive[p.id] = cfg.active;
-        pointValue[p.id] = cfg.deg;
-        pointPosRatio[p.id] = { x: degToRatioX(cfg.deg), y: cfg.y };
-
+        const cfg = HARDCODED_XY_CONFIG[p.id];
+        pointActive[p.id] = true;
+        pointPosRatio[p.id] = { x: cfg.x, y: cfg.y };
+        pointValue[p.id] = ratioToDeg(cfg.x);
         const unit = document.getElementById(`unit-${p.id}`);
         const thumb = document.getElementById(`thumb-${p.id}`);
-        const extHidden = cfg.isOuter && !outerEnabled[cfg.band];
+        if (unit) unit.classList.remove('is-point-disabled');
+        if (thumb) thumb.classList.remove('is-off');
+        applyUnitPosition(p.id);
+      });
+      setFourPointZoom('all');
+      updateLiveCoordinatesList();
+    }
 
-        if (unit) {
-          unit.classList.toggle('is-point-disabled', !cfg.active);
-          unit.classList.toggle('is-ext-
+    function togglePointState(id) {
+      pointActive[id] = !pointActive[id];
+      const active = pointActive[id];
+
+      if (!active && pointSelected[id]) {
+        pointSelected[id] = false;
+        const screenEl = document.getElementById(`screen-${id}`);
+        if (screenEl) screenEl.classList.remove('is-selected');
+      }
+
+      const unit = document.getElementById(`unit-${id}`);
+      if (unit) unit.classList.toggle('is-point-disabled', !active);
+
+      const thumb = document.getElementById(`thumb-${id}`);
+      if (thumb) thumb.classList.toggle('is-off', !active);
+      updateLiveCoordinatesList();
+    }
+
+    function attachHorizontalOnlyDragListeners(id) {
+      const unit = document.getElementById(`unit-${id}`);
+      const thumb = document.getElementById(`thumb-${id}`);
+      const overlay = document.getElementById('sliders-overlay-layer');
+      if (!unit || !thumb || !overlay) return;
+
+      let dragging = false;
+      let moved = false;
+      let startClientX = 0;
+      let startPxX = 0;
+
+      const onStart = (e) => {
+        if (e.target.closest('.thumb-deg-screen')) return;
+        dragging = true;
+        moved = false;
+        const pt = e.touches ? e.touches[0] : e;
+        startClientX = pt.clientX;
+
+        const maxX = Math.max(1, overlay.clientWidth - unit.offsetWidth);
+        startPxX = pointPosRatio[id].x * maxX;
+
+        unit.classList.add('is-dragging');
+      };
+
+      const onMove = (e) => {
+        if (!dragging) return;
+        const pt = e.touches ? e.touches[0] : e;
+        const scale = (ZOOM_PRESETS[currentZoomGroup] && ZOOM_PRESETS[currentZoomGroup].scale) || 1;
+        const dx = (pt.clientX - startClientX) / scale;
+
+        if (Math.abs(dx) > 4) {
+          moved = true;
+        }
+        if (!moved) return;
+
+        const maxX = Math.max(1, overlay.clientWidth - unit.offsetWidth);
+        const nextPxX = Math.max(0, Math.min(maxX, startPxX + dx));
+
+        pointPosRatio[id].x = Number((nextPxX / maxX).toFixed(4));
+        applyUnitPosition(id);
+        updateLiveCoordinatesList();
+      };
+
+      const onEnd = () => {
+        if (!dragging) return;
+        dragging = false;
+        unit.classList.remove('is-dragging');
+
+        if (!moved) {
+          togglePointState(id);
+        }
+      };
+
+      thumb.addEventListener('touchstart', onStart, { passive: true });
+      window.addEventListener('touchmove', onMove, { passive: true });
+      window.addEventListener('touchend', onEnd);
+
+      thumb.addEventListener('mousedown', onStart);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onEnd);
+    }
+
+    function setOuterState(position, active) {
+      outerEnabled[position] = active;
+      pointsData.forEach(p => {
+        const cfg = HARDCODED_XY_CONFIG[p.id];
+        if (cfg.isOuter && cfg.band === position) {
+          const unit = document.getElementById(`unit-${p.id}`);
+          if (unit) unit.classList.toggle('is-ext-hidden', !active);
+        }
+      });
+      syncOuterSelectorsUI();
+      setTimeout(refreshAllPositions, 10);
+    }
+
+    function toggleOuter(position) {
+      setOuterState(position, !outerEnabled[position]);
+    }
+
+    function refreshAllPositions() {
+      pointsData.forEach(p => applyUnitPosition(p.id));
+      updateLiveCoordinatesList();
+    }
+
+    function getFormattedCoordsSnapshot() {
+      const extStatus = `EXT Haut=${outerEnabled.top ? 'ACTIF' : 'INACTIF'}, EXT Bas=${outerEnabled.bottom ? 'ACTIF' : 'INACTIF'}`;
+      const lines = pointsData.map(p => {
+        const pctX = (pointPosRatio[p.id].x * 100).toFixed(1);
+        const pctY = (pointPosRatio[p.id].y * 100).toFixed(1);
+        const state = pointActive[p.id] ? 'ON' : 'OFF';
+        return `${p.id} (${state}, ${pointValue[p.id]}°): x=${pctX}%, y=${pctY}%`;
+      });
+      return `${extStatus}\n` + lines.join('\n');
+    }
+
+    function updateLiveCoordinatesList() {
+      const listEl = document.getElementById('xy-live-list');
+      if (!listEl) return;
+      listEl.innerHTML = pointsData.map(p => {
+        const stateIcon = pointActive[p.id] ? '✓' : '✕';
+        return `<div><b>${p.id}</b> [${stateIcon}]: <b>${pointValue[p.id]}°</b></div>`;
+      }).join('');
+    }
+
+    function toggleNotesPanel() {
+      const panel = document.getElementById('xy-notes-panel');
+      const btn = document.getElementById('notes-toggle-btn');
+      if (!panel || !btn) return;
+      const open = !panel.classList.contains('is-open');
+      panel.classList.toggle('is-open', open);
+      btn.classList.toggle('is-open', open);
+      if (open) {
+        updateLiveCoordinatesList();
+      }
+    }
+
+    function takeCoordinateNote() {
+      const ta = document.getElementById('xy-notes-textarea');
+      if (!ta) return;
+      const stamp = new Date().toLocaleTimeString('fr-FR');
+      const snapshot = `--- Relevé ${stamp} ---\n` + getFormattedCoordsSnapshot();
+      ta.value = ta.value ? `${ta.value}\n\n${snapshot}` : snapshot;
+      ta.scrollTop = ta.scrollHeight;
+    }
+
+    function copyNotesText() {
+      const ta = document.getElementById('xy-notes-textarea');
+      if (!ta) return;
+      const text = ta.value.trim() || getFormattedCoordsSnapshot();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      ta.focus();
+      ta.select();
+    }
+
+    window.addEventListener('resize', refreshAllPositions);
+    window.addEventListener('orientationchange', () => {
+      setTimeout(refreshAllPositions, 60);
+    });
+
+    renderAllUnits();
+    syncOuterSelectorsUI();
+  </script>
+
+</body>
+</html>
