@@ -56,13 +56,9 @@
       position: fixed;
       inset: 0;
       z-index: 1;
-      display: none;
+      display: flex;
       flex-direction: column;
       padding: env(safe-area-inset-top, 2px) env(safe-area-inset-right, 2px) env(safe-area-inset-bottom, 2px) env(safe-area-inset-left, 2px);
-    }
-
-    .view.is-active {
-      display: flex;
     }
 
     .board-container {
@@ -92,161 +88,6 @@
       position: relative;
     }
 
-    /* ==================== PAGE 1 ==================== */
-    .p1-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(255, 255, 255, 0.9);
-      border: 2px solid #ffffff;
-      border-radius: 10px;
-      padding: 6px 10px;
-      gap: 6px;
-      flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
-    }
-
-    .p1-title {
-      font-size: 0.7rem;
-      font-weight: 900;
-      color: #1f2937;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .nav-page-btn {
-      background: linear-gradient(135deg, #6d3b96, #4c1d95);
-      color: #ffffff;
-      border: 2px solid #ffffff;
-      border-radius: 8px;
-      padding: 5px 10px;
-      font-size: 0.64rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.35px;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-      transition: transform 0.12s ease, filter 0.15s ease;
-      flex-shrink: 0;
-    }
-
-    .nav-page-btn:hover {
-      filter: brightness(1.1);
-    }
-
-    .nav-page-btn:active {
-      transform: scale(0.95);
-    }
-
-    .p1-stage {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 0;
-      padding: 4px;
-      gap: 6px;
-    }
-
-    .p1-schematic-wrapper {
-      position: relative;
-      width: 100%;
-      max-width: 640px;
-      flex: 1;
-      max-height: 470px;
-      background: rgba(26, 32, 44, 0.88);
-      border: 2.5px solid rgba(255, 255, 255, 0.92);
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .left-square-red {
-      position: absolute;
-      left: 4px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 22px;
-      height: 22px;
-      background-color: #dc2626;
-      border: 2px solid #ffffff;
-      border-radius: 2px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-      z-index: 6;
-      pointer-events: none;
-    }
-
-    .p1-rotatable {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transform: rotate(90deg) scale(0.78);
-      transform-origin: center center;
-    }
-
-    .p1-svg {
-      width: 100%;
-      height: 100%;
-      min-width: 440px;
-      min-height: 440px;
-      display: block;
-    }
-
-    .clickable-gun {
-      cursor: pointer;
-      transition: opacity 0.16s ease;
-    }
-
-    .clickable-gun:active {
-      opacity: 0.85;
-    }
-
-    .p1-bottom-bar {
-      width: 100%;
-      max-width: 640px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: rgba(255, 255, 255, 0.88);
-      border: 2px solid #ffffff;
-      border-radius: 10px;
-      padding: 4px 10px;
-      flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
-    }
-
-    .operator-man-box {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .operator-man-svg {
-      width: 32px;
-      height: 36px;
-      flex-shrink: 0;
-      display: block;
-    }
-
-    .operator-man-label {
-      font-size: 0.62rem;
-      font-weight: 900;
-      color: #1f2937;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-    }
-
-    /* ==================== PAGE 2 ==================== */
     .p2-nav-strip {
       position: relative;
       z-index: 20;
@@ -255,6 +96,18 @@
       justify-content: space-between;
       gap: 6px;
       flex-shrink: 0;
+    }
+
+    .p2-title {
+      font-size: 0.66rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .p2-nav-right {
@@ -522,14 +375,14 @@
     }
 
     .band-tag {
-      width: 30px;
-      font-size: 0.5rem;
+      width: 34px;
+      font-size: 0.48rem;
       font-weight: 900;
       text-transform: uppercase;
       text-align: center;
       border-radius: 4px;
       padding: 2px 0;
-      letter-spacing: 0.25px;
+      letter-spacing: 0.2px;
       transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
@@ -783,6 +636,27 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
     }
 
+    .operator-man-box {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .operator-man-svg {
+      width: 32px;
+      height: 36px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .operator-man-label {
+      font-size: 0.62rem;
+      font-weight: 900;
+      color: #1f2937;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
     .p2-bottom-hint {
       font-size: 0.56rem;
       font-weight: 800;
@@ -800,124 +674,13 @@
     <div class="wallpaper-half wallpaper-bottom"></div>
   </div>
 
-  <!-- ==================== PAGE 1 ==================== -->
-  <section class="view is-active" id="page-1">
-    <div class="board-container">
-      <div class="board-inner">
-
-        <div class="p1-topbar">
-          <span class="p1-title">Pistolets EXT (INT actifs)</span>
-          <button type="button" class="nav-page-btn" onclick="goToPage(2)">Suivant ▶</button>
-        </div>
-
-        <div class="p1-stage">
-          <div class="p1-schematic-wrapper">
-            <div class="left-square-red" aria-hidden="true"></div>
-
-            <div class="p1-rotatable" id="p1-rotatable">
-              <svg class="p1-svg" viewBox="0 0 600 500" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <pattern id="metalGrid" width="20" height="20" patternUnits="userSpaceOnUse">
-                    <rect width="20" height="20" fill="#334155"/>
-                    <circle cx="10" cy="10" r="1.5" fill="#475569"/>
-                  </pattern>
-                </defs>
-
-                <rect x="0" y="0" width="600" height="500" fill="url(#metalGrid)"/>
-                <rect x="195" y="0" width="210" height="500" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
-                <rect x="225" y="0" width="38" height="500" fill="#0f172a"/>
-                <rect x="337" y="0" width="38" height="500" fill="#0f172a"/>
-                <line x1="300" y1="0" x2="300" y2="500" stroke="#475569" stroke-width="2" stroke-dasharray="10,10"/>
-
-                <polygon points="188,225 412,225 432,375 168,375" fill="#dc2626" stroke="#991b1b" stroke-width="3"/>
-                <polygon points="198,235 402,235 418,362 182,362" fill="#7f1d1d"/>
-
-                <circle cx="232" cy="268" r="28" fill="#16a34a" stroke="#dcfce7" stroke-width="2.5"/>
-                <circle cx="232" cy="268" r="7" fill="#dc2626"/>
-                <circle cx="300" cy="268" r="28" fill="#16a34a" stroke="#dcfce7" stroke-width="2.5"/>
-                <circle cx="300" cy="268" r="7" fill="#dc2626"/>
-                <circle cx="368" cy="268" r="28" fill="#16a34a" stroke="#dcfce7" stroke-width="2.5"/>
-                <circle cx="368" cy="268" r="7" fill="#dc2626"/>
-
-                <circle cx="232" cy="332" r="29" fill="#22c55e" stroke="#dcfce7" stroke-width="2.5"/>
-                <circle cx="232" cy="332" r="7" fill="#dc2626"/>
-                <circle cx="300" cy="332" r="29" fill="#22c55e" stroke="#dcfce7" stroke-width="2.5"/>
-                <circle cx="300" cy="332" r="7" fill="#dc2626"/>
-                <circle cx="368" cy="332" r="29" fill="#22c55e" stroke="#dcfce7" stroke-width="2.5"/>
-                <circle cx="368" cy="332" r="7" fill="#dc2626"/>
-
-                <g id="svg-gun-top" class="clickable-gun" onclick="toggleGunBand('top')" role="button" tabindex="0" aria-label="Pistolet extérieur haut">
-                  <g id="svg-gun-top-body">
-                    <rect x="24" y="148" width="144" height="104" rx="12" fill="#475569" stroke="#22c55e" stroke-width="3.5"/>
-                    <rect x="52" y="90" width="14" height="58" fill="#94a3b8"/>
-                    <rect x="115" y="90" width="14" height="58" fill="#94a3b8"/>
-                    <circle cx="62" cy="212" r="22" fill="#eab308" stroke="#fef08a" stroke-width="2"/>
-                    <rect x="54" y="200" width="16" height="26" rx="3" fill="#facc15" transform="rotate(-18 62 212)"/>
-                    <circle cx="125" cy="212" r="22" fill="#eab308" stroke="#fef08a" stroke-width="2"/>
-                    <rect x="117" y="200" width="16" height="26" rx="3" fill="#facc15" transform="rotate(-18 125 212)"/>
-                    <line x1="168" y1="222" x2="205" y2="255" stroke="#fde047" stroke-width="2.5" stroke-dasharray="5,4"/>
-                  </g>
-                  <g id="cross-gun-top" style="display:none; pointer-events:none;">
-                    <line x1="107" y1="194" x2="143" y2="230" stroke="#ef4444" stroke-width="6.5" stroke-linecap="round"/>
-                    <line x1="143" y1="194" x2="107" y2="230" stroke="#ef4444" stroke-width="6.5" stroke-linecap="round"/>
-                  </g>
-                </g>
-
-                <g id="svg-gun-bottom" class="clickable-gun" onclick="toggleGunBand('bottom')" role="button" tabindex="0" aria-label="Pistolet extérieur bas">
-                  <g id="svg-gun-bottom-body">
-                    <rect x="432" y="148" width="144" height="104" rx="12" fill="#475569" stroke="#22c55e" stroke-width="3.5"/>
-                    <rect x="470" y="90" width="14" height="58" fill="#94a3b8"/>
-                    <rect x="532" y="90" width="14" height="58" fill="#94a3b8"/>
-                    <circle cx="475" cy="212" r="22" fill="#eab308" stroke="#fef08a" stroke-width="2"/>
-                    <rect x="467" y="200" width="16" height="26" rx="3" fill="#facc15" transform="rotate(18 475 212)"/>
-                    <circle cx="538" cy="212" r="22" fill="#eab308" stroke="#fef08a" stroke-width="2"/>
-                    <rect x="530" y="200" width="16" height="26" rx="3" fill="#facc15" transform="rotate(18 538 212)"/>
-                    <line x1="432" y1="222" x2="395" y2="255" stroke="#fde047" stroke-width="2.5" stroke-dasharray="5,4"/>
-                  </g>
-                  <g id="cross-gun-bottom" style="display:none; pointer-events:none;">
-                    <line x1="520" y1="194" x2="556" y2="230" stroke="#ef4444" stroke-width="6.5" stroke-linecap="round"/>
-                    <line x1="556" y1="194" x2="520" y2="230" stroke="#ef4444" stroke-width="6.5" stroke-linecap="round"/>
-                  </g>
-                </g>
-
-                <g id="p1-flow-arrow" transform="translate(300, 445) rotate(-90)">
-                  <line x1="-54" y1="0" x2="36" y2="0" stroke="#facc15" stroke-width="7" stroke-linecap="round"/>
-                  <polygon points="34,-12 58,0 34,12" fill="#facc15" stroke="#fef08a" stroke-width="1.5"/>
-                </g>
-              </svg>
-            </div>
-          </div>
-
-          <div class="p1-bottom-bar">
-            <div class="operator-man-box" aria-label="Opérateur">
-              <svg class="operator-man-svg" viewBox="0 0 40 44" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 11 C12 6, 28 6, 28 11 L31 12 L12 12 Z" fill="#2563eb" stroke="#1f2937" stroke-width="1.4"/>
-                <circle cx="20" cy="15" r="6.5" fill="#fbd3bc" stroke="#1f2937" stroke-width="1.5"/>
-                <circle cx="17.8" cy="14.5" r="0.9" fill="#1f2937"/>
-                <circle cx="22.2" cy="14.5" r="0.9" fill="#1f2937"/>
-                <path d="M18 17.5 Q20 19.2 22 17.5" stroke="#1f2937" stroke-width="1.2" stroke-linecap="round"/>
-                <path d="M11 24 C11 22, 29 22, 29 24 L30 33 L10 33 Z" fill="#f59e0b" stroke="#1f2937" stroke-width="1.5"/>
-                <rect x="13" y="33" width="5.5" height="8.5" rx="2" fill="#334155" stroke="#1f2937" stroke-width="1.4"/>
-                <rect x="21.5" y="33" width="5.5" height="8.5" rx="2" fill="#334155" stroke="#1f2937" stroke-width="1.4"/>
-              </svg>
-              <span class="operator-man-label">Opérateur</span>
-            </div>
-
-            <button type="button" class="nav-page-btn" onclick="goToPage(2)">Page Suivante ▶</button>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== PAGE 2 ==================== -->
+  <!-- ==================== VUE UNIQUE (EX-PAGE 2) ==================== -->
   <section class="view" id="page-2">
     <div class="board-container">
       <div class="board-inner">
 
         <div class="p2-nav-strip">
-          <button type="button" class="nav-page-btn" onclick="goToPage(1)">◀ Précédent</button>
+          <span class="p2-title">Points V0 à V15</span>
           <div class="p2-nav-right">
             <div class="zoom-4pts-bar" role="group" aria-label="Zoom 4 points par 4 points">
               <button type="button" class="zoom-4pts-btn is-active" data-zoom="all" onclick="setFourPointZoom('all')">Tout (16)</button>
@@ -932,7 +695,7 @@
 
         <div class="xy-notes-panel" id="xy-notes-panel">
           <div class="xy-notes-header">
-            <span class="xy-notes-title">Relevé des positions X / Y</span>
+            <span class="xy-notes-title">Relevé des positions X / Y & Degrés</span>
             <div class="xy-notes-actions">
               <button type="button" class="xy-mini-btn primary" onclick="takeCoordinateNote()">📸 Prendre note</button>
               <button type="button" class="xy-mini-btn" onclick="copyNotesText()">Copier</button>
@@ -940,7 +703,7 @@
             </div>
           </div>
           <div class="xy-live-list" id="xy-live-list"></div>
-          <textarea class="xy-notes-textarea" id="xy-notes-textarea" placeholder="Clique sur 'Prendre note' pour enregistrer tes positions X (%) et Y (%)..."></textarea>
+          <textarea class="xy-notes-textarea" id="xy-notes-textarea" placeholder="Clique sur 'Prendre note' pour enregistrer tes positions X (%), Y (%) et degrés..."></textarea>
         </div>
 
         <div class="middle-stage">
@@ -948,13 +711,13 @@
             <div class="zoom-pan-stage" id="zoom-pan-stage">
 
               <div class="band-tag-bar is-top">
-                <button type="button" class="band-tag is-toggle-ext is-ext-active" id="tag-top-ext" onclick="toggleOuter('top')" title="Activer / Désactiver EXT Haut">EXT</button>
+                <button type="button" class="band-tag is-toggle-ext is-ext-active" id="tag-top-ext" onclick="toggleOuter('top')" title="Activer / Désactiver EXT Haut">EXT H</button>
                 <span class="band-tag">INT</span>
               </div>
 
               <div class="band-tag-bar is-bottom">
                 <span class="band-tag">INT</span>
-                <button type="button" class="band-tag is-toggle-ext is-ext-active" id="tag-bottom-ext" onclick="toggleOuter('bottom')" title="Activer / Désactiver EXT Bas">EXT</button>
+                <button type="button" class="band-tag is-toggle-ext is-ext-active" id="tag-bottom-ext" onclick="toggleOuter('bottom')" title="Activer / Désactiver EXT Bas">EXT B</button>
               </div>
 
               <div class="center-unified-frame" id="carton-frame">
@@ -990,7 +753,6 @@
                   <line x1="10" y1="385" x2="790" y2="385" stroke="#6b5139" stroke-width="1.6" stroke-dasharray="8,6"/>
                   <line x1="10" y1="448" x2="790" y2="448" stroke="#6b5139" stroke-width="1.3" stroke-dasharray="7,6"/>
 
-                  <!-- Gros pointillés découpant le carton en 4 zones -->
                   <line x1="400" y1="10" x2="400" y2="490" stroke="#3b2f23" stroke-width="4.5" stroke-dasharray="14,12" stroke-linecap="round"/>
                   <line x1="12" y1="250" x2="788" y2="250" stroke="#3b2f2f" stroke-width="4.5" stroke-dasharray="14,12" stroke-linecap="round"/>
                 </svg>
@@ -1029,7 +791,7 @@
             </svg>
             <span class="operator-man-label">Opérateur</span>
           </div>
-          <span class="p2-bottom-hint">Carton coupé en 4 (gros pointillés) · Zoom 4 pts · Glisser X</span>
+          <span class="p2-bottom-hint">Glisser X = degrés (0°–360°) · Clic = ON/OFF</span>
         </div>
 
       </div>
@@ -1049,15 +811,6 @@
         e.stopPropagation();
       }, { capture: true });
     });
-
-    function goToPage(pageNum) {
-      document.querySelectorAll('.view').forEach(v => v.classList.remove('is-active'));
-      const target = document.getElementById(`page-${pageNum}`);
-      if (target) target.classList.add('is-active');
-      if (pageNum === 2) {
-        setTimeout(refreshAllPositions, 25);
-      }
-    }
 
     const HARDCODED_XY_CONFIG = {
       V11: { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.20, y: 0.06, deg: 269 },
@@ -1108,24 +861,18 @@
       bottom: true
     };
 
-    function syncGunSelectorsUI() {
+    function syncOuterSelectorsUI() {
       ['top', 'bottom'].forEach(band => {
         const active = outerEnabled[band];
-        const bodyEl = document.getElementById(`svg-gun-${band}-body`);
-        const crossEl = document.getElementById(`cross-gun-${band}`);
         const tagBtn = document.getElementById(`tag-${band}-ext`);
-
-        if (bodyEl) bodyEl.style.opacity = active ? '1' : '0.78';
-        if (crossEl) crossEl.style.display = active ? 'none' : 'block';
         if (tagBtn) {
           tagBtn.classList.toggle('is-ext-active', active);
           tagBtn.classList.toggle('is-ext-inactive', !active);
+          tagBtn.textContent = band === 'top'
+            ? (active ? 'EXT H ON' : 'EXT H OFF')
+            : (active ? 'EXT B ON' : 'EXT B OFF');
         }
       });
-    }
-
-    function toggleGunBand(band) {
-      setOuterState(band, !outerEnabled[band]);
     }
 
     function getGroupClass(num) {
@@ -1147,12 +894,17 @@
     const pointPosRatio = {};
     const lastScreenTap = {};
 
+    function ratioToDeg(ratioX) {
+      const clamped = Math.max(0, Math.min(1, ratioX));
+      return Math.round(MIN_VAL + clamped * (MAX_VAL - MIN_VAL));
+    }
+
     pointsData.forEach(p => {
       const cfg = HARDCODED_XY_CONFIG[p.id];
       pointActive[p.id] = true;
-      pointValue[p.id] = cfg.deg;
-      pointSelected[p.id] = false;
       pointPosRatio[p.id] = { x: cfg.x, y: cfg.y };
+      pointValue[p.id] = ratioToDeg(cfg.x);
+      pointSelected[p.id] = false;
       lastScreenTap[p.id] = 0;
     });
 
@@ -1242,6 +994,7 @@
 
       unit.style.transform = `translate(${pxX}px, ${pxY}px)`;
 
+      pointValue[id] = ratioToDeg(ratioX);
       const deg = pointValue[id];
       if (readoutEl) {
         readoutEl.textContent = deg;
@@ -1253,8 +1006,8 @@
       pointsData.forEach(p => {
         const cfg = HARDCODED_XY_CONFIG[p.id];
         pointActive[p.id] = true;
-        pointValue[p.id] = cfg.deg;
         pointPosRatio[p.id] = { x: cfg.x, y: cfg.y };
+        pointValue[p.id] = ratioToDeg(cfg.x);
         const unit = document.getElementById(`unit-${p.id}`);
         const thumb = document.getElementById(`thumb-${p.id}`);
         if (unit) unit.classList.remove('is-point-disabled');
@@ -1354,7 +1107,7 @@
           if (unit) unit.classList.toggle('is-ext-hidden', !active);
         }
       });
-      syncGunSelectorsUI();
+      syncOuterSelectorsUI();
       setTimeout(refreshAllPositions, 10);
     }
 
@@ -1368,22 +1121,22 @@
     }
 
     function getFormattedCoordsSnapshot() {
+      const extStatus = `EXT Haut=${outerEnabled.top ? 'ACTIF' : 'INACTIF'}, EXT Bas=${outerEnabled.bottom ? 'ACTIF' : 'INACTIF'}`;
       const lines = pointsData.map(p => {
         const pctX = (pointPosRatio[p.id].x * 100).toFixed(1);
         const pctY = (pointPosRatio[p.id].y * 100).toFixed(1);
         const state = pointActive[p.id] ? 'ON' : 'OFF';
         return `${p.id} (${state}, ${pointValue[p.id]}°): x=${pctX}%, y=${pctY}%`;
       });
-      return lines.join('\n');
+      return `${extStatus}\n` + lines.join('\n');
     }
 
     function updateLiveCoordinatesList() {
       const listEl = document.getElementById('xy-live-list');
       if (!listEl) return;
       listEl.innerHTML = pointsData.map(p => {
-        const pctX = (pointPosRatio[p.id].x * 100).toFixed(0);
-        const pctY = (pointPosRatio[p.id].y * 100).toFixed(0);
-        return `<div><b>${p.id}</b>: X ${pctX}% · Y ${pctY}%</div>`;
+        const stateIcon = pointActive[p.id] ? '✓' : '✕';
+        return `<div><b>${p.id}</b> [${stateIcon}]: <b>${pointValue[p.id]}°</b></div>`;
       }).join('');
     }
 
@@ -1425,7 +1178,7 @@
     });
 
     renderAllUnits();
-    syncGunSelectorsUI();
+    syncOuterSelectorsUI();
   </script>
 
 </body>
