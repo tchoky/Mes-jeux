@@ -44,11 +44,13 @@
     }
 
     .wallpaper-top {
+      background-color: #4c3a6e;
       background-image: url("image_ece839.heic");
       border-bottom: 2px solid rgba(255, 255, 255, 0.35);
     }
 
     .wallpaper-bottom {
+      background-color: #6b5a45;
       background-image: url("image_b75401.heic");
     }
 
@@ -119,79 +121,6 @@
       justify-content: flex-end;
     }
 
-    .zoom-4pts-bar {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1.5px solid #ffffff;
-      border-radius: 7px;
-      padding: 2px 4px;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
-    }
-
-    .zoom-4pts-btn {
-      border: 1px solid #cbd5e1;
-      background: #f1f5f9;
-      color: #1f2937;
-      border-radius: 5px;
-      padding: 2px 6px;
-      font-size: 0.52rem;
-      font-weight: 900;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: transform 0.1s ease, background-color 0.15s ease, color 0.15s ease;
-    }
-
-    .zoom-4pts-btn:active {
-      transform: scale(0.94);
-    }
-
-    .zoom-4pts-btn.is-active {
-      background: #1f2937;
-      color: #ffffff;
-      border-color: #1f2937;
-    }
-
-    .zoom-4pts-btn[data-zoom="mauve"].is-active {
-      background: #7c3aed;
-      border-color: #ffffff;
-    }
-
-    .zoom-4pts-btn[data-zoom="rouge"].is-active {
-      background: #dc2626;
-      border-color: #ffffff;
-    }
-
-    .zoom-4pts-btn[data-zoom="vert"].is-active {
-      background: #16a34a;
-      border-color: #ffffff;
-    }
-
-    .zoom-4pts-btn[data-zoom="bleu"].is-active {
-      background: #2563eb;
-      border-color: #ffffff;
-    }
-
-    .notes-toggle-btn {
-      background: #fef3c7;
-      color: #78350f;
-      border: 1.5px solid #d97706;
-      border-radius: 7px;
-      padding: 4px 8px;
-      font-size: 0.58rem;
-      font-weight: 900;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-    }
-
-    .notes-toggle-btn.is-open {
-      background: #f59e0b;
-      color: #ffffff;
-    }
-
     .middle-stage {
       flex: 1;
       display: flex;
@@ -227,9 +156,6 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      transform: translate(0%, 0%) scale(1);
-      transform-origin: center center;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .center-unified-frame {
@@ -534,93 +460,6 @@
       box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.7), 0 3px 8px rgba(0, 0, 0, 0.45);
     }
 
-    .xy-notes-panel {
-      display: none;
-      position: absolute;
-      top: 34px;
-      right: 8px;
-      width: min(340px, 94vw);
-      max-height: 76dvh;
-      background: rgba(15, 23, 42, 0.96);
-      color: #f8fafc;
-      border: 2px solid #f59e0b;
-      border-radius: 10px;
-      padding: 8px;
-      z-index: 30;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .xy-notes-panel.is-open {
-      display: flex;
-    }
-
-    .xy-notes-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .xy-notes-title {
-      font-size: 0.64rem;
-      font-weight: 900;
-      color: #fbbf24;
-      text-transform: uppercase;
-    }
-
-    .xy-notes-actions {
-      display: flex;
-      gap: 4px;
-    }
-
-    .xy-mini-btn {
-      background: #334155;
-      color: #ffffff;
-      border: 1px solid #64748b;
-      border-radius: 5px;
-      padding: 3px 6px;
-      font-size: 0.54rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .xy-mini-btn.primary {
-      background: #16a34a;
-      border-color: #4ade80;
-    }
-
-    .xy-notes-textarea {
-      width: 100%;
-      height: 155px;
-      background: #020617;
-      color: #e2e8f0;
-      border: 1px solid #475569;
-      border-radius: 6px;
-      padding: 6px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.54rem;
-      line-height: 1.35;
-      resize: vertical;
-      user-select: text;
-      -webkit-user-select: text;
-    }
-
-    .xy-live-list {
-      max-height: 110px;
-      overflow-y: auto;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 3px;
-      font-size: 0.52rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      color: #cbd5e1;
-      background: rgba(30, 41, 59, 0.8);
-      padding: 5px;
-      border-radius: 6px;
-    }
-
     .p2-bottom-bar {
       position: relative;
       z-index: 6;
@@ -665,6 +504,30 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+
+    /* ===== SCAN IA ===== */
+    .scan-open-btn { background:#dbeafe; color:#1e3a8a; border:1.5px solid #2563eb; border-radius:7px; padding:4px 8px; font-size:.58rem; font-weight:900; cursor:pointer; white-space:nowrap; box-shadow:0 2px 5px rgba(0,0,0,.2); }
+    .scan-bg { display:none; position:fixed; inset:0; z-index:60; background:rgba(2,6,23,.75); align-items:flex-start; justify-content:center; padding:10px; overflow-y:auto; }
+    .scan-bg.open { display:flex; }
+    .scan-box { width:min(460px,100%); background:#0f172a; color:#f8fafc; border:2px solid #2563eb; border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:8px; font-size:.62rem; }
+    .scan-head { display:flex; justify-content:space-between; align-items:center; font-weight:900; text-transform:uppercase; color:#93c5fd; }
+    .scan-slots { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .scan-slot { background:#1e293b; border:1px solid #475569; border-radius:8px; padding:6px; display:flex; flex-direction:column; gap:5px; align-items:center; text-align:center; font-weight:800; }
+    .scan-slot img { width:100%; height:90px; object-fit:cover; border-radius:5px; display:none; }
+    .scan-file-label { background:#2563eb; color:#fff; border-radius:6px; padding:6px 8px; font-weight:900; cursor:pointer; }
+    .scan-file-label input { display:none; }
+    .scan-btn { border:1px solid #64748b; background:#334155; color:#fff; border-radius:6px; padding:7px 8px; font-size:.6rem; font-weight:900; cursor:pointer; }
+    .scan-btn.go { background:#16a34a; border-color:#4ade80; }
+    .scan-btn.alt { background:#7c3aed; border-color:#c4b5fd; }
+    .scan-row { display:flex; gap:6px; flex-wrap:wrap; }
+    .scan-row .scan-btn { flex:1; }
+    .scan-select { width:100%; background:#020617; color:#e2e8f0; border:1px solid #475569; border-radius:6px; padding:6px; font-size:.6rem; }
+    .scan-key { width:100%; height:28px; background:#020617; color:#e2e8f0; border:1px solid #475569; border-radius:6px; padding:6px; font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size:.6rem; user-select:text; -webkit-user-select:text; }
+    .scan-status { min-height:14px; color:#fbbf24; font-weight:800; }
+    .scan-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; }
+    .scan-cell { border-radius:5px; padding:3px 2px; text-align:center; font-weight:900; line-height:1.25; }
+    .scan-cell.on { background:#14532d; border:1px solid #4ade80; }
+    .scan-cell.off { background:#450a0a; border:1px solid #f87171; }
   </style>
 </head>
 <body>
@@ -682,28 +545,8 @@
         <div class="p2-nav-strip">
           <span class="p2-title">Points V0 à V15</span>
           <div class="p2-nav-right">
-            <div class="zoom-4pts-bar" role="group" aria-label="Zoom 4 points par 4 points">
-              <button type="button" class="zoom-4pts-btn is-active" data-zoom="all" onclick="setFourPointZoom('all')">Tout (16)</button>
-              <button type="button" class="zoom-4pts-btn" data-zoom="mauve" onclick="setFourPointZoom('mauve')">4 Mauves</button>
-              <button type="button" class="zoom-4pts-btn" data-zoom="rouge" onclick="setFourPointZoom('rouge')">4 Rouges</button>
-              <button type="button" class="zoom-4pts-btn" data-zoom="vert" onclick="setFourPointZoom('vert')">4 Verts</button>
-              <button type="button" class="zoom-4pts-btn" data-zoom="bleu" onclick="setFourPointZoom('bleu')">4 Bleus</button>
-            </div>
-            <button type="button" class="notes-toggle-btn" id="notes-toggle-btn" onclick="toggleNotesPanel()">📋 Notes X/Y</button>
+            <button type="button" class="scan-open-btn" id="scan-open-btn">📷 Scanner</button>
           </div>
-        </div>
-
-        <div class="xy-notes-panel" id="xy-notes-panel">
-          <div class="xy-notes-header">
-            <span class="xy-notes-title">Relevé des positions X / Y & Degrés</span>
-            <div class="xy-notes-actions">
-              <button type="button" class="xy-mini-btn primary" onclick="takeCoordinateNote()">📸 Prendre note</button>
-              <button type="button" class="xy-mini-btn" onclick="copyNotesText()">Copier</button>
-              <button type="button" class="xy-mini-btn" onclick="toggleNotesPanel()">✕</button>
-            </div>
-          </div>
-          <div class="xy-live-list" id="xy-live-list"></div>
-          <textarea class="xy-notes-textarea" id="xy-notes-textarea" placeholder="Clique sur 'Prendre note' pour enregistrer tes positions X (%), Y (%) et degrés..."></textarea>
         </div>
 
         <div class="middle-stage">
@@ -752,9 +595,6 @@
                   <line x1="10" y1="115" x2="790" y2="115" stroke="#6b5139" stroke-width="1.6" stroke-dasharray="8,6"/>
                   <line x1="10" y1="385" x2="790" y2="385" stroke="#6b5139" stroke-width="1.6" stroke-dasharray="8,6"/>
                   <line x1="10" y1="448" x2="790" y2="448" stroke="#6b5139" stroke-width="1.3" stroke-dasharray="7,6"/>
-
-                  <line x1="400" y1="10" x2="400" y2="490" stroke="#3b2f23" stroke-width="4.5" stroke-dasharray="14,12" stroke-linecap="round"/>
-                  <line x1="12" y1="250" x2="788" y2="250" stroke="#3b2f2f" stroke-width="4.5" stroke-dasharray="14,12" stroke-linecap="round"/>
                 </svg>
               </div>
 
@@ -791,12 +631,35 @@
             </svg>
             <span class="operator-man-label">Opérateur</span>
           </div>
-          <span class="p2-bottom-hint">Glisser X = degrés (0°–360°) · Clic = ON/OFF</span>
+          <span class="p2-bottom-hint">Glisser X = degrés (360° → 0°) · Clic = ON/OFF</span>
         </div>
 
       </div>
     </div>
   </section>
+
+  <!-- ==================== FENÊTRE SCAN IA ==================== -->
+  <div class="scan-bg" id="scan-bg">
+    <div class="scan-box">
+      <div class="scan-head"><span>📷 Scanner les 2 pages</span><button type="button" class="scan-btn" id="scan-close">✕</button></div>
+      <div class="scan-slots">
+        <div class="scan-slot"><span>Page 1 de 2</span><img id="scan-prev-p1" alt=""><label class="scan-file-label">📷 Photo / Galerie<input type="file" accept="image/*" data-slot="p1"></label></div>
+        <div class="scan-slot"><span>Page 2 de 2</span><img id="scan-prev-p2" alt=""><label class="scan-file-label">📷 Photo / Galerie<input type="file" accept="image/*" data-slot="p2"></label></div>
+      </div>
+      <select class="scan-select" id="scan-prov">
+        <option value="google">IA Google (Gemini) — clé AI Studio</option>
+        <option value="anthropic">IA Anthropic (Claude) — clé API</option>
+      </select>
+      <input type="text" class="scan-key" id="scan-key" placeholder="Colle ta clé API ici (gardée sur cet appareil)" autocomplete="off">
+      <div class="scan-row">
+        <button type="button" class="scan-btn go" id="scan-go">🤖 Lire avec l'IA</button>
+        <button type="button" class="scan-btn alt" id="scan-preset">📋 Relevé de mes 2 photos</button>
+      </div>
+      <div class="scan-status" id="scan-status"></div>
+      <div class="scan-grid" id="scan-grid"></div>
+      <button type="button" class="scan-btn go" id="scan-apply" style="display:none">✅ Appliquer au schéma</button>
+    </div>
+  </div>
 
   <script>
     const MIN_VAL = 0;
@@ -804,7 +667,7 @@
 
     ['copy', 'cut', 'paste', 'contextmenu', 'selectstart'].forEach(evt => {
       window.addEventListener(evt, (e) => {
-        if (e.target && e.target.classList && e.target.classList.contains('xy-notes-textarea')) {
+        if (e.target && e.target.classList && e.target.classList.contains('scan-key')) {
           return;
         }
         e.preventDefault();
@@ -813,48 +676,26 @@
     });
 
     const HARDCODED_XY_CONFIG = {
-      V11: { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.20, y: 0.06, deg: 269 },
-      V10: { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.41, y: 0.06, deg: 208 },
-      V9:  { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.60, y: 0.06, deg: 150 },
-      V8:  { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.79, y: 0.06, deg: 95  },
+      V11: { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.20, y: 0.06 },
+      V10: { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.41, y: 0.06 },
+      V9:  { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.60, y: 0.06 },
+      V8:  { band: "top", isOuter: true,  layout: "deg-nom-dot", x: 0.79, y: 0.06 },
 
-      V3:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.20, y: 0.22, deg: 266 },
-      V2:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.41, y: 0.22, deg: 202 },
-      V1:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.60, y: 0.22, deg: 144 },
-      V0:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.79, y: 0.22, deg: 92  },
+      V3:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.20, y: 0.22 },
+      V2:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.41, y: 0.22 },
+      V1:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.60, y: 0.22 },
+      V0:  { band: "top", isOuter: false, layout: "dot-nom-deg", x: 0.79, y: 0.22 },
 
-      V7:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.20, y: 0.78, deg: 262 },
-      V6:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.41, y: 0.78, deg: 210 },
-      V5:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.60, y: 0.78, deg: 147 },
-      V4:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.79, y: 0.78, deg: 93  },
+      V7:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.20, y: 0.78 },
+      V6:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.41, y: 0.78 },
+      V5:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.60, y: 0.78 },
+      V4:  { band: "bottom", isOuter: false, layout: "deg-nom-dot", x: 0.79, y: 0.78 },
 
-      V15: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.20, y: 0.94, deg: 267 },
-      V14: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.41, y: 0.94, deg: 209 },
-      V13: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.60, y: 0.94, deg: 152 },
-      V12: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.79, y: 0.94, deg: 94  }
+      V15: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.20, y: 0.94 },
+      V14: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.41, y: 0.94 },
+      V13: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.60, y: 0.94 },
+      V12: { band: "bottom", isOuter: true,  layout: "dot-nom-deg", x: 0.79, y: 0.94 }
     };
-
-    const ZOOM_PRESETS = {
-      all:   { scale: 1,    tx: 0, ty: 0   },
-      mauve: { scale: 1.55, tx: 0, ty: 34  },
-      rouge: { scale: 1.55, tx: 0, ty: 18  },
-      vert:  { scale: 1.55, tx: 0, ty: -18 },
-      bleu:  { scale: 1.55, tx: 0, ty: -34 }
-    };
-
-    let currentZoomGroup = 'all';
-
-    function setFourPointZoom(groupKey) {
-      currentZoomGroup = ZOOM_PRESETS[groupKey] ? groupKey : 'all';
-      const preset = ZOOM_PRESETS[currentZoomGroup];
-      const stage = document.getElementById('zoom-pan-stage');
-      if (stage) {
-        stage.style.transform = `translate(${preset.tx}%, ${preset.ty}%) scale(${preset.scale})`;
-      }
-      document.querySelectorAll('.zoom-4pts-btn').forEach(btn => {
-        btn.classList.toggle('is-active', btn.dataset.zoom === currentZoomGroup);
-      });
-    }
 
     const outerEnabled = {
       top: true,
@@ -894,9 +735,15 @@
     const pointPosRatio = {};
     const lastScreenTap = {};
 
+    // Sens inversé : ratioX = 0 -> 360°, ratioX = 1 -> 0°
     function ratioToDeg(ratioX) {
       const clamped = Math.max(0, Math.min(1, ratioX));
-      return Math.round(MIN_VAL + clamped * (MAX_VAL - MIN_VAL));
+      return Math.round(MAX_VAL - clamped * (MAX_VAL - MIN_VAL));
+    }
+
+    function degToRatio(deg) {
+      const clampedDeg = Math.max(MIN_VAL, Math.min(MAX_VAL, Number(deg) || 0));
+      return Number(((MAX_VAL - clampedDeg) / (MAX_VAL - MIN_VAL)).toFixed(4));
     }
 
     pointsData.forEach(p => {
@@ -974,7 +821,6 @@
         attachHorizontalOnlyDragListeners(p.id);
         applyUnitPosition(p.id);
       });
-      updateLiveCoordinatesList();
     }
 
     function applyUnitPosition(id) {
@@ -1014,8 +860,6 @@
         if (thumb) thumb.classList.remove('is-off');
         applyUnitPosition(p.id);
       });
-      setFourPointZoom('all');
-      updateLiveCoordinatesList();
     }
 
     function togglePointState(id) {
@@ -1033,7 +877,6 @@
 
       const thumb = document.getElementById(`thumb-${id}`);
       if (thumb) thumb.classList.toggle('is-off', !active);
-      updateLiveCoordinatesList();
     }
 
     function attachHorizontalOnlyDragListeners(id) {
@@ -1063,8 +906,7 @@
       const onMove = (e) => {
         if (!dragging) return;
         const pt = e.touches ? e.touches[0] : e;
-        const scale = (ZOOM_PRESETS[currentZoomGroup] && ZOOM_PRESETS[currentZoomGroup].scale) || 1;
-        const dx = (pt.clientX - startClientX) / scale;
+        const dx = pt.clientX - startClientX;
 
         if (Math.abs(dx) > 4) {
           moved = true;
@@ -1076,7 +918,6 @@
 
         pointPosRatio[id].x = Number((nextPxX / maxX).toFixed(4));
         applyUnitPosition(id);
-        updateLiveCoordinatesList();
       };
 
       const onEnd = () => {
@@ -1117,59 +958,6 @@
 
     function refreshAllPositions() {
       pointsData.forEach(p => applyUnitPosition(p.id));
-      updateLiveCoordinatesList();
-    }
-
-    function getFormattedCoordsSnapshot() {
-      const extStatus = `EXT Haut=${outerEnabled.top ? 'ACTIF' : 'INACTIF'}, EXT Bas=${outerEnabled.bottom ? 'ACTIF' : 'INACTIF'}`;
-      const lines = pointsData.map(p => {
-        const pctX = (pointPosRatio[p.id].x * 100).toFixed(1);
-        const pctY = (pointPosRatio[p.id].y * 100).toFixed(1);
-        const state = pointActive[p.id] ? 'ON' : 'OFF';
-        return `${p.id} (${state}, ${pointValue[p.id]}°): x=${pctX}%, y=${pctY}%`;
-      });
-      return `${extStatus}\n` + lines.join('\n');
-    }
-
-    function updateLiveCoordinatesList() {
-      const listEl = document.getElementById('xy-live-list');
-      if (!listEl) return;
-      listEl.innerHTML = pointsData.map(p => {
-        const stateIcon = pointActive[p.id] ? '✓' : '✕';
-        return `<div><b>${p.id}</b> [${stateIcon}]: <b>${pointValue[p.id]}°</b></div>`;
-      }).join('');
-    }
-
-    function toggleNotesPanel() {
-      const panel = document.getElementById('xy-notes-panel');
-      const btn = document.getElementById('notes-toggle-btn');
-      if (!panel || !btn) return;
-      const open = !panel.classList.contains('is-open');
-      panel.classList.toggle('is-open', open);
-      btn.classList.toggle('is-open', open);
-      if (open) {
-        updateLiveCoordinatesList();
-      }
-    }
-
-    function takeCoordinateNote() {
-      const ta = document.getElementById('xy-notes-textarea');
-      if (!ta) return;
-      const stamp = new Date().toLocaleTimeString('fr-FR');
-      const snapshot = `--- Relevé ${stamp} ---\n` + getFormattedCoordsSnapshot();
-      ta.value = ta.value ? `${ta.value}\n\n${snapshot}` : snapshot;
-      ta.scrollTop = ta.scrollHeight;
-    }
-
-    function copyNotesText() {
-      const ta = document.getElementById('xy-notes-textarea');
-      if (!ta) return;
-      const text = ta.value.trim() || getFormattedCoordsSnapshot();
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).catch(() => {});
-      }
-      ta.focus();
-      ta.select();
     }
 
     window.addEventListener('resize', refreshAllPositions);
@@ -1179,6 +967,122 @@
 
     renderAllUnits();
     syncOuterSelectorsUI();
+  </script>
+
+  <!-- ==================== LOGIQUE SCAN IA ==================== -->
+  <script>
+  (function () {
+    var imgs = { p1: null, p2: null }, scan = {};
+    var PHOTOS = { V0:[1,331], V1:[1,341], V4:[1,325], V5:[0,334], V8:[0,260], V9:[0,275], V12:[0,324], V13:[1,334],
+                   V2:[1,37], V3:[1,47], V6:[1,29], V7:[1,34], V10:[0,15], V11:[0,25], V14:[1,31], V15:[1,41] };
+    var PROMPT = "Ces photos montrent l'écran d'une machine (Paramètres collage, page 1 de 2 et/ou 2 de 2). Pour chaque ligne V0 à V15, lis : checked = true si la case de la colonne « Activé » est cochée (croix dans la case), false si elle est vide ; value = le nombre entier de la colonne « Marche ». Réponds UNIQUEMENT par un JSON, sans texte autour, de la forme {\"V0\":{\"checked\":true,\"value\":331},\"V1\":{\"checked\":false,\"value\":341}}. Ignore les V illisibles ou absents.";
+    var $ = function (id) { return document.getElementById(id); };
+    var status = function (t) { $("scan-status").textContent = t || ""; };
+    var keyName = function () { return "scan_v_key_" + $("scan-prov").value; };
+
+    function loadKey() {
+      try { $("scan-key").value = localStorage.getItem(keyName()) || ""; } catch (e) {}
+    }
+    try { var pv = localStorage.getItem("scan_v_prov"); if (pv) $("scan-prov").value = pv; } catch (e) {}
+    loadKey();
+    $("scan-prov").onchange = function () { try { localStorage.setItem("scan_v_prov", this.value); } catch (e) {} loadKey(); };
+    $("scan-key").oninput = function () { try { localStorage.setItem(keyName(), this.value.trim()); } catch (e) {} };
+
+    $("scan-open-btn").onclick = function () { $("scan-bg").classList.add("open"); };
+    $("scan-close").onclick = function () { $("scan-bg").classList.remove("open"); };
+
+    document.querySelectorAll("#scan-bg input[type=file]").forEach(function (inp) {
+      inp.onchange = function () {
+        var f = inp.files && inp.files[0], slot = inp.getAttribute("data-slot");
+        if (!f) return;
+        var url = URL.createObjectURL(f), im = new Image();
+        im.onload = function () {
+          var s = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+          c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+          c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+          var d = c.toDataURL("image/jpeg", 0.85);
+          imgs[slot] = d.split(",")[1];
+          var p = $("scan-prev-" + slot); p.src = d; p.style.display = "block";
+          URL.revokeObjectURL(url); status("Photo " + slot.replace("p", "") + " prête.");
+        };
+        im.onerror = function () { status("Image illisible, réessaie."); };
+        im.src = url;
+      };
+    });
+
+    function showResults() {
+      var g = $("scan-grid"); g.innerHTML = "";
+      for (var i = 0; i < 16; i++) {
+        var r = scan["V" + i], d = document.createElement("div");
+        if (!r) { d.className = "scan-cell off"; d.textContent = "V" + i + " ?"; }
+        else { d.className = "scan-cell " + (r.checked ? "on" : "off"); d.innerHTML = "V" + i + (r.checked ? " ✓" : " ✕") + "<br>" + r.value + "°"; }
+        g.appendChild(d);
+      }
+      $("scan-apply").style.display = Object.keys(scan).length ? "block" : "none";
+    }
+
+    $("scan-preset").onclick = function () {
+      scan = {};
+      Object.keys(PHOTOS).forEach(function (k) { scan[k] = { checked: !!PHOTOS[k][0], value: PHOTOS[k][1] }; });
+      status("Relevé de tes 2 photos chargé."); showResults();
+    };
+
+    function parseAnswer(txt) {
+      var obj = JSON.parse(txt.slice(txt.indexOf("{"), txt.lastIndexOf("}") + 1));
+      Object.keys(obj).forEach(function (k) {
+        var n = parseInt(String(k).toUpperCase().replace("V", ""), 10), v = obj[k];
+        if (n >= 0 && n <= 15 && v && !isNaN(Number(v.value))) {
+          scan["V" + n] = { checked: !!v.checked, value: Math.max(0, Math.min(360, Math.round(Number(v.value)))) };
+        }
+      });
+      status("Lecture terminée : " + Object.keys(scan).length + "/16 points."); showResults();
+    }
+
+    $("scan-go").onclick = function () {
+      var list = [];
+      ["p1", "p2"].forEach(function (s) { if (imgs[s]) list.push(imgs[s]); });
+      if (!list.length) { status("Ajoute au moins une photo."); return; }
+      var key = $("scan-key").value.trim(), prov = $("scan-prov").value, req;
+      if (!key) { status("Colle ta clé API, ou utilise « Relevé de mes 2 photos »."); return; }
+      status("Analyse en cours…");
+
+      if (prov === "google") {
+        var parts = list.map(function (b) { return { inline_data: { mime_type: "image/jpeg", data: b } }; });
+        parts.push({ text: PROMPT });
+        req = fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=" + encodeURIComponent(key), {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: parts }], generationConfig: { responseMimeType: "application/json" } })
+        }).then(function (r) { return r.json(); }).then(function (data) {
+          if (data.error) throw new Error(data.error.message || "Erreur Google");
+          var c = data.candidates && data.candidates[0] && data.candidates[0].content;
+          return ((c && c.parts) || []).map(function (p) { return p.text || ""; }).join("");
+        });
+      } else {
+        var content = list.map(function (b) { return { type: "image", source: { type: "base64", media_type: "image/jpeg", data: b } }; });
+        content.push({ type: "text", text: PROMPT });
+        req = fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+          body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 1000, messages: [{ role: "user", content: content }] })
+        }).then(function (r) { return r.json(); }).then(function (data) {
+          if (data.error) throw new Error(data.error.message || "Erreur Anthropic");
+          return (data.content || []).map(function (b) { return b.text || ""; }).join("");
+        });
+      }
+      req.then(parseAnswer).catch(function (e) { status("Échec : " + e.message); });
+    };
+
+    $("scan-apply").onclick = function () {
+      Object.keys(scan).forEach(function (id) {
+        var r = scan[id];
+        if (!(id in pointActive)) return;
+        if (pointActive[id] !== r.checked) togglePointState(id);
+        pointPosRatio[id].x = degToRatio(r.value);
+        applyUnitPosition(id);
+      });
+      $("scan-bg").classList.remove("open");
+    };
+  })();
   </script>
 
 </body>
