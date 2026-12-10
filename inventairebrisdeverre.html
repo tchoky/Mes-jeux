@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventaire Bris de Verres L3</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f2f4f7;color:#1a1a1a}
+.w{max-width:560px;margin:auto;padding:12px}
+h1{font-size:18px;margin:4px 0 8px}
+input[type=text]{width:100%;padding:10px;border:1px solid #bbb;border-radius:8px;font-size:15px}
+.bar{height:8px;background:#ddd;border-radius:4px;overflow:hidden;margin:8px 0}
+.bar div{height:100%;background:#2e7d32;width:0}
+.card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 4px #0002;margin-top:8px}
+.n{color:#666;font-size:14px}
+.q{font-size:20px;font-weight:600;margin:6px 0 14px}
+.st{display:flex;gap:8px}
+.st button{flex:1;padding:16px 0;font-size:17px;font-weight:700;border:2px solid #ccc;background:#fff;border-radius:10px}
+.st .ok.on{background:#2e7d32;border-color:#2e7d32;color:#fff}
+.st .nok.on{background:#c62828;border-color:#c62828;color:#fff}
+.st .na.on{background:#757575;border-color:#757575;color:#fff}
+.cam{margin-top:14px;display:flex;align-items:center;gap:12px}
+.cam label{font-size:34px;cursor:pointer;background:#eef;border-radius:10px;padding:6px 12px}
+.cam img{height:64px;border-radius:8px}
+.cam .x{border:0;background:none;color:#c62828;font-size:14px}
+textarea{width:100%;margin-top:14px;padding:10px;border:1px solid #bbb;border-radius:8px;font-size:15px;min-height:80px}
+.nav{display:flex;gap:8px;margin-top:14px}
+.nav button{padding:14px;font-size:17px;border:0;border-radius:10px;background:#1565c0;color:#fff;font-weight:700}
+.nav .p{flex:0 0 60px;background:#90a4ae}.nav .s{flex:1}
+.pdf{width:100%;margin-top:12px;padding:14px;font-size:16px;border:0;border-radius:10px;background:#e65100;color:#fff;font-weight:700}
+select{width:100%;margin-top:8px;padding:8px;font-size:14px}
+</style></head><body><div class="w">
+<h1>Inventaire Bris de Verres L3</h1>
+<input type="text" id="nom" placeholder="Nom de l'inspecteur">
+<div class="bar"><div id="pb"></div></div>
+<div class="n" id="cnt"></div>
+<select id="jump"></select>
+<div class="card">
+<div class="n" id="num"></div>
+<div class="q" id="q"></div>
+<div class="st">
+<button class="ok" data-s="OK">OK</button>
+<button class="nok" data-s="NOK">NOK</button>
+<button class="na" data-s="N/A">N/A</button>
+</div>
+<div class="cam"><label>📷<input type="file" id="ph" accept="image/*" capture="environment" hidden></label>
+<img id="th" hidden><button class="x" id="rm" hidden>Supprimer</button></div>
+<textarea id="cm" placeholder="Commentaire (facultatif)"></textarea>
+<div class="nav"><button class="p" id="pv">←</button><button class="s" id="nx">Suivant →</button></div>
+</div>
+<button class="pdf" id="pdf">📄 Générer le rapport PDF</button>
+</div>
+<script>
+const Q=`Manomètre pression sur grand bac tampon L3
+Eclairage au dessus grand bac tampon L3
+Eclairage au dessus petit bac tampon L3
+Eclairage au dessus grand bac tampon L4
+Eclairage au dessus petit bac tampon L4
+Eclairage zone moulin + rejets protec
+Eclairage plafond face bacs tampons L3
+Eclairage de secours zone bacs tampons
+Eclairage au dessus de la table n°1
+Eclairage au dessus de la table n°2
+Eclairage au dessus pompe et filtre L4
+Plexi de la table n°1
+Intégrité joint table n°1
+Eclairage sous la table n°1
+Plexi de la table n°2
+Intégrité joint table n°2
+Eclairage sous la table n°2
+Eclairage de secours côté escalier L2-L3
+Eclairage de secours zone tampons
+Insectocuteur
+Ecran synoptique
+Eclairage au dessus de l'emplisseuse
+Ensemble des vitres de carainage de l'emplisseuse
+Ecran de la balance
+Plexi au dessus vis d'entrée
+Plexi étoile d'entrée
+Détecteur de bombés
+Manomètres capsuleuse
+Compteur sortie capsuleuse
+Ecran M.E.S
+Eclairage pupitre
+Plexis arrivée capsules
+Plexis détecteur métaux
+Ecran du RX
+Eclairage principal de la zone
+Eclairage sortie secours
+Pupitre de commandes de l'emplisseuse
+Afficheur compteur au dessus de l'emplisseuse
+Ecran de commande de l'emplisseuse
+Eclairage dans les 2 sertisseuses
+Eclairage intérieur du bac capsules
+Eclairage au dessus du bac capsules
+Plexis aligneur capsule
+Couvercle du bac
+Ensemble des plexis de carainage renverseur
+Couvercle du grand bac à capsules
+Ecran M.E.S
+Gun M.E.S
+Eclairage au dessus du robot
+Eclairage dans le reste de la zone
+Horloge de la zone
+Ecrans régulation convoyeurs
+Ensemble des plexis de carainage emplisseuse L4
+Eclairage dans l'emplisseuse L4
+Plexi au dessus convoyeurs L4
+Ecran M.E.S L4
+Ecran de la balance L4
+Eclairage du local L4
+Ecran de commande et Magelis L4
+Insectocuteur L4
+Ensemble des plexis cryovac
+Eclairage dans l'emplisseuse cryovac
+Ecran M.E.S cryovac
+Ecran de la balance cryovac
+Eclairage principal cryovac
+Eclairage pupitre cryovac
+Plexi détecteur métaux cryovac
+Eclairage principal étiquetage
+Insectocuteur mur fond de ligne
+Vitre tableau commande détecteur de bombés
+Topmatic écran et tableau de commande
+Topmatic portes
+Topmatic plexi postes à colle
+Topmatic éclairage intérieur
+Contiroll écran et tableau de commande
+Contiroll portes
+Contiroll plexis portes bobines
+Canmatic éclairage intérieur
+Canmatic écran et tableau de commande
+Canmatic portes
+Canmatic plexi magasin étiquettes
+Ecrans M.E.S x2
+Guns M.E.S x2
+Horloge
+Compteurs suspendus
+Ecran affichage vidéo sortie pasto
+Caméra sortie pasto
+Ecran des vidéos
+Horloge
+Miroir convoyeur aérien
+Ecran régulation convoyeurs
+Kisters éclairage intérieur
+Kisters écran et tableau de commande
+Kisters portes
+Traintonic portes
+Ecran M.E.S encaissage
+Gun M.E.S encaissage
+Plexi de protection à l'étage
+Palétiseur éclairage principal
+Palétiseur éclairage intérieur
+Palétiseur écran et tableau de commande
+Caméras
+Spot chauffant
+Ecran de la balance
+Ecran M.E.S PAL LC
+Gun M.E.S PAL LC
+Ecran vidéo PAL LC
+Eclairage contrôle soudure poches
+Ecran M.E.S PAL L4
+Ecran vidéo PAL L4
+Ecran commande PAL 4`.split("\n");
+const K="inv_l3_v1",N=Q.length,$=id=>document.getElementById(id);
+let A=Q.map(()=>({s:"",c:"",p:"",r:1})),i=0;
+try{const d=JSON.parse(localStorage.getItem(K));if(d&&d.a&&d.a.length===N){A=d.a;i=d.i||0;$("nom").value=d.n||""}}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify({a:A,i:i,n:$("nom").value}))}catch(e){}}
+function show(){
+ const a=A[i];
+ $("num").textContent="Question "+(i+1)+" / "+N;
+ $("q").textContent=Q[i];
+ document.querySelectorAll(".st button").forEach(b=>b.classList.toggle("on",b.dataset.s===a.s));
+ $("th").hidden=$("rm").hidden=!a.p;if(a.p)$("th").src=a.p;
+ $("cm").value=a.c;
+ const done=A.filter(x=>x.s).length;
+ $("pb").style.width=done/N*100+"%";
+ $("cnt").textContent=done+" / "+N+" répondues";
+ $("jump").value=i;
+ $("nx").textContent=i===N-1?"Terminé ✔":"Suivant →";
+ save();
+}
+Q.forEach((q,k)=>{const o=document.createElement("option");o.value=k;o.textContent=(k+1)+". "+q;$("jump").appendChild(o)});
+$("jump").onchange=e=>{i=+e.target.value;show()};
+document.querySelectorAll(".st button").forEach(b=>b.onclick=()=>{A[i].s=A[i].s===b.dataset.s?"":b.dataset.s;show()});
+$("cm").oninput=e=>{A[i].c=e.target.value;save()};
+$("nom").oninput=save;
+$("pv").onclick=()=>{if(i>0){i--;show();scrollTo(0,0)}};
+$("nx").onclick=()=>{if(i<N-1){i++;show();scrollTo(0,0)}else alert("Dernière question atteinte. Vous pouvez générer le rapport PDF.")};
+$("rm").onclick=()=>{A[i].p="";show()};
+$("ph").onchange=e=>{
+ const f=e.target.files[0];if(!f)return;
+ const im=new Image(),u=URL.createObjectURL(f);
+ im.onload=()=>{
+  const m=900,sc=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");
+  c.width=im.width*sc;c.height=im.height*sc;
+  c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+  A[i].p=c.toDataURL("image/jpeg",0.6);A[i].r=c.height/c.width;
+  URL.revokeObjectURL(u);e.target.value="";show();
+ };im.src=u;
+};
+$("pdf").onclick=()=>{
+ if(!window.jspdf){alert("Bibliothèque PDF non chargée (connexion internet requise).");return}
+ const d=new window.jspdf.jsPDF();let y=18;
+ const cnt={OK:0,NOK:0,"N/A":0,"":0};A.forEach(a=>cnt[a.s]++);
+ d.setFontSize(16);d.setFont("helvetica","bold");d.text("Inventaire Bris de Verres L3 - Rapport",14,y);y+=8;
+ d.setFontSize(10);d.setFont("helvetica","normal");
+ d.text("Date : "+new Date().toLocaleString("fr-BE")+"   Inspecteur : "+($("nom").value||"-"),14,y);y+=6;
+ d.text("OK : "+cnt.OK+"   NOK : "+cnt.NOK+"   N/A : "+cnt["N/A"]+"   Non renseignées : "+cnt[""],14,y);y+=4;
+ d.line(14,y,196,y);y+=6;
+ const col={OK:[46,125,50],NOK:[198,40,40],"N/A":[117,117,117],"":[230,120,0]};
+ A.forEach((a,k)=>{
+  const l=d.splitTextToSize((k+1)+". "+Q[k],150);
+  const cl=a.c?d.splitTextToSize("Commentaire : "+a.c,180):[];
+  let pw=0,ph=0;if(a.p){pw=a.r>1?60/a.r:60;ph=a.r>1?60:60*a.r}
+  const h=l.length*5+cl.length*5+(a.p?ph+3:0)+3;
+  if(y+h>285){d.addPage();y=15}
+  d.setFont("helvetica","normal");d.setTextColor(0);d.text(l,14,y);
+  d.setFont("helvetica","bold");d.setTextColor(...col[a.s]);d.text(a.s||"Non renseigné",196,y,{align:"right"});
+  y+=l.length*5;
+  d.setFont("helvetica","normal");d.setTextColor(60);
+  if(cl.length){d.text(cl,14,y);y+=cl.length*5}
+  if(a.p){d.addImage(a.p,"JPEG",14,y,pw,ph);y+=ph+3}
+  d.setTextColor(0);y+=3;
+ });
+ d.save("Inventaire_L3_"+new Date().toISOString().slice(0,10)+".pdf");
+};
+show();
+</script></body></html>
