@@ -1,1036 +1,393 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rapport d'Intervention — JTE MÉCANIQUE</title>
-  <style>
-    :root {
-      --primary: #1e3a8a;
-      --primary-light: #eff6ff;
-      --accent: #ea580c;
-      --border: #cbd5e1;
-      --bg: #f1f5f9;
-      --text: #0f172a;
-      --muted: #64748b;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px;
-      line-height: 1.4;
-    }
-
-    .toolbar {
-      max-width: 920px;
-      margin: 0 auto 14px auto;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: space-between;
-      align-items: center;
-      background: #ffffff;
-      padding: 12px 16px;
-      border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
-    }
-
-    .toolbar-title {
-      font-weight: 800;
-      font-size: 1.1rem;
-      color: var(--primary);
-    }
-
-    .toolbar-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 8px;
-      padding: 9px 14px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #ffffff;
-    }
-
-    .btn-accent {
-      background: var(--accent);
-      color: #ffffff;
-    }
-
-    .btn-outline {
-      background: #f8fafc;
-      color: var(--text);
-      border: 1.5px solid var(--border);
-    }
-
-    .btn-danger {
-      background: #fee2e2;
-      color: #b91c1c;
-    }
-
-    .sheet {
-      max-width: 920px;
-      margin: 0 auto;
-      background: #ffffff;
-      padding: 24px;
-      border-radius: 14px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
-    }
-
-    .report-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-      border-bottom: 3px solid var(--primary);
-      padding-bottom: 14px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-    }
-
-    .brand-block {
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-      flex: 1;
-      min-width: 260px;
-    }
-
-    .logo-wrapper {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .garage-logo-img {
-      width: 104px;
-      height: 104px;
-      border-radius: 14px;
-      object-fit: cover;
-      background: #090d16;
-      border: 2px solid #1e293b;
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.16);
-      display: block;
-    }
-
-    .btn-logo-change {
-      font-size: 0.76rem;
-      padding: 4px 8px;
-      border-radius: 6px;
-    }
-
-    .garage-info {
-      flex: 1;
-      min-width: 180px;
-    }
-
-    .garage-info input {
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: var(--primary);
-      border: none;
-      border-bottom: 1px dashed transparent;
-      width: 100%;
-      margin-bottom: 4px;
-    }
-
-    .garage-info textarea {
-      font-family: inherit;
-      font-size: 0.88rem;
-      color: var(--muted);
-      border: none;
-      resize: none;
-      width: 100%;
-    }
-
-    .meta-box {
-      background: var(--primary-light);
-      padding: 10px 14px;
-      border-radius: 10px;
-      min-width: 220px;
-    }
-
-    .meta-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 4px;
-      font-size: 0.88rem;
-    }
-
-    .meta-row input {
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 3px 6px;
-      font-size: 0.88rem;
-      background: #ffffff;
-    }
-
-    h2 {
-      font-size: 1.05rem;
-      color: var(--primary);
-      margin: 18px 0 10px 0;
-      padding-bottom: 4px;
-      border-bottom: 1.5px solid #e2e8f0;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-
-    .card-box {
-      border: 1.5px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 12px;
-      background: #fafafa;
-    }
-
-    .card-box h3 {
-      font-size: 0.92rem;
-      color: var(--muted);
-      margin-bottom: 8px;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-
-    .field-row {
-      display: grid;
-      grid-template-columns: 125px 1fr;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 6px;
-      font-size: 0.9rem;
-    }
-
-    .field-row label {
-      font-weight: 600;
-      color: #334155;
-    }
-
-    .field-row input,
-    .field-row select {
-      width: 100%;
-      padding: 6px 8px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.9rem;
-      background: #ffffff;
-    }
-
-    .presets-panel {
-      background: #f8fafc;
-      border: 1.5px dashed #93c5fd;
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-
-    .presets-label {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--primary);
-      margin-bottom: 8px;
-      display: block;
-    }
-
-    .presets-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-    }
-
-    .preset-chip {
-      background: #ffffff;
-      border: 1.5px solid #bfdbfe;
-      color: #1e40af;
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.12s ease;
-    }
-
-    .preset-chip:hover {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
-
-    .tasks-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 10px;
-    }
-
-    .tasks-table th {
-      background: var(--primary-light);
-      color: var(--primary);
-      text-align: left;
-      padding: 8px;
-      font-size: 0.86rem;
-      border: 1px solid var(--border);
-    }
-
-    .tasks-table td {
-      padding: 6px;
-      border: 1px solid var(--border);
-      vertical-align: top;
-    }
-
-    .tasks-table input,
-    .tasks-table select,
-    .tasks-table textarea {
-      width: 100%;
-      border: 1px solid transparent;
-      padding: 5px;
-      font-family: inherit;
-      font-size: 0.9rem;
-      border-radius: 5px;
-      background: transparent;
-    }
-
-    .tasks-table input:focus,
-    .tasks-table select:focus,
-    .tasks-table textarea:focus {
-      border-color: var(--primary);
-      background: #ffffff;
-      outline: none;
-    }
-
-    .btn-del-row {
-      background: #fee2e2;
-      color: #dc2626;
-      border: none;
-      border-radius: 6px;
-      width: 28px;
-      height: 28px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .checks-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .check-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
-      background: #ffffff;
-      font-size: 0.86rem;
-      font-weight: 600;
-    }
-
-    .check-item select {
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 3px 5px;
-      font-weight: 700;
-      font-size: 0.82rem;
-    }
-
-    .photo-upload-bar {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-
-    .photos-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 14px;
-    }
-
-    .photo-card {
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      background: #ffffff;
-      display: flex;
-      flex-direction: column;
-      page-break-inside: avoid;
-    }
-
-    .photo-card img {
-      width: 100%;
-      height: 190px;
-      object-fit: cover;
-      background: #0f172a;
-      display: block;
-    }
-
-    .photo-body {
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      flex: 1;
-    }
-
-    .photo-tag-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .photo-tag-row select {
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 4px 6px;
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-
-    .photo-comment {
-      width: 100%;
-      min-height: 62px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 6px 8px;
-      font-family: inherit;
-      font-size: 0.88rem;
-      resize: vertical;
-    }
-
-    .observations-box {
-      width: 100%;
-      min-height: 80px;
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      font-family: inherit;
-      font-size: 0.92rem;
-    }
-
-    .signatures {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      margin-top: 18px;
-      page-break-inside: avoid;
-    }
-
-    .sig-box {
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      height: 95px;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    @media (max-width: 680px) {
-      .grid-2,
-      .signatures {
-        grid-template-columns: 1fr;
-      }
-      .sheet {
-        padding: 14px;
-      }
-    }
-
-    @media print {
-      @page {
-        size: A4;
-        margin: 12mm;
-      }
-      body {
-        background: #ffffff;
-        padding: 0;
-      }
-      .toolbar,
-      .presets-panel,
-      .photo-upload-bar,
-      .btn-add-row,
-      .btn-del-row,
-      .btn-logo-change,
-      .no-print {
-        display: none !important;
-      }
-      .sheet {
-        box-shadow: none;
-        padding: 0;
-        max-width: 100%;
-      }
-      .garage-logo-img {
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-      input, select, textarea {
-        border: none !important;
-        background: transparent !important;
-        appearance: none;
-        -webkit-appearance: none;
-        padding-left: 0 !important;
-      }
-      .photo-comment {
-        border: 1px solid #e2e8f0 !important;
-        padding: 6px !important;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Devis & observations — JTE Mécanique</title>
+<meta name="claude:search" content="Outil de garage pour iPhone : devis rapide avec menus déroulants, observations cochables, photos commentées, page de réglages pour ses travaux et export PDF à envoyer par Telegram. Logo JTE Mécanique, mécanique et pneus.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#e9e8f0;--card:#fff;--ink:#14121c;--mut:#625f72;--line:#d3d0df;--pri:#4c1d95;--pri-t:#fff;--ok:#1f7a45;--warn:#b7791f;--bad:#b42318;--field:#f5f4f9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0d14;--card:#18161f;--ink:#efedf6;--mut:#9a96ad;--line:#2d2a3a;--pri:#a78bfa;--pri-t:#0e0d14;--field:#211e2c;--ok:#58c27d;--warn:#f0b34a;--bad:#ff8a80}}
+:root[data-theme="dark"]{--bg:#0e0d14;--card:#18161f;--ink:#efedf6;--mut:#9a96ad;--line:#2d2a3a;--pri:#a78bfa;--pri-t:#0e0d14;--field:#211e2c;--ok:#58c27d;--warn:#f0b34a;--bad:#ff8a80}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.35 -apple-system,"SF Pro Text",system-ui,Roboto,sans-serif;padding:0 12px 96px;max-width:560px;margin:0 auto;-webkit-text-size-adjust:100%}
+.top{background:#000;margin:0 -12px 12px;padding:8px 12px 0;text-align:center}
+.top img{height:104px;display:block;margin:0 auto}
+.nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;margin:0 -12px}
+.h{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:10px 2px}.h small{color:var(--mut)}.hr{text-align:right;white-space:nowrap}.btn.sm{min-height:36px;padding:6px 12px;font-size:.9rem}
+.nav button{background:#000;color:#aaa;border:0;border-bottom:3px solid transparent;font:inherit;font-weight:700;padding:12px;min-height:46px;cursor:pointer}
+.nav button.on{color:#fff;border-color:#8b5cf6}
+.sub{display:flex;justify-content:space-between;align-items:center;padding:0 4px 10px;color:var(--mut);font-size:.85rem}
+.sub input{width:150px;min-height:36px;padding:6px}
+section{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid var(--line)}
+h2{font-size:1rem;margin-bottom:10px;font-weight:750}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.row.one{grid-template-columns:1fr}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:11px 10px;min-height:44px}
+textarea{resize:vertical;min-height:70px}
+input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--pri)}
+#plaque{text-transform:uppercase;font-weight:700;letter-spacing:.04em}
+.line{border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px;display:grid;grid-template-columns:1fr 64px 92px 40px;gap:6px}
+.line .full{grid-column:1/4}.line .job{grid-column:1/5}
+.x{background:none;border:0;color:var(--bad);font-size:1.2rem;min-width:40px;min-height:44px;cursor:pointer}
+.btn{border:0;border-radius:12px;padding:12px 14px;font:inherit;font-weight:700;min-height:48px;cursor:pointer;background:var(--pri);color:var(--pri-t)}
+.btn.alt{background:var(--field);color:var(--ink);border:1px solid var(--line)}
+.btn.full{width:100%}
+.tot{margin-top:10px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+.tot .r{text-align:right}
+.chk{display:grid;grid-template-columns:30px 1fr 124px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.chk:last-child{border:0}
+.chk.off{opacity:.45}
+.chk select{font-weight:700}
+.s-ok{color:var(--ok)}.s-warn{color:var(--warn)}.s-bad{color:var(--bad)}
+.ph{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:10px}
+.ph img{width:100%;max-height:260px;object-fit:cover;display:block}
+.ph div{padding:8px;display:grid;grid-template-columns:1fr 44px;gap:6px}
+.ph textarea{grid-column:1/3;min-height:54px}
+.li{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-left:2px}
+.add{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);max-width:560px;margin:0 auto}
+.bar .btn{flex:1}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:99px;font-size:.9rem;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center}
+#toast.on{opacity:1}
+[hidden]{display:none!important}
+</style>
 </head>
 <body>
+<div class="top"><img id="logo" alt="JTE Mécanique"></div>
+<div class="nav"><button id="nDev" class="on" type="button">Devis</button><button id="nHis" type="button">Historique</button><button id="nSet" type="button">Réglages</button></div>
+<div style="height:12px"></div>
 
-  <div class="toolbar">
-    <div class="toolbar-title">🔧 Fiche d'intervention — JTE MÉCANIQUE</div>
-    <div class="toolbar-actions">
-      <button type="button" class="btn btn-outline" onclick="saveReport()">💾 Sauvegarder</button>
-      <button type="button" class="btn btn-danger" onclick="resetReport()">🗑️ Nouveau rapport</button>
-      <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Exporter PDF / Imprimer</button>
-    </div>
+<main id="pgDev">
+<div class="sub"><span id="numTxt"></span><input id="date" type="date"></div>
+<section>
+  <h2>Client & véhicule</h2>
+  <div class="row"><input id="nom" list="dlNom" placeholder="Nom client" autocomplete="off"><input id="tel" type="tel" placeholder="Téléphone" autocomplete="off"></div>
+  <div class="row"><input id="plaque" list="dlPl" placeholder="Plaque" autocomplete="off" autocapitalize="characters"><input id="km" inputmode="numeric" placeholder="Kilométrage"></div>
+  <div class="row one"><input id="modele" placeholder="Marque / modèle" autocomplete="off"></div>
+  <div class="row one"><input id="vin" placeholder="N° de châssis (VIN)" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase"></div>
+  <datalist id="dlNom"></datalist><datalist id="dlPl"></datalist>
+</section>
+<section>
+  <h2>Devis</h2>
+  <div id="lines"></div>
+  <button class="btn alt full" id="addLine" type="button">+ Ajouter un travail</button>
+  <div class="tot">
+    <span>Total HTVA</span><span class="r" id="tHT"></span>
+    <select id="tva" style="min-height:36px;padding:4px 8px;width:auto"><option value="21">TVA 21 %</option><option value="6">TVA 6 %</option><option value="0">Sans TVA</option></select><span class="r" id="tTVA"></span>
+    <b>Total TVAC</b><b class="r" id="tTTC" style="font-size:1.2rem"></b>
   </div>
+</section>
+<section>
+  <h2>Observations <small style="font-weight:400;color:var(--mut)">(coche = dans le PDF)</small></h2>
+  <div id="checks"></div>
+</section>
+<section>
+  <h2>Photos</h2>
+  <div id="photos"></div>
+  <label class="btn alt full" style="display:flex;align-items:center;justify-content:center">Ajouter une photo<input id="file" type="file" accept="image/*" multiple hidden></label>
+</section>
+<section>
+  <h2>Remarques</h2>
+  <textarea id="notes" placeholder="À prévoir, conseils au client…"></textarea>
+</section>
+</main>
 
-  <div class="sheet" id="reportSheet">
-    <!-- EN-TÊTE GARAGE + LOGO -->
-    <div class="report-header">
-      <div class="brand-block">
-        <div class="logo-wrapper">
-          <img id="garageLogoImg" class="garage-logo-img" src="" alt="Logo JTE Mécanique">
-          <label class="btn btn-outline btn-logo-change" title="Charger votre image de logo">
-            🖼️ Logo
-            <input type="file" id="logoFileInput" accept="image/*" style="display:none;" onchange="handleLogoUpload(event)">
-          </label>
-        </div>
-        <div class="garage-info">
-          <input type="text" id="garageName" value="JTE MÉCANIQUE" oninput="autoSave()">
-          <textarea id="garageDetails" rows="2" oninput="autoSave()">Mécanique & Pneus • Tél : 0456 93 16 86</textarea>
-        </div>
-      </div>
+<main id="pgHis" hidden>
+<section>
+  <h2>Devis enregistrés</h2>
+  <input id="hq" type="search" placeholder="Chercher : client, plaque, n°…" autocomplete="off">
+  <div id="hsum" style="margin:10px 0 2px;color:var(--mut);font-size:.9rem"></div>
+  <div id="hl"></div>
+  <button class="btn full" id="xlsBtn" type="button" style="margin-top:12px">Export Excel (liste affichée)</button>
+</section>
+</main>
 
-      <div class="meta-box">
-        <div class="meta-row">
-          <strong>N° Rapport :</strong>
-          <input type="text" id="reportNumber" style="width:110px;" oninput="autoSave()">
-        </div>
-        <div class="meta-row">
-          <strong>Date :</strong>
-          <input type="date" id="reportDate" style="width:130px;" oninput="autoSave()">
-        </div>
-        <div class="meta-row">
-          <strong>Mécanicien :</strong>
-          <input type="text" id="mechanicName" placeholder="Nom" style="width:110px;" oninput="autoSave()">
-        </div>
-      </div>
-    </div>
+<main id="pgSet" hidden>
+<section>
+  <h2>Garage</h2>
+  <div class="row"><input id="cTel" type="tel" placeholder="Téléphone sur le PDF"><select id="cTva"><option value="21">TVA par défaut 21 %</option><option value="6">TVA par défaut 6 %</option><option value="0">Sans TVA</option></select></div>
+</section>
+<section>
+  <h2>Sauvegarde & Excel</h2>
+  <button class="btn full" id="xlsAll" type="button">Export Excel (tous les devis)</button>
+  <button class="btn alt full" id="bkExp" type="button" style="margin-top:8px">Exporter une sauvegarde (.json)</button>
+  <label class="btn alt full" style="display:flex;align-items:center;justify-content:center;margin-top:8px">Importer une sauvegarde<input id="bkIn" type="file" accept=".json,application/json" hidden></label>
+  <p style="margin-top:8px;color:var(--mut);font-size:.85rem">La sauvegarde contient les devis, les photos et les réglages. L’import ajoute les devis sans effacer ceux de ce téléphone.</p>
+</section>
+<section>
+  <h2>Travaux du menu déroulant</h2>
+  <div id="jobsL"></div>
+  <div class="add"><input id="jobIn" placeholder="Nouveau travail" autocomplete="off"><button class="btn" id="jobAdd" type="button">Ajouter</button></div>
+</section>
+<section>
+  <h2>Contrôles d’observation</h2>
+  <div id="ckL"></div>
+  <div class="add"><input id="ckIn" placeholder="Nouveau contrôle" autocomplete="off"><button class="btn" id="ckAdd" type="button">Ajouter</button></div>
+</section>
+</main>
 
-    <!-- CLIENT & VÉHICULE -->
-    <div class="grid-2">
-      <div class="card-box">
-        <h3>👤 Client</h3>
-        <div class="field-row">
-          <label>Nom / Société</label>
-          <input type="text" id="clientName" placeholder="Ex: M. Dupont" oninput="autoSave()">
-        </div>
-        <div class="field-row">
-          <label>Téléphone</label>
-          <input type="tel" id="clientPhone" placeholder="0456 00 00 00" oninput="autoSave()">
-        </div>
-        <div class="field-row">
-          <label>Email</label>
-          <input type="email" id="clientEmail" placeholder="client@email.com" oninput="autoSave()">
-        </div>
-      </div>
+<div class="bar" id="bar">
+  <button class="btn alt" id="newBtn" type="button">Nouveau</button>
+  <button class="btn" id="pdfBtn" type="button">Export PDF</button>
+</div>
+<div id="toast"></div>
 
-      <div class="card-box">
-        <h3>🚗 Véhicule</h3>
-        <div class="field-row">
-          <label>Marque / Modèle</label>
-          <input type="text" id="carModel" placeholder="Ex: BMW Série 3 / Peugeot 308" oninput="autoSave()">
-        </div>
-        <div class="field-row">
-          <label>Immatriculation</label>
-          <input type="text" id="carPlate" placeholder="Ex: 1-ABC-123" style="text-transform:uppercase; font-weight:700;" oninput="autoSave()">
-        </div>
-        <div class="field-row">
-          <label>Kilométrage</label>
-          <input type="text" id="carMileage" placeholder="Ex: 118 450 km" oninput="autoSave()">
-        </div>
-      </div>
-    </div>
+<script>
+const LOGO="data:image/jpeg;base64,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",LR=1.1258;
+const KEY="jte_devis_v2",CKEY="jte_cfg_v2";
+const DJ=["Vidange + filtre à huile","Filtres air / habitacle","Plaquettes avant","Plaquettes arrière","Disques + plaquettes avant","Disques + plaquettes arrière","Pneus : montage + équilibrage","Géométrie / parallélisme","Diagnostic valise","Batterie","Recharge climatisation","Courroie de distribution","Embrayage","Amortisseurs","Bougies","Main-d’œuvre (heure)","Pièces"];
+const DC=["Huile moteur","Liquide de refroidissement","Liquide de frein","Pneus avant","Pneus arrière","Freins","Éclairage","Batterie","Essuie-glaces","Fuites"];
+const STAT=["OK","À surveiller","À prévoir"],TAGS=["Constat","Pièce usée","Avant","Après"];
+const FIELDS=["nom","tel","plaque","km","modele","vin","date","notes","tva"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const num=v=>parseFloat(String(v).replace(",","."))||0;
+const eur=n=>n.toLocaleString("fr-BE",{style:"currency",currency:"EUR"});
+const today=()=>new Date().toISOString().slice(0,10);
+const mkNum=()=>"DEV-"+today().replace(/-/g,"").slice(2)+"-"+String(Math.floor(Math.random()*90+10));
+let CFG={jobs:DJ.slice(),checks:DC.slice(),tel:"0456 93 16 86",tva:"21"};
+try{const r=localStorage.getItem(CKEY);if(r)CFG=Object.assign(CFG,JSON.parse(r))}catch(e){}
+let S=fresh();
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(fresh(),JSON.parse(r))}catch(e){}
+function fresh(){return{num:mkNum(),date:today(),nom:"",tel:"",plaque:"",km:"",modele:"",vin:"",notes:"",tva:CFG.tva,lines:[],checks:{},photos:[]}}
+const ck=c=>S.checks[c]||(S.checks[c]={on:true,v:"OK"});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(Object.assign({},S,{photos:[]})))}catch(e){}hsave()}
+function saveCfg(){try{localStorage.setItem(CKEY,JSON.stringify(CFG))}catch(e){}}
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2400)}
+const opts=(list,sel)=>list.map(o=>`<option${o===sel?" selected":""}>${esc(o)}</option>`).join("");
+const cls=v=>v==="OK"?"s-ok":v==="À surveiller"?"s-warn":"s-bad";
 
-    <!-- TRAVAUX EFFECTUÉS + PRÉ-REMPLISSAGE -->
-    <h2>🛠️ Travaux effectués & Pièces remplacées</h2>
+function renderLines(){
+  $("lines").innerHTML=S.lines.map((l,i)=>{const L=CFG.jobs.includes(l.j)||!l.j||l.j==="Autre…"?CFG.jobs:CFG.jobs.concat(l.j);
+  return`<div class="line"><select class="job" data-i="${i}" data-k="j"><option value="">Choisir un travail…</option>${opts(L,l.j)}<option${l.j==="Autre…"?" selected":""}>Autre…</option></select>
+  ${l.j==="Autre…"?`<input class="full" data-i="${i}" data-k="txt" placeholder="Description" value="${esc(l.txt)}">`:`<span class="full"></span>`}
+  <select data-i="${i}" data-k="qty" aria-label="Quantité">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option${n==l.qty?" selected":""}>${n}</option>`).join("")}</select>
+  <input data-i="${i}" data-k="prix" inputmode="decimal" placeholder="Prix €" value="${esc(l.prix)}" aria-label="Prix unitaire HTVA">
+  <button class="x" type="button" data-del="${i}" aria-label="Supprimer">✕</button></div>`}).join("");
+  totals();
+}
+function totals(){
+  const ht=S.lines.reduce((a,l)=>a+num(l.prix)*num(l.qty),0),t=num(S.tva)/100*ht;
+  $("tHT").textContent=eur(ht);$("tTVA").textContent=eur(t);$("tTTC").textContent=eur(ht+t);
+  return{ht,t,ttc:ht+t};
+}
+function renderChecks(){
+  $("checks").innerHTML=CFG.checks.map(c=>{const k=ck(c);return`<div class="chk${k.on?"":" off"}"><input type="checkbox" data-ck="${esc(c)}"${k.on?" checked":""} aria-label="Inclure ${esc(c)}"><span>${esc(c)}</span><select class="${cls(k.v)}" data-c="${esc(c)}"${k.on?"":" disabled"}>${opts(STAT,k.v)}</select></div>`}).join("");
+}
+function renderPhotos(){
+  $("photos").innerHTML=S.photos.map((p,i)=>`<div class="ph"><img src="${p.src}" alt="Photo ${i+1}"><div>
+  <select data-p="${i}" data-k="tag">${opts(TAGS,p.tag)}</select><button class="x" type="button" data-pdel="${i}" aria-label="Supprimer la photo">✕</button>
+  <textarea data-p="${i}" data-k="com" placeholder="Commentaire (facultatif)">${esc(p.com)}</textarea></div></div>`).join("");
+}
+function renderSet(){
+  const li=(a,t)=>a.map((x,i)=>`<div class="li"><span>${esc(x)}</span><button class="x" type="button" data-${t}="${i}" aria-label="Supprimer">✕</button></div>`).join("");
+  $("jobsL").innerHTML=li(CFG.jobs,"jdel");$("ckL").innerHTML=li(CFG.checks,"cdel");
+  $("cTel").value=CFG.tel;$("cTva").value=CFG.tva;
+}
+function fillFields(){FIELDS.forEach(f=>$(f).value=S[f]);$("numTxt").textContent=S.num}
+function page(n){["pgDev","pgHis","pgSet"].forEach((id,i)=>$(id).hidden=i!==n);$("bar").hidden=n!==0;["nDev","nHis","nSet"].forEach((id,i)=>$(id).className=i===n?"on":"");if(n===0){renderLines();renderChecks()}if(n===1)renderHis();if(n===2)renderSet();window.scrollTo(0,0)}
+$("nDev").onclick=()=>page(0);$("nHis").onclick=()=>page(1);$("nSet").onclick=()=>page(2);
 
-    <div class="presets-panel">
-      <span class="presets-label">⚡ Ajout rapide (cliquer pour pré-remplir une ligne) :</span>
-      <div class="presets-chips" id="presetsContainer"></div>
-    </div>
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(FIELDS.includes(t.id)){S[t.id]=t.value;if(t.id==="tva")totals();save();return}
+  if(t.id==="cTel"){CFG.tel=t.value;saveCfg();return}
+  if(t.id==="cTva"){CFG.tva=t.value;saveCfg();return}
+  if(t.dataset.i!==undefined){S.lines[+t.dataset.i][t.dataset.k]=t.value;if(t.dataset.k==="j")renderLines();else totals();save();return}
+  if(t.dataset.ck){ck(t.dataset.ck).on=t.checked;renderChecks();save();return}
+  if(t.dataset.c){ck(t.dataset.c).v=t.value;t.className=cls(t.value);save();return}
+  if(t.dataset.p!==undefined){S.photos[+t.dataset.p][t.dataset.k]=t.value;save()}
+});
+document.addEventListener("click",e=>{
+  const d=e.target.dataset;
+  if(d.del!==undefined){S.lines.splice(+d.del,1);renderLines();save()}
+  if(d.pdel!==undefined){S.photos.splice(+d.pdel,1);renderPhotos();save()}
+  if(d.jdel!==undefined){CFG.jobs.splice(+d.jdel,1);saveCfg();renderSet()}
+  if(d.cdel!==undefined){CFG.checks.splice(+d.cdel,1);saveCfg();renderSet()}
+});
+function addTo(inp,arr){const v=$(inp).value.trim();if(!v)return;if(arr.includes(v)){toast("Déjà dans la liste");return}arr.push(v);$(inp).value="";saveCfg();renderSet();toast("Ajouté")}
+$("jobAdd").onclick=()=>addTo("jobIn",CFG.jobs);$("ckAdd").onclick=()=>addTo("ckIn",CFG.checks);
+$("addLine").onclick=()=>{S.lines.push({j:"",txt:"",qty:1,prix:""});renderLines();save()};
 
-    <table class="tasks-table">
-      <thead>
-        <tr>
-          <th style="width:36%;">Opération / Travail réalisé</th>
-          <th style="width:42%;">Détails / Pièces / Références</th>
-          <th style="width:16%;">État</th>
-          <th style="width:6%;" class="no-print"></th>
-        </tr>
-      </thead>
-      <tbody id="tasksBody"></tbody>
-    </table>
+const shrink=(file,max=900)=>new Promise(res=>{const r=new FileReader();r.onload=ev=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/im.width),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.72))};im.src=ev.target.result};r.readAsDataURL(file)});
+$("file").onchange=async e=>{for(const f of Array.from(e.target.files))S.photos.push({src:await shrink(f),tag:"Constat",com:""});e.target.value="";renderPhotos();save()};
 
-    <button type="button" class="btn btn-outline btn-add-row" onclick="addTaskRow()">➕ Ajouter une ligne libre</button>
-
-    <!-- POINTS DE CONTRÔLE RAPIDES -->
-    <h2>✅ Contrôles visuels & Niveaux</h2>
-    <div class="checks-grid" id="checksGrid"></div>
-
-    <!-- PHOTOS À COMMENTER -->
-    <h2>📷 Photos constatées & Commentaires</h2>
-    <div class="photo-upload-bar">
-      <label class="btn btn-accent" style="cursor:pointer;">
-        📸 Prendre / Ajouter des photos
-        <input type="file" id="photoInput" accept="image/*" multiple style="display:none;" onchange="handlePhotosUpload(event)">
-      </label>
-      <span style="font-size:0.85rem; color:var(--muted);">Ajoute une ou plusieurs photos (avant/après, pièce usée, pneu…) puis note ton commentaire.</span>
-    </div>
-
-    <div class="photos-list" id="photosList"></div>
-
-    <!-- RECOMMANDATIONS & SIGNATURES -->
-    <h2>📝 Observations & Prochains travaux à prévoir</h2>
-    <textarea id="generalNotes" class="observations-box" placeholder="Ex: Prévoir remplacement des pneus arrière dans environ 5 000 km..." oninput="autoSave()"></textarea>
-
-    <div class="signatures">
-      <div class="sig-box">Cachet & Signature — JTE MÉCANIQUE :</div>
-      <div class="sig-box">Signature du Client (bon pour accord / réception) :</div>
-    </div>
-  </div>
-
-  <script>
-    const STORAGE_KEY = 'jte_mecanique_rapport_v1';
-
-    function createDefaultLogoSvg() {
-      const svg = `
-        <svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
-          <defs>
-            <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#090d16"/>
-              <stop offset="100%" stop-color="#171936"/>
-            </linearGradient>
-            <linearGradient id="blueGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#38bdf8"/>
-              <stop offset="100%" stop-color="#6366f1"/>
-            </linearGradient>
-          </defs>
-          <rect width="200" height="200" rx="28" fill="url(#bgGrad)"/>
-          <circle cx="100" cy="86" r="54" fill="none" stroke="url(#blueGrad)" stroke-width="5" stroke-dasharray="14 6"/>
-          <path d="M58 106 Q100 52 142 106 L134 114 Q100 72 66 114 Z" fill="url(#blueGrad)"/>
-          <circle cx="76" cy="96" r="10" fill="#e2e8f0" stroke="#0f172a" stroke-width="2.5"/>
-          <circle cx="124" cy="96" r="10" fill="#e2e8f0" stroke="#0f172a" stroke-width="2.5"/>
-          <text x="100" y="142" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-weight="900" font-size="22">JTE</text>
-          <text x="100" y="163" text-anchor="middle" fill="#93c5fd" font-family="Arial, sans-serif" font-weight="800" font-size="13">MÉCANIQUE</text>
-          <text x="100" y="182" text-anchor="middle" fill="#e2e8f0" font-family="Arial, sans-serif" font-weight="700" font-size="11.5">0456 93 16 86</text>
-        </svg>
-      `.trim();
-      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+const dims=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i.height/i.width);i.onerror=()=>r(.75);i.src=src});
+async function buildPdf(){
+  const d=new jspdf.jsPDF({unit:"mm",format:"a4"}),W=210,M=14,CW=W-2*M,P=s=>String(s).replace(/[\u202f\u00a0]/g," ");
+  const money=n=>P(eur(n));let y=0;
+  d.setFillColor(0,0,0);d.rect(0,0,W,40,"F");d.setFillColor(124,58,237);d.rect(0,40,W,1.4,"F");
+  d.addImage(LOGO,"JPEG",M,3,34*LR,34);
+  d.setTextColor(255,255,255);d.setFont("helvetica","bold");d.setFontSize(17);d.text("DEVIS & OBSERVATIONS",W-M,17,{align:"right"});
+  d.setFont("helvetica","normal");d.setFontSize(10);d.text(S.num+"  •  "+S.date.split("-").reverse().join("/"),W-M,25,{align:"right"});
+  d.setTextColor(180,170,220);d.text("Mécanique & Pneus  •  "+(CFG.tel||""),W-M,32,{align:"right"});
+  y=50;
+  const need=h=>{if(y+h>278){d.addPage();y=16}};
+  const sec=t=>{need(14);d.setFont("helvetica","bold");d.setFontSize(11.5);d.setTextColor(76,29,149);d.text(t,M,y);d.setDrawColor(124,58,237);d.setLineWidth(.5);d.line(M,y+1.8,W-M,y+1.8);y+=8;d.setTextColor(20,18,28)};
+  d.setFillColor(243,241,250);d.roundedRect(M,y-4,CW,29,2,2,"F");
+  d.setFontSize(10);d.setFont("helvetica","bold");d.text("Client",M+4,y+1);d.text("Véhicule",M+CW/2+2,y+1);
+  d.setFont("helvetica","normal");
+  d.text([S.nom||"-",S.tel||""],M+4,y+7);
+  d.text([(S.modele||"-"),"Plaque : "+(S.plaque||"-").toUpperCase()+(S.km?"   •   "+S.km+" km":""),"Châssis : "+(S.vin||"-").toUpperCase()],M+CW/2+2,y+7);
+  y+=34;
+  const L=S.lines.filter(l=>l.j);
+  if(L.length){
+    sec("Travaux & devis");
+    d.setFillColor(76,29,149);d.rect(M,y-4.5,CW,7,"F");d.setTextColor(255,255,255);d.setFont("helvetica","bold");d.setFontSize(9.5);
+    d.text("Désignation",M+2,y);d.text("Qté",M+112,y,{align:"right"});d.text("PU HTVA",M+143,y,{align:"right"});d.text("Total HTVA",W-M-2,y,{align:"right"});y+=6;
+    d.setFont("helvetica","normal");d.setTextColor(20,18,28);
+    L.forEach((l,i)=>{const nm=d.splitTextToSize(l.j==="Autre…"?(l.txt||"Autre"):l.j,95),h=Math.max(7,nm.length*4.6+2.4);need(h);
+      if(i%2==0){d.setFillColor(248,247,252);d.rect(M,y-4.5,CW,h,"F")}
+      d.text(nm,M+2,y);d.text(String(l.qty),M+112,y,{align:"right"});d.text(l.prix?money(num(l.prix)):"-",M+143,y,{align:"right"});d.text(money(num(l.prix)*num(l.qty)),W-M-2,y,{align:"right"});y+=h});
+    const T=totals();need(26);y+=2;d.setFontSize(10);
+    d.text("Total HTVA",W-M-52,y);d.text(money(T.ht),W-M-2,y,{align:"right"});y+=5.5;
+    d.text("TVA "+S.tva+" %",W-M-52,y);d.text(money(T.t),W-M-2,y,{align:"right"});y+=3;
+    d.setFillColor(76,29,149);d.roundedRect(W-M-60,y,60,9,1.5,1.5,"F");d.setTextColor(255,255,255);d.setFont("helvetica","bold");d.setFontSize(11);
+    d.text("TOTAL TVAC",W-M-57,y+6);d.text(money(T.ttc),W-M-3,y+6,{align:"right"});y+=18;d.setTextColor(20,18,28);
+  }
+  const C=CFG.checks.filter(c=>S.checks[c]&&S.checks[c].on);
+  if(C.length){
+    sec("Observations");d.setFontSize(10);
+    const col={OK:[31,122,69],"À surveiller":[183,121,31],"À prévoir":[180,35,24]};
+    for(let i=0;i<C.length;i+=2){need(8);[C[i],C[i+1]].forEach((c,j)=>{if(!c)return;const x=M+j*(CW/2+2),v=S.checks[c].v,k=col[v];
+      d.setDrawColor(210,206,225);d.setLineWidth(.2);d.roundedRect(x,y-4.6,CW/2-2,7.4,1.2,1.2,"S");
+      d.setFont("helvetica","normal");d.setTextColor(20,18,28);d.text(c,x+2.5,y);
+      d.setFont("helvetica","bold");d.setTextColor(k[0],k[1],k[2]);d.text(v,x+CW/2-4.5,y,{align:"right"})});y+=9}
+    y+=4;d.setTextColor(20,18,28);
+  }
+  if(S.photos.length){
+    sec("Photos");const pw=(CW-6)/2;let rowH=0;
+    for(let i=0;i<S.photos.length;i++){
+      const p=S.photos[i],r=await dims(p.src),h=Math.min(pw*r,70),w=h/r,cap=d.splitTextToSize((p.tag||"")+(p.com?" : "+p.com:""),pw);
+      const bh=h+cap.length*4.2+5;
+      if(i%2==0){need(bh+2);rowH=0}
+      const x=M+(i%2)*(pw+6);
+      d.addImage(p.src,"JPEG",x,y,w,h);d.setFont("helvetica","normal");d.setFontSize(9);d.setTextColor(60,56,80);d.text(cap,x,y+h+4.5);
+      rowH=Math.max(rowH,bh);
+      if(i%2==1||i==S.photos.length-1){y+=rowH+3}
     }
-
-    const WORK_PRESETS = [
-      {
-        label: '🛢️ Vidange + Filtre huile',
-        op: 'Vidange moteur + remplacement filtre à huile',
-        detail: 'Huile synthèse + joint de bouchon neuf + remise à zéro indicateur',
-        status: 'Fait'
-      },
-      {
-        label: '🌬️ Filtres air / habitacle',
-        op: 'Remplacement filtre à air et filtre d’habitacle',
-        detail: 'Nettoyage boîte à air + filtre habitacle neuf',
-        status: 'Fait'
-      },
-      {
-        label: '🛑 Plaquettes frein AV',
-        op: 'Remplacement plaquettes de frein avant',
-        detail: 'Nettoyage étriers, graissage coulisseaux et contrôle disques',
-        status: 'Fait'
-      },
-      {
-        label: '💿 Disques + Plaquettes AV',
-        op: 'Remplacement disques et plaquettes de frein avant',
-        detail: 'Jeu complet avant + contrôle niveau liquide de frein',
-        status: 'Fait'
-      },
-      {
-        label: '🛞 Montage / Équilibrage pneus',
-        op: 'Montage, équilibrage et pression des pneumatiques',
-        detail: 'Contrôle usure et serrage au couple prescrit',
-        status: 'Fait'
-      },
-      {
-        label: '💻 Diagnostic valise OBD',
-        op: 'Lecture et effacement des codes défauts (valise diagnostic)',
-        detail: 'Contrôle calculateurs + essai routier',
-        status: 'Fait'
-      },
-      {
-        label: '🔋 Batterie / Charge',
-        op: 'Contrôle batterie et circuit de charge alternateur',
-        detail: 'Test démarrage et tension de charge',
-        status: 'Fait'
-      },
-      {
-        label: '❄️ Recharge climatisation',
-        op: 'Entretien et recharge circuit de climatisation',
-        detail: 'Tirage au vide, contrôle étanchéité et recharge gaz',
-        status: 'Fait'
-      }
-    ];
-
-    const QUICK_CHECKS = [
-      'Niveau huile moteur',
-      'Liquide de refroidissement',
-      'Liquide de frein',
-      'Usure pneus avant',
-      'Usure pneus arrière',
-      'Éclairage & signalisation',
-      'Essuie-glaces & lave-glace',
-      'État batterie'
-    ];
-
-    let state = {
-      logoSrc: createDefaultLogoSvg(),
-      garageName: 'JTE MÉCANIQUE',
-      garageDetails: 'Mécanique & Pneus • Tél : 0456 93 16 86',
-      reportNumber: 'JTE-' + new Date().getFullYear() + '-001',
-      reportDate: new Date().toISOString().slice(0, 10),
-      mechanicName: '',
-      clientName: '',
-      clientPhone: '',
-      clientEmail: '',
-      carModel: '',
-      carPlate: '',
-      carMileage: '',
-      tasks: [],
-      checks: {},
-      photos: [],
-      generalNotes: ''
-    };
-
-    function compressImage(file, maxWidth = 900, quality = 0.8) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            const scale = Math.min(1, maxWidth / img.width);
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.max(1, Math.round(img.width * scale));
-            canvas.height = Math.max(1, Math.round(img.height * scale));
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
+    d.setTextColor(20,18,28);
+  }
+  if(S.notes.trim()){sec("Remarques");d.setFont("helvetica","normal");d.setFontSize(10);const n=d.splitTextToSize(S.notes,CW);n.forEach(t=>{need(5);d.text(t,M,y);y+=4.8});y+=4}
+  need(34);y+=4;d.setDrawColor(190,185,210);d.setLineWidth(.3);
+  d.roundedRect(M,y,CW/2-3,26,2,2,"S");d.roundedRect(M+CW/2+3,y,CW/2-3,26,2,2,"S");
+  d.setFontSize(8.5);d.setTextColor(100,96,120);d.text("Signature JTE Mécanique",M+3,y+5);d.text("Bon pour accord (client)",M+CW/2+6,y+5);
+  const N=d.getNumberOfPages();
+  for(let i=1;i<=N;i++){d.setPage(i);d.setFontSize(8);d.setTextColor(120,116,140);d.text("JTE Mécanique  •  Mécanique & Pneus  •  "+(CFG.tel||""),M,291);d.text("Page "+i+"/"+N,W-M,291,{align:"right"})}
+  return d;
+}
+$("pdfBtn").onclick=async()=>{
+  const b=$("pdfBtn");b.disabled=true;b.textContent="Création…";
+  try{
+    const d=await buildPdf(),name=(S.num+(S.plaque?"-"+S.plaque.toUpperCase().replace(/[^A-Z0-9]/g,""):""))+".pdf",blob=d.output("blob");
+    const f=new File([blob],name,{type:"application/pdf"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){
+      try{await navigator.share({files:[f],title:name});return}catch(e){if(e&&e.name==="AbortError")return}
     }
+    await saveBlob(blob,name);
+  }catch(e){toast("Échec du PDF : "+(e&&e.message||"erreur"))}
+  finally{b.disabled=false;b.textContent="Export PDF"}
+};
+$("newBtn").onclick=async()=>{const had=has(S);await flush();S=fresh();fillFields();renderLines();renderChecks();renderPhotos();save();window.scrollTo(0,0);toast(had?"Devis enregistré dans l’historique":"Nouveau devis")};
 
-    async function handleLogoUpload(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      state.logoSrc = await compressImage(file, 400, 0.85);
-      document.getElementById('garageLogoImg').src = state.logoSrc;
-      event.target.value = '';
-      autoSave();
-    }
-
-    function renderPresets() {
-      const container = document.getElementById('presetsContainer');
-      container.innerHTML = WORK_PRESETS.map((p, idx) => `
-        <button type="button" class="preset-chip" onclick="applyPreset(${idx})">${p.label}</button>
-      `).join('');
-    }
-
-    function applyPreset(index) {
-      const p = WORK_PRESETS[index];
-      state.tasks.push({
-        id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        op: p.op,
-        detail: p.detail,
-        status: p.status
-      });
-      renderTasks();
-      autoSave();
-    }
-
-    function addTaskRow(op = '', detail = '', status = 'Fait') {
-      state.tasks.push({
-        id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        op,
-        detail,
-        status
-      });
-      renderTasks();
-      autoSave();
-    }
-
-    function updateTask(id, field, value) {
-      const task = state.tasks.find(t => t.id === id);
-      if (task) {
-        task[field] = value;
-        autoSave();
-      }
-    }
-
-    function removeTask(id) {
-      state.tasks = state.tasks.filter(t => t.id !== id);
-      renderTasks();
-      autoSave();
-    }
-
-    function renderTasks() {
-      const tbody = document.getElementById('tasksBody');
-      if (state.tasks.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="4" style="text-align:center; color:#64748b; padding:14px;">
-              Clique sur un bouton pré-rempli ci-dessus ou sur « Ajouter une ligne libre ».
-            </td>
-          </tr>
-        `;
-        return;
-      }
-
-      tbody.innerHTML = state.tasks.map(t => `
-        <tr>
-          <td>
-            <textarea rows="2" placeholder="Ex: Remplacement plaquettes..." oninput="updateTask('${t.id}', 'op', this.value)">${escapeHtml(t.op)}</textarea>
-          </td>
-          <td>
-            <textarea rows="2" placeholder="Détails, marque pièce, dimensions pneu..." oninput="updateTask('${t.id}', 'detail', this.value)">${escapeHtml(t.detail)}</textarea>
-          </td>
-          <td>
-            <select onchange="updateTask('${t.id}', 'status', this.value)">
-              <option value="Fait" ${t.status === 'Fait' ? 'selected' : ''}>✅ Fait</option>
-              <option value="À surveiller" ${t.status === 'À surveiller' ? 'selected' : ''}>⚠️ À surveiller</option>
-              <option value="À prévoir" ${t.status === 'À prévoir' ? 'selected' : ''}>🔴 À prévoir</option>
-            </select>
-          </td>
-          <td class="no-print" style="text-align:center; vertical-align:middle;">
-            <button type="button" class="btn-del-row" onclick="removeTask('${t.id}')" title="Supprimer">✕</button>
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    function renderChecks() {
-      const grid = document.getElementById('checksGrid');
-      grid.innerHTML = QUICK_CHECKS.map(label => {
-        const val = state.checks[label] || 'OK';
-        return `
-          <div class="check-item">
-            <span>${label}</span>
-            <select onchange="updateCheck('${escapeAttr(label)}', this.value)">
-              <option value="OK" ${val === 'OK' ? 'selected' : ''}>🟢 OK</option>
-              <option value="Appoint fait" ${val === 'Appoint fait' ? 'selected' : ''}>🔵 Appoint fait</option>
-              <option value="À prévoir" ${val === 'À prévoir' ? 'selected' : ''}>🟠 À prévoir</option>
-              <option value="Non contrôlé" ${val === 'Non contrôlé' ? 'selected' : ''}>⚪ N/C</option>
-            </select>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function updateCheck(label, value) {
-      state.checks[label] = value;
-      autoSave();
-    }
-
-    async function handlePhotosUpload(event) {
-      const files = Array.from(event.target.files || []);
-      for (const file of files) {
-        const dataUrl = await compressImage(file);
-        state.photos.push({
-          id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          src: dataUrl,
-          tag: 'Constat',
-          comment: ''
-        });
-      }
-      event.target.value = '';
-      renderPhotos();
-      autoSave();
-    }
-
-    function updatePhoto(id, field, value) {
-      const photo = state.photos.find(p => p.id === id);
-      if (photo) {
-        photo[field] = value;
-        autoSave();
-      }
-    }
-
-    function removePhoto(id) {
-      state.photos = state.photos.filter(p => p.id !== id);
-      renderPhotos();
-      autoSave();
-    }
-
-    function renderPhotos() {
-      const list = document.getElementById('photosList');
-      if (state.photos.length === 0) {
-        list.innerHTML = `<div style="color:#64748b; font-size:0.9rem;">Aucune photo ajoutée pour le moment.</div>`;
-        return;
-      }
-
-      list.innerHTML = state.photos.map((p, idx) => `
-        <div class="photo-card">
-          <img src="${p.src}" alt="Photo intervention ${idx + 1}">
-          <div class="photo-body">
-            <div class="photo-tag-row">
-              <select onchange="updatePhoto('${p.id}', 'tag', this.value)">
-                <option value="Constat" ${p.tag === 'Constat' ? 'selected' : ''}>🔍 Constat</option>
-                <option value="Avant travaux" ${p.tag === 'Avant travaux' ? 'selected' : ''}>⏪ Avant travaux</option>
-                <option value="Après travaux" ${p.tag === 'Après travaux' ? 'selected' : ''}>✅ Après travaux</option>
-                <option value="Pièce usée" ${p.tag === 'Pièce usée' ? 'selected' : ''}>⚠️ Pièce usée</option>
-              </select>
-              <button type="button" class="btn-del-row no-print" onclick="removePhoto('${p.id}')" title="Supprimer la photo">✕</button>
-            </div>
-            <textarea class="photo-comment" placeholder="Commentaire sur cette photo..." oninput="updatePhoto('${p.id}', 'comment', this.value)">${escapeHtml(p.comment)}</textarea>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function syncFieldsToState() {
-      const fields = [
-        'garageName', 'garageDetails', 'reportNumber', 'reportDate', 'mechanicName',
-        'clientName', 'clientPhone', 'clientEmail', 'carModel', 'carPlate', 'carMileage',
-        'generalNotes'
-      ];
-      fields.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) state[id] = el.value;
-      });
-    }
-
-    function syncStateToFields() {
-      const fields = [
-        'garageName', 'garageDetails', 'reportNumber', 'reportDate', 'mechanicName',
-        'clientName', 'clientPhone', 'clientEmail', 'carModel', 'carPlate', 'carMileage',
-        'generalNotes'
-      ];
-      fields.forEach(id => {
-        const el = document.getElementById(id);
-        if (el && state[id] !== undefined) el.value = state[id];
-      });
-      document.getElementById('garageLogoImg').src = state.logoSrc || createDefaultLogoSvg();
-    }
-
-    function autoSave() {
-      syncFieldsToState();
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn('Stockage plein (trop de photos haute résolution) :', e);
-      }
-    }
-
-    function saveReport() {
-      autoSave();
-      alert('Rapport sauvegardé sur cet appareil !');
-    }
-
-    function loadReport() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          state = { ...state, ...JSON.parse(raw) };
-        }
-      } catch (e) {}
-      syncStateToFields();
-      renderPresets();
-      renderTasks();
-      renderChecks();
-      renderPhotos();
-    }
-
-    function resetReport() {
-      if (!confirm('Effacer les infos client, véhicule, travaux et photos pour créer un nouveau rapport ?')) return;
-      const keepLogo = state.logoSrc || createDefaultLogoSvg();
-      const keepGarageName = document.getElementById('garageName').value;
-      const keepGarageDetails = document.getElementById('garageDetails').value;
-      const keepMechanic = document.getElementById('mechanicName').value;
-
-      state = {
-        logoSrc: keepLogo,
-        garageName: keepGarageName,
-        garageDetails: keepGarageDetails,
-        reportNumber: 'JTE-' + new Date().getFullYear() + '-' + String(Math.floor(Math.random() * 900 + 100)),
-        reportDate: new Date().toISOString().slice(0, 10),
-        mechanicName: keepMechanic,
-        clientName: '',
-        clientPhone: '',
-        clientEmail: '',
-        carModel: '',
-        carPlate: '',
-        carMileage: '',
-        tasks: [],
-        checks: {},
-        photos: [],
-        generalNotes: ''
-      };
-      localStorage.removeItem(STORAGE_KEY);
-      syncStateToFields();
-      renderTasks();
-      renderChecks();
-      renderPhotos();
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function escapeAttr(str) {
-      return String(str || '').replace(/'/g, "\\'");
-    }
-
-    loadReport();
-  </script>
+/* ---- Historique (IndexedDB) ---- */
+const DB=new Promise(res=>{try{const r=indexedDB.open("jte",1);r.onupgradeneeded=()=>r.result.createObjectStore("d",{keyPath:"num"});r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
+const tx=async(m,f)=>{const db=await DB;if(!db)return;return new Promise(res=>{try{const t=db.transaction("d",m),q=f(t.objectStore("d"));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>res()}catch(e){res()}})};
+const has=d=>!!(d.nom||d.plaque||d.modele||d.notes||d.lines.length||d.photos.length);
+let ht,HL=[];
+function hsave(){clearTimeout(ht);ht=setTimeout(flush,700)}
+async function flush(){clearTimeout(ht);if(!has(S))return;S.upd=Date.now();await tx("readwrite",s=>s.put(S))}
+const tot=d=>{const h=d.lines.reduce((a,l)=>a+num(l.prix)*num(l.qty),0),t=h*num(d.tva)/100;return{ht:h,t,ttc:h+t}};
+const fr=s=>String(s||"").split("-").reverse().join("/");
+async function renderHis(){
+  await flush();let a=(await tx("readonly",s=>s.getAll()))||[];const q=$("hq").value.trim().toLowerCase();
+  a=a.filter(d=>!q||[d.nom,d.plaque,d.modele,d.num,d.tel,d.vin].join(" ").toLowerCase().includes(q)).sort((x,y)=>(y.upd||0)-(x.upd||0));HL=a;
+  $("hl").innerHTML=a.map((d,i)=>`<div class="h"><div><b>${esc(d.nom||"Sans nom")}</b> ${esc((d.plaque||"").toUpperCase())}<br><small>${esc(d.num)} • ${fr(d.date)}${d.modele?" • "+esc(d.modele):""}</small></div><div class="hr"><b>${eur(tot(d).ttc)}</b><br><button class="btn alt sm" data-ho="${i}">Ouvrir</button><button class="x" data-hd="${i}" aria-label="Supprimer">✕</button></div></div>`).join("")||"<p style='color:var(--mut)'>Aucun devis enregistré.</p>";
+  $("hsum").textContent=a.length+" devis • total TVAC "+eur(a.reduce((s,d)=>s+tot(d).ttc,0));
+}
+$("hq").oninput=renderHis;
+document.addEventListener("click",async e=>{
+  const b=e.target,d=b.dataset;
+  if(d.ho!==undefined){await flush();S=Object.assign(fresh(),HL[+d.ho]);try{localStorage.setItem(KEY,JSON.stringify(Object.assign({},S,{photos:[]})))}catch(x){}fillFields();renderPhotos();page(0);toast("Devis ouvert : tu peux le modifier")}
+  if(d.hd!==undefined){
+    if(!b.dataset.arm){b.dataset.arm="1";b.textContent="Sûr ?";setTimeout(()=>{b.dataset.arm="";b.textContent="✕"},3000);return}
+    const r=HL[+d.hd];clearTimeout(ht);await tx("readwrite",s=>s.delete(r.num));
+    if(r.num===S.num){S=fresh();fillFields();renderPhotos();save()}
+    renderHis();toast("Devis supprimé")}
+});
+async function sendFile(blob,name,type){
+  const f=new File([blob],name,{type});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return}catch(e){if(e&&e.name==="AbortError")return}}
+  await saveBlob(blob,name);
+}
+async function saveBlob(blob,name){
+  let dl=null;try{dl=window.claude?await claude.use("downloads"):null}catch(e){}
+  if(dl){await dl.save({filename:name,data:await blob.arrayBuffer()});toast("Fichier enregistré");return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast("Fichier téléchargé");
+}
+async function exportXlsx(src){
+  const a=src.slice().sort((x,y)=>(x.date||"").localeCompare(y.date||"")||(x.upd||0)-(y.upd||0));
+  if(!a.length){toast("Rien à exporter");return}
+  try{
+    const r2=v=>Math.round(v*100)/100,n=a.length,rows=[["N°","Date","Client","Téléphone","Plaque","Véhicule","Km","Total HTVA","TVA %","TVA €","Total TVAC","Châssis"]];
+    a.forEach(d=>{const t=tot(d);rows.push([d.num,fr(d.date),d.nom,d.tel,(d.plaque||"").toUpperCase(),d.modele,d.km,r2(t.ht),num(d.tva),r2(t.t),r2(t.ttc),(d.vin||"").toUpperCase()])});
+    const ws=XLSX.utils.aoa_to_sheet(rows);
+    for(let i=0;i<n;i++){const r=i+2;ws["J"+r]={t:"n",f:`H${r}*I${r}/100`,v:rows[i+1][9],z:"0.00"};ws["K"+r]={t:"n",f:`H${r}+J${r}`,v:rows[i+1][10],z:"0.00"};ws["H"+r].z="0.00"}
+    const tr=n+2;ws["A"+tr]={t:"s",v:"TOTAL"};
+    ["H","J","K"].forEach(c=>{ws[c+tr]={t:"n",f:`SUM(${c}2:${c}${n+1})`,v:r2(rows.slice(1).reduce((s,x)=>s+x["HJK".indexOf(c)*1===0?7:c==="J"?9:10],0)),z:"0.00"}});
+    ws["!ref"]="A1:L"+tr;ws["!cols"]=[14,11,22,15,11,22,9,12,7,10,12,20].map(w=>({wch:w}));
+    const L=[["N°","Date","Plaque","Client","Travail","Qté","PU HTVA","Total HTVA"]];
+    a.forEach(d=>d.lines.filter(l=>l.j).forEach(l=>L.push([d.num,fr(d.date),(d.plaque||"").toUpperCase(),d.nom,l.j==="Autre…"?(l.txt||"Autre"):l.j,num(l.qty),num(l.prix)])));
+    const w2=XLSX.utils.aoa_to_sheet(L),m=L.length;
+    for(let r=2;r<=m;r++){w2["G"+r].z="0.00";w2["H"+r]={t:"n",f:`F${r}*G${r}`,v:r2(L[r-1][5]*L[r-1][6]),z:"0.00"}}
+    w2["E"+(m+1)]={t:"s",v:"TOTAL"};w2["H"+(m+1)]={t:"n",f:`SUM(H2:H${m})`,v:r2(L.slice(1).reduce((s,x)=>s+x[5]*x[6],0)),z:"0.00"};
+    w2["!ref"]="A1:H"+(m+1);w2["!cols"]=[14,11,11,22,32,6,10,12].map(w=>({wch:w}));
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Devis");XLSX.utils.book_append_sheet(wb,w2,"Travaux");
+    await sendFile(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),"JTE-devis-"+today()+".xlsx","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  }catch(e){toast("Échec Excel : "+(e&&e.message||"erreur"))}
+}
+$("xlsBtn").onclick=()=>exportXlsx(HL);
+$("xlsAll").onclick=async()=>exportXlsx((await tx("readonly",s=>s.getAll()))||[]);
+/* ---- Client existant : pré-remplissage ---- */
+async function loadCL(){
+  const all=(await tx("readonly",s=>s.getAll()))||[],u=a=>[...new Set(a.filter(Boolean))];
+  $("dlNom").innerHTML=u(all.map(d=>d.nom)).map(v=>`<option value="${esc(v)}">`).join("");
+  $("dlPl").innerHTML=u(all.map(d=>(d.plaque||"").toUpperCase())).map(v=>`<option value="${esc(v)}">`).join("");
+}
+["nom","plaque"].forEach(i=>$(i).addEventListener("focus",loadCL));
+const nz=v=>String(v||"").trim().toLowerCase().replace(/[\s.\-]/g,"");
+document.addEventListener("change",async e=>{
+  const id=e.target.id;if(!["nom","plaque","vin"].includes(id)||!nz(S[id]))return;
+  const all=(await tx("readonly",s=>s.getAll()))||[];
+  const m=all.filter(d=>d.num!==S.num&&nz(d[id])===nz(S[id])).sort((a,b)=>(b.upd||0)-(a.upd||0))[0];
+  if(!m)return;let n=0;
+  ["nom","tel","plaque","km","modele","vin"].forEach(f=>{if(!S[f]&&m[f]){S[f]=m[f];n++}});
+  if(n){fillFields();save();toast("Client retrouvé : vérifie le kilométrage")}
+});
+/* ---- Sauvegarde ---- */
+$("bkExp").onclick=async()=>{
+  await flush();const all=(await tx("readonly",s=>s.getAll()))||[];
+  if(!all.length){toast("Aucun devis à sauvegarder");return}
+  await sendFile(new Blob([JSON.stringify({app:"jte-devis",v:2,date:today(),cfg:CFG,devis:all})],{type:"application/json"}),"JTE-sauvegarde-"+today()+".json","application/json");
+};
+$("bkIn").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{
+    const j=JSON.parse(await f.text());if(j.app!=="jte-devis"||!Array.isArray(j.devis))throw 0;
+    const ex=(await tx("readonly",s=>s.getAll()))||[],m=new Map(ex.map(d=>[d.num,d]));let n=0;
+    for(const d of j.devis){if(!d||!d.num||!Array.isArray(d.lines))continue;const o=m.get(d.num);if(!o||(d.upd||0)>(o.upd||0)){await tx("readwrite",s=>s.put(Object.assign(fresh(),d)));n++}}
+    if(j.cfg){["jobs","checks"].forEach(k=>(j.cfg[k]||[]).forEach(v=>{if(typeof v==="string"&&!CFG[k].includes(v))CFG[k].push(v)}));saveCfg();renderSet()}
+    const cur=await tx("readonly",s=>s.get(S.num));if(cur){S=Object.assign(fresh(),cur);fillFields();renderLines();renderChecks();renderPhotos()}
+    loadCL();toast(n+" devis importé(s)");
+  }catch(err){toast("Fichier de sauvegarde invalide")}
+};
+$("logo").src=LOGO;fillFields();renderLines();renderChecks();renderPhotos();
+tx("readonly",s=>s.get(S.num)).then(r=>{if(r&&r.num===S.num){S=Object.assign(fresh(),r);fillFields();renderLines();renderChecks();renderPhotos()}});
+</script>
 </body>
 </html>
