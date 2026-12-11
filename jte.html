@@ -14,8 +14,8 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.35 -apple-system,"SF Pro Text",system-ui,Roboto,sans-serif;padding:0 12px 96px;max-width:560px;margin:0 auto;-webkit-text-size-adjust:100%}
-.top{background:#000;margin:0 -12px 12px;padding:8px 12px 0;text-align:center;position:relative}
-.top img{height:104px;display:block;margin:0 auto}
+.top{background:#000;margin:0 -12px 12px;padding:8px 12px 0;text-align:center;position:relative;min-height:112px;display:flex;align-items:center;justify-content:center}
+.top img{height:104px;width:auto;max-width:100%;object-fit:contain;display:block;margin:0 auto}
 .nav{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:0;margin:0 -12px;background:#000}
 .h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border-bottom:1px solid var(--line);padding:10px 2px}.h small{color:var(--mut)}.hr{text-align:right}
 .h-btns{display:flex;gap:4px;justify-content:flex-end;align-items:center;margin-top:4px;flex-wrap:wrap}
@@ -244,6 +244,29 @@ let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on"
 const opts=(list,sel)=>list.map(o=>`<option${o===sel?" selected":""}>${esc(o)}</option>`).join("");
 const cls=v=>v==="OK"?"s-ok":v==="À surveiller"?"s-warn":"s-bad";
 
+/* ---- Sécurisation logo (affichage + PDF) ---- */
+let SAFE_LOGO=null;
+function initLogo(){
+  const img=$("logo");
+  const fallback=()=>{
+    const c=document.createElement("canvas");c.width=420;c.height=160;
+    const g=c.getContext("2d");g.fillStyle="#000";g.fillRect(0,0,420,160);
+    g.fillStyle="#3b82f6";g.font="italic 900 44px system-ui,sans-serif";g.textAlign="right";g.fillText("JTE",135,84);
+    g.fillStyle="#fff";g.textAlign="left";g.fillText("MÉCANIQUE",143,84);
+    g.font="700 18px system-ui,sans-serif";g.textAlign="center";g.fillStyle="#d8b4fe";g.fillText("MÉCANIQUE & PNEUS",210,114);
+    g.fillStyle="#fff";g.fillText(CFG.tel||"0456 93 16 86",210,140);
+    SAFE_LOGO=c.toDataURL("image/jpeg",.92);img.src=SAFE_LOGO;
+  };
+  img.onload=()=>{
+    try{
+      const c=document.createElement("canvas");c.width=img.naturalWidth||340;c.height=img.naturalHeight||302;
+      c.getContext("2d").drawImage(img,0,0);SAFE_LOGO=c.toDataURL("image/jpeg",.88);
+    }catch(e){SAFE_LOGO=LOGO}
+  };
+  img.onerror=fallback;
+  img.src=LOGO;
+}
+
 function renderLines(){
   $("lines").innerHTML=S.lines.map((l,i)=>{const L=CFG.jobs.includes(l.j)||!l.j||l.j==="Autre…"?CFG.jobs:CFG.jobs.concat(l.j);
   return`<div class="line"><select class="job" data-i="${i}" data-k="j"><option value="">Choisir un travail…</option>${opts(L,l.j)}<option${l.j==="Autre…"?" selected":""}>Autre…</option></select>
@@ -308,7 +331,7 @@ async function buildPdf(doc=S){
   const d=new jspdf.jsPDF({unit:"mm",format:"a4"}),W=210,M=14,CW=W-2*M,P=s=>String(s).replace(/[\u202f\u00a0]/g," ");
   const money=n=>P(eur(n));let y=0;
   d.setFillColor(0,0,0);d.rect(0,0,W,40,"F");d.setFillColor(124,58,237);d.rect(0,40,W,1.4,"F");
-  d.addImage(LOGO,"JPEG",M,3,34*LR,34);
+  try{if(SAFE_LOGO)d.addImage(SAFE_LOGO,"JPEG",M,3,34*LR,34)}catch(e){}
   d.setTextColor(255,255,255);d.setFont("helvetica","bold");d.setFontSize(14.5);d.text("RAPPORT D'INTERVENTION & OBSERVATIONS",W-M,17,{align:"right"});
   d.setFont("helvetica","normal");d.setFontSize(10);d.text(doc.num+"  •  "+(doc.date||"").split("-").reverse().join("/"),W-M,25,{align:"right"});
   d.setTextColor(180,170,220);d.text("Mécanique & Pneus  •  "+(CFG.tel||""),W-M,32,{align:"right"});
@@ -661,7 +684,7 @@ $("bkIn").onchange=async e=>{
   }catch(err){toast("Fichier de sauvegarde invalide")}
 };
 
-$("logo").src=LOGO;fillFields();renderLines();renderChecks();renderPhotos();
+initLogo();fillFields();renderLines();renderChecks();renderPhotos();
 tx("readonly",s=>s.get(S.num)).then(r=>{if(r&&r.num===S.num){S=Object.assign(fresh(),r);fillFields();renderLines();renderChecks();renderPhotos()}});
 </script>
 </body>
