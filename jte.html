@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Devis & observations — JTE Mécanique</title>
-<meta name="claude:search" content="Outil de garage pour iPhone : devis rapide avec menus déroulants, observations cochables, photos commentées, page de réglages pour ses travaux et export PDF à envoyer par Telegram. Logo JTE Mécanique, mécanique et pneus.">
+<title>Rapport d’atelier — JTE Mécanique</title>
+<meta name="claude:search" content="Outil de garage pour iPhone : rapport d’atelier rapide avec menus déroulants, observations cochables, photos commentées, page de réglages pour ses travaux et export PDF à envoyer par Telegram. Logo JTE Mécanique, mécanique et pneus.">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
@@ -81,7 +81,7 @@ input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--pri)
 <body>
 <div class="top"><img id="logo" alt="JTE Mécanique"></div>
 <div class="nav">
-  <button id="nDev" class="on" type="button">Devis</button>
+  <button id="nDev" class="on" type="button">Rapport</button>
   <button id="nHis" type="button">Historique</button>
   <button id="nSet" type="button">Réglages</button>
   <button id="nInfo" type="button" aria-label="Aide et fonctionnement">ⓘ</button>
@@ -91,15 +91,15 @@ input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--pri)
 <main id="pgDev">
 <div class="sub"><span id="numTxt"></span><input id="date" type="date"></div>
 <section>
-  <h2>Client & véhicule</h2>
+  <h2>Client & véhicule</h2><div class="row one"><input id="facture" placeholder="N° de facture" autocomplete="off"></div>
   <div class="row"><input id="nom" list="dlNom" placeholder="Nom client" autocomplete="off"><input id="tel" type="tel" placeholder="Téléphone" autocomplete="off"></div>
   <div class="row"><input id="plaque" list="dlPl" placeholder="Plaque" autocomplete="off" autocapitalize="characters"><input id="km" inputmode="numeric" placeholder="Kilométrage"></div>
-  <div class="row one"><input id="modele" placeholder="Marque / modèle" autocomplete="off"></div>
+  <div class="row"><select id="marque" aria-label="Marque"></select><select id="moteur" aria-label="Motorisation"></select></div><div class="row one" id="rMarque" hidden><input id="marqueTxt" placeholder="Autre marque" autocomplete="off"></div><div class="row one" id="rMoteur" hidden><input id="moteurTxt" placeholder="Autre motorisation" autocomplete="off"></div><div class="row one"><input id="modele" placeholder="Modèle (ex : Clio 1.5 dCi)" autocomplete="off"></div>
   <div class="row one"><input id="vin" placeholder="N° de châssis (VIN)" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase"></div>
   <datalist id="dlNom"></datalist><datalist id="dlPl"></datalist>
 </section>
 <section>
-  <h2>Devis</h2>
+  <h2>Travaux</h2>
   <div id="lines"></div>
   <button class="btn alt full" id="addLine" type="button">+ Ajouter un travail</button>
   <div class="tot">
@@ -125,7 +125,7 @@ input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--pri)
 
 <main id="pgHis" hidden>
 <section>
-  <h2>Devis enregistrés</h2>
+  <h2>Rapports enregistrés</h2>
   <input id="hq" type="search" placeholder="Chercher : client, plaque, n°…" autocomplete="off">
   <div id="hsum" style="margin:10px 0 4px;color:var(--mut);font-size:.9rem"></div>
   <div id="hl"></div>
@@ -153,7 +153,7 @@ input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--pri)
   <div id="archBox" style="font-size:.88rem;color:var(--mut);margin-bottom:8px"></div>
   <button class="btn alt full" id="archExpBtn" type="button">1. Exporter les photos des 3 plus vieux mois (.json)</button>
   <button class="btn warn full" id="archCleanBtn" type="button" style="margin-top:8px">2. Nettoyer les photos des 3 plus vieux mois</button>
-  <p style="margin-top:8px;color:var(--mut);font-size:.82rem">Le nettoyage supprime uniquement les photos des devis de plus de 3 mois tout en gardant toutes les fiches clients, véhicules, travaux et montants.</p>
+  <p style="margin-top:8px;color:var(--mut);font-size:.82rem">Le nettoyage supprime uniquement les photos des rapports de plus de 3 mois tout en gardant toutes les fiches clients, véhicules, travaux et montants.</p>
 </section>
 
 <section>
@@ -165,15 +165,15 @@ input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--pri)
 </section>
 
 <section>
-  <h2>Sauvegarde complète Devis & Excel</h2>
-  <button class="btn full" id="xlsAll" type="button">Export Excel (tous les devis)</button>
-  <button class="btn alt full" id="bkExp" type="button" style="margin-top:8px">Exporter sauvegarde devis & réglages (.json)</button>
-  <label class="btn alt full" style="display:flex;align-items:center;justify-content:center;margin-top:8px">Importer sauvegarde devis (.json)<input id="bkIn" type="file" accept=".json,application/json" hidden></label>
-  <p style="margin-top:8px;color:var(--mut);font-size:.82rem">Contient tous les devis, les photos encore présentes et les réglages. L’import ajoute/met à jour sans effacer les devis existants.</p>
+  <h2>Sauvegarde complète Rapports & Excel</h2>
+  <button class="btn full" id="xlsAll" type="button">Export Excel (tous les rapports)</button>
+  <button class="btn alt full" id="bkExp" type="button" style="margin-top:8px">Exporter sauvegarde rapports & réglages (.json)</button>
+  <label class="btn alt full" style="display:flex;align-items:center;justify-content:center;margin-top:8px">Importer sauvegarde rapports (.json)<input id="bkIn" type="file" accept=".json,application/json" hidden></label>
+  <p style="margin-top:8px;color:var(--mut);font-size:.82rem">Contient tous les rapports, les photos encore présentes et les réglages. L’import ajoute/met à jour sans effacer les rapports existants.</p>
 </section>
 
 <section>
-  <h2>Travaux du menu déroulant</h2>
+  <h2>Marques de voiture</h2><div id="carL"></div><div class="add"><input id="carIn" placeholder="Nouvelle marque" autocomplete="off"><button class="btn" id="carAdd" type="button">Ajouter</button></div></section><section><h2>Motorisations</h2><div id="motL"></div><div class="add"><input id="motIn" placeholder="Nouvelle motorisation" autocomplete="off"><button class="btn" id="motAdd" type="button">Ajouter</button></div></section><section><h2>Travaux du menu déroulant</h2>
   <div id="jobsL"></div>
   <div class="add"><input id="jobIn" placeholder="Nouveau travail" autocomplete="off"><button class="btn" id="jobAdd" type="button">Ajouter</button></div>
 </section>
@@ -194,25 +194,26 @@ input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--pri)
   <div class="modal-card">
     <h3>Mode d’emploi — JTE Mécanique</h3>
     <p>Cet outil fonctionne directement dans le navigateur de ton téléphone ou ordinateur, même sans connexion internet.</p>
-    <h4>1. Onglet « Devis »</h4>
+    <h4>1. Onglet « Rapport »</h4>
     <ul>
-      <li><b>Client & véhicule :</b> saisis le nom, la plaque ou le châssis. Si le client existe déjà dans l’historique, ses infos se pré-remplissent automatiquement (pense à vérifier le kilométrage).</li>
+      <li><b>Client & véhicule :</b> saisis le n° de facture, le nom, la plaque ou le châssis. Choisis la marque et la motorisation dans les listes, ou « Autre… » pour les taper toi-même (à compléter à la maison dans Réglages). Si le client existe déjà, ses infos se pré-remplissent (pense à vérifier le kilométrage).</li>
       <li><b>Travaux & TVA :</b> ajoute les lignes depuis le menu déroulant (ou « Autre… »), ajuste quantité, prix HTVA et taux de TVA.</li>
       <li><b>Observations & Photos :</b> coche les points de contrôle à afficher sur le PDF et ajoute des photos commentées (compressées automatiquement).</li>
-      <li><b>Export PDF / Nouveau :</b> génère le PDF à envoyer (Telegram, Google Drive, Fichiers…) puis clique sur <b>Nouveau</b> pour archiver le devis en cours et démarrer le suivant.</li>
+      <li><b>Export PDF / Nouveau :</b> génère le PDF du rapport d’atelier à envoyer (Telegram, Google Drive, Fichiers…) puis clique sur <b>Nouveau</b> pour archiver le rapport en cours et démarrer le suivant.</li>
     </ul>
     <h4>2. Onglet « Historique »</h4>
     <ul>
-      <li>Recherche rapide par nom, plaque, modèle, châssis ou numéro de devis.</li>
-      <li><b>Ouvrir :</b> recharge un devis pour le modifier.</li>
-      <li><b>PDF :</b> régénère et partage le PDF de ce devis (ex. vers Google Drive).</li>
-      <li><b>Nettoyer photos :</b> supprime uniquement les photos du devis pour libérer de la place tout en gardant toutes les infos clients, travaux et montants.</li>
+      <li>Recherche rapide par nom, plaque, modèle, châssis, n° de facture ou n° de rapport.</li>
+      <li><b>Ouvrir :</b> recharge un rapport pour le modifier.</li>
+      <li><b>PDF :</b> régénère et partage le PDF de ce rapport.</li>
+      <li><b>Nettoyer photos :</b> supprime uniquement les photos du rapport pour libérer de la place, en gardant toutes les infos clients, travaux et montants.</li>
     </ul>
     <h4>3. Onglet « Réglages » & Sauvegardes</h4>
     <ul>
-      <li><b>Espace & Archivage :</b> surveille le poids de la sauvegarde. Quand il devient élevé, exporte puis nettoie les photos des <b>3 plus vieux mois</b> en gardant toutes les fiches.</li>
+      <li><b>Marques, motorisations, travaux, contrôles :</b> ajoute ou supprime des éléments dans les listes.</li>
+      <li><b>Espace & Archivage :</b> surveille le poids de la sauvegarde. Quand il devient élevé, exporte puis nettoie les photos des <b>3 plus vieux mois</b>.</li>
       <li><b>Fichier Clients (.json / Excel) :</b> sauvegarde ou importe uniquement le carnet clients/véhicules (ultra-léger).</li>
-      <li><b>Sauvegarde Devis (.json) :</b> sauvegarde complète à envoyer régulièrement sur Telegram ou Drive pour transférer tes données sur un autre appareil.</li>
+      <li><b>Sauvegarde (.json) :</b> sauvegarde complète à envoyer régulièrement sur Telegram ou Drive pour transférer tes données sur un autre appareil.</li>
     </ul>
     <button class="btn full" id="infoClose" type="button" style="margin-top:14px">Fermer</button>
   </div>
@@ -224,19 +225,19 @@ const KEY="jte_devis_v2",CKEY="jte_cfg_v2";
 const DJ=["Vidange + filtre à huile","Filtres air / habitacle","Plaquettes avant","Plaquettes arrière","Disques + plaquettes avant","Disques + plaquettes arrière","Pneus : montage + équilibrage","Géométrie / parallélisme","Diagnostic valise","Batterie","Recharge climatisation","Courroie de distribution","Embrayage","Amortisseurs","Bougies","Main-d’œuvre (heure)","Pièces"];
 const DC=["Huile moteur","Liquide de refroidissement","Liquide de frein","Pneus avant","Pneus arrière","Freins","Éclairage","Batterie","Essuie-glaces","Fuites"];
 const STAT=["OK","À surveiller","À prévoir"],TAGS=["Constat","Pièce usée","Avant","Après"];
-const FIELDS=["nom","tel","plaque","km","modele","vin","date","notes","tva"];
+const FIELDS=["nom","tel","plaque","km","modele","vin","date","notes","tva","facture","marque","marqueTxt","moteur","moteurTxt"];
 const WARN_MB=50,CRIT_MB=80;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const num=v=>parseFloat(String(v).replace(",","."))||0;
 const eur=n=>n.toLocaleString("fr-BE",{style:"currency",currency:"EUR"});
 const today=()=>new Date().toISOString().slice(0,10);
-const mkNum=()=>"DEV-"+today().replace(/-/g,"").slice(2)+"-"+String(Math.floor(Math.random()*90+10));
-let CFG={jobs:DJ.slice(),checks:DC.slice(),tel:"0456 93 16 86",tva:"21"};
+const mkNum=()=>"RAP-"+today().replace(/-/g,"").slice(2)+"-"+String(Math.floor(Math.random()*90+10));
+let CFG={jobs:DJ.slice(),checks:DC.slice(),cars:["Audi","BMW","Citroën","Dacia","Fiat","Ford","Honda","Hyundai","Kia","Mercedes","Mini","Nissan","Opel","Peugeot","Renault","Seat","Skoda","Toyota","Volkswagen","Volvo"],motors:["Essence","Diesel","Hybride","Hybride rechargeable","Électrique","GPL"],tel:"0456 93 16 86",tva:"21"};
 try{const r=localStorage.getItem(CKEY);if(r)CFG=Object.assign(CFG,JSON.parse(r))}catch(e){}
 let S=fresh();
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(fresh(),JSON.parse(r))}catch(e){}
-function fresh(){return{num:mkNum(),date:today(),nom:"",tel:"",plaque:"",km:"",modele:"",vin:"",notes:"",tva:CFG.tva,lines:[],checks:{},photos:[],photosCleaned:false}}
+function fresh(){return{num:mkNum(),date:today(),nom:"",tel:"",plaque:"",km:"",modele:"",vin:"",facture:"",marque:"",marqueTxt:"",moteur:"",moteurTxt:"",notes:"",tva:CFG.tva,lines:[],checks:{},photos:[],photosCleaned:false}}
 const ck=c=>S.checks[c]||(S.checks[c]={on:true,v:"OK"});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(Object.assign({},S,{photos:[]})))}catch(e){}hsave()}
 function saveCfg(){try{localStorage.setItem(CKEY,JSON.stringify(CFG))}catch(e){}}
@@ -268,12 +269,12 @@ function renderPhotos(){
 }
 async function renderSet(){
   const li=(a,t)=>a.map((x,i)=>`<div class="li"><span>${esc(x)}</span><button class="x" type="button" data-${t}="${i}" aria-label="Supprimer">✕</button></div>`).join("");
-  $("jobsL").innerHTML=li(CFG.jobs,"jdel");$("ckL").innerHTML=li(CFG.checks,"cdel");
+  $("jobsL").innerHTML=li(CFG.jobs,"jdel");$("ckL").innerHTML=li(CFG.checks,"cdel");$("carL").innerHTML=li(CFG.cars,"mdel");$("motL").innerHTML=li(CFG.motors,"model");
   $("cTel").value=CFG.tel;$("cTva").value=CFG.tva;
   await updateStorageStats();
 }
-function fillFields(){FIELDS.forEach(f=>$(f).value=S[f]);$("numTxt").textContent=S.num}
-function page(n){["pgDev","pgHis","pgSet"].forEach((id,i)=>$(id).hidden=i!==n);$("bar").hidden=n!==0;["nDev","nHis","nSet"].forEach((id,i)=>$(id).className=i===n?"on":"");if(n===0){renderLines();renderChecks()}if(n===1)renderHis();if(n===2)renderSet();window.scrollTo(0,0)}
+function veh(d){const m=d.marque==="Autre…"?d.marqueTxt:d.marque,o=d.moteur==="Autre…"?d.moteurTxt:d.moteur;return[m,d.modele,o].filter(Boolean).join(" ")}function vehUI(){$("rMarque").hidden=S.marque!=="Autre…";$("rMoteur").hidden=S.moteur!=="Autre…"}function vehOpts(){const f=(list,v,ph)=>'<option value="">'+ph+'</option>'+(list.includes(v)||!v||v==="Autre…"?list:list.concat(v)).map(o=>"<option"+(o===v?" selected":"")+">"+esc(o)+"</option>").join("")+"<option"+(v==="Autre…"?" selected":"")+">Autre…</option>";$("marque").innerHTML=f(CFG.cars,S.marque,"Marque…");$("moteur").innerHTML=f(CFG.motors,S.moteur,"Motorisation…");vehUI()}function fillFields(){FIELDS.forEach(f=>$(f).value=S[f]);$("numTxt").textContent=S.num;vehOpts()}
+function page(n){["pgDev","pgHis","pgSet"].forEach((id,i)=>$(id).hidden=i!==n);$("bar").hidden=n!==0;["nDev","nHis","nSet"].forEach((id,i)=>$(id).className=i===n?"on":"");if(n===0){renderLines();renderChecks();vehOpts()}if(n===1)renderHis();if(n===2)renderSet();window.scrollTo(0,0)}
 $("nDev").onclick=()=>page(0);$("nHis").onclick=()=>page(1);$("nSet").onclick=()=>page(2);
 $("nInfo").onclick=()=>$("infoModal").hidden=false;
 $("infoClose").onclick=()=>$("infoModal").hidden=true;
@@ -281,7 +282,7 @@ $("infoModal").onclick=e=>{if(e.target===$("infoModal"))$("infoModal").hidden=tr
 
 document.addEventListener("input",e=>{
   const t=e.target;
-  if(FIELDS.includes(t.id)){S[t.id]=t.value;if(t.id==="tva")totals();save();return}
+  if(FIELDS.includes(t.id)){S[t.id]=t.value;if(t.id==="tva")totals();if(t.id==="marque"||t.id==="moteur")vehUI();save();return}
   if(t.id==="cTel"){CFG.tel=t.value;saveCfg();return}
   if(t.id==="cTva"){CFG.tva=t.value;saveCfg();return}
   if(t.dataset.i!==undefined){S.lines[+t.dataset.i][t.dataset.k]=t.value;if(t.dataset.k==="j")renderLines();else totals();save();return}
@@ -294,10 +295,10 @@ document.addEventListener("click",e=>{
   if(d.del!==undefined){S.lines.splice(+d.del,1);renderLines();save()}
   if(d.pdel!==undefined){S.photos.splice(+d.pdel,1);renderPhotos();save()}
   if(d.jdel!==undefined){CFG.jobs.splice(+d.jdel,1);saveCfg();renderSet()}
-  if(d.cdel!==undefined){CFG.checks.splice(+d.cdel,1);saveCfg();renderSet()}
+  if(d.cdel!==undefined){CFG.checks.splice(+d.cdel,1);saveCfg();renderSet()}if(d.mdel!==undefined){CFG.cars.splice(+d.mdel,1);saveCfg();renderSet()}if(d.model!==undefined){CFG.motors.splice(+d.model,1);saveCfg();renderSet()}
 });
 function addTo(inp,arr){const v=$(inp).value.trim();if(!v)return;if(arr.includes(v)){toast("Déjà dans la liste");return}arr.push(v);$(inp).value="";saveCfg();renderSet();toast("Ajouté")}
-$("jobAdd").onclick=()=>addTo("jobIn",CFG.jobs);$("ckAdd").onclick=()=>addTo("ckIn",CFG.checks);
+$("jobAdd").onclick=()=>addTo("jobIn",CFG.jobs);$("ckAdd").onclick=()=>addTo("ckIn",CFG.checks);$("carAdd").onclick=()=>addTo("carIn",CFG.cars);$("motAdd").onclick=()=>addTo("motIn",CFG.motors);
 $("addLine").onclick=()=>{S.lines.push({j:"",txt:"",qty:1,prix:""});renderLines();save()};
 
 const shrink=(file,max=900)=>new Promise(res=>{const r=new FileReader();r.onload=ev=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/im.width),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.72))};im.src=ev.target.result};r.readAsDataURL(file)});
@@ -309,8 +310,8 @@ async function buildPdf(doc=S){
   const money=n=>P(eur(n));let y=0;
   d.setFillColor(0,0,0);d.rect(0,0,W,40,"F");d.setFillColor(124,58,237);d.rect(0,40,W,1.4,"F");
   d.addImage(LOGO,"JPEG",M,3,34*LR,34);
-  d.setTextColor(255,255,255);d.setFont("helvetica","bold");d.setFontSize(17);d.text("DEVIS & OBSERVATIONS",W-M,17,{align:"right"});
-  d.setFont("helvetica","normal");d.setFontSize(10);d.text(doc.num+"  •  "+(doc.date||"").split("-").reverse().join("/"),W-M,25,{align:"right"});
+  d.setTextColor(255,255,255);d.setFont("helvetica","bold");d.setFontSize(17);d.text("RAPPORT D'ATELIER",W-M,17,{align:"right"});
+  d.setFont("helvetica","normal");d.setFontSize(10);d.text(doc.num+(doc.facture?"  •  Facture "+doc.facture:"")+"  •  "+(doc.date||"").split("-").reverse().join("/"),W-M,25,{align:"right"});
   d.setTextColor(180,170,220);d.text("Mécanique & Pneus  •  "+(CFG.tel||""),W-M,32,{align:"right"});
   y=50;
   const need=h=>{if(y+h>278){d.addPage();y=16}};
@@ -319,11 +320,11 @@ async function buildPdf(doc=S){
   d.setFontSize(10);d.setFont("helvetica","bold");d.text("Client",M+4,y+1);d.text("Véhicule",M+CW/2+2,y+1);
   d.setFont("helvetica","normal");
   d.text([doc.nom||"-",doc.tel||""],M+4,y+7);
-  d.text([(doc.modele||"-"),"Plaque : "+(doc.plaque||"-").toUpperCase()+(doc.km?"   •   "+doc.km+" km":""),"Châssis : "+(doc.vin||"-").toUpperCase()],M+CW/2+2,y+7);
+  d.text([(veh(doc)||"-"),"Plaque : "+(doc.plaque||"-").toUpperCase()+(doc.km?"   •   "+doc.km+" km":""),"Châssis : "+(doc.vin||"-").toUpperCase()],M+CW/2+2,y+7);
   y+=34;
   const L=(doc.lines||[]).filter(l=>l.j);
   if(L.length){
-    sec("Travaux & devis");
+    sec("Travaux effectués");
     d.setFillColor(76,29,149);d.rect(M,y-4.5,CW,7,"F");d.setTextColor(255,255,255);d.setFont("helvetica","bold");d.setFontSize(9.5);
     d.text("Désignation",M+2,y);d.text("Qté",M+112,y,{align:"right"});d.text("PU HTVA",M+143,y,{align:"right"});d.text("Total HTVA",W-M-2,y,{align:"right"});y+=6;
     d.setFont("helvetica","normal");d.setTextColor(20,18,28);
@@ -377,7 +378,7 @@ async function shareDocPdf(doc,btn){
   finally{if(btn){btn.disabled=false;btn.textContent=btn.dataset.orig||"Export PDF"}}
 }
 $("pdfBtn").onclick=()=>shareDocPdf(S,$("pdfBtn"));
-$("newBtn").onclick=async()=>{const had=has(S);await flush();S=fresh();fillFields();renderLines();renderChecks();renderPhotos();save();window.scrollTo(0,0);toast(had?"Devis enregistré dans l’historique":"Nouveau devis")};
+$("newBtn").onclick=async()=>{const had=has(S);await flush();S=fresh();fillFields();renderLines();renderChecks();renderPhotos();save();window.scrollTo(0,0);toast(had?"Rapport enregistré dans l’historique":"Nouveau rapport")};
 
 /* ---- Historique (IndexedDB) ---- */
 const DB=new Promise(res=>{try{const r=indexedDB.open("jte",1);r.onupgradeneeded=()=>r.result.createObjectStore("d",{keyPath:"num"});r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -391,11 +392,11 @@ const fr=s=>String(s||"").split("-").reverse().join("/");
 
 async function renderHis(){
   await flush();let a=(await tx("readonly",s=>s.getAll()))||[];const q=$("hq").value.trim().toLowerCase();
-  a=a.filter(d=>!q||[d.nom,d.plaque,d.modele,d.num,d.tel,d.vin].join(" ").toLowerCase().includes(q)).sort((x,y)=>(y.upd||0)-(x.upd||0));HL=a;
+  a=a.filter(d=>!q||[d.nom,d.plaque,veh(d),d.facture,d.num,d.tel,d.vin].join(" ").toLowerCase().includes(q)).sort((x,y)=>(y.upd||0)-(x.upd||0));HL=a;
   $("hl").innerHTML=a.map((d,i)=>{
     const pCount=(d.photos||[]).length;
     const tag=pCount?`<span class="badge">${pCount} photo${pCount>1?"s":""}</span>`:(d.photosCleaned?`<span class="badge ok">photos nettoyées</span>`:"");
-    return`<div class="h"><div><b>${esc(d.nom||"Sans nom")}</b> ${esc((d.plaque||"").toUpperCase())}${tag}<br><small>${esc(d.num)} • ${fr(d.date)}${d.modele?" • "+esc(d.modele):""}</small></div>
+    return`<div class="h"><div><b>${esc(d.nom||"Sans nom")}</b> ${esc((d.plaque||"").toUpperCase())}${tag}<br><small>${esc(d.num)} • ${fr(d.date)}${veh(d)?" • "+esc(veh(d)):""}${d.facture?" • Fact. "+esc(d.facture):""}</small></div>
     <div class="hr"><b>${eur(tot(d).ttc)}</b>
     <div class="h-btns">
       <button class="btn alt sm" data-ho="${i}">Ouvrir</button>
@@ -403,13 +404,13 @@ async function renderHis(){
       ${pCount?`<button class="btn alt sm" data-hc="${i}">Nettoyer photos</button>`:""}
       <button class="x" data-hd="${i}" aria-label="Supprimer">✕</button>
     </div></div></div>`;
-  }).join("")||"<p style='color:var(--mut)'>Aucun devis enregistré.</p>";
-  $("hsum").textContent=a.length+" devis • total TVAC "+eur(a.reduce((s,d)=>s+tot(d).ttc,0));
+  }).join("")||"<p style='color:var(--mut)'>Aucun rapport enregistré.</p>";
+  $("hsum").textContent=a.length+" rapport(s) • total TVAC "+eur(a.reduce((s,d)=>s+tot(d).ttc,0));
 }
 $("hq").oninput=renderHis;
 document.addEventListener("click",async e=>{
   const b=e.target,d=b.dataset;
-  if(d.ho!==undefined){await flush();S=Object.assign(fresh(),HL[+d.ho]);try{localStorage.setItem(KEY,JSON.stringify(Object.assign({},S,{photos:[]})))}catch(x){}fillFields();renderPhotos();page(0);toast("Devis ouvert : tu peux le modifier")}
+  if(d.ho!==undefined){await flush();S=Object.assign(fresh(),HL[+d.ho]);try{localStorage.setItem(KEY,JSON.stringify(Object.assign({},S,{photos:[]})))}catch(x){}fillFields();renderPhotos();page(0);toast("Rapport ouvert : tu peux le modifier")}
   if(d.hp!==undefined){await shareDocPdf(HL[+d.hp],b)}
   if(d.hc!==undefined){
     if(!b.dataset.arm){b.dataset.arm="1";b.textContent="Sûr ?";setTimeout(()=>{if(b){b.dataset.arm="";b.textContent="Nettoyer photos"}},3000);return}
@@ -422,7 +423,7 @@ document.addEventListener("click",async e=>{
     if(!b.dataset.arm){b.dataset.arm="1";b.textContent="Sûr ?";setTimeout(()=>{if(b){b.dataset.arm="";b.textContent="✕"}},3000);return}
     const r=HL[+d.hd];clearTimeout(ht);await tx("readwrite",s=>s.delete(r.num));
     if(r.num===S.num){S=fresh();fillFields();renderPhotos();save()}
-    renderHis();toast("Devis supprimé")}
+    renderHis();toast("Rapport supprimé")}
 });
 
 /* ---- Calcul taille critique & archivage 3 plus vieux mois ---- */
@@ -441,7 +442,7 @@ async function updateStorageStats(){
   const bytes=new Blob([raw]).size;
   const mb=bytes/1048576;
   const totalPhotos=all.reduce((s,d)=>s+(Array.isArray(d.photos)?d.photos.length:0),0);
-  $("dbSizeTxt").textContent=(mb<1?Math.round(bytes/1024)+" Ko":mb.toFixed(1)+" Mo")+" ("+all.length+" devis, "+totalPhotos+" photo"+(totalPhotos>1?"s":"")+")";
+  $("dbSizeTxt").textContent=(mb<1?Math.round(bytes/1024)+" Ko":mb.toFixed(1)+" Mo")+" ("+all.length+" rapport(s), "+totalPhotos+" photo"+(totalPhotos>1?"s":"")+")";
   const pct=Math.min(100,Math.round(mb/CRIT_MB*100));
   const bar=$("dbBar"),al=$("dbAlert");
   bar.style.width=pct+"%";
@@ -450,14 +451,14 @@ async function updateStorageStats(){
   const old=getOldDevisWithPhotos(all);
   const oldPhotos=old.reduce((s,d)=>s+d.photos.length,0);
   $("archBox").textContent=old.length
-    ?`${old.length} devis de plus de 3 mois contiennent encore ${oldPhotos} photo${oldPhotos>1?"s":""} (avant le ${fr(getOldCutoff())}).`
+    ?`${old.length} rapport(s) de plus de 3 mois contiennent encore ${oldPhotos} photo${oldPhotos>1?"s":""} (avant le ${fr(getOldCutoff())}).`
     :`Aucune photo de plus de 3 mois à nettoyer (avant le ${fr(getOldCutoff())}).`;
   $("archExpBtn").disabled=!old.length;
   $("archCleanBtn").disabled=!old.length;
 
   if(mb>=CRIT_MB){
     al.hidden=false;al.className="alert-box bad";
-    al.innerHTML=`<b>Seuil critique atteint (${mb.toFixed(1)} Mo) :</b> la sauvegarde devient lourde pour l’iPhone. Exporte puis nettoie les photos des 3 plus vieux mois ci-dessous (tes fiches clients et devis seront conservées).`;
+    al.innerHTML=`<b>Seuil critique atteint (${mb.toFixed(1)} Mo) :</b> la sauvegarde devient lourde pour l’iPhone. Exporte puis nettoie les photos des 3 plus vieux mois ci-dessous (tes fiches clients et rapports seront conservés).`;
   }else if(mb>=WARN_MB){
     al.hidden=false;al.className="alert-box";
     al.innerHTML=`<b>Taille élevée (${mb.toFixed(1)} Mo) :</b> pense à archiver et nettoyer les photos des 3 plus vieux mois pour garder l’application rapide.`;
@@ -485,7 +486,7 @@ $("archCleanBtn").onclick=async()=>{
   const oldPhotos=old.reduce((s,d)=>s+d.photos.length,0);
   if(!b.dataset.arm){
     b.dataset.arm="1";
-    b.textContent=`Confirmer : supprimer ${oldPhotos} photo(s) sur ${old.length} devis ?`;
+    b.textContent=`Confirmer : supprimer ${oldPhotos} photo(s) sur ${old.length} rapport(s) ?`;
     setTimeout(()=>{if(b){b.dataset.arm="";b.textContent="2. Nettoyer les photos des 3 plus vieux mois"}},4500);
     return;
   }
@@ -513,7 +514,7 @@ function buildClientDirectory(all){
     if(d.nom)cur.nom=d.nom;
     if(d.tel)cur.tel=d.tel;
     if(d.plaque)cur.plaque=d.plaque.toUpperCase();
-    if(d.modele)cur.modele=d.modele;
+    if(veh(d))cur.modele=veh(d);
     if(d.km)cur.km=d.km;
     if(d.vin)cur.vin=d.vin.toUpperCase();
     cur.nbDevis+=1;
@@ -574,7 +575,7 @@ $("xlsClBtn").onclick=async()=>{
   const clients=buildClientDirectory(all);
   if(!clients.length){toast("Aucun client à exporter");return}
   try{
-    const rows=[["Nom client","Téléphone","Plaque","Marque / modèle","Dernier km","Châssis (VIN)","Nb devis","Dernière visite","Total TVAC €"]];
+    const rows=[["Nom client","Téléphone","Plaque","Marque / modèle","Dernier km","Châssis (VIN)","Nb rapports","Dernière visite","Total TVAC €"]];
     clients.forEach(c=>rows.push([c.nom,c.tel,c.plaque,c.modele,c.km,c.vin,c.nbDevis,fr(c.lastDate),c.totalTvac]));
     const ws=XLSX.utils.aoa_to_sheet(rows);
     for(let r=2;r<=rows.length;r++)ws["I"+r].z="0.00";
@@ -600,21 +601,21 @@ async function exportXlsx(src){
   const a=src.slice().sort((x,y)=>(x.date||"").localeCompare(y.date||"")||(x.upd||0)-(y.upd||0));
   if(!a.length){toast("Rien à exporter");return}
   try{
-    const r2=v=>Math.round(v*100)/100,n=a.length,rows=[["N°","Date","Client","Téléphone","Plaque","Véhicule","Km","Total HTVA","TVA %","TVA €","Total TVAC","Châssis"]];
-    a.forEach(d=>{const t=tot(d);rows.push([d.num,fr(d.date),d.nom,d.tel,(d.plaque||"").toUpperCase(),d.modele,d.km,r2(t.ht),num(d.tva),r2(t.t),r2(t.ttc),(d.vin||"").toUpperCase()])});
+    const r2=v=>Math.round(v*100)/100,n=a.length,rows=[["N°","Date","Client","Téléphone","Plaque","Véhicule","Km","Total HTVA","TVA %","TVA €","Total TVAC","Châssis","N° facture"]];
+    a.forEach(d=>{const t=tot(d);rows.push([d.num,fr(d.date),d.nom,d.tel,(d.plaque||"").toUpperCase(),veh(d),d.km,r2(t.ht),num(d.tva),r2(t.t),r2(t.ttc),(d.vin||"").toUpperCase(),d.facture||""])});
     const ws=XLSX.utils.aoa_to_sheet(rows);
     for(let i=0;i<n;i++){const r=i+2;ws["J"+r]={t:"n",f:`H${r}*I${r}/100`,v:rows[i+1][9],z:"0.00"};ws["K"+r]={t:"n",f:`H${r}+J${r}`,v:rows[i+1][10],z:"0.00"};ws["H"+r].z="0.00"}
     const tr=n+2;ws["A"+tr]={t:"s",v:"TOTAL"};
     ["H","J","K"].forEach(c=>{ws[c+tr]={t:"n",f:`SUM(${c}2:${c}${n+1})`,v:r2(rows.slice(1).reduce((s,x)=>s+x["HJK".indexOf(c)*1===0?7:c==="J"?9:10],0)),z:"0.00"}});
-    ws["!ref"]="A1:L"+tr;ws["!cols"]=[14,11,22,15,11,22,9,12,7,10,12,20].map(w=>({wch:w}));
+    ws["!ref"]="A1:M"+tr;ws["!cols"]=[14,11,22,15,11,22,9,12,7,10,12,20,14].map(w=>({wch:w}));
     const L=[["N°","Date","Plaque","Client","Travail","Qté","PU HTVA","Total HTVA"]];
     a.forEach(d=>d.lines.filter(l=>l.j).forEach(l=>L.push([d.num,fr(d.date),(d.plaque||"").toUpperCase(),d.nom,l.j==="Autre…"?(l.txt||"Autre"):l.j,num(l.qty),num(l.prix)])));
     const w2=XLSX.utils.aoa_to_sheet(L),m=L.length;
     for(let r=2;r<=m;r++){w2["G"+r].z="0.00";w2["H"+r]={t:"n",f:`F${r}*G${r}`,v:r2(L[r-1][5]*L[r-1][6]),z:"0.00"}}
     w2["E"+(m+1)]={t:"s",v:"TOTAL"};w2["H"+(m+1)]={t:"n",f:`SUM(H2:H${m})`,v:r2(L.slice(1).reduce((s,x)=>s+x[5]*x[6],0)),z:"0.00"};
     w2["!ref"]="A1:H"+(m+1);w2["!cols"]=[14,11,11,22,32,6,10,12].map(w=>({wch:w}));
-    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Devis");XLSX.utils.book_append_sheet(wb,w2,"Travaux");
-    await sendFile(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),"JTE-devis-"+today()+".xlsx","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Rapports");XLSX.utils.book_append_sheet(wb,w2,"Travaux");
+    await sendFile(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),"JTE-rapports-"+today()+".xlsx","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
   }catch(e){toast("Échec Excel : "+(e&&e.message||"erreur"))}
 }
 $("xlsBtn").onclick=()=>exportXlsx(HL);
@@ -632,14 +633,14 @@ document.addEventListener("change",async e=>{
   const all=(await tx("readonly",s=>s.getAll()))||[];
   const m=all.filter(d=>d.num!==S.num&&nz(d[id])===nz(S[id])).sort((a,b)=>(b.upd||0)-(a.upd||0))[0];
   if(!m)return;let n=0;
-  ["nom","tel","plaque","km","modele","vin"].forEach(f=>{if(!S[f]&&m[f]){S[f]=m[f];n++}});
+  ["nom","tel","plaque","km","modele","vin","marque","marqueTxt","moteur","moteurTxt"].forEach(f=>{if(!S[f]&&m[f]){S[f]=m[f];n++}});
   if(n){fillFields();save();toast("Client retrouvé : vérifie le kilométrage")}
 });
 
 /* ---- Sauvegarde Devis & Réglages ---- */
 $("bkExp").onclick=async()=>{
   await flush();const all=(await tx("readonly",s=>s.getAll()))||[];
-  if(!all.length){toast("Aucun devis à sauvegarder");return}
+  if(!all.length){toast("Aucun rapport à sauvegarder");return}
   await sendFile(new Blob([JSON.stringify({app:"jte-devis",v:2,date:today(),cfg:CFG,devis:all})],{type:"application/json"}),"JTE-sauvegarde-"+today()+".json","application/json");
 };
 $("bkIn").onchange=async e=>{
@@ -653,10 +654,10 @@ $("bkIn").onchange=async e=>{
       if(!o){await tx("readwrite",s=>s.put(Object.assign(fresh(),d)));added++}
       else if((d.upd||0)>(o.upd||0)){await tx("readwrite",s=>s.put(Object.assign(fresh(),d)));updated++}
     }
-    if(j.cfg){["jobs","checks"].forEach(k=>(j.cfg[k]||[]).forEach(v=>{if(typeof v==="string"&&!CFG[k].includes(v))CFG[k].push(v)}));saveCfg();renderSet()}
+    if(j.cfg){["jobs","checks","cars","motors"].forEach(k=>(j.cfg[k]||[]).forEach(v=>{if(typeof v==="string"&&!CFG[k].includes(v))CFG[k].push(v)}));saveCfg();renderSet()}
     const cur=await tx("readonly",s=>s.get(S.num));if(cur){S=Object.assign(fresh(),cur);fillFields();renderLines();renderChecks();renderPhotos()}
     loadCL();await updateStorageStats();
-    toast(`${added} devis ajouté(s), ${updated} mis à jour`);
+    toast(`${added} rapport(s) ajouté(s), ${updated} mis à jour`);
   }catch(err){toast("Fichier de sauvegarde invalide")}
 };
 
