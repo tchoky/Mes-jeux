@@ -247,7 +247,7 @@ const firebaseConfig = {
 };
 
 firebase.initializeApp(firebaseConfig);
-const fsDb = firebase.firestore();
+const fsDb = firebase.firestore();try{fsDb.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}try{fsDb.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
 const colRapports = fsDb.collection("rapports");
 const docCfg = fsDb.collection("config").doc("settings");
 
@@ -420,13 +420,13 @@ async function shareDocPdf(doc,btn){
   finally{if(btn){btn.disabled=false;btn.textContent=btn.dataset.orig||"Export PDF"}}
 }
 $("pdfBtn").onclick=()=>shareDocPdf(S,$("pdfBtn"));
-$("newBtn").onclick=async()=>{const had=has(S);await flush();S=fresh();fillFields();renderLines();renderChecks();renderPhotos();save();window.scrollTo(0,0);toast(had?"Rapport enregistré dans le cloud":"Nouveau rapport")};
+$("newBtn").onclick=async()=>{const had=has(S);if(had&&JSON.stringify(S).length>1000000){toast("Rapport trop lourd pour le cloud : supprime quelques photos avant de faire Nouveau");return}await flush();S=fresh();fillFields();renderLines();renderChecks();renderPhotos();save();window.scrollTo(0,0);toast(had?"Rapport enregistré (envoi au cloud en cours)":"Nouveau rapport")};
 
 /* ---- Synchronisation Cloud Firestore ---- */
 const has=d=>!!(d.nom||d.plaque||d.modele||d.notes||d.lines.length||d.photos.length);
 let ht;
 function hsave(){clearTimeout(ht);ht=setTimeout(flush,850)}
-async function flush(){
+function flush(){clearTimeout(ht);if(!has(S))return Promise.resolve();S.upd=Date.now();const js=JSON.stringify(S);if(js.length>1000000){setCloudStatus("err","Rapport trop lourd");toast("Rapport trop lourd pour le cloud : supprime quelques photos");return Promise.resolve()}setCloudStatus("","Envoi…");colRapports.doc(S.num).set(JSON.parse(js)).then(()=>setCloudStatus("ok","Cloud OK")).catch(e=>{setCloudStatus("err","Erreur cloud");toast("Cloud : "+((e&&e.message)||(e&&e.code)||"erreur"))});return Promise.resolve()}async function flushOld(){
   clearTimeout(ht);
   if(!has(S))return;
   S.upd=Date.now();
@@ -439,16 +439,16 @@ async function flush(){
   }
 }
 
-colRapports.onSnapshot(snap=>{
+colRapports.onSnapshot({includeMetadataChanges:true},snap=>{
   const arr=[];
   snap.forEach(doc=>arr.push(doc.data()));
-  CLOUD_CACHE=arr;
+  CLOUD_CACHE=arr;if(snap.metadata.hasPendingWrites||snap.metadata.fromCache)setTimeout(()=>setCloudStatus("",snap.metadata.hasPendingWrites?"Envoi en cours…":"Connexion…"),0);
   setCloudStatus("ok","Cloud OK");
   loadCL();
   updateStorageStats();
   if(!$("pgHis").hidden)renderHis();
 },err=>{
-  setCloudStatus("err","Erreur Cloud");
+  setCloudStatus("err","Erreur Cloud");toast("Cloud : "+((err&&err.message)||"erreur"));
 });
 
 docCfg.onSnapshot(doc=>{
