@@ -1,3190 +1,1656 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Ma Super Caisse Enregistreuse 🛒</title>
-  <style>
-    :root {
-      --bg-app: #f0f4f8;
-      --primary: #2563eb;
-      --primary-dark: #1d4ed8;
-      --accent: #f59e0b;
-      --success: #16a34a;
-      --danger: #ef4444;
-      --card-bg: #ffffff;
-      --text-main: #1e293b;
-      --text-muted: #64748b;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-
-    body {
-      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg-app);
-      color: var(--text-main);
-      height: 100vh;
-      height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    header {
-      background: linear-gradient(135deg, #2563eb, #3b82f6);
-      color: white;
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
-      flex-shrink: 0;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 1.15rem;
-      font-weight: 900;
-      white-space: nowrap;
-    }
-
-    .nav-tabs {
-      display: flex;
-      gap: 6px;
-      background: rgba(15, 23, 42, 0.22);
-      padding: 4px;
-      border-radius: 16px;
-    }
-
-    .nav-tab-btn {
-      background: transparent;
-      border: none;
-      color: rgba(255, 255, 255, 0.88);
-      border-radius: 12px;
-      padding: 8px 14px;
-      font-size: 0.95rem;
-      font-weight: 900;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.14s ease;
-      white-space: nowrap;
-    }
-
-    .nav-tab-btn.active {
-      background: #ffffff;
-      color: #1e3a8a;
-      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.2);
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-
-    .btn-add-xxl {
-      background: linear-gradient(135deg, #8b5cf6, #ec4899);
-      border: 2.5px solid #fce7f3;
-      color: #ffffff;
-      border-radius: 16px;
-      padding: 9px 15px;
-      font-weight: 900;
-      font-size: 0.98rem;
-      letter-spacing: 0.3px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 5px 14px rgba(236, 72, 153, 0.35);
-      transition: transform 0.12s ease;
-    }
-
-    .btn-add-xxl:active {
-      transform: scale(0.93);
-    }
-
-    .btn-camera-xxl {
-      background: linear-gradient(135deg, #f59e0b, #ea580c);
-      border: 2.5px solid #fef3c7;
-      color: #ffffff;
-      border-radius: 16px;
-      padding: 9px 16px;
-      font-weight: 900;
-      font-size: 1rem;
-      letter-spacing: 0.3px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      box-shadow: 0 5px 16px rgba(234, 88, 12, 0.42);
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
-    }
-
-    .btn-camera-xxl:active {
-      transform: scale(0.93);
-    }
-
-    .btn-sound {
-      background: rgba(255, 255, 255, 0.2);
-      border: 2px solid rgba(255, 255, 255, 0.5);
-      color: white;
-      border-radius: 999px;
-      padding: 8px 12px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      transition: transform 0.1s;
-    }
-
-    .btn-sound:active {
-      transform: scale(0.94);
-    }
-
-    /* ================= VUE CAISSE ================= */
-    .main-layout {
-      flex: 1;
-      display: flex;
-      overflow: hidden;
-      gap: 12px;
-      padding: 12px;
-      min-height: 0;
-    }
-
-    .main-layout.hidden {
-      display: none;
-    }
-
-    .catalog-section {
-      flex: 1.45;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-width: 0;
-      min-height: 0;
-    }
-
-    .categories-bar {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      flex-shrink: 0;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .categories-bar::-webkit-scrollbar {
-      height: 6px;
-    }
-    .categories-bar::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 3px;
-    }
-
-    .cat-btn {
-      background: white;
-      border: 2.5px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 8px 14px;
-      font-size: 0.95rem;
-      font-weight: 800;
-      color: var(--text-main);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: all 0.15s ease;
-    }
-
-    .cat-btn.active {
-      background: #eff6ff;
-      border-color: var(--primary);
-      color: var(--primary-dark);
-      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.2);
-      transform: translateY(-1px);
-    }
-
-    .items-grid {
-      flex: 1;
-      min-height: 0;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-      gap: 10px;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      padding: 4px 4px 16px 4px;
-      align-content: start;
-    }
-
-    .items-grid::-webkit-scrollbar {
-      width: 7px;
-    }
-    .items-grid::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 4px;
-    }
-
-    .item-card {
-      background: var(--card-bg);
-      border-radius: 18px;
-      border: 2.5px solid #e2e8f0;
-      padding: 12px 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      text-align: center;
-      cursor: pointer;
-      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.04);
-      transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .item-card:hover {
-      border-color: #93c5fd;
-    }
-
-    .item-card:active {
-      transform: scale(0.92);
-      border-color: var(--primary);
-      background: #eff6ff;
-    }
-
-    .item-emoji {
-      font-size: 2.8rem;
-      line-height: 1.1;
-      margin-bottom: 6px;
-      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.1));
-    }
-
-    .scanned-logo-badge {
-      width: 78px;
-      height: 64px;
-      object-fit: contain;
-      filter: drop-shadow(0 3px 5px rgba(15, 23, 42, 0.14));
-      margin-bottom: 6px;
-    }
-
-    .scanned-logo-mini {
-      width: 40px;
-      height: 34px;
-      object-fit: contain;
-      flex-shrink: 0;
-    }
-
-    .item-name {
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: var(--text-main);
-      margin-bottom: 4px;
-      word-break: break-word;
-    }
-
-    .item-price {
-      background: #dbeafe;
-      color: #1e40af;
-      font-weight: 800;
-      font-size: 0.9rem;
-      padding: 3px 10px;
-      border-radius: 999px;
-    }
-
-    .register-section {
-      flex: 1;
-      max-width: 390px;
-      min-width: 280px;
-      background: white;
-      border-radius: 20px;
-      border: 3px solid #cbd5e1;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
-    }
-
-    .scanner-display {
-      background: #0f172a;
-      color: #4ade80;
-      font-family: 'Courier New', Courier, monospace;
-      padding: 12px 14px;
-      border-bottom: 3px solid #334155;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-
-    .scanner-last-item {
-      font-size: 0.95rem;
-      font-weight: bold;
-      color: #a7f3d0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      min-height: 1.2em;
-    }
-
-    .scanner-total-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-    }
-
-    .scanner-label {
-      font-size: 0.9rem;
-      color: #94a3b8;
-      font-weight: bold;
-    }
-
-    .scanner-total {
-      font-size: 2.1rem;
-      font-weight: 900;
-      color: #4ade80;
-      text-shadow: 0 0 10px rgba(74, 222, 128, 0.35);
-    }
-
-    .receipt-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      background: #fafafa;
-    }
-
-    .receipt-empty {
-      margin: auto;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 1rem;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .receipt-row {
-      background: white;
-      border: 1.5px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 8px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      animation: popIn 0.14s ease-out;
-    }
-
-    @keyframes popIn {
-      from { transform: scale(0.92); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-
-    .receipt-item-info {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .receipt-item-emoji {
-      font-size: 1.6rem;
-    }
-
-    .receipt-item-details {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .receipt-item-name {
-      font-weight: 700;
-      font-size: 0.92rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .receipt-item-unit {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    .receipt-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .qty-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      border: none;
-      font-weight: 900;
-      font-size: 1.1rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .qty-minus {
-      background: #fee2e2;
-      color: #dc2626;
-    }
-
-    .qty-plus {
-      background: #dcfce7;
-      color: #16a34a;
-    }
-
-    .qty-val {
-      font-weight: 800;
-      min-width: 18px;
-      text-align: center;
-      font-size: 0.95rem;
-    }
-
-    .receipt-row-total {
-      font-weight: 800;
-      font-size: 0.95rem;
-      min-width: 54px;
-      text-align: right;
-      color: var(--text-main);
-    }
-
-    .register-footer {
-      padding: 10px;
-      background: white;
-      border-top: 2px solid #e2e8f0;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .action-buttons {
-      display: flex;
-      gap: 8px;
-    }
-
-    .btn-clear {
-      flex: 1;
-      background: #fee2e2;
-      color: #b91c1c;
-      border: 2px solid #fca5a5;
-      border-radius: 14px;
-      padding: 12px;
-      font-size: 1rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .btn-clear:active {
-      transform: scale(0.96);
-    }
-
-    .btn-pay {
-      flex: 2;
-      background: linear-gradient(135deg, #16a34a, #22c55e);
-      color: white;
-      border: none;
-      border-radius: 14px;
-      padding: 12px;
-      font-size: 1.15rem;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .btn-pay:active {
-      transform: scale(0.96);
-    }
-
-    .btn-pay:disabled {
-      background: #cbd5e1;
-      box-shadow: none;
-      cursor: not-allowed;
-    }
-
-    /* ================= MENU PARAMÈTRES ================= */
-    .settings-screen {
-      flex: 1;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      padding: 16px;
-      display: none;
-    }
-
-    .settings-screen.visible {
-      display: block;
-    }
-
-    .settings-container {
-      max-width: 780px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      padding-bottom: 24px;
-    }
-
-    .settings-card {
-      background: #ffffff;
-      border: 2.5px solid #e2e8f0;
-      border-radius: 22px;
-      padding: 18px;
-      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
-    }
-
-    .settings-card-title {
-      font-size: 1.2rem;
-      font-weight: 900;
-      color: #0f172a;
-      margin-bottom: 6px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .settings-card-desc {
-      font-size: 0.92rem;
-      color: var(--text-muted);
-      margin-bottom: 14px;
-      font-weight: 600;
-    }
-
-    .settings-actions-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 12px;
-    }
-
-    .settings-big-btn {
-      border: none;
-      border-radius: 18px;
-      padding: 16px 14px;
-      font-weight: 900;
-      font-size: 1rem;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      box-shadow: 0 5px 14px rgba(15, 23, 42, 0.12);
-      transition: transform 0.12s ease;
-    }
-
-    .settings-big-btn:active {
-      transform: scale(0.96);
-    }
-
-    .settings-big-btn span.big-ico {
-      font-size: 2rem;
-    }
-
-    .btn-enc-scan {
-      background: linear-gradient(135deg, #f59e0b, #ea580c);
-      color: #ffffff;
-    }
-
-    .btn-enc-add {
-      background: linear-gradient(135deg, #8b5cf6, #ec4899);
-      color: #ffffff;
-    }
-
-    .btn-enc-pdf {
-      background: #eff6ff;
-      border: 2.5px solid #2563eb;
-      color: #1e3a8a;
-    }
-
-    .btn-enc-js {
-      background: #0f172a;
-      border: 2.5px solid #38bdf8;
-      color: #7dd3fc;
-    }
-
-    .btn-enc-caisse {
-      background: linear-gradient(135deg, #16a34a, #22c55e);
-      color: #ffffff;
-    }
-
-    /* ================= MODALES ================= */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.78);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 12px;
-      z-index: 100;
-      backdrop-filter: blur(4px);
-    }
-
-    .modal-overlay.open {
-      display: flex;
-    }
-
-    .modal-box {
-      background: white;
-      border-radius: 24px;
-      width: 100%;
-      max-width: 440px;
-      padding: 16px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
-      text-align: center;
-      animation: popIn 0.14s ease-out;
-      max-height: 96dvh;
-      overflow-y: auto;
-    }
-
-    .modal-box.wide-code-box {
-      max-width: 640px;
-      text-align: left;
-    }
-
-    .modal-title {
-      font-size: 1.3rem;
-      font-weight: 900;
-      margin-bottom: 6px;
-      color: var(--text-main);
-    }
-
-    .custom-name-box {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: #fdf4ff;
-      border: 2.5px solid #e879f9;
-      border-radius: 16px;
-      padding: 8px 10px;
-      margin-bottom: 8px;
-    }
-
-    .custom-name-input {
-      flex: 1;
-      min-width: 0;
-      border: 2px solid #d8b4fe;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: #1e293b;
-      background: #ffffff;
-      user-select: text;
-      -webkit-user-select: text;
-      outline: none;
-    }
-
-    .custom-name-input:focus {
-      border-color: #a855f7;
-      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
-    }
-
-    .btn-mic-name {
-      background: linear-gradient(135deg, #2563eb, #3b82f6);
-      border: 2px solid #dbeafe;
-      color: #ffffff;
-      border-radius: 12px;
-      padding: 9px 11px;
-      font-size: 0.92rem;
-      font-weight: 900;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
-      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25);
-      transition: transform 0.1s ease, background 0.15s ease;
-    }
-
-    .btn-mic-name:active {
-      transform: scale(0.94);
-    }
-
-    .btn-mic-name.listening {
-      background: linear-gradient(135deg, #ef4444, #f97316);
-      border-color: #fee2e2;
-      animation: pulseMic 1s infinite;
-    }
-
-    @keyframes pulseMic {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.06); }
-    }
-
-    .add-feedback-banner {
-      min-height: 1.3em;
-      font-size: 0.86rem;
-      font-weight: 800;
-      color: #15803d;
-      margin-bottom: 6px;
-    }
-
-    .add-feedback-banner.error {
-      color: #dc2626;
-    }
-
-    .btn-regen-logo {
-      background: #fef3c7;
-      border: 2px solid #f59e0b;
-      color: #b45309;
-      border-radius: 12px;
-      padding: 8px 10px;
-      font-size: 1.05rem;
-      font-weight: 900;
-      cursor: pointer;
-    }
-
-    .camera-viewport {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      background: #0f172a;
-      border-radius: 18px;
-      overflow: hidden;
-      border: 4px solid #3b82f6;
-      margin-bottom: 10px;
-      transition: border-color 0.1s ease;
-    }
-
-    .camera-viewport.detecting {
-      border-color: #22c55e;
-      box-shadow: 0 0 22px rgba(34, 197, 94, 0.75);
-    }
-
-    .camera-viewport video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .scanner-reticle {
-      position: absolute;
-      inset: 18%;
-      border: 3px dashed rgba(255, 255, 255, 0.85);
-      border-radius: 18px;
-      pointer-events: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .scanner-laser {
-      width: 92%;
-      height: 4px;
-      background: #ef4444;
-      box-shadow: 0 0 12px #ef4444, 0 0 24px #ef4444;
-      animation: scanMove 0.75s infinite alternate ease-in-out;
-    }
-
-    @keyframes scanMove {
-      from { transform: translateY(-42px); }
-      to { transform: translateY(42px); }
-    }
-
-    .auto-scan-bar-wrap {
-      width: 100%;
-      height: 10px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 10px;
-    }
-
-    .auto-scan-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #f59e0b, #22c55e);
-      transition: width 0.08s linear;
-    }
-
-    .auto-scan-status {
-      font-size: 1rem;
-      font-weight: 900;
-      color: #1d4ed8;
-      margin-bottom: 10px;
-      min-height: 1.4em;
-    }
-
-    .camera-controls {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-      margin-bottom: 10px;
-    }
-
-    .btn-capture {
-      flex: 2;
-      background: linear-gradient(135deg, #2563eb, #3b82f6);
-      color: white;
-      border: none;
-      border-radius: 14px;
-      padding: 12px;
-      font-size: 1.05rem;
-      font-weight: 900;
-      cursor: pointer;
-    }
-
-    .btn-switch-cam {
-      background: #f1f5f9;
-      border: 2px solid #cbd5e1;
-      color: #1e293b;
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-weight: 800;
-      font-size: 1.1rem;
-      cursor: pointer;
-    }
-
-    .scanned-header-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 8px;
-      background: #f8fafc;
-      border: 2px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 8px 12px;
-    }
-
-    .scanned-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .logo-preview-img {
-      width: 82px;
-      height: 64px;
-      object-fit: contain;
-      flex-shrink: 0;
-    }
-
-    .guessed-total-box {
-      text-align: right;
-    }
-
-    .guessed-total-label {
-      font-size: 0.75rem;
-      font-weight: 800;
-      color: #64748b;
-      text-transform: uppercase;
-    }
-
-    .guessed-total-val {
-      font-family: 'Courier New', Courier, monospace;
-      font-size: 1.35rem;
-      font-weight: 900;
-      color: #2563eb;
-    }
-
-    .price-lcd-box {
-      background: #0f172a;
-      border: 3px solid #22c55e;
-      border-radius: 16px;
-      padding: 10px 14px;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .price-lcd-label {
-      color: #94a3b8;
-      font-size: 0.9rem;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-    }
-
-    .price-lcd-value {
-      font-family: 'Courier New', Courier, monospace;
-      font-size: 2.2rem;
-      font-weight: 900;
-      color: #4ade80;
-      text-shadow: 0 0 10px rgba(74, 222, 128, 0.35);
-    }
-
-    .numpad-container {
-      background: #f1f5f9;
-      border: 2px solid #cbd5e1;
-      border-radius: 18px;
-      padding: 10px;
-      margin-bottom: 8px;
-    }
-
-    .numpad-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-
-    .numpad-key {
-      background: #ffffff;
-      border: 2px solid #cbd5e1;
-      border-bottom-width: 4px;
-      border-radius: 14px;
-      height: 56px;
-      font-size: 1.55rem;
-      font-weight: 900;
-      color: #0f172a;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.06s ease, background 0.08s ease;
-    }
-
-    .numpad-key:active {
-      transform: translateY(2px) scale(0.96);
-      border-bottom-width: 2px;
-      background: #e2e8f0;
-    }
-
-    .numpad-key.key-back {
-      background: #fef3c7;
-      border-color: #f59e0b;
-      color: #b45309;
-      font-size: 1.45rem;
-    }
-
-    .numpad-key.key-clear {
-      background: #fee2e2;
-      border-color: #ef4444;
-      color: #b91c1c;
-      font-size: 1.35rem;
-    }
-
-    .numpad-key.key-enter {
-      grid-row: span 2;
-      height: 120px;
-      background: linear-gradient(135deg, #16a34a, #22c55e);
-      border-color: #15803d;
-      color: #ffffff;
-      font-size: 0.98rem;
-      flex-direction: column;
-      gap: 2px;
-      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);
-    }
-
-    .numpad-key.key-enter:active {
-      background: #15803d;
-    }
-
-    .numpad-key.key-zero {
-      grid-column: span 2;
-    }
-
-    .scan-footer-actions {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      margin-top: 4px;
-    }
-
-    .btn-restart-scan {
-      background: #fef3c7;
-      border: 2px solid #f59e0b;
-      color: #b45309;
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-weight: 900;
-      font-size: 0.92rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .btn-restart-scan:active {
-      transform: scale(0.95);
-    }
-
-    .code-export-textarea {
-      width: 100%;
-      min-height: 240px;
-      background: #0f172a;
-      color: #e2e8f0;
-      border: 2px solid #334155;
-      border-radius: 14px;
-      padding: 12px;
-      font-family: 'Courier New', Courier, monospace;
-      font-size: 0.82rem;
-      line-height: 1.45;
-      user-select: text;
-      -webkit-user-select: text;
-      resize: vertical;
-      margin-bottom: 10px;
-    }
-
-    .modal-amount {
-      font-size: 2.2rem;
-      font-weight: 900;
-      color: var(--primary);
-      margin-bottom: 16px;
-    }
-
-    .pay-methods {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .pay-method-btn {
-      background: #f8fafc;
-      border: 3px solid #cbd5e1;
-      border-radius: 18px;
-      padding: 16px 10px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      font-weight: 800;
-      font-size: 1.05rem;
-      color: var(--text-main);
-      transition: all 0.15s;
-    }
-
-    .pay-method-btn:hover, .pay-method-btn:active {
-      border-color: var(--primary);
-      background: #eff6ff;
-      transform: scale(0.97);
-    }
-
-    .pay-method-btn span.icon {
-      font-size: 2.8rem;
-    }
-
-    .cash-zone {
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-      background: #f0fdf4;
-      border: 2px solid #86efac;
-      border-radius: 16px;
-      padding: 12px;
-      margin-bottom: 14px;
-    }
-
-    .cash-zone.visible {
-      display: flex;
-    }
-
-    .bills-row {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .bill-btn {
-      background: #16a34a;
-      color: white;
-      border: none;
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-weight: 900;
-      font-size: 1rem;
-      cursor: pointer;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.15);
-    }
-
-    .bill-btn:active {
-      transform: scale(0.93);
-    }
-
-    .cash-status {
-      font-size: 1rem;
-      font-weight: 800;
-      color: #166534;
-    }
-
-    .btn-validate-cash {
-      background: #16a34a;
-      color: white;
-      border: none;
-      border-radius: 12px;
-      padding: 10px;
-      font-size: 1.1rem;
-      font-weight: 900;
-      cursor: pointer;
-    }
-
-    .btn-validate-cash:disabled {
-      background: #9ca3af;
-      cursor: not-allowed;
-    }
-
-    .btn-close-modal {
-      background: #e2e8f0;
-      color: #475569;
-      border: none;
-      border-radius: 12px;
-      padding: 10px 16px;
-      font-weight: 800;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-
-    .success-screen {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 0;
-    }
-
-    .success-screen.visible {
-      display: flex;
-    }
-
-    .success-emoji {
-      font-size: 4rem;
-      animation: bounce 0.6s infinite alternate;
-    }
-
-    @keyframes bounce {
-      from { transform: translateY(0); }
-      to { transform: translateY(-10px); }
-    }
-
-    /* ================= ZONE D'IMPRESSION / EXPORT PDF ================= */
-    #printExportSheet {
-      display: none;
-    }
-
-    @media print {
-      @page {
-        size: A4;
-        margin: 14mm;
-      }
-
-      body {
-        background: #ffffff !important;
-        height: auto !important;
-        overflow: visible !important;
-        display: block !important;
-      }
-
-      header,
-      .main-layout,
-      .settings-screen,
-      .modal-overlay {
-        display: none !important;
-      }
-
-      #printExportSheet {
-        display: block !important;
-        font-family: 'Segoe UI', Arial, sans-serif;
-        color: #0f172a;
-      }
-
-      .pdf-header {
-        background: #2563eb;
-        color: #ffffff;
-        padding: 14px 18px;
-        border-radius: 12px;
-        margin-bottom: 16px;
-      }
-
-      .pdf-header h1 {
-        font-size: 18pt;
-        margin-bottom: 4px;
-      }
-
-      .pdf-header p {
-        font-size: 10pt;
-        opacity: 0.92;
-      }
-
-      .pdf-table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 8px;
-      }
-
-      .pdf-table th {
-        background: #eff6ff;
-        color: #1e3a8a;
-        text-align: left;
-        padding: 10px;
-        border: 1.5px solid #cbd5e1;
-        font-size: 10.5pt;
-      }
-
-      .pdf-table td {
-        padding: 9px 10px;
-        border: 1.5px solid #e2e8f0;
-        vertical-align: middle;
-        font-size: 11pt;
-      }
-
-      .pdf-table tr {
-        page-break-inside: avoid;
-      }
-
-      .pdf-thumb {
-        width: 52px;
-        height: 42px;
-        object-fit: contain;
-      }
-    }
-
-    @media (max-width: 720px) {
-      .brand-text {
-        font-size: 0.95rem;
-      }
-      .nav-tab-btn {
-        padding: 7px 11px;
-        font-size: 0.85rem;
-      }
-      .btn-add-xxl, .btn-camera-xxl {
-        padding: 8px 11px;
-        font-size: 0.88rem;
-      }
-      .main-layout {
-        flex-direction: column;
-        padding: 8px;
-        gap: 8px;
-      }
-      .catalog-section {
-        flex: 1.3;
-      }
-      .register-section {
-        flex: 1;
-        max-width: 100%;
-      }
-      .items-grid {
-        grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
-        gap: 8px;
-      }
-      .item-emoji {
-        font-size: 2.2rem;
-      }
-      .scanned-logo-badge {
-        width: 66px;
-        height: 52px;
-      }
-      .numpad-key {
-        height: 52px;
-        font-size: 1.45rem;
-      }
-      .numpad-key.key-enter {
-        height: 112px;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ma Super Caisse Enregistreuse 🛒</title>
+<style>
+:root{--bg-app:#f0f4f8;--primary:#2563eb;--primary-dark:#1d4ed8;--accent:#f59e0b;--success:#16a34a;--danger:#ef4444;--card-bg:#fff;--text-main:#1e293b;--text-muted:#64748b}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+body{font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--bg-app);color:var(--text-main);height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header{background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 3px 10px rgba(37,99,235,.25);flex-shrink:0;gap:8px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-size:1.15rem;font-weight:900;white-space:nowrap}
+.nav-tabs{display:flex;gap:6px;background:rgba(15,23,42,.22);padding:4px;border-radius:16px}
+.nav-tab-btn{background:transparent;border:none;color:rgba(255,255,255,.88);border-radius:12px;padding:8px 14px;font-size:.95rem;font-weight:900;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .14s ease;white-space:nowrap}
+.nav-tab-btn.active{background:#fff;color:#1e3a8a;box-shadow:0 3px 8px rgba(15,23,42,.2)}
+.header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.btn-add-xxl{background:linear-gradient(135deg,#8b5cf6,#ec4899);border:2.5px solid #fce7f3;color:#fff;border-radius:16px;padding:9px 15px;font-weight:900;font-size:.98rem;letter-spacing:.3px;cursor:pointer;display:flex;align-items:center;gap:6px;box-shadow:0 5px 14px rgba(236,72,153,.35);transition:transform .12s ease}
+.btn-add-xxl:active{transform:scale(.93)}
+.btn-camera-xxl{background:linear-gradient(135deg,#f59e0b,#ea580c);border:2.5px solid #fef3c7;color:#fff;border-radius:16px;padding:9px 16px;font-weight:900;font-size:1rem;letter-spacing:.3px;cursor:pointer;display:flex;align-items:center;gap:7px;box-shadow:0 5px 16px rgba(234,88,12,.42);transition:transform .12s ease}
+.btn-camera-xxl:active{transform:scale(.93)}
+.btn-sound{background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.5);color:#fff;border-radius:999px;padding:8px 12px;font-weight:700;font-size:.88rem;cursor:pointer;display:flex;align-items:center;gap:5px;transition:transform .1s}
+.btn-sound:active{transform:scale(.94)}
+
+/* VUE CAISSE */
+.main-layout{flex:1;display:flex;overflow:hidden;gap:12px;padding:12px;min-height:0}
+.main-layout.hidden{display:none}
+.catalog-section{flex:1.45;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+.categories-bar{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;flex-shrink:0}
+.cat-btn{background:#eff6ff;border:2.5px solid var(--primary);border-radius:14px;padding:8px 14px;font-size:.95rem;font-weight:800;color:var(--primary-dark);cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0;box-shadow:0 3px 8px rgba(37,99,235,.2)}
+.items-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 4px 16px 4px;align-content:start}
+.items-grid::-webkit-scrollbar{width:7px}
+.items-grid::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px}
+.items-empty{grid-column:1/-1;margin:30px auto;text-align:center;color:var(--text-muted);font-weight:700;font-size:1rem;display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px}
+.items-empty .big{font-size:3rem}
+.item-card{background:var(--card-bg);border-radius:18px;border:2.5px solid #e2e8f0;padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;cursor:pointer;box-shadow:0 4px 6px rgba(0,0,0,.04);transition:transform .1s ease,border-color .15s ease}
+.item-card:hover{border-color:#93c5fd}
+.item-card:active{transform:scale(.92);border-color:var(--primary);background:#eff6ff}
+.item-emoji{font-size:2.8rem;line-height:1.1;margin-bottom:6px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.1))}
+.scanned-logo-badge{width:78px;height:64px;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(15,23,42,.14));margin-bottom:6px}
+.scanned-logo-mini{width:40px;height:34px;object-fit:contain;flex-shrink:0}
+.item-name{font-size:.92rem;font-weight:700;color:var(--text-main);margin-bottom:4px;word-break:break-word}
+.item-price{background:#dbeafe;color:#1e40af;font-weight:800;font-size:.9rem;padding:3px 10px;border-radius:999px}
+.register-section{flex:1;max-width:390px;min-width:280px;background:#fff;border-radius:20px;border:3px solid #cbd5e1;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.08)}
+.scanner-display{background:#0f172a;color:#4ade80;font-family:'Courier New',Courier,monospace;padding:12px 14px;border-bottom:3px solid #334155;display:flex;flex-direction:column;gap:4px;flex-shrink:0}
+.scanner-last-item{font-size:.95rem;font-weight:bold;color:#a7f3d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.2em}
+.scanner-total-row{display:flex;justify-content:space-between;align-items:baseline}
+.scanner-label{font-size:.9rem;color:#94a3b8;font-weight:bold}
+.scanner-total{font-size:2.1rem;font-weight:900;color:#4ade80;text-shadow:0 0 10px rgba(74,222,128,.35)}
+.receipt-list{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;background:#fafafa}
+.receipt-empty{margin:auto;text-align:center;color:var(--text-muted);font-size:1rem;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.receipt-row{background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;animation:popIn .14s ease-out}
+@keyframes popIn{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+.receipt-item-info{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.receipt-item-emoji{font-size:1.6rem}
+.receipt-item-details{display:flex;flex-direction:column;min-width:0}
+.receipt-item-name{font-weight:700;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.receipt-item-unit{font-size:.78rem;color:var(--text-muted)}
+.receipt-controls{display:flex;align-items:center;gap:6px}
+.qty-btn{width:28px;height:28px;border-radius:8px;border:none;font-weight:900;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.qty-minus{background:#fee2e2;color:#dc2626}
+.qty-plus{background:#dcfce7;color:#16a34a}
+.qty-val{font-weight:800;min-width:18px;text-align:center;font-size:.95rem}
+.receipt-row-total{font-weight:800;font-size:.95rem;min-width:54px;text-align:right;color:var(--text-main)}
+.register-footer{padding:10px;background:#fff;border-top:2px solid #e2e8f0;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+.action-buttons{display:flex;gap:8px}
+.btn-clear{flex:1;background:#fee2e2;color:#b91c1c;border:2px solid #fca5a5;border-radius:14px;padding:12px;font-size:1rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-clear:active{transform:scale(.96)}
+.btn-pay{flex:2;background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;border:none;border-radius:14px;padding:12px;font-size:1.15rem;font-weight:900;cursor:pointer;box-shadow:0 4px 12px rgba(22,163,74,.35);display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-pay:active{transform:scale(.96)}
+.btn-pay:disabled{background:#cbd5e1;box-shadow:none;cursor:not-allowed}
+
+/* PARAMÈTRES */
+.settings-screen{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px;display:none}
+.settings-screen.visible{display:block}
+.settings-container{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:16px;padding-bottom:24px}
+.settings-card{background:#fff;border:2.5px solid #e2e8f0;border-radius:22px;padding:18px;box-shadow:0 6px 16px rgba(15,23,42,.06)}
+.settings-card-title{font-size:1.2rem;font-weight:900;color:#0f172a;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.settings-card-desc{font-size:.92rem;color:var(--text-muted);margin-bottom:14px;font-weight:600}
+.settings-actions-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.settings-big-btn{border:none;border-radius:18px;padding:16px 14px;font-weight:900;font-size:1rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 5px 14px rgba(15,23,42,.12);transition:transform .12s ease}
+.settings-big-btn:active{transform:scale(.96)}
+.settings-big-btn span.big-ico{font-size:2rem}
+.btn-enc-scan{background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff}
+.btn-enc-add{background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff}
+.btn-enc-pdf{background:#eff6ff;border:2.5px solid #2563eb;color:#1e3a8a}
+.btn-enc-js{background:#0f172a;border:2.5px solid #38bdf8;color:#7dd3fc}
+.btn-enc-caisse{background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff}
+
+/* MODALES */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.78);display:none;align-items:center;justify-content:center;padding:12px;z-index:100;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex}
+.modal-box{background:#fff;border-radius:24px;width:100%;max-width:440px;padding:16px;box-shadow:0 20px 40px rgba(0,0,0,.35);text-align:center;animation:popIn .14s ease-out;max-height:96dvh;overflow-y:auto}
+.modal-box.wide-code-box{max-width:640px;text-align:left}
+.modal-title{font-size:1.3rem;font-weight:900;margin-bottom:6px;color:var(--text-main)}
+.custom-name-box{display:flex;align-items:center;gap:8px;background:#fdf4ff;border:2.5px solid #e879f9;border-radius:16px;padding:8px 10px;margin-bottom:8px}
+.custom-name-input{flex:1;min-width:0;border:2px solid #d8b4fe;border-radius:12px;padding:10px 12px;font-size:1.05rem;font-weight:800;color:#1e293b;background:#fff;user-select:text;-webkit-user-select:text;outline:none}
+.custom-name-input:focus{border-color:#a855f7;box-shadow:0 0 0 3px rgba(168,85,247,.2)}
+.btn-mic-name{background:linear-gradient(135deg,#2563eb,#3b82f6);border:2px solid #dbeafe;color:#fff;border-radius:12px;padding:9px 11px;font-size:.92rem;font-weight:900;cursor:pointer;display:flex;align-items:center;gap:4px;white-space:nowrap;box-shadow:0 3px 8px rgba(37,99,235,.25);transition:transform .1s ease}
+.btn-mic-name:active{transform:scale(.94)}
+.btn-mic-name.listening{background:linear-gradient(135deg,#ef4444,#f97316);border-color:#fee2e2;animation:pulseMic 1s infinite}
+@keyframes pulseMic{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.add-feedback-banner{min-height:1.3em;font-size:.86rem;font-weight:800;color:#15803d;margin-bottom:6px}
+.add-feedback-banner.error{color:#dc2626}
+.btn-regen-logo{background:#fef3c7;border:2px solid #f59e0b;color:#b45309;border-radius:12px;padding:8px 10px;font-size:1.05rem;font-weight:900;cursor:pointer}
+.camera-viewport{position:relative;width:100%;aspect-ratio:4/3;background:#0f172a;border-radius:18px;overflow:hidden;border:4px solid #3b82f6;margin-bottom:10px;transition:border-color .1s ease}
+.camera-viewport.detecting{border-color:#22c55e;box-shadow:0 0 22px rgba(34,197,94,.75)}
+.camera-viewport video{width:100%;height:100%;object-fit:cover}
+.scanner-reticle{position:absolute;inset:18%;border:3px dashed rgba(255,255,255,.85);border-radius:18px;pointer-events:none;display:flex;align-items:center;justify-content:center}
+.scanner-laser{width:92%;height:4px;background:#ef4444;box-shadow:0 0 12px #ef4444,0 0 24px #ef4444;animation:scanMove .75s infinite alternate ease-in-out}
+@keyframes scanMove{from{transform:translateY(-42px)}to{transform:translateY(42px)}}
+.auto-scan-bar-wrap{width:100%;height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-bottom:10px}
+.auto-scan-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#22c55e);transition:width .08s linear}
+.auto-scan-status{font-size:1rem;font-weight:900;color:#1d4ed8;margin-bottom:10px;min-height:1.4em}
+.camera-controls{display:flex;gap:10px;justify-content:center;margin-bottom:10px}
+.btn-capture{flex:2;background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;border:none;border-radius:14px;padding:12px;font-size:1.05rem;font-weight:900;cursor:pointer}
+.btn-switch-cam{background:#f1f5f9;border:2px solid #cbd5e1;color:#1e293b;border-radius:14px;padding:12px 14px;font-weight:800;font-size:1.1rem;cursor:pointer}
+.scanned-header-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;background:#f8fafc;border:2px solid #e2e8f0;border-radius:16px;padding:8px 12px}
+.scanned-left{display:flex;align-items:center;gap:10px}
+.logo-preview-img{width:82px;height:64px;object-fit:contain;flex-shrink:0}
+.guessed-total-box{text-align:right}
+.guessed-total-label{font-size:.75rem;font-weight:800;color:#64748b;text-transform:uppercase}
+.guessed-total-val{font-family:'Courier New',Courier,monospace;font-size:1.35rem;font-weight:900;color:#2563eb}
+.price-lcd-box{background:#0f172a;border:3px solid #22c55e;border-radius:16px;padding:10px 14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.price-lcd-label{color:#94a3b8;font-size:.9rem;font-weight:800;letter-spacing:.5px}
+.price-lcd-value{font-family:'Courier New',Courier,monospace;font-size:2.2rem;font-weight:900;color:#4ade80;text-shadow:0 0 10px rgba(74,222,128,.35)}
+.numpad-container{background:#f1f5f9;border:2px solid #cbd5e1;border-radius:18px;padding:10px;margin-bottom:8px}
+.numpad-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.numpad-key{background:#fff;border:2px solid #cbd5e1;border-bottom-width:4px;border-radius:14px;height:56px;font-size:1.55rem;font-weight:900;color:#0f172a;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .06s ease,background .08s ease}
+.numpad-key:active{transform:translateY(2px) scale(.96);border-bottom-width:2px;background:#e2e8f0}
+.numpad-key.key-back{background:#fef3c7;border-color:#f59e0b;color:#b45309;font-size:1.45rem}
+.numpad-key.key-clear{background:#fee2e2;border-color:#ef4444;color:#b91c1c;font-size:1.35rem}
+.numpad-key.key-enter{grid-row:span 2;height:120px;background:linear-gradient(135deg,#16a34a,#22c55e);border-color:#15803d;color:#fff;font-size:.98rem;flex-direction:column;gap:2px;box-shadow:0 4px 12px rgba(22,163,74,.35)}
+.numpad-key.key-enter:active{background:#15803d}
+.numpad-key.key-zero{grid-column:span 2}
+.scan-footer-actions{display:flex;gap:8px;justify-content:center;margin-top:4px}
+.btn-restart-scan{background:#fef3c7;border:2px solid #f59e0b;color:#b45309;border-radius:12px;padding:10px 14px;font-weight:900;font-size:.92rem;cursor:pointer;display:flex;align-items:center;gap:5px}
+.btn-restart-scan:active{transform:scale(.95)}
+.code-export-textarea{width:100%;min-height:240px;background:#0f172a;color:#e2e8f0;border:2px solid #334155;border-radius:14px;padding:12px;font-family:'Courier New',Courier,monospace;font-size:.82rem;line-height:1.45;user-select:text;-webkit-user-select:text;resize:vertical;margin-bottom:10px}
+.modal-amount{font-size:2.2rem;font-weight:900;color:var(--primary);margin-bottom:16px}
+.pay-methods{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.pay-method-btn{background:#f8fafc;border:3px solid #cbd5e1;border-radius:18px;padding:16px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:800;font-size:1.05rem;color:var(--text-main);transition:all .15s}
+.pay-method-btn:hover,.pay-method-btn:active{border-color:var(--primary);background:#eff6ff;transform:scale(.97)}
+.pay-method-btn span.icon{font-size:2.8rem}
+.cash-zone{display:none;flex-direction:column;gap:10px;background:#f0fdf4;border:2px solid #86efac;border-radius:16px;padding:12px;margin-bottom:14px}
+.cash-zone.visible{display:flex}
+.bills-row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.bill-btn{background:#16a34a;color:#fff;border:none;border-radius:10px;padding:8px 12px;font-weight:900;font-size:1rem;cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.15)}
+.bill-btn:active{transform:scale(.93)}
+.cash-status{font-size:1rem;font-weight:800;color:#166534}
+.btn-validate-cash{background:#16a34a;color:#fff;border:none;border-radius:12px;padding:10px;font-size:1.1rem;font-weight:900;cursor:pointer}
+.btn-validate-cash:disabled{background:#9ca3af;cursor:not-allowed}
+.btn-close-modal{background:#e2e8f0;color:#475569;border:none;border-radius:12px;padding:10px 16px;font-weight:800;font-size:.95rem;cursor:pointer}
+.success-screen{display:none;flex-direction:column;align-items:center;gap:12px;padding:10px 0}
+.success-screen.visible{display:flex}
+.success-emoji{font-size:4rem;animation:bounce .6s infinite alternate}
+@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-10px)}}
+
+/* EXPORT PDF */
+#printExportSheet{display:none}
+@media print{
+@page{size:A4;margin:14mm}
+body{background:#fff!important;height:auto!important;overflow:visible!important;display:block!important}
+header,.main-layout,.settings-screen,.modal-overlay{display:none!important}
+#printExportSheet{display:block!important;font-family:'Segoe UI',Arial,sans-serif;color:#0f172a}
+.pdf-header{background:#2563eb;color:#fff;padding:14px 18px;border-radius:12px;margin-bottom:16px}
+.pdf-header h1{font-size:18pt;margin-bottom:4px}
+.pdf-header p{font-size:10pt;opacity:.92}
+.pdf-table{width:100%;border-collapse:collapse;margin-top:8px}
+.pdf-table th{background:#eff6ff;color:#1e3a8a;text-align:left;padding:10px;border:1.5px solid #cbd5e1;font-size:10.5pt}
+.pdf-table td{padding:9px 10px;border:1.5px solid #e2e8f0;vertical-align:middle;font-size:11pt}
+.pdf-table tr{page-break-inside:avoid}
+.pdf-thumb{width:52px;height:42px;object-fit:contain}
+}
+@media (max-width:720px){
+.brand-text{font-size:.95rem}
+.nav-tab-btn{padding:7px 11px;font-size:.85rem}
+.btn-add-xxl,.btn-camera-xxl{padding:8px 11px;font-size:.88rem}
+.main-layout{flex-direction:column;padding:8px;gap:8px}
+.catalog-section{flex:1.3}
+.register-section{flex:1;max-width:100%}
+.items-grid{grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.item-emoji{font-size:2.2rem}
+.scanned-logo-badge{width:66px;height:52px}
+.numpad-key{height:52px;font-size:1.45rem}
+.numpad-key.key-enter{height:112px}
+}
+</style>
 </head>
 <body>
 
-  <header>
-    <div class="brand">
-      <span>🏪</span>
-      <span class="brand-text">Supermarché</span>
-    </div>
-
-    <nav class="nav-tabs" aria-label="Menu principal">
-      <button type="button" class="nav-tab-btn active" id="tabCaisse" onclick="switchView('caisse')">
-        <span>🛒</span>
-        <span>Caisse</span>
-      </button>
-      <button type="button" class="nav-tab-btn" id="tabParametres" onclick="switchView('parametres')">
-        <span>⚙️</span>
-        <span>Paramètres</span>
-      </button>
-    </nav>
-
-    <div class="header-actions" id="headerCaisseActions">
-      <button type="button" class="btn-add-xxl" onclick="openAddArticleModal()">
-        <span>➕</span>
-        <span>AJOUTER</span>
-      </button>
-      <button type="button" class="btn-camera-xxl" onclick="openCameraScanner()">
-        <span>📷</span>
-        <span>SCANNER</span>
-      </button>
-      <button type="button" class="btn-sound" id="btnSound" onclick="toggleSound()">
-        <span id="soundIcon">🔊</span>
-        <span id="soundLabel">Son</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- VUE CAISSE (JEU & ADDITIONS) -->
-  <div class="main-layout" id="caisseView">
-    <section class="catalog-section">
-      <div class="categories-bar" id="categoriesBar"></div>
-      <div class="items-grid" id="itemsGrid"></div>
-    </section>
-
-    <aside class="register-section">
-      <div class="scanner-display">
-        <div class="scanner-last-item" id="lastScanned">Prêt pour l'addition...</div>
-        <div class="scanner-total-row">
-          <span class="scanner-label">TOTAL À PAYER</span>
-          <span class="scanner-total" id="totalDisplay">0,00 €</span>
-        </div>
-      </div>
-
-      <div class="receipt-list" id="receiptList">
-        <div class="receipt-empty">
-          <button type="button" class="btn-camera-xxl" style="font-size: 1.1rem; padding: 13px 20px;" onclick="openCameraScanner()">
-            <span>📷</span>
-            <span>SCANNER UN ARTICLE</span>
-          </button>
-          <div>Ou touche un article pour faire l'addition !</div>
-        </div>
-      </div>
-
-      <div class="register-footer">
-        <div class="action-buttons">
-          <button type="button" class="btn-clear" onclick="clearCart()">🗑️ Vider</button>
-          <button type="button" class="btn-pay" id="btnPay" onclick="openPaymentModal()" disabled>💳 Payer</button>
-        </div>
-      </div>
-    </aside>
+<header>
+  <div class="brand"><span>🏪</span><span class="brand-text">Supermarché</span></div>
+  <nav class="nav-tabs" aria-label="Menu principal">
+    <button type="button" class="nav-tab-btn active" id="tabCaisse" onclick="switchView('caisse')"><span>🛒</span><span>Caisse</span></button>
+    <button type="button" class="nav-tab-btn" id="tabParametres" onclick="switchView('parametres')"><span>⚙️</span><span>Paramètres</span></button>
+  </nav>
+  <div class="header-actions" id="headerCaisseActions">
+    <button type="button" class="btn-add-xxl" onclick="openAddArticleModal()"><span>➕</span><span>AJOUTER</span></button>
+    <button type="button" class="btn-camera-xxl" onclick="openCameraScanner()"><span>📷</span><span>SCANNER</span></button>
+    <button type="button" class="btn-sound" id="btnSound" onclick="toggleSound()"><span id="soundIcon">🔊</span><span id="soundLabel">Son</span></button>
   </div>
+</header>
 
-  <!-- VUE MENU PARAMÈTRES (ENCODAGE SCAN & AJOUT + EXPORT) -->
-  <section class="settings-screen" id="parametresView">
-    <div class="settings-container">
-      <div class="settings-card">
-        <div class="settings-card-title">🛠️ Encoder des articles (Scan & Ajout)</div>
-        <div class="settings-card-desc">
-          Scanne un objet ou ajoute un article avec son nom au micro, son prix au clavier et clique sur <strong>SUIVANT</strong> pour enchaîner. Double-clique sur un article dans <strong>Mes Scans</strong> pour le supprimer.
-        </div>
-        <div class="settings-actions-grid">
-          <button type="button" class="settings-big-btn btn-enc-scan" onclick="openCameraScanner()">
-            <span class="big-ico">📷</span>
-            <span>Encoder par Scan</span>
-          </button>
-          <button type="button" class="settings-big-btn btn-enc-add" onclick="openAddArticleModal()">
-            <span class="big-ico">➕</span>
-            <span>Encoder un Ajout</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="settings-card">
-        <div class="settings-card-title">📄 Export & Réglages</div>
-        <div class="settings-card-desc">
-          Exporte tes scans en code JavaScript pour me les coller et les réintégrer dans le code, ou exporte le catalogue en PDF.
-        </div>
-        <div class="settings-actions-grid">
-          <button type="button" class="settings-big-btn btn-enc-js" onclick="openCodeExportModal()">
-            <span class="big-ico">💻</span>
-            <span>Export Code JS</span>
-          </button>
-          <button type="button" class="settings-big-btn btn-enc-pdf" onclick="exportArticlesToPdf()">
-            <span class="big-ico">📄</span>
-            <span>Export PDF</span>
-          </button>
-          <button type="button" class="settings-big-btn btn-enc-caisse" onclick="switchView('caisse')">
-            <span class="big-ico">🛒</span>
-            <span>Aller à la Caisse</span>
-          </button>
-        </div>
-      </div>
-    </div>
+<!-- VUE CAISSE -->
+<div class="main-layout" id="caisseView">
+  <section class="catalog-section">
+    <div class="categories-bar" id="categoriesBar"></div>
+    <div class="items-grid" id="itemsGrid"></div>
   </section>
 
-  <!-- MODALE EXPORT CODE JAVASCRIPT À RÉINTÉGRER -->
-  <div class="modal-overlay" id="codeExportModal">
-    <div class="modal-box wide-code-box">
-      <div class="modal-title">💻 Export Code JavaScript</div>
-      <div class="settings-card-desc" style="margin-bottom:10px;">
-        Copie ce code et colle-le dans notre discussion pour que je le réintègre directement dans le code :
+  <aside class="register-section">
+    <div class="scanner-display">
+      <div class="scanner-last-item" id="lastScanned">Prêt pour l'addition...</div>
+      <div class="scanner-total-row">
+        <span class="scanner-label">TOTAL À PAYER</span>
+        <span class="scanner-total" id="totalDisplay">0,00 €</span>
       </div>
-      <textarea id="codeExportTextarea" class="code-export-textarea" readonly></textarea>
-      <div class="add-feedback-banner" id="codeExportFeedback"></div>
-      <div style="display:flex; gap:10px; justify-content:space-between; flex-wrap:wrap;">
-        <button type="button" class="btn-pay" style="flex:1;" onclick="copyExportedCode()">
-          📋 Copier le code
-        </button>
-        <button type="button" class="btn-close-modal" onclick="closeCodeExportModal()">✖ Fermer</button>
+    </div>
+    <div class="receipt-list" id="receiptList"></div>
+    <div class="register-footer">
+      <div class="action-buttons">
+        <button type="button" class="btn-clear" onclick="clearCart()">🗑️ Vider</button>
+        <button type="button" class="btn-pay" id="btnPay" onclick="openPaymentModal()" disabled>💳 Payer</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- VUE PARAMÈTRES -->
+<section class="settings-screen" id="parametresView">
+  <div class="settings-container">
+    <div class="settings-card">
+      <div class="settings-card-title">🛠️ Encoder des articles (Scan & Ajout)</div>
+      <div class="settings-card-desc">
+        Scanne un objet ou ajoute un article avec son nom au micro, son prix au clavier et clique sur <strong>SUIVANT</strong> pour enchaîner. Double-clique sur un article dans <strong>Mes Scans</strong> pour le supprimer.
+      </div>
+      <div class="settings-actions-grid">
+        <button type="button" class="settings-big-btn btn-enc-scan" onclick="openCameraScanner()"><span class="big-ico">📷</span><span>Encoder par Scan</span></button>
+        <button type="button" class="settings-big-btn btn-enc-add" onclick="openAddArticleModal()"><span class="big-ico">➕</span><span>Encoder un Ajout</span></button>
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <div class="settings-card-title">📄 Export & Réglages</div>
+      <div class="settings-card-desc">
+        Exporte tes scans en code JavaScript ou exporte ton catalogue en PDF.
+      </div>
+      <div class="settings-actions-grid">
+        <button type="button" class="settings-big-btn btn-enc-js" onclick="openCodeExportModal()"><span class="big-ico">💻</span><span>Export Code JS</span></button>
+        <button type="button" class="settings-big-btn btn-enc-pdf" onclick="exportArticlesToPdf()"><span class="big-ico">📄</span><span>Export PDF</span></button>
+        <button type="button" class="settings-big-btn btn-enc-caisse" onclick="switchView('caisse')"><span class="big-ico">🛒</span><span>Aller à la Caisse</span></button>
       </div>
     </div>
   </div>
+</section>
 
-  <!-- FEUILLE DÉDIÉE À L'EXPORT PDF -->
-  <div id="printExportSheet"></div>
+<!-- MODALE EXPORT CODE -->
+<div class="modal-overlay" id="codeExportModal">
+  <div class="modal-box wide-code-box">
+    <div class="modal-title">💻 Export Code JavaScript</div>
+    <div class="settings-card-desc" style="margin-bottom:10px;">Copie ce code pour sauvegarder tes articles :</div>
+    <textarea id="codeExportTextarea" class="code-export-textarea" readonly></textarea>
+    <div class="add-feedback-banner" id="codeExportFeedback"></div>
+    <div style="display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;">
+      <button type="button" class="btn-pay" style="flex:1;" onclick="copyExportedCode()">📋 Copier le code</button>
+      <button type="button" class="btn-close-modal" onclick="closeCodeExportModal()">✖ Fermer</button>
+    </div>
+  </div>
+</div>
 
-  <!-- MODALE AJOUT D'ARTICLE AVEC MICRO + LOGO OBJET + CLAVIER CHIFFRES + SUIVANT -->
-  <div class="modal-overlay" id="addArticleModal">
-    <div class="modal-box">
-      <div class="modal-title">➕ Encoder un article</div>
-      <div class="add-feedback-banner" id="addFeedbackBanner"></div>
+<div id="printExportSheet"></div>
+
+<!-- MODALE AJOUT -->
+<div class="modal-overlay" id="addArticleModal">
+  <div class="modal-box">
+    <div class="modal-title">➕ Encoder un article</div>
+    <div class="add-feedback-banner" id="addFeedbackBanner"></div>
+
+    <div class="scanned-header-row">
+      <div class="scanned-left">
+        <img id="customGeneratedLogoImg" class="logo-preview-img" src="" alt="Visuel de l'article">
+        <div style="text-align:left;">
+          <div style="font-weight:900;font-size:.95rem;" id="customLogoPreviewTitle">Nouvel article</div>
+          <div style="font-size:.78rem;color:#9333ea;font-weight:800;">Logo objet auto</div>
+        </div>
+      </div>
+      <button type="button" class="btn-regen-logo" onclick="regenerateCustomLogo()" title="Changer le visuel">🎲 Style</button>
+    </div>
+
+    <div class="custom-name-box">
+      <input type="text" id="customArticleNameInput" class="custom-name-input" placeholder="Nom au micro ou clavier..." maxlength="28" oninput="onCustomNameInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmCustomArticle();}" />
+      <button type="button" class="btn-mic-name" id="btnMicName" onclick="toggleVoiceName('add')" title="Dicter le nom au micro"><span>🎤</span><span id="micLabelAdd">Micro</span></button>
+    </div>
+
+    <div class="price-lcd-box">
+      <span class="price-lcd-label">PRIX (€)</span>
+      <span class="price-lcd-value" id="customPriceLcdDisplay">0,00 €</span>
+    </div>
+
+    <div class="numpad-container">
+      <div class="numpad-grid">
+        <button type="button" class="numpad-key" onclick="customNumpadPress('7')">7</button>
+        <button type="button" class="numpad-key" onclick="customNumpadPress('8')">8</button>
+        <button type="button" class="numpad-key" onclick="customNumpadPress('9')">9</button>
+        <button type="button" class="numpad-key key-back" onclick="customNumpadBackspace()">⌫</button>
+        <button type="button" class="numpad-key" onclick="customNumpadPress('4')">4</button>
+        <button type="button" class="numpad-key" onclick="customNumpadPress('5')">5</button>
+        <button type="button" class="numpad-key" onclick="customNumpadPress('6')">6</button>
+        <button type="button" class="numpad-key key-clear" onclick="customNumpadClear()">C</button>
+        <button type="button" class="numpad-key" onclick="customNumpadPress('1')">1</button>
+        <button type="button" class="numpad-key" onclick="customNumpadPress('2')">2</button>
+        <button type="button" class="numpad-key" onclick="customNumpadPress('3')">3</button>
+        <button type="button" class="numpad-key key-enter" onclick="confirmCustomArticle()"><span style="font-size:1.35rem;">➡️</span><span>SUIVANT</span></button>
+        <button type="button" class="numpad-key key-zero" onclick="customNumpadPress('0')">0</button>
+        <button type="button" class="numpad-key" onclick="customNumpadPress('.')">,</button>
+      </div>
+    </div>
+
+    <button type="button" class="btn-close-modal" onclick="closeAddArticleModal()">✖ Fermer</button>
+  </div>
+</div>
+
+<!-- MODALE SCAN -->
+<div class="modal-overlay" id="cameraModal">
+  <div class="modal-box">
+    <div id="cameraCaptureStep">
+      <div class="modal-title">📷 Garde l'objet fixe</div>
+      <div class="auto-scan-status" id="autoScanStatus">Place l'objet fixe dans le cadre...</div>
+
+      <div class="camera-viewport" id="cameraViewport">
+        <video id="cameraVideo" autoplay playsinline muted></video>
+        <div class="scanner-reticle"><div class="scanner-laser"></div></div>
+      </div>
+
+      <div class="auto-scan-bar-wrap"><div class="auto-scan-bar-fill" id="autoScanProgress"></div></div>
+      <div id="cameraErrorMsg" style="display:none;color:#dc2626;font-weight:700;font-size:.9rem;margin-bottom:10px;"></div>
+
+      <div class="camera-controls">
+        <button type="button" class="btn-switch-cam" onclick="switchCamera()" title="Changer de caméra">🔄</button>
+        <button type="button" class="btn-capture" id="btnCapturePhoto" onclick="captureScannedPhoto()">📸 Capturer</button>
+      </div>
+
+      <button type="button" class="btn-close-modal" onclick="closeCameraScanner()">✖ Fermer</button>
+    </div>
+
+    <div id="cameraPriceStep" style="display:none;">
+      <div class="modal-title">🎤 Nom & 💶 Prix du scan</div>
+      <div class="add-feedback-banner" id="scanFeedbackBanner"></div>
 
       <div class="scanned-header-row">
         <div class="scanned-left">
-          <img id="customGeneratedLogoImg" class="logo-preview-img" src="" alt="Visuel de l'article">
+          <img id="generatedLogoImg" class="logo-preview-img" src="" alt="Visuel scanné">
           <div style="text-align:left;">
-            <div style="font-weight:900; font-size:0.95rem;" id="customLogoPreviewTitle">Nouvel article</div>
-            <div style="font-size:0.78rem; color:#9333ea; font-weight:800;">Logo objet auto</div>
+            <div style="font-weight:900;font-size:.95rem;" id="autoItemLabel">Scan #1</div>
+            <div style="font-size:.78rem;color:#ea580c;font-weight:800;">Issu de ta capture</div>
           </div>
         </div>
-        <button type="button" class="btn-regen-logo" onclick="regenerateCustomLogo()" title="Changer le visuel">
-          🎲 Style
-        </button>
+        <div class="guessed-total-box">
+          <div class="guessed-total-label">Total caisse</div>
+          <div class="guessed-total-val" id="guessedTotalDisplay">0,00 €</div>
+        </div>
       </div>
 
       <div class="custom-name-box">
-        <input
-          type="text"
-          id="customArticleNameInput"
-          class="custom-name-input"
-          placeholder="Nom au micro ou clavier..."
-          maxlength="28"
-          oninput="onCustomNameInput()"
-          onkeydown="if(event.key === 'Enter'){ event.preventDefault(); confirmCustomArticle(); }"
-        />
-        <button type="button" class="btn-mic-name" id="btnMicName" onclick="toggleVoiceName('add')" title="Dicter le nom au micro">
-          <span>🎤</span>
-          <span id="micLabelAdd">Micro</span>
-        </button>
+        <input type="text" id="scanArticleNameInput" class="custom-name-input" placeholder="Nom au micro..." maxlength="28" oninput="onScanNameInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();enterAndBackToScan();}" />
+        <button type="button" class="btn-mic-name" id="btnMicScan" onclick="toggleVoiceName('scan')" title="Dicter le nom au micro"><span>🎤</span><span id="micLabelScan">Micro</span></button>
       </div>
 
       <div class="price-lcd-box">
         <span class="price-lcd-label">PRIX (€)</span>
-        <span class="price-lcd-value" id="customPriceLcdDisplay">0,00 €</span>
+        <span class="price-lcd-value" id="priceLcdDisplay">0,00 €</span>
       </div>
 
-      <div class="numpad-container">
+      <div class="numpad-container" id="priceNumpad">
         <div class="numpad-grid">
-          <button type="button" class="numpad-key" onclick="customNumpadPress('7')">7</button>
-          <button type="button" class="numpad-key" onclick="customNumpadPress('8')">8</button>
-          <button type="button" class="numpad-key" onclick="customNumpadPress('9')">9</button>
-          <button type="button" class="numpad-key key-back" onclick="customNumpadBackspace()">⌫</button>
-
-          <button type="button" class="numpad-key" onclick="customNumpadPress('4')">4</button>
-          <button type="button" class="numpad-key" onclick="customNumpadPress('5')">5</button>
-          <button type="button" class="numpad-key" onclick="customNumpadPress('6')">6</button>
-          <button type="button" class="numpad-key key-clear" onclick="customNumpadClear()">C</button>
-
-          <button type="button" class="numpad-key" onclick="customNumpadPress('1')">1</button>
-          <button type="button" class="numpad-key" onclick="customNumpadPress('2')">2</button>
-          <button type="button" class="numpad-key" onclick="customNumpadPress('3')">3</button>
-          <button type="button" class="numpad-key key-enter" onclick="confirmCustomArticle()">
-            <span style="font-size: 1.35rem;">➡️</span>
-            <span>SUIVANT</span>
-          </button>
-
-          <button type="button" class="numpad-key key-zero" onclick="customNumpadPress('0')">0</button>
-          <button type="button" class="numpad-key" onclick="customNumpadPress('.')">,</button>
+          <button type="button" class="numpad-key" onclick="numpadPress('7')">7</button>
+          <button type="button" class="numpad-key" onclick="numpadPress('8')">8</button>
+          <button type="button" class="numpad-key" onclick="numpadPress('9')">9</button>
+          <button type="button" class="numpad-key key-back" onclick="numpadBackspace()">⌫</button>
+          <button type="button" class="numpad-key" onclick="numpadPress('4')">4</button>
+          <button type="button" class="numpad-key" onclick="numpadPress('5')">5</button>
+          <button type="button" class="numpad-key" onclick="numpadPress('6')">6</button>
+          <button type="button" class="numpad-key key-clear" onclick="numpadClear()">C</button>
+          <button type="button" class="numpad-key" onclick="numpadPress('1')">1</button>
+          <button type="button" class="numpad-key" onclick="numpadPress('2')">2</button>
+          <button type="button" class="numpad-key" onclick="numpadPress('3')">3</button>
+          <button type="button" class="numpad-key key-enter" onclick="enterAndBackToScan()"><span style="font-size:1.35rem;">➡️</span><span>SUIVANT</span></button>
+          <button type="button" class="numpad-key key-zero" onclick="numpadPress('0')">0</button>
+          <button type="button" class="numpad-key" onclick="numpadPress('.')">,</button>
         </div>
       </div>
 
-      <button type="button" class="btn-close-modal" onclick="closeAddArticleModal()">✖ Fermer</button>
-    </div>
-  </div>
-
-  <!-- MODALE SCAN OBJET FIXE + NOM VOCAL + PRIX CLAVIER + SUIVANT + RECOMMENCER -->
-  <div class="modal-overlay" id="cameraModal">
-    <div class="modal-box">
-      <div id="cameraCaptureStep">
-        <div class="modal-title">📷 Garde l'objet fixe</div>
-        <div class="auto-scan-status" id="autoScanStatus">
-          Place l'objet fixe dans le cadre...
-        </div>
-
-        <div class="camera-viewport" id="cameraViewport">
-          <video id="cameraVideo" autoplay playsinline muted></video>
-          <div class="scanner-reticle">
-            <div class="scanner-laser"></div>
-          </div>
-        </div>
-
-        <div class="auto-scan-bar-wrap">
-          <div class="auto-scan-bar-fill" id="autoScanProgress"></div>
-        </div>
-
-        <div id="cameraErrorMsg" style="display:none; color:#dc2626; font-weight:700; font-size:0.9rem; margin-bottom:10px;"></div>
-
-        <div class="camera-controls">
-          <button type="button" class="btn-switch-cam" onclick="switchCamera()" title="Changer de caméra">🔄</button>
-          <button type="button" class="btn-capture" id="btnCapturePhoto" onclick="captureScannedPhoto()">
-            📸 Capturer
-          </button>
-        </div>
-
+      <div class="scan-footer-actions">
+        <button type="button" class="btn-restart-scan" onclick="restartCurrentScan()">🔄 Recommencer</button>
         <button type="button" class="btn-close-modal" onclick="closeCameraScanner()">✖ Fermer</button>
       </div>
-
-      <div id="cameraPriceStep" style="display: none;">
-        <div class="modal-title">🎤 Nom & 💶 Prix du scan</div>
-        <div class="add-feedback-banner" id="scanFeedbackBanner"></div>
-
-        <div class="scanned-header-row">
-          <div class="scanned-left">
-            <img id="generatedLogoImg" class="logo-preview-img" src="" alt="Visuel scanné">
-            <div style="text-align:left;">
-              <div style="font-weight:900; font-size:0.95rem;" id="autoItemLabel">Scan #1</div>
-              <div style="font-size:0.78rem; color:#ea580c; font-weight:800;">Issu de ta capture</div>
-            </div>
-          </div>
-          <div class="guessed-total-box">
-            <div class="guessed-total-label">Total caisse</div>
-            <div class="guessed-total-val" id="guessedTotalDisplay">0,00 €</div>
-          </div>
-        </div>
-
-        <div class="custom-name-box">
-          <input
-            type="text"
-            id="scanArticleNameInput"
-            class="custom-name-input"
-            placeholder="Nom au micro..."
-            maxlength="28"
-            oninput="onScanNameInput()"
-            onkeydown="if(event.key === 'Enter'){ event.preventDefault(); enterAndBackToScan(); }"
-          />
-          <button type="button" class="btn-mic-name" id="btnMicScan" onclick="toggleVoiceName('scan')" title="Dicter le nom au micro">
-            <span>🎤</span>
-            <span id="micLabelScan">Micro</span>
-          </button>
-        </div>
-
-        <div class="price-lcd-box">
-          <span class="price-lcd-label">PRIX (€)</span>
-          <span class="price-lcd-value" id="priceLcdDisplay">0,00 €</span>
-        </div>
-
-        <div class="numpad-container" id="priceNumpad">
-          <div class="numpad-grid">
-            <button type="button" class="numpad-key" onclick="numpadPress('7')">7</button>
-            <button type="button" class="numpad-key" onclick="numpadPress('8')">8</button>
-            <button type="button" class="numpad-key" onclick="numpadPress('9')">9</button>
-            <button type="button" class="numpad-key key-back" onclick="numpadBackspace()">⌫</button>
-
-            <button type="button" class="numpad-key" onclick="numpadPress('4')">4</button>
-            <button type="button" class="numpad-key" onclick="numpadPress('5')">5</button>
-            <button type="button" class="numpad-key" onclick="numpadPress('6')">6</button>
-            <button type="button" class="numpad-key key-clear" onclick="numpadClear()">C</button>
-
-            <button type="button" class="numpad-key" onclick="numpadPress('1')">1</button>
-            <button type="button" class="numpad-key" onclick="numpadPress('2')">2</button>
-            <button type="button" class="numpad-key" onclick="numpadPress('3')">3</button>
-            <button type="button" class="numpad-key key-enter" onclick="enterAndBackToScan()">
-              <span style="font-size: 1.35rem;">➡️</span>
-              <span>SUIVANT</span>
-            </button>
-
-            <button type="button" class="numpad-key key-zero" onclick="numpadPress('0')">0</button>
-            <button type="button" class="numpad-key" onclick="numpadPress('.')">,</button>
-          </div>
-        </div>
-
-        <div class="scan-footer-actions">
-          <button type="button" class="btn-restart-scan" onclick="restartCurrentScan()">
-            🔄 Recommencer
-          </button>
-          <button type="button" class="btn-close-modal" onclick="closeCameraScanner()">✖ Fermer</button>
-        </div>
-      </div>
     </div>
   </div>
+</div>
 
-  <!-- MODALE DE PAIEMENT -->
-  <div class="modal-overlay" id="paymentModal">
-    <div class="modal-box">
-      <div id="paymentChoiceStep">
-        <div class="modal-title">Comment veux-tu payer ?</div>
-        <div class="modal-amount" id="modalTotalAmount">0,00 €</div>
+<!-- MODALE PAIEMENT -->
+<div class="modal-overlay" id="paymentModal">
+  <div class="modal-box">
+    <div id="paymentChoiceStep">
+      <div class="modal-title">Comment veux-tu payer ?</div>
+      <div class="modal-amount" id="modalTotalAmount">0,00 €</div>
 
-        <div class="pay-methods">
-          <button type="button" class="pay-method-btn" onclick="payByCard()">
-            <span class="icon">💳</span>
-            <span>Carte Bancaire</span>
-          </button>
-          <button type="button" class="pay-method-btn" onclick="showCashZone()">
-            <span class="icon">💶</span>
-            <span>Billets & Pièces</span>
-          </button>
-        </div>
-
-        <div class="cash-zone" id="cashZone">
-          <div style="font-weight: 800; color: #15803d;">Clique sur les billets donnés par le client :</div>
-          <div class="bills-row">
-            <button type="button" class="bill-btn" onclick="addCash(1)">+ 1 €</button>
-            <button type="button" class="bill-btn" onclick="addCash(2)">+ 2 €</button>
-            <button type="button" class="bill-btn" onclick="addCash(5)">+ 5 €</button>
-            <button type="button" class="bill-btn" onclick="addCash(10)">+ 10 €</button>
-            <button type="button" class="bill-btn" onclick="addCash(20)">+ 20 €</button>
-          </div>
-          <div class="cash-status" id="cashGivenText">Donné : 0,00 € — Manque : 0,00 €</div>
-          <button type="button" class="btn-validate-cash" id="btnValidateCash" onclick="finishCashPayment()" disabled>
-            ✅ Encaisser et rendre la monnaie
-          </button>
-        </div>
-
-        <button type="button" class="btn-close-modal" onclick="closePaymentModal()">Retour aux articles</button>
+      <div class="pay-methods">
+        <button type="button" class="pay-method-btn" onclick="payByCard()"><span class="icon">💳</span><span>Carte Bancaire</span></button>
+        <button type="button" class="pay-method-btn" onclick="showCashZone()"><span class="icon">💶</span><span>Billets & Pièces</span></button>
       </div>
 
-      <div class="success-screen" id="successStep">
-        <div class="success-emoji">🎉</div>
-        <div class="modal-title" style="color: #16a34a;">Merci pour vos achats !</div>
-        <div id="changeMessage" style="font-size: 1.15rem; font-weight: 800; color: #1e293b;"></div>
-        <div style="font-size: 0.95rem; color: #64748b;">Voici votre ticket de caisse 🧾</div>
-        <button type="button" class="btn-pay" style="width: 100%; margin-top: 8px;" onclick="startNewClient()">
-          🛍️ Client suivant !
-        </button>
+      <div class="cash-zone" id="cashZone">
+        <div style="font-weight:800;color:#15803d;">Clique sur les billets donnés par le client :</div>
+        <div class="bills-row">
+          <button type="button" class="bill-btn" onclick="addCash(1)">+ 1 €</button>
+          <button type="button" class="bill-btn" onclick="addCash(2)">+ 2 €</button>
+          <button type="button" class="bill-btn" onclick="addCash(5)">+ 5 €</button>
+          <button type="button" class="bill-btn" onclick="addCash(10)">+ 10 €</button>
+          <button type="button" class="bill-btn" onclick="addCash(20)">+ 20 €</button>
+        </div>
+        <div class="cash-status" id="cashGivenText">Donné : 0,00 € — Manque : 0,00 €</div>
+        <button type="button" class="btn-validate-cash" id="btnValidateCash" onclick="finishCashPayment()" disabled>✅ Encaisser et rendre la monnaie</button>
       </div>
+
+      <button type="button" class="btn-close-modal" onclick="closePaymentModal()">Retour aux articles</button>
+    </div>
+
+    <div class="success-screen" id="successStep">
+      <div class="success-emoji">🎉</div>
+      <div class="modal-title" style="color:#16a34a;">Merci pour vos achats !</div>
+      <div id="changeMessage" style="font-size:1.15rem;font-weight:800;color:#1e293b;"></div>
+      <div style="font-size:.95rem;color:#64748b;">Voici votre ticket de caisse 🧾</div>
+      <button type="button" class="btn-pay" style="width:100%;margin-top:8px;" onclick="startNewClient()">🛍️ Client suivant !</button>
     </div>
   </div>
+</div>
 
-  <canvas id="logoCanvas" width="220" height="170" style="display: none;"></canvas>
-  <canvas id="drawFilterCanvas" width="140" height="140" style="display: none;"></canvas>
-  <canvas id="customLogoCanvas" width="220" height="170" style="display: none;"></canvas>
-  <canvas id="motionCanvas" width="32" height="24" style="display: none;"></canvas>
+<canvas id="logoCanvas" width="220" height="170" style="display:none;"></canvas>
+<canvas id="drawFilterCanvas" width="140" height="140" style="display:none;"></canvas>
+<canvas id="customLogoCanvas" width="220" height="170" style="display:none;"></canvas>
+<canvas id="motionCanvas" width="32" height="24" style="display:none;"></canvas>
 
-  <script>
-    // ==================== NAVIGATION CAISSE / PARAMÈTRES ====================
-    function switchView(viewName) {
-      playClick();
-      stopVoiceRecognition();
-      const isParametres = viewName === 'parametres';
+<script>
+// ==================== NAVIGATION ====================
+function switchView(viewName) {
+  playClick();
+  stopVoiceRecognition();
+  const isParametres = viewName === 'parametres';
+  document.getElementById('tabCaisse').classList.toggle('active', !isParametres);
+  document.getElementById('tabParametres').classList.toggle('active', isParametres);
+  document.getElementById('caisseView').classList.toggle('hidden', isParametres);
+  document.getElementById('parametresView').classList.toggle('visible', isParametres);
+  document.getElementById('headerCaisseActions').style.display = isParametres ? 'none' : 'flex';
+}
 
-      document.getElementById('tabCaisse').classList.toggle('active', !isParametres);
-      document.getElementById('tabParametres').classList.toggle('active', isParametres);
+// ==================== CATALOGUE (VIDE : UNIQUEMENT TES ARTICLES) ====================
+const storeData = [
+  { id: 'mes_scans', name: 'Mes Scans', icon: '📸', items: [] }
+];
 
-      document.getElementById('caisseView').classList.toggle('hidden', isParametres);
-      document.getElementById('parametresView').classList.toggle('visible', isParametres);
-      document.getElementById('headerCaisseActions').style.display = isParametres ? 'none' : 'flex';
-    }
+// Anciens articles par défaut à retirer des sauvegardes existantes
+const LEGACY_DEFAULT_IDS = ['photo_pringles', 'photo_pringles_epice', 'photo_fkdj'];
 
-    // ==================== ARTICLES CLASSÉS DANS LES BONNES CATÉGORIES ====================
-    const classifiedExistingItems = [
-      { categoryId: 'fruits', id: 'photo_pomme', name: 'Pomme', emoji: '🍎', price: 1.00, seed: 0 },
-      { categoryId: 'fruits', id: 'photo_petits_pois', name: 'Petits pois carottes', emoji: '🥕', price: 15.00, seed: 0 },
-      { categoryId: 'frais', id: 'photo_poisson', name: 'Poisson', emoji: '🐟', price: 15.00, seed: 2 },
-      { categoryId: 'frais', id: 'photo_gervais', name: 'Gervais aux fruits', emoji: '🍓', price: 12.00, seed: 3 },
-      { categoryId: 'gouter', id: 'photo_couki', name: 'Couki', emoji: '🍪', price: 25.00, seed: 3 },
-      { categoryId: 'gouter', id: 'photo_tictac', name: 'Tic-tac', emoji: '🍬', price: 3.00, seed: 2 },
-      { categoryId: 'gouter', id: 'photo_tictac_orange', name: 'Tic tac orange', emoji: '🍊', price: 5.00, seed: 3 },
-      { categoryId: 'jouets', id: 'photo_jouer', name: 'Jouer', emoji: '🎮', price: 5.00, seed: 4 },
-      { categoryId: 'jouets', id: 'photo_petit_prince', name: 'Petit prince', emoji: '👑', price: 10.00, seed: 4 }
-    ];
+// ==================== SAUVEGARDE LOCALE, EXPORT CODE & PDF ====================
+const STORAGE_KEY = 'supermarche_mes_scans_v8';
 
-    const uncategorizedPhotoItems = [
-      { id: 'photo_pringles', name: "Pringles's", emoji: '🥔', price: 3.00, seed: 2 },
-      { id: 'photo_pringles_epice', name: "Pringles's épicé", emoji: '🌶️', price: 5.00, seed: 3 },
-      { id: 'photo_fkdj', name: 'Fkdj', emoji: '🎯', price: 1.00, seed: 4 }
-    ];
+function saveScannedItems() {
+  try {
+    const scansCat = storeData.find(c => c.id === 'mes_scans');
+    if (!scansCat) return;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(scansCat.items));
+  } catch (err) {
+    console.warn('Sauvegarde locale impossible :', err);
+  }
+}
 
-    // ==================== CATALOGUE ====================
-    const storeData = [
-      { id: 'mes_scans', name: 'Mes Scans', icon: '📸', items: [] },
-      {
-        id: 'fruits', name: 'Fruits & Légumes', icon: '🍎',
-        items: [
-          { id: 'pomme', name: 'Pomme', emoji: '🍎', price: 0.80 },
-          { id: 'banane', name: 'Banane', emoji: '🍌', price: 0.60 },
-          { id: 'fraise', name: 'Fraises', emoji: '🍓', price: 2.50 },
-          { id: 'orange', name: 'Orange', emoji: '🍊', price: 0.90 },
-          { id: 'pasteque', name: 'Pastèque', emoji: '🍉', price: 3.50 },
-          { id: 'raisin', name: 'Raisin', emoji: '🍇', price: 2.20 },
-          { id: 'carotte', name: 'Carotte', emoji: '🥕', price: 0.70 },
-          { id: 'tomate', name: 'Tomate', emoji: '🍅', price: 0.85 },
-          { id: 'brocoli', name: 'Brocoli', emoji: '🥦', price: 1.60 },
-          { id: 'mais', name: 'Maïs', emoji: '🌽', price: 1.20 }
-        ]
-      },
-      {
-        id: 'boulangerie', name: 'Boulangerie', icon: '🥐',
-        items: [
-          { id: 'baguette', name: 'Baguette', emoji: '🥖', price: 1.10 },
-          { id: 'croissant', name: 'Croissant', emoji: '🥐', price: 1.20 },
-          { id: 'pain_mie', name: 'Pain de mie', emoji: '🍞', price: 1.80 },
-          { id: 'bretzel', name: 'Bretzel', emoji: '🥨', price: 1.50 },
-          { id: 'pancakes', name: 'Pancakes', emoji: '🥞', price: 2.40 },
-          { id: 'gaufre', name: 'Gaufre', emoji: '🧇', price: 2.00 }
-        ]
-      },
-      {
-        id: 'frais', name: 'Crèmerie & Frais', icon: '🧀',
-        items: [
-          { id: 'lait', name: 'Bouteille de lait', emoji: '🥛', price: 1.30 },
-          { id: 'fromage', name: 'Fromage', emoji: '🧀', price: 2.80 },
-          { id: 'oeufs', name: 'Boîte d’œufs', emoji: '🥚', price: 2.40 },
-          { id: 'beurre', name: 'Beurre', emoji: '🧈', price: 2.10 },
-          { id: 'poulet', name: 'Poulet rôti', emoji: '🍗', price: 5.50 },
-          { id: 'poisson', name: 'Poisson frais', emoji: '🐟', price: 4.20 }
-        ]
-      },
-      {
-        id: 'epicerie', name: 'Épicerie & Plats', icon: '🍝',
-        items: [
-          { id: 'pates', name: 'Pâtes', emoji: '🍝', price: 1.50 },
-          { id: 'riz', name: 'Bol de riz', emoji: '🍚', price: 1.70 },
-          { id: 'pizza', name: 'Pizza', emoji: '🍕', price: 4.50 },
-          { id: 'burger', name: 'Hamburger', emoji: '🍔', price: 3.80 },
-          { id: 'frites', name: 'Frites', emoji: '🍟', price: 2.20 },
-          { id: 'miel', name: 'Pot de miel', emoji: '🍯', price: 3.90 },
-          { id: 'cereales', name: 'Céréales', emoji: '🥣', price: 2.90 }
-        ]
-      },
-      {
-        id: 'gouter', name: 'Goûter & Sucreries', icon: '🍪',
-        items: [
-          { id: 'cookie', name: 'Cookie', emoji: '🍪', price: 1.00 },
-          { id: 'chocolat', name: 'Chocolat', emoji: '🍫', price: 1.90 },
-          { id: 'donut', name: 'Donut', emoji: '🍩', price: 1.50 },
-          { id: 'glace', name: 'Glace', emoji: '🍦', price: 2.30 },
-          { id: 'cupcake', name: 'Cupcake', emoji: '🧁', price: 2.10 },
-          { id: 'bonbons', name: 'Bonbons', emoji: '🍬', price: 1.40 },
-          { id: 'sucette', name: 'Sucette', emoji: '🍭', price: 0.90 }
-        ]
-      },
-      {
-        id: 'boissons', name: 'Boissons', icon: '🧃',
-        items: [
-          { id: 'jus', name: 'Jus de fruits', emoji: '🧃', price: 1.20 },
-          { id: 'eau', name: 'Bouteille d’eau', emoji: '💧', price: 0.80 },
-          { id: 'soda', name: 'Soda', emoji: '🥤', price: 1.60 },
-          { id: 'bubble_tea', name: 'Bubble Tea', emoji: '🧋', price: 3.50 },
-          { id: 'chocolat_chaud', name: 'Chocolat chaud', emoji: '☕', price: 2.00 }
-        ]
-      },
-      {
-        id: 'hygiene', name: 'Maison & Hygiène', icon: '🧼',
-        items: [
-          { id: 'savon', name: 'Savon', emoji: '🧼', price: 1.80 },
-          { id: 'brosse_dents', name: 'Brosse à dents', emoji: '🪥', price: 2.20 },
-          { id: 'papier', name: 'Papier toilette', emoji: '🧻', price: 3.20 },
-          { id: 'eponge', name: 'Éponge', emoji: '🧽', price: 1.10 },
-          { id: 'lessive', name: 'Lessive', emoji: '🧴', price: 4.90 }
-        ]
-      },
-      {
-        id: 'jouets', name: 'Jouets & Papeterie', icon: '🧸',
-        items: [
-          { id: 'ours', name: 'Ours en peluche', emoji: '🧸', price: 6.50 },
-          { id: 'ballon', name: 'Ballon', emoji: '⚽', price: 5.00 },
-          { id: 'livre', name: 'Livre d’histoires', emoji: '📚', price: 4.50 },
-          { id: 'crayons', name: 'Crayons couleur', emoji: '🖍️', price: 2.60 },
-          { id: 'cadeau', name: 'Boîte surprise', emoji: '🎁', price: 3.90 }
-        ]
-      }
-    ];
+function loadScannedItems() {
+  const scansCat = storeData.find(c => c.id === 'mes_scans');
+  if (!scansCat) return;
 
-    // ==================== SAUVEGARDE LOCALE, EXPORT CODE JS & EXPORT PDF ====================
-    const STORAGE_KEY = 'supermarche_mes_scans_v8';
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const saved = raw ? JSON.parse(raw) : [];
+    scansCat.items = Array.isArray(saved)
+      ? saved.filter(i => i && !LEGACY_DEFAULT_IDS.includes(i.id))
+      : [];
+  } catch (err) {
+    scansCat.items = [];
+  }
+  saveScannedItems();
 
-    function saveScannedItems() {
-      try {
-        const scansCat = storeData.find(c => c.id === 'mes_scans');
-        if (!scansCat) return;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(scansCat.items));
-      } catch (err) {
-        console.warn('Sauvegarde locale impossible :', err);
-      }
-    }
+  const maxNum = scansCat.items.reduce((max, item) => {
+    const m = String(item.name || '').match(/^Scan #(\d+)$/);
+    return m ? Math.max(max, parseInt(m[1], 10)) : max;
+  }, 0);
+  if (maxNum >= scanCounter) scanCounter = maxNum + 1;
+}
 
-    function injectClassifiedItemsWithLogos() {
-      classifiedExistingItems.forEach(entry => {
-        const cat = storeData.find(c => c.id === entry.categoryId);
-        if (!cat) return;
-        const alreadyThere = cat.items.some(i => i.id === entry.id);
-        if (!alreadyThere) {
-          cat.items.unshift({
-            id: entry.id,
-            name: entry.name,
-            emoji: entry.emoji,
-            price: entry.price,
-            logoUrl: buildArticleLogoDataUrl(entry.name, entry.seed, entry.emoji)
-          });
-        }
-      });
-    }
+function deleteScanItem(itemId) {
+  const scansCat = storeData.find(c => c.id === 'mes_scans');
+  if (!scansCat) return;
+  const target = scansCat.items.find(i => i.id === itemId);
+  if (!target) return;
 
-    function loadScannedItems() {
-      injectClassifiedItemsWithLogos();
+  playClick();
+  const ok = confirm(`Supprimer l'article « ${target.name} » (${formatPrice(target.price)}) ?`);
+  if (!ok) return;
 
-      const scansCat = storeData.find(c => c.id === 'mes_scans');
-      if (!scansCat) return;
+  playTrash();
+  scansCat.items = scansCat.items.filter(i => i.id !== itemId);
+  cart = cart.filter(c => c.id !== itemId);
+  saveScannedItems();
 
-      const defaultUncategorized = uncategorizedPhotoItems.map(item => ({
-        id: item.id,
-        name: item.name,
-        emoji: item.emoji,
-        price: item.price,
-        logoUrl: buildArticleLogoDataUrl(item.name, item.seed, item.emoji)
-      }));
+  document.getElementById('lastScanned').textContent = `🗑️ "${target.name}" supprimé`;
+  renderCategories();
+  renderItems();
+  updateRegister();
+}
 
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const saved = JSON.parse(raw);
-          if (Array.isArray(saved)) {
-            scansCat.items = saved;
-          } else {
-            scansCat.items = defaultUncategorized;
-          }
-        } else {
-          scansCat.items = defaultUncategorized;
-        }
-      } catch (err) {
-        scansCat.items = defaultUncategorized;
-      }
+function openCodeExportModal() {
+  playClick();
+  const scansCat = storeData.find(c => c.id === 'mes_scans');
+  const itemsToExport = scansCat ? scansCat.items : [];
 
-      const maxNum = scansCat.items.reduce((max, item) => {
-        const m = String(item.name || '').match(/(\d+)/);
-        return m ? Math.max(max, parseInt(m[1], 10)) : max;
-      }, 0);
-      if (maxNum >= scanCounter) {
-        scanCounter = maxNum + 1;
-      }
-    }
+  const formattedObjects = itemsToExport.map(item => {
+    const obj = { id: item.id, name: item.name, emoji: item.emoji || '📸', price: Number(item.price || 0) };
+    if (item.logoUrl && item.logoUrl.startsWith('data:image/')) obj.logoUrl = item.logoUrl;
+    return JSON.stringify(obj, null, 2);
+  });
 
-    function deleteScanItem(itemId) {
-      const scansCat = storeData.find(c => c.id === 'mes_scans');
-      if (!scansCat) return;
-
-      const target = scansCat.items.find(i => i.id === itemId);
-      if (!target) return;
-
-      playClick();
-      const ok = confirm(`Supprimer l'article « ${target.name} » (${formatPrice(target.price)}) ?`);
-      if (!ok) return;
-
-      playTrash();
-      scansCat.items = scansCat.items.filter(i => i.id !== itemId);
-      cart = cart.filter(c => c.id !== itemId);
-      saveScannedItems();
-
-      if (activeCategory === 'mes_scans' && scansCat.items.length === 0) {
-        activeCategory = 'fruits';
-      }
-
-      document.getElementById('lastScanned').textContent = `🗑️ "${target.name}" supprimé`;
-      renderCategories();
-      renderItems();
-      updateRegister();
-    }
-
-    function openCodeExportModal() {
-      playClick();
-      const scansCat = storeData.find(c => c.id === 'mes_scans');
-      const itemsToExport = scansCat ? scansCat.items : [];
-
-      const formattedObjects = itemsToExport.map((item, idx) => {
-        const obj = {
-          id: item.id,
-          name: item.name,
-          emoji: item.emoji || '📸',
-          price: Number(item.price || 0),
-          seed: idx
-        };
-        if (item.logoUrl && item.logoUrl.startsWith('data:image/')) {
-          obj.logoUrl = item.logoUrl;
-        }
-        return JSON.stringify(obj, null, 2);
-      });
-
-      const jsSnippet =
-`// À réintégrer dans uncategorizedPhotoItems (ou classifiedExistingItems avec categoryId) :
+  const jsSnippet =
+`// Mes articles scannés :
 const exportedScans = [
 ${formattedObjects.join(',\n')}
 ];`;
 
-      document.getElementById('codeExportTextarea').value = jsSnippet;
-      document.getElementById('codeExportFeedback').textContent =
-        itemsToExport.length > 0
-          ? `${itemsToExport.length} article${itemsToExport.length > 1 ? 's' : ''} prêt${itemsToExport.length > 1 ? 's' : ''} à copier.`
-          : 'Aucun scan dans « Mes Scans » pour le moment.';
-      document.getElementById('codeExportFeedback').classList.remove('error');
-      document.getElementById('codeExportModal').classList.add('open');
+  document.getElementById('codeExportTextarea').value = jsSnippet;
+  document.getElementById('codeExportFeedback').textContent =
+    itemsToExport.length > 0
+      ? `${itemsToExport.length} article${itemsToExport.length > 1 ? 's' : ''} prêt${itemsToExport.length > 1 ? 's' : ''} à copier.`
+      : 'Aucun scan dans « Mes Scans » pour le moment.';
+  document.getElementById('codeExportFeedback').classList.remove('error');
+  document.getElementById('codeExportModal').classList.add('open');
+}
+
+function closeCodeExportModal() {
+  playClick();
+  document.getElementById('codeExportModal').classList.remove('open');
+}
+
+async function copyExportedCode() {
+  playClick();
+  const textarea = document.getElementById('codeExportTextarea');
+  const fb = document.getElementById('codeExportFeedback');
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(textarea.value);
+    } else {
+      textarea.focus();
+      textarea.select();
+      document.execCommand('copy');
     }
+    fb.textContent = '✅ Code copié !';
+    fb.classList.remove('error');
+  } catch (err) {
+    textarea.focus();
+    textarea.select();
+    fb.textContent = 'Sélectionne le texte et fais Copier (Ctrl/Cmd + C).';
+    fb.classList.remove('error');
+  }
+}
 
-    function closeCodeExportModal() {
-      playClick();
-      document.getElementById('codeExportModal').classList.remove('open');
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function exportArticlesToPdf() {
+  playClick();
+  const allItems = storeData.flatMap(cat => cat.items.map(item => ({ ...item, categoryName: cat.name })));
+
+  if (!allItems.length) {
+    alert("Aucun article à exporter en PDF !");
+    return;
+  }
+
+  const today = new Date().toLocaleDateString('fr-FR');
+  const rowsHtml = allItems.map((item, idx) => `
+    <tr>
+      <td><strong>#${idx + 1}</strong></td>
+      <td>${item.logoUrl
+        ? `<img src="${item.logoUrl}" class="pdf-thumb" alt="">`
+        : `<span style="font-size:24pt;">${escapeHtml(item.emoji || '📦')}</span>`}</td>
+      <td><strong>${escapeHtml(item.name)}</strong></td>
+      <td>${escapeHtml(item.categoryName)}</td>
+      <td><strong>${formatPrice(item.price)}</strong></td>
+    </tr>`).join('');
+
+  document.getElementById('printExportSheet').innerHTML = `
+    <div class="pdf-header">
+      <h1>Catalogue des articles — Ma Super Caisse</h1>
+      <p>Exporté le ${today} • ${allItems.length} article${allItems.length > 1 ? 's' : ''}</p>
+    </div>
+    <table class="pdf-table">
+      <thead><tr>
+        <th style="width:8%;">#</th><th style="width:14%;">Visuel</th>
+        <th style="width:36%;">Nom de l'article</th><th style="width:22%;">Catégorie</th>
+        <th style="width:20%;">Prix</th>
+      </tr></thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>`;
+
+  window.print();
+}
+
+// ==================== BRUITAGES ====================
+let soundEnabled = true;
+let audioCtx = null;
+
+function initAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+  document.getElementById('soundLabel').textContent = soundEnabled ? 'Son' : 'Muet';
+  if (soundEnabled) playBeep();
+}
+
+function playTone(type, f1, f2, vol, dur, ramp) {
+  if (!soundEnabled) return;
+  initAudio();
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(f1, now);
+  if (f2) {
+    if (ramp === 'lin') osc.frequency.linearRampToValueAtTime(f2, now + dur);
+    else osc.frequency.exponentialRampToValueAtTime(f2, now + dur);
+  }
+  gain.gain.setValueAtTime(vol, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + dur);
+}
+
+function playBeep()  { playTone('sine', 2150, null, 0.25, 0.09); }
+function playClick() { playTone('triangle', 600, 300, 0.15, 0.04); }
+function playTrash() { playTone('sawtooth', 320, 140, 0.18, 0.16, 'lin'); }
+
+function playCashRegister() {
+  if (!soundEnabled) return;
+  initAudio();
+  const now = audioCtx.currentTime;
+  [1046.5, 1318.5, 1567.98, 2093.0].forEach((freq, idx) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    const start = now + idx * 0.06;
+    osc.frequency.setValueAtTime(freq, start);
+    gain.gain.setValueAtTime(0.22, start);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.4);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(start);
+    osc.stop(start + 0.4);
+  });
+}
+
+// ==================== VISUEL D'ARTICLE & SCAN ====================
+const keywordIcons = [
+  { keys: ['poisson'], icon: '🐟' },
+  { keys: ['petits pois', 'carotte'], icon: '🥕' },
+  { keys: ['pringles', 'chips'], icon: '🥔' },
+  { keys: ['epice', 'épicé', 'piment'], icon: '🌶️' },
+  { keys: ['jouer', 'jeu', 'manette'], icon: '🎮' },
+  { keys: ['couki', 'cookie'], icon: '🍪' },
+  { keys: ['gervais', 'yaourt', 'fruits'], icon: '🍓' },
+  { keys: ['petit prince', 'prince', 'couronne', 'princesse', 'roi'], icon: '👑' },
+  { keys: ['tic tac orange', 'orange'], icon: '🍊' },
+  { keys: ['tic-tac', 'tic tac', 'bonbon', 'bonbons'], icon: '🍬' },
+  { keys: ['licorne'], icon: '🦄' },
+  { keys: ['dragon'], icon: '🐉' },
+  { keys: ['dino', 'dinosaure'], icon: '🦕' },
+  { keys: ['chat', 'chaton'], icon: '🐱' },
+  { keys: ['chien', 'chiot'], icon: '🐶' },
+  { keys: ['lapin'], icon: '🐰' },
+  { keys: ['ours', 'peluche'], icon: '🧸' },
+  { keys: ['cheval', 'poney'], icon: '🐴' },
+  { keys: ['renard'], icon: '🦊' },
+  { keys: ['panda'], icon: '🐼' },
+  { keys: ['fraise'], icon: '🍓' },
+  { keys: ['pomme'], icon: '🍎' },
+  { keys: ['banane'], icon: '🍌' },
+  { keys: ['gateau', 'gâteau', 'anniversaire'], icon: '🎂' },
+  { keys: ['glace'], icon: '🍦' },
+  { keys: ['chocolat'], icon: '🍫' },
+  { keys: ['pizza'], icon: '🍕' },
+  { keys: ['burger', 'hamburger'], icon: '🍔' },
+  { keys: ['fusée', 'fusee', 'espace', 'etoile', 'étoile'], icon: '🚀' },
+  { keys: ['voiture', 'auto', 'camion'], icon: '🚗' },
+  { keys: ['velo', 'vélo', 'trottinette'], icon: '🚲' },
+  { keys: ['ballon', 'foot', 'balle'], icon: '⚽' },
+  { keys: ['livre', 'bd', 'histoire', 'cahier'], icon: '📚' },
+  { keys: ['crayon', 'feutre', 'dessin', 'peinture'], icon: '🖍️' },
+  { keys: ['fleur', 'rose', 'jardin'], icon: '🌸' },
+  { keys: ['arc', 'arc-en-ciel', 'rainbow'], icon: '🌈' },
+  { keys: ['coeur', 'cœur', 'amour'], icon: '💖' },
+  { keys: ['magie', 'baguette', 'sorcier'], icon: '🪄' },
+  { keys: ['cadeau', 'surprise'], icon: '🎁' },
+  { keys: ['musique', 'guitare', 'piano', 'chant'], icon: '🎵' },
+  { keys: ['soleil'], icon: '☀️' },
+  { keys: ['lune'], icon: '🌙' }
+];
+
+const fallbackIcons = ['⭐', '🌟', '⚡', '🔥', '🎈', '💎', '🦋', '🍀', '🎯', '🧸'];
+
+let customLogoStyleSeed = 0;
+let currentCustomLogoUrl = '';
+
+function hashString(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h);
+}
+
+function pickIconForName(rawName, seedOffset) {
+  const lower = (rawName || '').toLowerCase().trim();
+  for (const entry of keywordIcons) {
+    if (entry.keys.some(k => lower.includes(k))) return entry.icon;
+  }
+  if (!lower) return '⭐';
+  return fallbackIcons[(hashString(lower) + seedOffset) % fallbackIcons.length];
+}
+
+function buildArticleLogoDataUrl(name, seedOffset = 0, forcedIcon = null) {
+  const canvas = document.getElementById('customLogoCanvas');
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  const cleanName = (name || '').trim();
+  const mainIcon = forcedIcon || pickIconForName(cleanName, seedOffset);
+  const secondaryIcon = fallbackIcons[(hashString(cleanName.toLowerCase()) + seedOffset + 3) % fallbackIcons.length];
+  const mode = (hashString(cleanName.toLowerCase()) + seedOffset) % 3;
+  const EMO = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+
+  ctx.clearRect(0, 0, w, h);
+  ctx.save();
+  ctx.shadowColor = 'rgba(15,23,42,0.16)';
+  ctx.shadowBlur = 10;
+  ctx.shadowOffsetY = 5;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  if (mode === 0) {
+    ctx.font = '96px ' + EMO;
+    ctx.fillText(mainIcon, w / 2, h / 2 + 2);
+  } else if (mode === 1) {
+    ctx.translate(w / 2 - 8, h / 2 + 4);
+    ctx.rotate(-0.14);
+    ctx.font = '86px ' + EMO;
+    ctx.fillText(mainIcon, 0, 0);
+    ctx.restore();
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(15,23,42,0.14)';
+    ctx.shadowBlur = 6;
+    ctx.shadowOffsetY = 3;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '44px ' + EMO;
+    ctx.fillText(secondaryIcon, w - 42, 42);
+  } else {
+    ctx.font = '76px ' + EMO;
+    ctx.fillText(mainIcon, w / 2 - 24, h / 2 - 6);
+    ctx.font = '68px ' + EMO;
+    ctx.fillText(secondaryIcon, w / 2 + 34, h / 2 + 16);
+  }
+
+  ctx.restore();
+  return canvas.toDataURL('image/png');
+}
+
+function buildScanDrawingLogoDataUrl(snapshotEl, mirrored) {
+  const filterCanvas = document.getElementById('drawFilterCanvas');
+  const fCtx = filterCanvas.getContext('2d', { willReadFrequently: true });
+  const fw = filterCanvas.width;
+  const fh = filterCanvas.height;
+
+  const srcW = snapshotEl.videoWidth || snapshotEl.width;
+  const srcH = snapshotEl.videoHeight || snapshotEl.height;
+  const minSide = Math.min(srcW, srcH) * 0.58;
+  const sx = (srcW - minSide) / 2;
+  const sy = (srcH - minSide) / 2;
+
+  fCtx.clearRect(0, 0, fw, fh);
+  fCtx.save();
+  if (mirrored) {
+    fCtx.translate(fw, 0);
+    fCtx.scale(-1, 1);
+  }
+  fCtx.drawImage(snapshotEl, sx, sy, minSide, minSide, 0, 0, fw, fh);
+  fCtx.restore();
+
+  const imgData = fCtx.getImageData(0, 0, fw, fh);
+  const data = imgData.data;
+
+  let bgR = 0, bgG = 0, bgB = 0, bgCount = 0;
+  for (let x = 0; x < fw; x++) {
+    for (const y of [0, 1, fh - 2, fh - 1]) {
+      const i = (y * fw + x) * 4;
+      bgR += data[i]; bgG += data[i + 1]; bgB += data[i + 2]; bgCount++;
     }
+  }
+  for (let y = 2; y < fh - 2; y++) {
+    for (const x of [0, 1, fw - 2, fw - 1]) {
+      const i = (y * fw + x) * 4;
+      bgR += data[i]; bgG += data[i + 1]; bgB += data[i + 2]; bgCount++;
+    }
+  }
+  bgR /= bgCount; bgG /= bgCount; bgB /= bgCount;
 
-    async function copyExportedCode() {
-      playClick();
-      const textarea = document.getElementById('codeExportTextarea');
-      const text = textarea.value;
-      const fb = document.getElementById('codeExportFeedback');
+  const cx = fw / 2;
+  const cy = fh / 2;
+  const maxR = fw * 0.48;
 
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(text);
-        } else {
-          textarea.focus();
-          textarea.select();
-          document.execCommand('copy');
-        }
-        fb.textContent = '✅ Code copié ! Colle-le ici pour que je le réintègre.';
-        fb.classList.remove('error');
-      } catch (err) {
-        textarea.focus();
-        textarea.select();
-        fb.textContent = 'Sélectionne le texte et fais Copier (Ctrl/Cmd + C).';
-        fb.classList.remove('error');
+  for (let y = 0; y < fh; y++) {
+    for (let x = 0; x < fw; x++) {
+      const idx = (y * fw + x) * 4;
+      const r = Math.min(255, Math.max(0, (data[idx] - 128) * 1.18 + 128));
+      const g = Math.min(255, Math.max(0, (data[idx + 1] - 128) * 1.18 + 128));
+      const b = Math.min(255, Math.max(0, (data[idx + 2] - 128) * 1.18 + 128));
+      data[idx] = r; data[idx + 1] = g; data[idx + 2] = b;
+
+      const colorDist = Math.hypot(r - bgR, g - bgG, b - bgB);
+      const radialDist = Math.hypot(x - cx, y - cy);
+
+      let alpha = 255;
+      if (colorDist < 34) {
+        alpha = Math.max(0, Math.round((colorDist / 34) * 140));
+      } else if (colorDist < 58) {
+        alpha = Math.round(140 + ((colorDist - 34) / 24) * 115);
       }
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function exportArticlesToPdf() {
-      playClick();
-      const allItems = storeData.flatMap(cat =>
-        cat.items.map(item => ({ ...item, categoryName: cat.name }))
-      );
-
-      if (!allItems.length) {
-        alert("Aucun article à exporter en PDF !");
-        return;
+      if (radialDist > maxR * 0.78) {
+        const edgeFactor = Math.max(0, 1 - (radialDist - maxR * 0.78) / (maxR * 0.25));
+        alpha = Math.round(alpha * edgeFactor);
       }
+      data[idx + 3] = alpha;
+    }
+  }
 
-      const today = new Date().toLocaleDateString('fr-FR');
-      const rowsHtml = allItems.map((item, idx) => `
-        <tr>
-          <td><strong>#${idx + 1}</strong></td>
-          <td>
-            ${item.logoUrl
-              ? `<img src="${item.logoUrl}" class="pdf-thumb" alt="">`
-              : `<span style="font-size:24pt;">${escapeHtml(item.emoji || '📦')}</span>`
-            }
-          </td>
-          <td><strong>${escapeHtml(item.name)}</strong></td>
-          <td>${escapeHtml(item.categoryName)}</td>
-          <td><strong>${formatPrice(item.price)}</strong></td>
-        </tr>
-      `).join('');
+  fCtx.putImageData(imgData, 0, 0);
 
-      const sheet = document.getElementById('printExportSheet');
-      sheet.innerHTML = `
-        <div class="pdf-header">
-          <h1>Catalogue des articles — Ma Super Caisse</h1>
-          <p>Exporté le ${today} • ${allItems.length} article${allItems.length > 1 ? 's' : ''}</p>
-        </div>
-        <table class="pdf-table">
-          <thead>
-            <tr>
-              <th style="width:8%;">#</th>
-              <th style="width:14%;">Visuel</th>
-              <th style="width:36%;">Nom de l'article</th>
-              <th style="width:22%;">Catégorie</th>
-              <th style="width:20%;">Prix</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${rowsHtml}
-          </tbody>
-        </table>
-      `;
+  const outCanvas = document.getElementById('logoCanvas');
+  const ctx = outCanvas.getContext('2d');
+  const w = outCanvas.width;
+  const h = outCanvas.height;
 
-      window.print();
+  ctx.clearRect(0, 0, w, h);
+  ctx.save();
+  ctx.shadowColor = 'rgba(15,23,42,0.18)';
+  ctx.shadowBlur = 8;
+  ctx.shadowOffsetY = 4;
+  ctx.drawImage(filterCanvas, 22, 10, w - 44, h - 20);
+  ctx.restore();
+
+  return outCanvas.toDataURL('image/png');
+}
+
+// ==================== MICRO VOCAL ====================
+let voiceRecognition = null;
+let isVoiceListening = false;
+let activeVoiceTarget = null;
+
+function setAddFeedback(msg, isError = false) {
+  const banner = document.getElementById('addFeedbackBanner');
+  banner.textContent = msg || '';
+  banner.classList.toggle('error', Boolean(isError));
+}
+
+function setScanFeedback(msg, isError = false) {
+  const banner = document.getElementById('scanFeedbackBanner');
+  banner.textContent = msg || '';
+  banner.classList.toggle('error', Boolean(isError));
+}
+
+function stopVoiceRecognition() {
+  if (voiceRecognition) {
+    try { voiceRecognition.stop(); } catch (e) {}
+    voiceRecognition = null;
+  }
+  isVoiceListening = false;
+  activeVoiceTarget = null;
+
+  const btnAdd = document.getElementById('btnMicName');
+  const lblAdd = document.getElementById('micLabelAdd');
+  if (btnAdd) btnAdd.classList.remove('listening');
+  if (lblAdd) lblAdd.textContent = 'Micro';
+
+  const btnScan = document.getElementById('btnMicScan');
+  const lblScan = document.getElementById('micLabelScan');
+  if (btnScan) btnScan.classList.remove('listening');
+  if (lblScan) lblScan.textContent = 'Micro';
+}
+
+function toggleVoiceName(target) {
+  playClick();
+  const isSameTarget = isVoiceListening && activeVoiceTarget === target;
+  stopVoiceRecognition();
+
+  if (isSameTarget) {
+    if (target === 'scan') setScanFeedback('Micro arrêté');
+    else setAddFeedback('Micro arrêté');
+    return;
+  }
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    const msg = 'Micro non supporté ici, écris le nom au clavier.';
+    if (target === 'scan') setScanFeedback(msg, true);
+    else setAddFeedback(msg, true);
+    return;
+  }
+
+  try {
+    const rec = new SR();
+    rec.lang = 'fr-FR';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    voiceRecognition = rec;
+    isVoiceListening = true;
+    activeVoiceTarget = target;
+
+    if (target === 'scan') {
+      document.getElementById('btnMicScan').classList.add('listening');
+      document.getElementById('micLabelScan').textContent = 'Écoute...';
+      setScanFeedback('🎤 Dis le nom de l’article scanné...');
+    } else {
+      document.getElementById('btnMicName').classList.add('listening');
+      document.getElementById('micLabelAdd').textContent = 'Écoute...';
+      setAddFeedback('🎤 Dis le nom de l’article...');
     }
 
-    // ==================== BRUITAGES ====================
-    let soundEnabled = true;
-    let audioCtx = null;
-
-    function initAudio() {
-      if (!audioCtx) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContext();
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-    }
-
-    function toggleSound() {
-      soundEnabled = !soundEnabled;
-      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
-      document.getElementById('soundLabel').textContent = soundEnabled ? 'Son' : 'Muet';
-      if (soundEnabled) playBeep();
-    }
-
-    function playBeep() {
-      if (!soundEnabled) return;
-      initAudio();
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(2150, now);
-      gain.gain.setValueAtTime(0.25, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.09);
-    }
-
-    function playClick() {
-      if (!soundEnabled) return;
-      initAudio();
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(600, now);
-      osc.frequency.exponentialRampToValueAtTime(300, now + 0.04);
-      gain.gain.setValueAtTime(0.15, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.04);
-    }
-
-    function playTrash() {
-      if (!soundEnabled) return;
-      initAudio();
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(320, now);
-      osc.frequency.linearRampToValueAtTime(140, now + 0.16);
-      gain.gain.setValueAtTime(0.18, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.16);
-    }
-
-    function playCashRegister() {
-      if (!soundEnabled) return;
-      initAudio();
-      const now = audioCtx.currentTime;
-      const notes = [1046.5, 1318.5, 1567.98, 2093.0];
-      notes.forEach((freq, idx) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        const start = now + idx * 0.06;
-        osc.frequency.setValueAtTime(freq, start);
-        gain.gain.setValueAtTime(0.22, start);
-        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.4);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(start);
-        osc.stop(start + 0.4);
-      });
-    }
-
-    // ==================== VISUEL D'ARTICLE & SCAN FIDÈLE ====================
-    const keywordIcons = [
-      { keys: ['poisson'], icon: '🐟' },
-      { keys: ['petits pois', 'carotte'], icon: '🥕' },
-      { keys: ['pringles', 'chips'], icon: '🥔' },
-      { keys: ['epice', 'épicé', 'piment'], icon: '🌶️' },
-      { keys: ['jouer', 'jeu', 'manette'], icon: '🎮' },
-      { keys: ['couki', 'cookie'], icon: '🍪' },
-      { keys: ['gervais', 'yaourt', 'fruits'], icon: '🍓' },
-      { keys: ['petit prince', 'prince', 'couronne', 'princesse', 'roi'], icon: '👑' },
-      { keys: ['tic tac orange', 'orange'], icon: '🍊' },
-      { keys: ['tic-tac', 'tic tac', 'bonbon', 'bonbons'], icon: '🍬' },
-      { keys: ['licorne'], icon: '🦄' },
-      { keys: ['dragon'], icon: '🐉' },
-      { keys: ['dino', 'dinosaure'], icon: '🦕' },
-      { keys: ['chat', 'chaton'], icon: '🐱' },
-      { keys: ['chien', 'chiot'], icon: '🐶' },
-      { keys: ['lapin'], icon: '🐰' },
-      { keys: ['ours', 'peluche'], icon: '🧸' },
-      { keys: ['cheval', 'poney'], icon: '🐴' },
-      { keys: ['renard'], icon: '🦊' },
-      { keys: ['panda'], icon: '🐼' },
-      { keys: ['fraise'], icon: '🍓' },
-      { keys: ['pomme'], icon: '🍎' },
-      { keys: ['banane'], icon: '🍌' },
-      { keys: ['gateau', 'gâteau', 'anniversaire'], icon: '🎂' },
-      { keys: ['glace'], icon: '🍦' },
-      { keys: ['chocolat'], icon: '🍫' },
-      { keys: ['pizza'], icon: '🍕' },
-      { keys: ['burger', 'hamburger'], icon: '🍔' },
-      { keys: ['fusée', 'fusee', 'espace', 'etoile', 'étoile'], icon: '🚀' },
-      { keys: ['voiture', 'auto', 'camion'], icon: '🚗' },
-      { keys: ['velo', 'vélo', 'trottinette'], icon: '🚲' },
-      { keys: ['ballon', 'foot', 'balle'], icon: '⚽' },
-      { keys: ['livre', 'bd', 'histoire', 'cahier'], icon: '📚' },
-      { keys: ['crayon', 'feutre', 'dessin', 'peinture'], icon: '🖍️' },
-      { keys: ['fleur', 'rose', 'jardin'], icon: '🌸' },
-      { keys: ['arc', 'arc-en-ciel', 'rainbow'], icon: '🌈' },
-      { keys: ['coeur', 'cœur', 'amour'], icon: '💖' },
-      { keys: ['magie', 'baguette', 'sorcier'], icon: '🪄' },
-      { keys: ['cadeau', 'surprise'], icon: '🎁' },
-      { keys: ['musique', 'guitare', 'piano', 'chant'], icon: '🎵' },
-      { keys: ['soleil'], icon: '☀️' },
-      { keys: ['lune'], icon: '🌙' }
-    ];
-
-    const fallbackIcons = ['⭐', '🌟', '⚡', '🔥', '🎈', '💎', '🦋', '🍀', '🎯', '🧸'];
-
-    let customLogoStyleSeed = 0;
-    let currentCustomLogoUrl = '';
-
-    function hashString(str) {
-      let h = 2166136261;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return Math.abs(h);
-    }
-
-    function pickIconForName(rawName, seedOffset) {
-      const lower = (rawName || '').toLowerCase().trim();
-      for (const entry of keywordIcons) {
-        if (entry.keys.some(k => lower.includes(k))) {
-          return entry.icon;
-        }
-      }
-      if (!lower) return '⭐';
-      const idx = (hashString(lower) + seedOffset) % fallbackIcons.length;
-      return fallbackIcons[idx];
-    }
-
-    function buildArticleLogoDataUrl(name, seedOffset = 0, forcedIcon = null) {
-      const canvas = document.getElementById('customLogoCanvas');
-      const ctx = canvas.getContext('2d');
-      const w = canvas.width;
-      const h = canvas.height;
-      const cleanName = (name || '').trim();
-      const mainIcon = forcedIcon || pickIconForName(cleanName, seedOffset);
-      const secondaryIcon = fallbackIcons[(hashString(cleanName.toLowerCase()) + seedOffset + 3) % fallbackIcons.length];
-      const mode = (hashString(cleanName.toLowerCase()) + seedOffset) % 3;
-
-      ctx.clearRect(0, 0, w, h);
-
-      ctx.save();
-      ctx.shadowColor = 'rgba(15, 23, 42, 0.16)';
-      ctx.shadowBlur = 10;
-      ctx.shadowOffsetY = 5;
-
-      if (mode === 0) {
-        ctx.font = '96px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(mainIcon, w / 2, h / 2 + 2);
-      } else if (mode === 1) {
-        ctx.translate(w / 2 - 8, h / 2 + 4);
-        ctx.rotate(-0.14);
-        ctx.font = '86px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(mainIcon, 0, 0);
-        ctx.restore();
-
-        ctx.save();
-        ctx.shadowColor = 'rgba(15, 23, 42, 0.14)';
-        ctx.shadowBlur = 6;
-        ctx.shadowOffsetY = 3;
-        ctx.font = '44px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(secondaryIcon, w - 42, 42);
-      } else {
-        ctx.font = '76px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(mainIcon, w / 2 - 24, h / 2 - 6);
-
-        ctx.font = '68px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
-        ctx.fillText(secondaryIcon, w / 2 + 34, h / 2 + 16);
-      }
-
-      ctx.restore();
-      return canvas.toDataURL('image/png');
-    }
-
-    function buildScanDrawingLogoDataUrl(snapshotEl, mirrored) {
-      const filterCanvas = document.getElementById('drawFilterCanvas');
-      const fCtx = filterCanvas.getContext('2d', { willReadFrequently: true });
-      const fw = filterCanvas.width;
-      const fh = filterCanvas.height;
-
-      const srcW = snapshotEl.videoWidth || snapshotEl.width;
-      const srcH = snapshotEl.videoHeight || snapshotEl.height;
-      const minSide = Math.min(srcW, srcH) * 0.58;
-      const sx = (srcW - minSide) / 2;
-      const sy = (srcH - minSide) / 2;
-
-      fCtx.clearRect(0, 0, fw, fh);
-      fCtx.save();
-      if (mirrored) {
-        fCtx.translate(fw, 0);
-        fCtx.scale(-1, 1);
-      }
-      fCtx.drawImage(snapshotEl, sx, sy, minSide, minSide, 0, 0, fw, fh);
-      fCtx.restore();
-
-      const imgData = fCtx.getImageData(0, 0, fw, fh);
-      const data = imgData.data;
-
-      let bgR = 0, bgG = 0, bgB = 0, bgCount = 0;
-      for (let x = 0; x < fw; x++) {
-        for (const y of [0, 1, fh - 2, fh - 1]) {
-          const i = (y * fw + x) * 4;
-          bgR += data[i];
-          bgG += data[i + 1];
-          bgB += data[i + 2];
-          bgCount++;
-        }
-      }
-      for (let y = 2; y < fh - 2; y++) {
-        for (const x of [0, 1, fw - 2, fw - 1]) {
-          const i = (y * fw + x) * 4;
-          bgR += data[i];
-          bgG += data[i + 1];
-          bgB += data[i + 2];
-          bgCount++;
-        }
-      }
-      bgR /= bgCount;
-      bgG /= bgCount;
-      bgB /= bgCount;
-
-      const cx = fw / 2;
-      const cy = fh / 2;
-      const maxR = fw * 0.48;
-
-      for (let y = 0; y < fh; y++) {
-        for (let x = 0; x < fw; x++) {
-          const idx = (y * fw + x) * 4;
-          let r = data[idx];
-          let g = data[idx + 1];
-          let b = data[idx + 2];
-
-          r = Math.min(255, Math.max(0, (r - 128) * 1.18 + 128));
-          g = Math.min(255, Math.max(0, (g - 128) * 1.18 + 128));
-          b = Math.min(255, Math.max(0, (b - 128) * 1.18 + 128));
-          data[idx] = r;
-          data[idx + 1] = g;
-          data[idx + 2] = b;
-
-          const colorDist = Math.hypot(r - bgR, g - bgG, b - bgB);
-          const radialDist = Math.hypot(x - cx, y - cy);
-
-          let alpha = 255;
-          if (colorDist < 34) {
-            alpha = Math.max(0, Math.round((colorDist / 34) * 140));
-          } else if (colorDist < 58) {
-            alpha = Math.round(140 + ((colorDist - 34) / 24) * 115);
-          }
-
-          if (radialDist > maxR * 0.78) {
-            const edgeFactor = Math.max(0, 1 - (radialDist - maxR * 0.78) / (maxR * 0.25));
-            alpha = Math.round(alpha * edgeFactor);
-          }
-
-          data[idx + 3] = alpha;
-        }
-      }
-
-      fCtx.putImageData(imgData, 0, 0);
-
-      const outCanvas = document.getElementById('logoCanvas');
-      const ctx = outCanvas.getContext('2d');
-      const w = outCanvas.width;
-      const h = outCanvas.height;
-
-      ctx.clearRect(0, 0, w, h);
-      ctx.save();
-      ctx.shadowColor = 'rgba(15, 23, 42, 0.18)';
-      ctx.shadowBlur = 8;
-      ctx.shadowOffsetY = 4;
-      ctx.drawImage(filterCanvas, 22, 10, w - 44, h - 20);
-      ctx.restore();
-
-      return outCanvas.toDataURL('image/png');
-    }
-
-    // ==================== MICRO VOCAL PARTAGÉ (AJOUT & SCAN) ====================
-    let voiceRecognition = null;
-    let isVoiceListening = false;
-    let activeVoiceTarget = null;
-
-    function setAddFeedback(msg, isError = false) {
-      const banner = document.getElementById('addFeedbackBanner');
-      banner.textContent = msg || '';
-      banner.classList.toggle('error', Boolean(isError));
-    }
-
-    function setScanFeedback(msg, isError = false) {
-      const banner = document.getElementById('scanFeedbackBanner');
-      banner.textContent = msg || '';
-      banner.classList.toggle('error', Boolean(isError));
-    }
-
-    function stopVoiceRecognition() {
-      if (voiceRecognition) {
-        try {
-          voiceRecognition.stop();
-        } catch (e) {}
-        voiceRecognition = null;
-      }
-      isVoiceListening = false;
-      activeVoiceTarget = null;
-
-      const btnAdd = document.getElementById('btnMicName');
-      const lblAdd = document.getElementById('micLabelAdd');
-      if (btnAdd) btnAdd.classList.remove('listening');
-      if (lblAdd) lblAdd.textContent = 'Micro';
-
-      const btnScan = document.getElementById('btnMicScan');
-      const lblScan = document.getElementById('micLabelScan');
-      if (btnScan) btnScan.classList.remove('listening');
-      if (lblScan) lblScan.textContent = 'Micro';
-    }
-
-    function toggleVoiceName(target) {
-      playClick();
-      const isSameTarget = isVoiceListening && activeVoiceTarget === target;
-      stopVoiceRecognition();
-
-      if (isSameTarget) {
-        if (target === 'scan') setScanFeedback('Micro arrêté');
-        else setAddFeedback('Micro arrêté');
-        return;
-      }
-
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) {
-        const msg = 'Micro non supporté ici, écris le nom au clavier.';
-        if (target === 'scan') setScanFeedback(msg, true);
-        else setAddFeedback(msg, true);
-        return;
-      }
-
-      try {
-        const rec = new SpeechRecognition();
-        rec.lang = 'fr-FR';
-        rec.interimResults = false;
-        rec.maxAlternatives = 1;
-        voiceRecognition = rec;
-        isVoiceListening = true;
-        activeVoiceTarget = target;
-
+    rec.onresult = (event) => {
+      const transcript = event.results?.[0]?.[0]?.transcript || '';
+      const cleaned = transcript.replace(/[.!?]+$/g, '').trim();
+      if (cleaned) {
+        const formatted = cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
         if (target === 'scan') {
-          document.getElementById('btnMicScan').classList.add('listening');
-          document.getElementById('micLabelScan').textContent = 'Écoute...';
-          setScanFeedback('🎤 Dis le nom de l’article scanné...');
+          document.getElementById('scanArticleNameInput').value = formatted;
+          onScanNameInput();
+          setScanFeedback(`🎤 Entendu : "${formatted}"`);
         } else {
-          document.getElementById('btnMicName').classList.add('listening');
-          document.getElementById('micLabelAdd').textContent = 'Écoute...';
-          setAddFeedback('🎤 Dis le nom de l’article...');
+          document.getElementById('customArticleNameInput').value = formatted;
+          refreshCustomLogoPreview();
+          setAddFeedback(`🎤 Entendu : "${formatted}"`);
         }
-
-        rec.onresult = (event) => {
-          const transcript = event.results?.[0]?.[0]?.transcript || '';
-          const cleaned = transcript.replace(/[.!?]+$/g, '').trim();
-          if (cleaned) {
-            const formatted = cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
-            if (target === 'scan') {
-              const input = document.getElementById('scanArticleNameInput');
-              input.value = formatted;
-              onScanNameInput();
-              setScanFeedback(`🎤 Entendu : "${formatted}"`);
-            } else {
-              const input = document.getElementById('customArticleNameInput');
-              input.value = formatted;
-              refreshCustomLogoPreview();
-              setAddFeedback(`🎤 Entendu : "${formatted}"`);
-            }
-          }
-        };
-
-        rec.onerror = (event) => {
-          const code = event.error || 'erreur';
-          const msg = code === 'not-allowed'
-            ? 'Autorise le micro dans les réglages pour parler.'
-            : 'Je n’ai pas bien entendu, réessaie !';
-          if (target === 'scan') setScanFeedback(msg, true);
-          else setAddFeedback(msg, true);
-        };
-
-        rec.onend = () => {
-          stopVoiceRecognition();
-        };
-
-        rec.start();
-      } catch (err) {
-        stopVoiceRecognition();
-        const msg = 'Impossible de démarrer le micro.';
-        if (target === 'scan') setScanFeedback(msg, true);
-        else setAddFeedback(msg, true);
       }
+    };
+
+    rec.onerror = (event) => {
+      const msg = (event.error || '') === 'not-allowed'
+        ? 'Autorise le micro dans les réglages pour parler.'
+        : 'Je n’ai pas bien entendu, réessaie !';
+      if (target === 'scan') setScanFeedback(msg, true);
+      else setAddFeedback(msg, true);
+    };
+
+    rec.onend = () => { stopVoiceRecognition(); };
+    rec.start();
+  } catch (err) {
+    stopVoiceRecognition();
+    const msg = 'Impossible de démarrer le micro.';
+    if (target === 'scan') setScanFeedback(msg, true);
+    else setAddFeedback(msg, true);
+  }
+}
+
+// ==================== MODALE AJOUT D'ARTICLE ====================
+let customPriceBuffer = '';
+
+function refreshCustomLogoPreview() {
+  const nameVal = document.getElementById('customArticleNameInput').value.trim();
+  document.getElementById('customLogoPreviewTitle').textContent = nameVal || 'Nouvel article';
+  currentCustomLogoUrl = buildArticleLogoDataUrl(nameVal || 'Article', customLogoStyleSeed);
+  document.getElementById('customGeneratedLogoImg').src = currentCustomLogoUrl;
+}
+
+function onCustomNameInput() { refreshCustomLogoPreview(); }
+
+function regenerateCustomLogo() {
+  playClick();
+  customLogoStyleSeed += 1;
+  refreshCustomLogoPreview();
+}
+
+function updateCustomPriceLcd() {
+  document.getElementById('customPriceLcdDisplay').textContent =
+    customPriceBuffer ? (customPriceBuffer.replace('.', ',') + ' €') : '0,00 €';
+}
+
+function customNumpadPress(char) {
+  playClick();
+  if (char === '.') {
+    if (customPriceBuffer.includes('.')) return;
+    customPriceBuffer = customPriceBuffer === '' ? '0.' : customPriceBuffer + '.';
+  } else {
+    if (customPriceBuffer.includes('.')) {
+      if (customPriceBuffer.split('.')[1].length >= 2) return;
+    } else if (customPriceBuffer.length >= 4) {
+      return;
     }
+    customPriceBuffer = customPriceBuffer === '0' ? char : customPriceBuffer + char;
+  }
+  updateCustomPriceLcd();
+}
 
-    // ==================== MODALE AJOUT D'ARTICLE ====================
-    let customPriceBuffer = '';
+function customNumpadBackspace() {
+  playClick();
+  customPriceBuffer = customPriceBuffer.slice(0, -1);
+  updateCustomPriceLcd();
+}
 
-    function refreshCustomLogoPreview() {
-      const nameVal = document.getElementById('customArticleNameInput').value.trim();
-      document.getElementById('customLogoPreviewTitle').textContent = nameVal || 'Nouvel article';
-      currentCustomLogoUrl = buildArticleLogoDataUrl(nameVal || 'Article', customLogoStyleSeed);
-      document.getElementById('customGeneratedLogoImg').src = currentCustomLogoUrl;
+function customNumpadClear() {
+  playTrash();
+  customPriceBuffer = '';
+  updateCustomPriceLcd();
+}
+
+function openAddArticleModal() {
+  playClick();
+  stopVoiceRecognition();
+  customLogoStyleSeed = 0;
+  customPriceBuffer = '';
+  const input = document.getElementById('customArticleNameInput');
+  input.value = '';
+  setAddFeedback('');
+  updateCustomPriceLcd();
+  refreshCustomLogoPreview();
+  document.getElementById('addArticleModal').classList.add('open');
+  setTimeout(() => input.focus(), 80);
+}
+
+function closeAddArticleModal() {
+  playClick();
+  stopVoiceRecognition();
+  document.getElementById('addArticleModal').classList.remove('open');
+}
+
+function confirmCustomArticle() {
+  const input = document.getElementById('customArticleNameInput');
+  const name = input.value.trim();
+  const rawPrice = parseFloat(customPriceBuffer);
+
+  if (!name) {
+    playTrash();
+    setAddFeedback('Écris ou dicte le nom de l’article d’abord !', true);
+    input.style.borderColor = '#ef4444';
+    input.focus();
+    setTimeout(() => input.style.borderColor = '#d8b4fe', 400);
+    return;
+  }
+
+  if (isNaN(rawPrice) || rawPrice <= 0) {
+    playTrash();
+    setAddFeedback('Tape un prix avec les chiffres !', true);
+    const lcdBox = document.querySelector('#addArticleModal .price-lcd-box');
+    lcdBox.style.borderColor = '#ef4444';
+    setTimeout(() => lcdBox.style.borderColor = '#22c55e', 400);
+    return;
+  }
+
+  stopVoiceRecognition();
+
+  const finalPrice = Math.round(rawPrice * 100) / 100;
+  const logoUrl = buildArticleLogoDataUrl(name, customLogoStyleSeed);
+  const iconChar = pickIconForName(name, customLogoStyleSeed);
+
+  const newItem = {
+    id: 'custom_' + Date.now(),
+    name: name,
+    emoji: iconChar,
+    logoUrl: logoUrl,
+    price: finalPrice
+  };
+
+  storeData.find(c => c.id === 'mes_scans').items.unshift(newItem);
+  saveScannedItems();
+  cart.push({ ...newItem, qty: 1 });
+
+  playBeep();
+  document.getElementById('lastScanned').textContent = `${iconChar} ${name} : +${formatPrice(finalPrice)}`;
+
+  renderCategories();
+  renderItems();
+  updateRegister();
+
+  input.value = '';
+  customPriceBuffer = '';
+  customLogoStyleSeed += 1;
+  updateCustomPriceLcd();
+  refreshCustomLogoPreview();
+  setAddFeedback(`✅ "${name}" (${formatPrice(finalPrice)}) ajouté ! Article suivant ?`);
+}
+
+// ==================== CLAVIER NUMÉRIQUE SCAN ====================
+let priceInputBuffer = '';
+let currentDraftItem = null;
+let rawScanVideoSnapshot = null;
+
+function updatePriceLcdAndGuessedTotal() {
+  document.getElementById('priceLcdDisplay').textContent =
+    priceInputBuffer ? (priceInputBuffer.replace('.', ',') + ' €') : '0,00 €';
+
+  const currentTyped = parseFloat(priceInputBuffer);
+  const addedVal = (!isNaN(currentTyped) && currentTyped > 0) ? currentTyped : 0;
+  document.getElementById('guessedTotalDisplay').textContent = formatPrice(getCartTotal() + addedVal);
+}
+
+function onScanNameInput() {
+  const typedName = document.getElementById('scanArticleNameInput').value.trim();
+  document.getElementById('autoItemLabel').textContent = typedName || `Scan #${scanCounter}`;
+}
+
+function numpadPress(char) {
+  playClick();
+  if (char === '.') {
+    if (priceInputBuffer.includes('.')) return;
+    priceInputBuffer = priceInputBuffer === '' ? '0.' : priceInputBuffer + '.';
+  } else {
+    if (priceInputBuffer.includes('.')) {
+      if (priceInputBuffer.split('.')[1].length >= 2) return;
+    } else if (priceInputBuffer.length >= 4) {
+      return;
     }
+    priceInputBuffer = priceInputBuffer === '0' ? char : priceInputBuffer + char;
+  }
+  updatePriceLcdAndGuessedTotal();
+}
 
-    function onCustomNameInput() {
-      refreshCustomLogoPreview();
-    }
+function numpadBackspace() {
+  playClick();
+  priceInputBuffer = priceInputBuffer.slice(0, -1);
+  updatePriceLcdAndGuessedTotal();
+}
 
-    function regenerateCustomLogo() {
-      playClick();
-      customLogoStyleSeed += 1;
-      refreshCustomLogoPreview();
-    }
+function numpadClear() {
+  playTrash();
+  priceInputBuffer = '';
+  updatePriceLcdAndGuessedTotal();
+}
 
-    function updateCustomPriceLcd() {
-      const lcd = document.getElementById('customPriceLcdDisplay');
-      lcd.textContent = customPriceBuffer ? (customPriceBuffer.replace('.', ',') + ' €') : '0,00 €';
-    }
+document.addEventListener('keydown', (e) => {
+  const addOpen = document.getElementById('addArticleModal').classList.contains('open');
+  if (addOpen) {
+    if (document.activeElement === document.getElementById('customArticleNameInput')) return;
+    if (/^[0-9]$/.test(e.key)) { e.preventDefault(); customNumpadPress(e.key); }
+    else if (e.key === ',' || e.key === '.') { e.preventDefault(); customNumpadPress('.'); }
+    else if (e.key === 'Backspace') { e.preventDefault(); customNumpadBackspace(); }
+    else if (e.key === 'Delete' || e.key === 'Escape') { e.preventDefault(); customNumpadClear(); }
+    else if (e.key === 'Enter') { e.preventDefault(); confirmCustomArticle(); }
+    return;
+  }
 
-    function customNumpadPress(char) {
-      playClick();
-      if (char === '.') {
-        if (customPriceBuffer.includes('.')) return;
-        customPriceBuffer = customPriceBuffer === '' ? '0.' : customPriceBuffer + '.';
-      } else {
-        if (customPriceBuffer.includes('.')) {
-          const decimals = customPriceBuffer.split('.')[1];
-          if (decimals.length >= 2) return;
-        } else if (customPriceBuffer.length >= 4) {
-          return;
-        }
-        customPriceBuffer = customPriceBuffer === '0' ? char : customPriceBuffer + char;
-      }
-      updateCustomPriceLcd();
-    }
+  const modalOpen = document.getElementById('cameraModal').classList.contains('open');
+  const priceStepVisible = document.getElementById('cameraPriceStep').style.display !== 'none';
+  if (!modalOpen || !priceStepVisible) return;
+  if (document.activeElement === document.getElementById('scanArticleNameInput')) return;
 
-    function customNumpadBackspace() {
-      playClick();
-      customPriceBuffer = customPriceBuffer.slice(0, -1);
-      updateCustomPriceLcd();
-    }
+  if (/^[0-9]$/.test(e.key)) { e.preventDefault(); numpadPress(e.key); }
+  else if (e.key === ',' || e.key === '.') { e.preventDefault(); numpadPress('.'); }
+  else if (e.key === 'Backspace') { e.preventDefault(); numpadBackspace(); }
+  else if (e.key === 'Delete' || e.key === 'Escape') { e.preventDefault(); numpadClear(); }
+  else if (e.key === 'Enter') { e.preventDefault(); enterAndBackToScan(); }
+});
 
-    function customNumpadClear() {
-      playTrash();
-      customPriceBuffer = '';
-      updateCustomPriceLcd();
-    }
+// ==================== SCAN AUTO SUR OBJET FIXE ====================
+let cameraStream = null;
+let useFrontCamera = false;
+let capturedLogoDataUrl = '';
+let scanCounter = 1;
+let fixedScanInterval = null;
+let baselineFrame = null;
+let lastFrame = null;
+let fixedFramesCount = 0;
+let isCapturing = false;
 
-    function openAddArticleModal() {
-      playClick();
-      stopVoiceRecognition();
-      customLogoStyleSeed = 0;
-      customPriceBuffer = '';
-      const input = document.getElementById('customArticleNameInput');
-      input.value = '';
-      setAddFeedback('');
-      updateCustomPriceLcd();
-      refreshCustomLogoPreview();
-      document.getElementById('addArticleModal').classList.add('open');
-      setTimeout(() => input.focus(), 80);
-    }
+async function openCameraScanner() {
+  playClick();
+  stopVoiceRecognition();
+  isCapturing = false;
+  currentDraftItem = null;
+  rawScanVideoSnapshot = null;
 
-    function closeAddArticleModal() {
-      playClick();
-      stopVoiceRecognition();
-      document.getElementById('addArticleModal').classList.remove('open');
-    }
+  document.getElementById('cameraCaptureStep').style.display = 'block';
+  document.getElementById('cameraPriceStep').style.display = 'none';
+  document.getElementById('cameraErrorMsg').style.display = 'none';
+  document.getElementById('autoScanProgress').style.width = '0%';
+  document.getElementById('autoScanStatus').textContent = "Place l'objet fixe dans le cadre...";
+  document.getElementById('cameraViewport').classList.remove('detecting');
+  document.getElementById('cameraModal').classList.add('open');
 
-    function confirmCustomArticle() {
-      const input = document.getElementById('customArticleNameInput');
-      const name = input.value.trim();
-      const rawPrice = parseFloat(customPriceBuffer);
+  await startCameraStream();
+}
 
-      if (!name) {
-        playTrash();
-        setAddFeedback('Écris ou dicte le nom de l’article d’abord !', true);
-        input.style.borderColor = '#ef4444';
-        input.focus();
-        setTimeout(() => input.style.borderColor = '#d8b4fe', 400);
-        return;
-      }
+async function restartCurrentScan() {
+  playClick();
+  stopVoiceRecognition();
+  isCapturing = false;
+  currentDraftItem = null;
+  rawScanVideoSnapshot = null;
+  capturedLogoDataUrl = '';
+  priceInputBuffer = '';
 
-      if (isNaN(rawPrice) || rawPrice <= 0) {
-        playTrash();
-        setAddFeedback('Tape un prix avec les chiffres !', true);
-        const lcdBox = document.querySelector('#addArticleModal .price-lcd-box');
-        lcdBox.style.borderColor = '#ef4444';
-        setTimeout(() => lcdBox.style.borderColor = '#22c55e', 400);
-        return;
-      }
+  document.getElementById('scanArticleNameInput').value = '';
+  setScanFeedback('');
+  updatePriceLcdAndGuessedTotal();
 
-      stopVoiceRecognition();
+  document.getElementById('cameraPriceStep').style.display = 'none';
+  document.getElementById('cameraCaptureStep').style.display = 'block';
+  document.getElementById('cameraErrorMsg').style.display = 'none';
+  document.getElementById('autoScanProgress').style.width = '0%';
+  document.getElementById('cameraViewport').classList.remove('detecting');
+  document.getElementById('autoScanStatus').textContent = "🔄 Nouveau scan — place l'objet fixe...";
 
-      const finalPrice = Math.round(rawPrice * 100) / 100;
-      const logoUrl = buildArticleLogoDataUrl(name, customLogoStyleSeed);
-      const iconChar = pickIconForName(name, customLogoStyleSeed);
+  await startCameraStream();
+}
 
-      const newItem = {
-        id: 'custom_' + Date.now(),
-        name: name,
-        emoji: iconChar,
-        logoUrl: logoUrl,
-        price: finalPrice
-      };
+async function startCameraStream() {
+  stopCameraStream();
+  const video = document.getElementById('cameraVideo');
+  const errorEl = document.getElementById('cameraErrorMsg');
 
-      const scansCategory = storeData.find(c => c.id === 'mes_scans');
-      scansCategory.items.unshift(newItem);
-      saveScannedItems();
-      cart.push({ ...newItem, qty: 1 });
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    errorEl.textContent = "Ton navigateur n'autorise pas la caméra (essaie en HTTPS).";
+    errorEl.style.display = 'block';
+    return;
+  }
 
-      playBeep();
-      document.getElementById('lastScanned').textContent =
-        `${iconChar} ${name} : +${formatPrice(finalPrice)}`;
-
-      activeCategory = 'mes_scans';
-      renderCategories();
-      renderItems();
-      updateRegister();
-
-      input.value = '';
-      customPriceBuffer = '';
-      customLogoStyleSeed += 1;
-      updateCustomPriceLcd();
-      refreshCustomLogoPreview();
-      setAddFeedback(`✅ "${name}" (${formatPrice(finalPrice)}) ajouté ! Article suivant ?`);
-    }
-
-    // ==================== CLAVIER NUMÉRIQUE SCAN + TOTAL DEVINÉ ====================
-    let priceInputBuffer = '';
-    let currentDraftItem = null;
-    let rawScanVideoSnapshot = null;
-
-    function updatePriceLcdAndGuessedTotal() {
-      const lcd = document.getElementById('priceLcdDisplay');
-      const guessedEl = document.getElementById('guessedTotalDisplay');
-
-      lcd.textContent = priceInputBuffer ? (priceInputBuffer.replace('.', ',') + ' €') : '0,00 €';
-
-      const currentTyped = parseFloat(priceInputBuffer);
-      const addedVal = (!isNaN(currentTyped) && currentTyped > 0) ? currentTyped : 0;
-      const guessedTotal = getCartTotal() + addedVal;
-      guessedEl.textContent = formatPrice(guessedTotal);
-    }
-
-    function onScanNameInput() {
-      const typedName = document.getElementById('scanArticleNameInput').value.trim();
-      const labelEl = document.getElementById('autoItemLabel');
-      labelEl.textContent = typedName || `Scan #${scanCounter}`;
-    }
-
-    function numpadPress(char) {
-      playClick();
-      if (char === '.') {
-        if (priceInputBuffer.includes('.')) return;
-        priceInputBuffer = priceInputBuffer === '' ? '0.' : priceInputBuffer + '.';
-      } else {
-        if (priceInputBuffer.includes('.')) {
-          const decimals = priceInputBuffer.split('.')[1];
-          if (decimals.length >= 2) return;
-        } else if (priceInputBuffer.length >= 4) {
-          return;
-        }
-        priceInputBuffer = priceInputBuffer === '0' ? char : priceInputBuffer + char;
-      }
-      updatePriceLcdAndGuessedTotal();
-    }
-
-    function numpadBackspace() {
-      playClick();
-      priceInputBuffer = priceInputBuffer.slice(0, -1);
-      updatePriceLcdAndGuessedTotal();
-    }
-
-    function numpadClear() {
-      playTrash();
-      priceInputBuffer = '';
-      updatePriceLcdAndGuessedTotal();
-    }
-
-    document.addEventListener('keydown', (e) => {
-      const addOpen = document.getElementById('addArticleModal').classList.contains('open');
-      if (addOpen) {
-        if (document.activeElement === document.getElementById('customArticleNameInput')) {
-          return;
-        }
-        if (/^[0-9]$/.test(e.key)) {
-          e.preventDefault();
-          customNumpadPress(e.key);
-        } else if (e.key === ',' || e.key === '.') {
-          e.preventDefault();
-          customNumpadPress('.');
-        } else if (e.key === 'Backspace') {
-          e.preventDefault();
-          customNumpadBackspace();
-        } else if (e.key === 'Delete' || e.key === 'Escape') {
-          e.preventDefault();
-          customNumpadClear();
-        } else if (e.key === 'Enter') {
-          e.preventDefault();
-          confirmCustomArticle();
-        }
-        return;
-      }
-
-      const modalOpen = document.getElementById('cameraModal').classList.contains('open');
-      const priceStepVisible = document.getElementById('cameraPriceStep').style.display !== 'none';
-
-      if (!modalOpen || !priceStepVisible) return;
-      if (document.activeElement === document.getElementById('scanArticleNameInput')) return;
-
-      if (/^[0-9]$/.test(e.key)) {
-        e.preventDefault();
-        numpadPress(e.key);
-      } else if (e.key === ',' || e.key === '.') {
-        e.preventDefault();
-        numpadPress('.');
-      } else if (e.key === 'Backspace') {
-        e.preventDefault();
-        numpadBackspace();
-      } else if (e.key === 'Delete' || e.key === 'Escape') {
-        e.preventDefault();
-        numpadClear();
-      } else if (e.key === 'Enter') {
-        e.preventDefault();
-        enterAndBackToScan();
-      }
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: useFrontCamera ? 'user' : 'environment',
+        width: { ideal: 480 },
+        height: { ideal: 360 }
+      },
+      audio: false
     });
+    video.srcObject = cameraStream;
+    video.onloadedmetadata = () => {
+      video.play().catch(() => {});
+      startFixedObjectScan();
+    };
+  } catch (err) {
+    errorEl.textContent = "Impossible d'ouvrir l'appareil photo. Vérifie les permissions !";
+    errorEl.style.display = 'block';
+  }
+}
 
-    // ==================== SCAN AUTO SUR OBJET FIXE ====================
-    let cameraStream = null;
-    let useFrontCamera = false;
-    let capturedLogoDataUrl = '';
-    let scanCounter = 1;
-    let fixedScanInterval = null;
-    let baselineFrame = null;
-    let lastFrame = null;
-    let fixedFramesCount = 0;
-    let isCapturing = false;
+function startFixedObjectScan() {
+  stopFixedObjectScan();
+  baselineFrame = null;
+  lastFrame = null;
+  fixedFramesCount = 0;
 
-    async function openCameraScanner() {
-      playClick();
-      stopVoiceRecognition();
-      isCapturing = false;
-      currentDraftItem = null;
-      rawScanVideoSnapshot = null;
+  const video = document.getElementById('cameraVideo');
+  const canvas = document.getElementById('motionCanvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const w = canvas.width;
+  const h = canvas.height;
 
-      document.getElementById('cameraCaptureStep').style.display = 'block';
-      document.getElementById('cameraPriceStep').style.display = 'none';
-      document.getElementById('cameraErrorMsg').style.display = 'none';
-      document.getElementById('autoScanProgress').style.width = '0%';
-      document.getElementById('autoScanStatus').textContent = "Place l'objet fixe dans le cadre...";
-      document.getElementById('cameraViewport').classList.remove('detecting');
-      document.getElementById('cameraModal').classList.add('open');
+  setTimeout(() => {
+    if (!cameraStream || isCapturing) return;
+    ctx.drawImage(video, 0, 0, w, h);
+    baselineFrame = new Uint8ClampedArray(ctx.getImageData(0, 0, w, h).data);
+    lastFrame = new Uint8ClampedArray(baselineFrame);
 
-      await startCameraStream();
-    }
+    fixedScanInterval = setInterval(() => {
+      if (!cameraStream || isCapturing || !video.videoWidth) return;
 
-    async function restartCurrentScan() {
-      playClick();
-      stopVoiceRecognition();
-      isCapturing = false;
-      currentDraftItem = null;
-      rawScanVideoSnapshot = null;
-      capturedLogoDataUrl = '';
-      priceInputBuffer = '';
+      ctx.drawImage(video, 0, 0, w, h);
+      const currentData = ctx.getImageData(0, 0, w, h).data;
 
-      document.getElementById('scanArticleNameInput').value = '';
-      setScanFeedback('');
-      updatePriceLcdAndGuessedTotal();
+      let diffFromBg = 0, frameMotion = 0, sampled = 0;
 
-      document.getElementById('cameraPriceStep').style.display = 'none';
-      document.getElementById('cameraCaptureStep').style.display = 'block';
-      document.getElementById('cameraErrorMsg').style.display = 'none';
-      document.getElementById('autoScanProgress').style.width = '0%';
-      document.getElementById('cameraViewport').classList.remove('detecting');
-      document.getElementById('autoScanStatus').textContent = "🔄 Nouveau scan — place l'objet fixe...";
+      for (let y = 3; y < h - 3; y++) {
+        for (let x = 4; x < w - 4; x++) {
+          const idx = (y * w + x) * 4;
+          const bgDiff =
+            Math.abs(currentData[idx] - baselineFrame[idx]) +
+            Math.abs(currentData[idx + 1] - baselineFrame[idx + 1]) +
+            Math.abs(currentData[idx + 2] - baselineFrame[idx + 2]);
+          const motDiff =
+            Math.abs(currentData[idx] - lastFrame[idx]) +
+            Math.abs(currentData[idx + 1] - lastFrame[idx + 1]) +
+            Math.abs(currentData[idx + 2] - lastFrame[idx + 2]);
 
-      await startCameraStream();
-    }
-
-    async function startCameraStream() {
-      stopCameraStream();
-      const video = document.getElementById('cameraVideo');
-      const errorEl = document.getElementById('cameraErrorMsg');
-
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        errorEl.textContent = "Ton navigateur n'autorise pas la caméra (essaie en HTTPS).";
-        errorEl.style.display = 'block';
-        return;
+          if (bgDiff > 60) diffFromBg++;
+          if (motDiff > 35) frameMotion++;
+          sampled++;
+        }
       }
 
-      try {
-        cameraStream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: useFrontCamera ? 'user' : 'environment',
-            width: { ideal: 480 },
-            height: { ideal: 360 }
-          },
-          audio: false
-        });
-        video.srcObject = cameraStream;
-        video.onloadedmetadata = () => {
-          video.play().catch(() => {});
-          startFixedObjectScan();
-        };
-      } catch (err) {
-        errorEl.textContent = "Impossible d'ouvrir l'appareil photo. Vérifie les permissions !";
-        errorEl.style.display = 'block';
-      }
-    }
+      lastFrame.set(currentData);
 
-    function startFixedObjectScan() {
-      stopFixedObjectScan();
-      baselineFrame = null;
-      lastFrame = null;
-      fixedFramesCount = 0;
+      const objectPresent = (diffFromBg / sampled) > 0.15;
+      const isStill = (frameMotion / sampled) < 0.09;
+      const viewportEl = document.getElementById('cameraViewport');
+      const statusEl = document.getElementById('autoScanStatus');
+      const progressEl = document.getElementById('autoScanProgress');
 
-      const video = document.getElementById('cameraVideo');
-      const canvas = document.getElementById('motionCanvas');
-      const ctx = canvas.getContext('2d', { willReadFrequently: true });
-      const w = canvas.width;
-      const h = canvas.height;
-
-      setTimeout(() => {
-        if (!cameraStream || isCapturing) return;
-        ctx.drawImage(video, 0, 0, w, h);
-        baselineFrame = new Uint8ClampedArray(ctx.getImageData(0, 0, w, h).data);
-        lastFrame = new Uint8ClampedArray(baselineFrame);
-
-        fixedScanInterval = setInterval(() => {
-          if (!cameraStream || isCapturing || !video.videoWidth) return;
-
-          ctx.drawImage(video, 0, 0, w, h);
-          const currentData = ctx.getImageData(0, 0, w, h).data;
-
-          let diffFromBg = 0;
-          let frameMotion = 0;
-          let sampled = 0;
-
-          for (let y = 3; y < h - 3; y++) {
-            for (let x = 4; x < w - 4; x++) {
-              const idx = (y * w + x) * 4;
-              const bgDiff =
-                Math.abs(currentData[idx] - baselineFrame[idx]) +
-                Math.abs(currentData[idx + 1] - baselineFrame[idx + 1]) +
-                Math.abs(currentData[idx + 2] - baselineFrame[idx + 2]);
-
-              const motDiff =
-                Math.abs(currentData[idx] - lastFrame[idx]) +
-                Math.abs(currentData[idx + 1] - lastFrame[idx + 1]) +
-                Math.abs(currentData[idx + 2] - lastFrame[idx + 2]);
-
-              if (bgDiff > 60) diffFromBg++;
-              if (motDiff > 35) frameMotion++;
-              sampled++;
-            }
-          }
-
-          lastFrame.set(currentData);
-
-          const objectPresent = (diffFromBg / sampled) > 0.15;
-          const isStill = (frameMotion / sampled) < 0.09;
-          const viewportEl = document.getElementById('cameraViewport');
-          const statusEl = document.getElementById('autoScanStatus');
-          const progressEl = document.getElementById('autoScanProgress');
-
-          if (objectPresent && isStill) {
-            fixedFramesCount += 1;
-            viewportEl.classList.add('detecting');
-            statusEl.textContent = "🎯 Objet fixe détecté...";
-          } else if (objectPresent && !isStill) {
-            fixedFramesCount = Math.max(0, fixedFramesCount - 0.5);
-            viewportEl.classList.remove('detecting');
-            statusEl.textContent = "✋ Garde l'objet bien fixe...";
-          } else {
-            fixedFramesCount = Math.max(0, fixedFramesCount - 1);
-            viewportEl.classList.remove('detecting');
-            statusEl.textContent = "Place l'objet fixe dans le cadre...";
-          }
-
-          const pct = Math.min(100, Math.round((fixedFramesCount / 5) * 100));
-          progressEl.style.width = pct + '%';
-
-          if (fixedFramesCount >= 5) {
-            captureScannedPhoto();
-          }
-        }, 80);
-      }, 350);
-    }
-
-    function stopFixedObjectScan() {
-      if (fixedScanInterval) {
-        clearInterval(fixedScanInterval);
-        fixedScanInterval = null;
-      }
-    }
-
-    function stopCameraStream() {
-      stopFixedObjectScan();
-      if (cameraStream) {
-        cameraStream.getTracks().forEach(track => track.stop());
-        cameraStream = null;
-      }
-    }
-
-    async function switchCamera() {
-      playClick();
-      useFrontCamera = !useFrontCamera;
-      await startCameraStream();
-    }
-
-    function closeCameraScanner() {
-      playClick();
-      stopVoiceRecognition();
-      stopCameraStream();
-      document.getElementById('cameraModal').classList.remove('open');
-    }
-
-    function captureScannedPhoto() {
-      if (isCapturing) return;
-      const video = document.getElementById('cameraVideo');
-      if (!video.videoWidth) return;
-
-      isCapturing = true;
-      playBeep();
-
-      const snapCanvas = document.createElement('canvas');
-      snapCanvas.width = video.videoWidth;
-      snapCanvas.height = video.videoHeight;
-      snapCanvas.getContext('2d').drawImage(video, 0, 0);
-      rawScanVideoSnapshot = snapCanvas;
-
-      capturedLogoDataUrl = buildScanDrawingLogoDataUrl(rawScanVideoSnapshot, useFrontCamera);
-      stopCameraStream();
-
-      const defaultName = `Scan #${scanCounter}`;
-      currentDraftItem = {
-        id: 'scan_' + Date.now(),
-        name: defaultName,
-        emoji: '📸',
-        logoUrl: capturedLogoDataUrl,
-        price: 0
-      };
-
-      const nameInput = document.getElementById('scanArticleNameInput');
-      nameInput.value = '';
-      setScanFeedback('🎤 Clique sur Micro pour dire le nom, puis tape le prix !');
-
-      priceInputBuffer = '';
-      updatePriceLcdAndGuessedTotal();
-
-      document.getElementById('generatedLogoImg').src = capturedLogoDataUrl;
-      document.getElementById('autoItemLabel').textContent = defaultName;
-      document.getElementById('cameraCaptureStep').style.display = 'none';
-      document.getElementById('cameraPriceStep').style.display = 'block';
-    }
-
-    async function enterAndBackToScan() {
-      const rawPrice = parseFloat(priceInputBuffer);
-      if (isNaN(rawPrice) || rawPrice <= 0) {
-        playTrash();
-        setScanFeedback('Tape un prix avec le clavier avant de faire SUIVANT !', true);
-        const lcdBox = document.querySelector('#cameraPriceStep .price-lcd-box');
-        lcdBox.style.borderColor = '#ef4444';
-        setTimeout(() => lcdBox.style.borderColor = '#22c55e', 350);
-        return;
-      }
-
-      stopVoiceRecognition();
-
-      const typedName = document.getElementById('scanArticleNameInput').value.trim();
-      const finalName = typedName || `Scan #${scanCounter}`;
-      const finalPrice = Math.round(rawPrice * 100) / 100;
-
-      currentDraftItem.name = finalName;
-      currentDraftItem.price = finalPrice;
-      currentDraftItem.logoUrl = capturedLogoDataUrl;
-      currentDraftItem.emoji = '📸';
-      scanCounter += 1;
-
-      const scansCategory = storeData.find(c => c.id === 'mes_scans');
-      scansCategory.items.unshift(currentDraftItem);
-      saveScannedItems();
-      cart.push({ ...currentDraftItem, qty: 1 });
-
-      playBeep();
-      document.getElementById('lastScanned').textContent =
-        `📸 ${finalName} : +${formatPrice(finalPrice)}`;
-
-      activeCategory = 'mes_scans';
-      renderCategories();
-      renderItems();
-      updateRegister();
-
-      isCapturing = false;
-      currentDraftItem = null;
-      rawScanVideoSnapshot = null;
-      priceInputBuffer = '';
-      document.getElementById('scanArticleNameInput').value = '';
-      document.getElementById('cameraPriceStep').style.display = 'none';
-      document.getElementById('cameraCaptureStep').style.display = 'block';
-      document.getElementById('autoScanProgress').style.width = '0%';
-      document.getElementById('cameraViewport').classList.remove('detecting');
-      document.getElementById('autoScanStatus').textContent = `✅ "${finalName}" ajouté ! Scan suivant...`;
-      await startCameraStream();
-    }
-
-    // ==================== LOGIQUE DE LA CAISSE ====================
-    let activeCategory = 'fruits';
-    let cart = [];
-    let cashGiven = 0;
-
-    function formatPrice(num) {
-      return num.toFixed(2).replace('.', ',') + ' €';
-    }
-
-    function renderCategories() {
-      const bar = document.getElementById('categoriesBar');
-      const scansCat = storeData.find(c => c.id === 'mes_scans');
-
-      bar.innerHTML = storeData
-        .filter(cat => cat.id !== 'mes_scans' || scansCat.items.length > 0)
-        .map(cat => `
-          <button type="button" class="cat-btn ${cat.id === activeCategory ? 'active' : ''}"
-                  onclick="selectCategory('${cat.id}')">
-            <span>${cat.icon}</span>
-            <span>${cat.name}${cat.id === 'mes_scans' ? ` (${cat.items.length})` : ''}</span>
-          </button>
-        `).join('');
-    }
-
-    function selectCategory(catId) {
-      playClick();
-      activeCategory = catId;
-      renderCategories();
-      renderItems();
-    }
-
-    function renderItems() {
-      const grid = document.getElementById('itemsGrid');
-      const category = storeData.find(c => c.id === activeCategory);
-      grid.scrollTop = 0;
-      const isScansCategory = category.id === 'mes_scans';
-
-      grid.innerHTML = category.items.map(item => `
-        <div
-          class="item-card"
-          onclick="scanItem('${category.id}', '${item.id}')"
-          ${isScansCategory ? `ondblclick="event.stopPropagation(); deleteScanItem('${item.id}')"` : ''}
-          title="${isScansCategory ? 'Clic : ajouter • Double-clic : supprimer' : escapeHtml(item.name)}"
-        >
-          ${item.logoUrl
-            ? `<img src="${item.logoUrl}" class="scanned-logo-badge" alt="${escapeHtml(item.name)}">`
-            : `<div class="item-emoji">${item.emoji}</div>`
-          }
-          <div class="item-name">${escapeHtml(item.name)}</div>
-          <div class="item-price">${formatPrice(item.price)}</div>
-        </div>
-      `).join('');
-    }
-
-    function scanItem(catId, itemId) {
-      playBeep();
-      const category = storeData.find(c => c.id === catId);
-      const product = category.items.find(i => i.id === itemId);
-
-      const existing = cart.find(c => c.id === product.id);
-      if (existing) {
-        existing.qty += 1;
+      if (objectPresent && isStill) {
+        fixedFramesCount += 1;
+        viewportEl.classList.add('detecting');
+        statusEl.textContent = "🎯 Objet fixe détecté...";
+      } else if (objectPresent && !isStill) {
+        fixedFramesCount = Math.max(0, fixedFramesCount - 0.5);
+        viewportEl.classList.remove('detecting');
+        statusEl.textContent = "✋ Garde l'objet bien fixe...";
       } else {
-        cart.push({ ...product, qty: 1 });
+        fixedFramesCount = Math.max(0, fixedFramesCount - 1);
+        viewportEl.classList.remove('detecting');
+        statusEl.textContent = "Place l'objet fixe dans le cadre...";
       }
 
-      document.getElementById('lastScanned').textContent =
-        `${product.emoji} ${product.name} : +${formatPrice(product.price)}`;
+      progressEl.style.width = Math.min(100, Math.round((fixedFramesCount / 5) * 100)) + '%';
 
-      updateRegister();
-    }
+      if (fixedFramesCount >= 5) captureScannedPhoto();
+    }, 80);
+  }, 350);
+}
 
-    function changeQty(itemId, delta) {
-      playClick();
-      const index = cart.findIndex(c => c.id === itemId);
-      if (index === -1) return;
+function stopFixedObjectScan() {
+  if (fixedScanInterval) {
+    clearInterval(fixedScanInterval);
+    fixedScanInterval = null;
+  }
+}
 
-      cart[index].qty += delta;
-      if (cart[index].qty <= 0) {
-        cart.splice(index, 1);
-      }
-      updateRegister();
-    }
+function stopCameraStream() {
+  stopFixedObjectScan();
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(track => track.stop());
+    cameraStream = null;
+  }
+}
 
-    function clearCart() {
-      if (cart.length === 0) return;
-      playTrash();
-      cart = [];
-      document.getElementById('lastScanned').textContent = 'Ticket effacé — Prêt !';
-      updateRegister();
-    }
+async function switchCamera() {
+  playClick();
+  useFrontCamera = !useFrontCamera;
+  await startCameraStream();
+}
 
-    function getCartTotal() {
-      return cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-    }
+function closeCameraScanner() {
+  playClick();
+  stopVoiceRecognition();
+  stopCameraStream();
+  document.getElementById('cameraModal').classList.remove('open');
+}
 
-    function updateRegister() {
-      const list = document.getElementById('receiptList');
-      const totalDisplay = document.getElementById('totalDisplay');
-      const btnPay = document.getElementById('btnPay');
+function captureScannedPhoto() {
+  if (isCapturing) return;
+  const video = document.getElementById('cameraVideo');
+  if (!video.videoWidth) return;
 
-      const total = getCartTotal();
-      totalDisplay.textContent = formatPrice(total);
-      btnPay.disabled = cart.length === 0;
+  isCapturing = true;
+  playBeep();
 
-      if (cart.length === 0) {
-        list.innerHTML = `
-          <div class="receipt-empty">
-            <button type="button" class="btn-camera-xxl" style="font-size: 1.1rem; padding: 13px 20px;" onclick="openCameraScanner()">
-              <span>📷</span>
-              <span>SCANNER UN ARTICLE</span>
-            </button>
-            <div>Ou touche un article pour faire l'addition !</div>
-          </div>
-        `;
-        return;
-      }
+  const snapCanvas = document.createElement('canvas');
+  snapCanvas.width = video.videoWidth;
+  snapCanvas.height = video.videoHeight;
+  snapCanvas.getContext('2d').drawImage(video, 0, 0);
+  rawScanVideoSnapshot = snapCanvas;
 
-      list.innerHTML = cart.map(item => `
-        <div class="receipt-row">
-          <div class="receipt-item-info">
-            ${item.logoUrl
-              ? `<img src="${item.logoUrl}" class="scanned-logo-mini" alt="${escapeHtml(item.name)}">`
-              : `<span class="receipt-item-emoji">${item.emoji}</span>`
-            }
-            <div class="receipt-item-details">
-              <span class="receipt-item-name">${escapeHtml(item.name)}</span>
-              <span class="receipt-item-unit">${formatPrice(item.price)} / unité</span>
-            </div>
-          </div>
-          <div class="receipt-controls">
-            <button type="button" class="qty-btn qty-minus" onclick="changeQty('${item.id}', -1)">−</button>
-            <span class="qty-val">${item.qty}</span>
-            <button type="button" class="qty-btn qty-plus" onclick="changeQty('${item.id}', 1)">+</button>
-          </div>
-          <div class="receipt-row-total">${formatPrice(item.price * item.qty)}</div>
+  capturedLogoDataUrl = buildScanDrawingLogoDataUrl(rawScanVideoSnapshot, useFrontCamera);
+  stopCameraStream();
+
+  const defaultName = `Scan #${scanCounter}`;
+  currentDraftItem = {
+    id: 'scan_' + Date.now(),
+    name: defaultName,
+    emoji: '📸',
+    logoUrl: capturedLogoDataUrl,
+    price: 0
+  };
+
+  document.getElementById('scanArticleNameInput').value = '';
+  setScanFeedback('🎤 Clique sur Micro pour dire le nom, puis tape le prix !');
+
+  priceInputBuffer = '';
+  updatePriceLcdAndGuessedTotal();
+
+  document.getElementById('generatedLogoImg').src = capturedLogoDataUrl;
+  document.getElementById('autoItemLabel').textContent = defaultName;
+  document.getElementById('cameraCaptureStep').style.display = 'none';
+  document.getElementById('cameraPriceStep').style.display = 'block';
+}
+
+async function enterAndBackToScan() {
+  const rawPrice = parseFloat(priceInputBuffer);
+  if (isNaN(rawPrice) || rawPrice <= 0) {
+    playTrash();
+    setScanFeedback('Tape un prix avec le clavier avant de faire SUIVANT !', true);
+    const lcdBox = document.querySelector('#cameraPriceStep .price-lcd-box');
+    lcdBox.style.borderColor = '#ef4444';
+    setTimeout(() => lcdBox.style.borderColor = '#22c55e', 350);
+    return;
+  }
+
+  stopVoiceRecognition();
+
+  const typedName = document.getElementById('scanArticleNameInput').value.trim();
+  const finalName = typedName || `Scan #${scanCounter}`;
+  const finalPrice = Math.round(rawPrice * 100) / 100;
+
+  currentDraftItem.name = finalName;
+  currentDraftItem.price = finalPrice;
+  currentDraftItem.logoUrl = capturedLogoDataUrl;
+  currentDraftItem.emoji = '📸';
+  scanCounter += 1;
+
+  storeData.find(c => c.id === 'mes_scans').items.unshift(currentDraftItem);
+  saveScannedItems();
+  cart.push({ ...currentDraftItem, qty: 1 });
+
+  playBeep();
+  document.getElementById('lastScanned').textContent = `📸 ${finalName} : +${formatPrice(finalPrice)}`;
+
+  renderCategories();
+  renderItems();
+  updateRegister();
+
+  isCapturing = false;
+  currentDraftItem = null;
+  rawScanVideoSnapshot = null;
+  priceInputBuffer = '';
+  document.getElementById('scanArticleNameInput').value = '';
+  document.getElementById('cameraPriceStep').style.display = 'none';
+  document.getElementById('cameraCaptureStep').style.display = 'block';
+  document.getElementById('autoScanProgress').style.width = '0%';
+  document.getElementById('cameraViewport').classList.remove('detecting');
+  document.getElementById('autoScanStatus').textContent = `✅ "${finalName}" ajouté ! Scan suivant...`;
+  await startCameraStream();
+}
+
+// ==================== LOGIQUE DE LA CAISSE ====================
+let activeCategory = 'mes_scans';
+let cart = [];
+let cashGiven = 0;
+
+function formatPrice(num) {
+  return num.toFixed(2).replace('.', ',') + ' €';
+}
+
+function renderCategories() {
+  const cat = storeData.find(c => c.id === 'mes_scans');
+  document.getElementById('categoriesBar').innerHTML = `
+    <button type="button" class="cat-btn">
+      <span>${cat.icon}</span>
+      <span>${cat.name} (${cat.items.length})</span>
+    </button>`;
+}
+
+function renderItems() {
+  const grid = document.getElementById('itemsGrid');
+  const category = storeData.find(c => c.id === activeCategory);
+  grid.scrollTop = 0;
+
+  if (!category.items.length) {
+    grid.innerHTML = `
+      <div class="items-empty">
+        <div class="big">📸</div>
+        <div>Aucun article pour l'instant.<br>Scanne ou ajoute ton premier article !</div>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = category.items.map(item => `
+    <div class="item-card"
+         onclick="scanItem('${item.id}')"
+         ondblclick="event.stopPropagation(); deleteScanItem('${item.id}')"
+         title="Clic : ajouter • Double-clic : supprimer">
+      ${item.logoUrl
+        ? `<img src="${item.logoUrl}" class="scanned-logo-badge" alt="${escapeHtml(item.name)}">`
+        : `<div class="item-emoji">${item.emoji}</div>`}
+      <div class="item-name">${escapeHtml(item.name)}</div>
+      <div class="item-price">${formatPrice(item.price)}</div>
+    </div>
+  `).join('');
+}
+
+function scanItem(itemId) {
+  playBeep();
+  const category = storeData.find(c => c.id === 'mes_scans');
+  const product = category.items.find(i => i.id === itemId);
+  if (!product) return;
+
+  const existing = cart.find(c => c.id === product.id);
+  if (existing) existing.qty += 1;
+  else cart.push({ ...product, qty: 1 });
+
+  document.getElementById('lastScanned').textContent = `${product.emoji} ${product.name} : +${formatPrice(product.price)}`;
+  updateRegister();
+}
+
+function changeQty(itemId, delta) {
+  playClick();
+  const index = cart.findIndex(c => c.id === itemId);
+  if (index === -1) return;
+  cart[index].qty += delta;
+  if (cart[index].qty <= 0) cart.splice(index, 1);
+  updateRegister();
+}
+
+function clearCart() {
+  if (cart.length === 0) return;
+  playTrash();
+  cart = [];
+  document.getElementById('lastScanned').textContent = 'Ticket effacé — Prêt !';
+  updateRegister();
+}
+
+function getCartTotal() {
+  return cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+}
+
+function updateRegister() {
+  const list = document.getElementById('receiptList');
+  const total = getCartTotal();
+  document.getElementById('totalDisplay').textContent = formatPrice(total);
+  document.getElementById('btnPay').disabled = cart.length === 0;
+
+  if (cart.length === 0) {
+    list.innerHTML = `
+      <div class="receipt-empty">
+        <button type="button" class="btn-camera-xxl" style="font-size:1.1rem;padding:13px 20px;" onclick="openCameraScanner()">
+          <span>📷</span><span>SCANNER UN ARTICLE</span>
+        </button>
+        <div>Ou touche un article pour faire l'addition !</div>
+      </div>`;
+    return;
+  }
+
+  list.innerHTML = cart.map(item => `
+    <div class="receipt-row">
+      <div class="receipt-item-info">
+        ${item.logoUrl
+          ? `<img src="${item.logoUrl}" class="scanned-logo-mini" alt="${escapeHtml(item.name)}">`
+          : `<span class="receipt-item-emoji">${item.emoji}</span>`}
+        <div class="receipt-item-details">
+          <span class="receipt-item-name">${escapeHtml(item.name)}</span>
+          <span class="receipt-item-unit">${formatPrice(item.price)} / unité</span>
         </div>
-      `).join('');
+      </div>
+      <div class="receipt-controls">
+        <button type="button" class="qty-btn qty-minus" onclick="changeQty('${item.id}', -1)">−</button>
+        <span class="qty-val">${item.qty}</span>
+        <button type="button" class="qty-btn qty-plus" onclick="changeQty('${item.id}', 1)">+</button>
+      </div>
+      <div class="receipt-row-total">${formatPrice(item.price * item.qty)}</div>
+    </div>
+  `).join('');
 
-      list.scrollTop = list.scrollHeight;
-    }
+  list.scrollTop = list.scrollHeight;
+}
 
-    // ==================== PAIEMENT ====================
-    function openPaymentModal() {
-      playClick();
-      const total = getCartTotal();
-      cashGiven = 0;
-      document.getElementById('modalTotalAmount').textContent = formatPrice(total);
-      document.getElementById('paymentChoiceStep').style.display = 'block';
-      document.getElementById('successStep').classList.remove('visible');
-      document.getElementById('cashZone').classList.remove('visible');
-      document.getElementById('paymentModal').classList.add('open');
-    }
+// ==================== PAIEMENT ====================
+function openPaymentModal() {
+  playClick();
+  cashGiven = 0;
+  document.getElementById('modalTotalAmount').textContent = formatPrice(getCartTotal());
+  document.getElementById('paymentChoiceStep').style.display = 'block';
+  document.getElementById('successStep').classList.remove('visible');
+  document.getElementById('cashZone').classList.remove('visible');
+  document.getElementById('paymentModal').classList.add('open');
+}
 
-    function closePaymentModal() {
-      playClick();
-      document.getElementById('paymentModal').classList.remove('open');
-    }
+function closePaymentModal() {
+  playClick();
+  document.getElementById('paymentModal').classList.remove('open');
+}
 
-    function payByCard() {
-      playCashRegister();
-      document.getElementById('paymentChoiceStep').style.display = 'none';
-      document.getElementById('changeMessage').textContent =
-        `Paiement par carte validé (${formatPrice(getCartTotal())}) 💳`;
-      document.getElementById('successStep').classList.add('visible');
-    }
+function payByCard() {
+  playCashRegister();
+  document.getElementById('paymentChoiceStep').style.display = 'none';
+  document.getElementById('changeMessage').textContent = `Paiement par carte validé (${formatPrice(getCartTotal())}) 💳`;
+  document.getElementById('successStep').classList.add('visible');
+}
 
-    function showCashZone() {
-      playClick();
-      cashGiven = 0;
-      document.getElementById('cashZone').classList.add('visible');
-      updateCashDisplay();
-    }
+function showCashZone() {
+  playClick();
+  cashGiven = 0;
+  document.getElementById('cashZone').classList.add('visible');
+  updateCashDisplay();
+}
 
-    function addCash(amount) {
-      playBeep();
-      cashGiven += amount;
-      updateCashDisplay();
-    }
+function addCash(amount) {
+  playBeep();
+  cashGiven += amount;
+  updateCashDisplay();
+}
 
-    function updateCashDisplay() {
-      const total = getCartTotal();
-      const diff = cashGiven - total;
-      const statusEl = document.getElementById('cashGivenText');
-      const btnVal = document.getElementById('btnValidateCash');
+function updateCashDisplay() {
+  const diff = cashGiven - getCartTotal();
+  const statusEl = document.getElementById('cashGivenText');
+  const btnVal = document.getElementById('btnValidateCash');
 
-      if (diff < -0.001) {
-        statusEl.textContent = `Donné : ${formatPrice(cashGiven)} — Manque : ${formatPrice(Math.abs(diff))}`;
-        btnVal.disabled = true;
-      } else {
-        statusEl.textContent = `Donné : ${formatPrice(cashGiven)} — À rendre : ${formatPrice(diff)}`;
-        btnVal.disabled = false;
-      }
-    }
+  if (diff < -0.001) {
+    statusEl.textContent = `Donné : ${formatPrice(cashGiven)} — Manque : ${formatPrice(Math.abs(diff))}`;
+    btnVal.disabled = true;
+  } else {
+    statusEl.textContent = `Donné : ${formatPrice(cashGiven)} — À rendre : ${formatPrice(diff)}`;
+    btnVal.disabled = false;
+  }
+}
 
-    function finishCashPayment() {
-      playCashRegister();
-      const total = getCartTotal();
-      const change = Math.max(0, cashGiven - total);
-      document.getElementById('paymentChoiceStep').style.display = 'none';
-      document.getElementById('changeMessage').textContent =
-        change > 0
-          ? `Monnaie à rendre : ${formatPrice(change)} 🪙`
-          : `Compte exact ! Aucune monnaie à rendre 👏`;
-      document.getElementById('successStep').classList.add('visible');
-    }
+function finishCashPayment() {
+  playCashRegister();
+  const change = Math.max(0, cashGiven - getCartTotal());
+  document.getElementById('paymentChoiceStep').style.display = 'none';
+  document.getElementById('changeMessage').textContent =
+    change > 0 ? `Monnaie à rendre : ${formatPrice(change)} 🪙` : `Compte exact ! Aucune monnaie à rendre 👏`;
+  document.getElementById('successStep').classList.add('visible');
+}
 
-    function startNewClient() {
-      playClick();
-      cart = [];
-      document.getElementById('lastScanned').textContent = 'Client suivant — Prêt !';
-      updateRegister();
-      document.getElementById('paymentModal').classList.remove('open');
-    }
+function startNewClient() {
+  playClick();
+  cart = [];
+  document.getElementById('lastScanned').textContent = 'Client suivant — Prêt !';
+  updateRegister();
+  document.getElementById('paymentModal').classList.remove('open');
+}
 
-    loadScannedItems();
-    renderCategories();
-    renderItems();
-  </script>
+// ==================== DÉMARRAGE ====================
+loadScannedItems();
+renderCategories();
+renderItems();
+updateRegister();
+</script>
 </body>
 </html>
