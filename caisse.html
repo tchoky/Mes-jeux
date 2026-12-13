@@ -102,18 +102,22 @@ header{background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;padding:10p
 .add-feedback-banner{min-height:1.3em;font-size:.86rem;font-weight:800;color:#15803d;margin-bottom:6px}
 .add-feedback-banner.error{color:#dc2626}
 .btn-regen-logo{background:#fef3c7;border:2px solid #f59e0b;color:#b45309;border-radius:12px;padding:8px 10px;font-size:1.05rem;font-weight:900;cursor:pointer}
-.camera-viewport{position:relative;width:100%;aspect-ratio:4/3;background:#0f172a;border-radius:18px;overflow:hidden;border:4px solid #3b82f6;margin-bottom:10px;transition:border-color .1s ease}
-.camera-viewport.detecting{border-color:#22c55e;box-shadow:0 0 22px rgba(34,197,94,.75)}
-.camera-viewport video{width:100%;height:100%;object-fit:cover}
+.camera-viewport{position:relative;width:100%;aspect-ratio:4/3;background:#0f172a;border-radius:18px;overflow:hidden;border:4px solid #3b82f6;margin-bottom:10px}
+.camera-viewport video{width:100%;height:100%;object-fit:cover;transform-origin:center;transition:transform .15s ease}
+.zoom-badge{position:absolute;top:8px;right:8px;background:rgba(15,23,42,.7);color:#fff;font-weight:900;font-size:.85rem;padding:3px 10px;border-radius:999px;pointer-events:none;z-index:2}
 .scanner-reticle{position:absolute;inset:18%;border:3px dashed rgba(255,255,255,.85);border-radius:18px;pointer-events:none;display:flex;align-items:center;justify-content:center}
 .scanner-laser{width:92%;height:4px;background:#ef4444;box-shadow:0 0 12px #ef4444,0 0 24px #ef4444;animation:scanMove .75s infinite alternate ease-in-out}
 @keyframes scanMove{from{transform:translateY(-42px)}to{transform:translateY(42px)}}
-.auto-scan-bar-wrap{width:100%;height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-bottom:10px}
-.auto-scan-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#22c55e);transition:width .08s linear}
 .auto-scan-status{font-size:1rem;font-weight:900;color:#1d4ed8;margin-bottom:10px;min-height:1.4em}
-.camera-controls{display:flex;gap:10px;justify-content:center;margin-bottom:10px}
+.camera-controls{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
 .btn-capture{flex:2;background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;border:none;border-radius:14px;padding:12px;font-size:1.05rem;font-weight:900;cursor:pointer}
+.btn-capture:active{transform:scale(.96)}
 .btn-switch-cam{background:#f1f5f9;border:2px solid #cbd5e1;color:#1e293b;border-radius:14px;padding:12px 14px;font-weight:800;font-size:1.1rem;cursor:pointer}
+.btn-zoom{background:#f1f5f9;border:2px solid #cbd5e1;color:#1e293b;border-radius:14px;padding:12px 12px;font-size:1.05rem;font-weight:900;cursor:pointer;white-space:nowrap}
+.btn-zoom:active{transform:scale(.94);background:#e2e8f0}
+.quick-prices{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:8px}
+.quick-price{background:#dbeafe;border:2px solid #2563eb;color:#1e3a8a;border-radius:999px;padding:6px 13px;font-weight:900;font-size:.95rem;cursor:pointer}
+.quick-price:active{transform:scale(.94);background:#bfdbfe}
 .scanned-header-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;background:#f8fafc;border:2px solid #e2e8f0;border-radius:16px;padding:8px 12px}
 .scanned-left{display:flex;align-items:center;gap:10px}
 .logo-preview-img{width:82px;height:64px;object-fit:contain;flex-shrink:0}
@@ -232,7 +236,7 @@ header,.main-layout,.settings-screen,.modal-overlay{display:none!important}
     <div class="settings-card">
       <div class="settings-card-title">🛠️ Encoder des articles (Scan & Ajout)</div>
       <div class="settings-card-desc">
-        Scanne un objet ou ajoute un article avec son nom au micro, son prix au clavier et clique sur <strong>SUIVANT</strong> pour enchaîner. Double-clique sur un article dans <strong>Mes Scans</strong> pour le supprimer.
+        Scanne un objet (tu appuies toi-même sur <strong>Capturer</strong>, avec la loupe pour zoomer) ou ajoute un article avec son nom au micro, son prix au clavier ou en bouton rapide, et clique sur <strong>SUIVANT</strong> pour enchaîner. Double-clique sur un article dans <strong>Mes Scans</strong> pour le supprimer.
       </div>
       <div class="settings-actions-grid">
         <button type="button" class="settings-big-btn btn-enc-scan" onclick="openCameraScanner()"><span class="big-ico">📷</span><span>Encoder par Scan</span></button>
@@ -297,6 +301,14 @@ header,.main-layout,.settings-screen,.modal-overlay{display:none!important}
       <span class="price-lcd-value" id="customPriceLcdDisplay">0,00 €</span>
     </div>
 
+    <div class="quick-prices">
+      <button type="button" class="quick-price" onclick="setQuickPrice('add',0.5)">0,50</button>
+      <button type="button" class="quick-price" onclick="setQuickPrice('add',1)">1</button>
+      <button type="button" class="quick-price" onclick="setQuickPrice('add',2)">2</button>
+      <button type="button" class="quick-price" onclick="setQuickPrice('add',5)">5</button>
+      <button type="button" class="quick-price" onclick="setQuickPrice('add',10)">10</button>
+    </div>
+
     <div class="numpad-container">
       <div class="numpad-grid">
         <button type="button" class="numpad-key" onclick="customNumpadPress('7')">7</button>
@@ -324,20 +336,22 @@ header,.main-layout,.settings-screen,.modal-overlay{display:none!important}
 <div class="modal-overlay" id="cameraModal">
   <div class="modal-box">
     <div id="cameraCaptureStep">
-      <div class="modal-title">📷 Garde l'objet fixe</div>
-      <div class="auto-scan-status" id="autoScanStatus">Place l'objet fixe dans le cadre...</div>
+      <div class="modal-title">📷 Scanner un objet</div>
+      <div class="auto-scan-status" id="autoScanStatus">Place l'objet, zoome si besoin, puis appuie sur Capturer</div>
 
       <div class="camera-viewport" id="cameraViewport">
         <video id="cameraVideo" autoplay playsinline muted></video>
+        <div class="zoom-badge" id="zoomBadge">×1</div>
         <div class="scanner-reticle"><div class="scanner-laser"></div></div>
       </div>
 
-      <div class="auto-scan-bar-wrap"><div class="auto-scan-bar-fill" id="autoScanProgress"></div></div>
       <div id="cameraErrorMsg" style="display:none;color:#dc2626;font-weight:700;font-size:.9rem;margin-bottom:10px;"></div>
 
       <div class="camera-controls">
         <button type="button" class="btn-switch-cam" onclick="switchCamera()" title="Changer de caméra">🔄</button>
+        <button type="button" class="btn-zoom" onclick="changeZoom(-0.5)" title="Dézoomer">🔍−</button>
         <button type="button" class="btn-capture" id="btnCapturePhoto" onclick="captureScannedPhoto()">📸 Capturer</button>
+        <button type="button" class="btn-zoom" onclick="changeZoom(0.5)" title="Zoomer">🔍+</button>
       </div>
 
       <button type="button" class="btn-close-modal" onclick="closeCameraScanner()">✖ Fermer</button>
@@ -369,6 +383,14 @@ header,.main-layout,.settings-screen,.modal-overlay{display:none!important}
       <div class="price-lcd-box">
         <span class="price-lcd-label">PRIX (€)</span>
         <span class="price-lcd-value" id="priceLcdDisplay">0,00 €</span>
+      </div>
+
+      <div class="quick-prices">
+        <button type="button" class="quick-price" onclick="setQuickPrice('scan',0.5)">0,50</button>
+        <button type="button" class="quick-price" onclick="setQuickPrice('scan',1)">1</button>
+        <button type="button" class="quick-price" onclick="setQuickPrice('scan',2)">2</button>
+        <button type="button" class="quick-price" onclick="setQuickPrice('scan',5)">5</button>
+        <button type="button" class="quick-price" onclick="setQuickPrice('scan',10)">10</button>
       </div>
 
       <div class="numpad-container" id="priceNumpad">
@@ -439,7 +461,6 @@ header,.main-layout,.settings-screen,.modal-overlay{display:none!important}
 <canvas id="logoCanvas" width="220" height="170" style="display:none;"></canvas>
 <canvas id="drawFilterCanvas" width="140" height="140" style="display:none;"></canvas>
 <canvas id="customLogoCanvas" width="220" height="170" style="display:none;"></canvas>
-<canvas id="motionCanvas" width="32" height="24" style="display:none;"></canvas>
 
 <script>
 // ==================== NAVIGATION ====================
@@ -1165,6 +1186,18 @@ function numpadClear() {
   updatePriceLcdAndGuessedTotal();
 }
 
+// Prix rapides (boutons 0,50 / 1 / 2 / 5 / 10)
+function setQuickPrice(target, value) {
+  playClick();
+  if (target === 'scan') {
+    priceInputBuffer = String(value);
+    updatePriceLcdAndGuessedTotal();
+  } else {
+    customPriceBuffer = String(value);
+    updateCustomPriceLcd();
+  }
+}
+
 document.addEventListener('keydown', (e) => {
   const addOpen = document.getElementById('addArticleModal').classList.contains('open');
   if (addOpen) {
@@ -1189,16 +1222,25 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === 'Enter') { e.preventDefault(); enterAndBackToScan(); }
 });
 
-// ==================== SCAN AUTO SUR OBJET FIXE ====================
+// ==================== SCAN MANUEL + ZOOM ====================
 let cameraStream = null;
 let useFrontCamera = false;
 let capturedLogoDataUrl = '';
 let scanCounter = 1;
-let fixedScanInterval = null;
-let baselineFrame = null;
-let lastFrame = null;
-let fixedFramesCount = 0;
 let isCapturing = false;
+let cameraZoom = 1;
+
+function applyZoom() {
+  const video = document.getElementById('cameraVideo');
+  video.style.transform = `scale(${cameraZoom})`;
+  document.getElementById('zoomBadge').textContent = '×' + (Number.isInteger(cameraZoom) ? cameraZoom : cameraZoom.toFixed(1));
+}
+
+function changeZoom(delta) {
+  playClick();
+  cameraZoom = Math.min(4, Math.max(1, cameraZoom + delta));
+  applyZoom();
+}
 
 async function openCameraScanner() {
   playClick();
@@ -1206,13 +1248,13 @@ async function openCameraScanner() {
   isCapturing = false;
   currentDraftItem = null;
   rawScanVideoSnapshot = null;
+  cameraZoom = 1;
+  applyZoom();
 
   document.getElementById('cameraCaptureStep').style.display = 'block';
   document.getElementById('cameraPriceStep').style.display = 'none';
   document.getElementById('cameraErrorMsg').style.display = 'none';
-  document.getElementById('autoScanProgress').style.width = '0%';
-  document.getElementById('autoScanStatus').textContent = "Place l'objet fixe dans le cadre...";
-  document.getElementById('cameraViewport').classList.remove('detecting');
+  document.getElementById('autoScanStatus').textContent = "Place l'objet, zoome si besoin, puis appuie sur Capturer";
   document.getElementById('cameraModal').classList.add('open');
 
   await startCameraStream();
@@ -1234,9 +1276,7 @@ async function restartCurrentScan() {
   document.getElementById('cameraPriceStep').style.display = 'none';
   document.getElementById('cameraCaptureStep').style.display = 'block';
   document.getElementById('cameraErrorMsg').style.display = 'none';
-  document.getElementById('autoScanProgress').style.width = '0%';
-  document.getElementById('cameraViewport').classList.remove('detecting');
-  document.getElementById('autoScanStatus').textContent = "🔄 Nouveau scan — place l'objet fixe...";
+  document.getElementById('autoScanStatus').textContent = "🔄 Nouveau scan — appuie sur Capturer quand tu es prêt";
 
   await startCameraStream();
 }
@@ -1256,15 +1296,15 @@ async function startCameraStream() {
     cameraStream = await navigator.mediaDevices.getUserMedia({
       video: {
         facingMode: useFrontCamera ? 'user' : 'environment',
-        width: { ideal: 480 },
-        height: { ideal: 360 }
+        width: { ideal: 640 },
+        height: { ideal: 480 }
       },
       audio: false
     });
     video.srcObject = cameraStream;
     video.onloadedmetadata = () => {
       video.play().catch(() => {});
-      startFixedObjectScan();
+      applyZoom();
     };
   } catch (err) {
     errorEl.textContent = "Impossible d'ouvrir l'appareil photo. Vérifie les permissions !";
@@ -1272,88 +1312,7 @@ async function startCameraStream() {
   }
 }
 
-function startFixedObjectScan() {
-  stopFixedObjectScan();
-  baselineFrame = null;
-  lastFrame = null;
-  fixedFramesCount = 0;
-
-  const video = document.getElementById('cameraVideo');
-  const canvas = document.getElementById('motionCanvas');
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  const w = canvas.width;
-  const h = canvas.height;
-
-  setTimeout(() => {
-    if (!cameraStream || isCapturing) return;
-    ctx.drawImage(video, 0, 0, w, h);
-    baselineFrame = new Uint8ClampedArray(ctx.getImageData(0, 0, w, h).data);
-    lastFrame = new Uint8ClampedArray(baselineFrame);
-
-    fixedScanInterval = setInterval(() => {
-      if (!cameraStream || isCapturing || !video.videoWidth) return;
-
-      ctx.drawImage(video, 0, 0, w, h);
-      const currentData = ctx.getImageData(0, 0, w, h).data;
-
-      let diffFromBg = 0, frameMotion = 0, sampled = 0;
-
-      for (let y = 3; y < h - 3; y++) {
-        for (let x = 4; x < w - 4; x++) {
-          const idx = (y * w + x) * 4;
-          const bgDiff =
-            Math.abs(currentData[idx] - baselineFrame[idx]) +
-            Math.abs(currentData[idx + 1] - baselineFrame[idx + 1]) +
-            Math.abs(currentData[idx + 2] - baselineFrame[idx + 2]);
-          const motDiff =
-            Math.abs(currentData[idx] - lastFrame[idx]) +
-            Math.abs(currentData[idx + 1] - lastFrame[idx + 1]) +
-            Math.abs(currentData[idx + 2] - lastFrame[idx + 2]);
-
-          if (bgDiff > 60) diffFromBg++;
-          if (motDiff > 35) frameMotion++;
-          sampled++;
-        }
-      }
-
-      lastFrame.set(currentData);
-
-      const objectPresent = (diffFromBg / sampled) > 0.15;
-      const isStill = (frameMotion / sampled) < 0.09;
-      const viewportEl = document.getElementById('cameraViewport');
-      const statusEl = document.getElementById('autoScanStatus');
-      const progressEl = document.getElementById('autoScanProgress');
-
-      if (objectPresent && isStill) {
-        fixedFramesCount += 1;
-        viewportEl.classList.add('detecting');
-        statusEl.textContent = "🎯 Objet fixe détecté...";
-      } else if (objectPresent && !isStill) {
-        fixedFramesCount = Math.max(0, fixedFramesCount - 0.5);
-        viewportEl.classList.remove('detecting');
-        statusEl.textContent = "✋ Garde l'objet bien fixe...";
-      } else {
-        fixedFramesCount = Math.max(0, fixedFramesCount - 1);
-        viewportEl.classList.remove('detecting');
-        statusEl.textContent = "Place l'objet fixe dans le cadre...";
-      }
-
-      progressEl.style.width = Math.min(100, Math.round((fixedFramesCount / 5) * 100)) + '%';
-
-      if (fixedFramesCount >= 5) captureScannedPhoto();
-    }, 80);
-  }, 350);
-}
-
-function stopFixedObjectScan() {
-  if (fixedScanInterval) {
-    clearInterval(fixedScanInterval);
-    fixedScanInterval = null;
-  }
-}
-
 function stopCameraStream() {
-  stopFixedObjectScan();
   if (cameraStream) {
     cameraStream.getTracks().forEach(track => track.stop());
     cameraStream = null;
@@ -1381,10 +1340,13 @@ function captureScannedPhoto() {
   isCapturing = true;
   playBeep();
 
+  // On garde exactement la zone visible à l'écran (zoom compris)
+  const vw = video.videoWidth, vh = video.videoHeight;
+  const cw = vw / cameraZoom, ch = vh / cameraZoom;
   const snapCanvas = document.createElement('canvas');
-  snapCanvas.width = video.videoWidth;
-  snapCanvas.height = video.videoHeight;
-  snapCanvas.getContext('2d').drawImage(video, 0, 0);
+  snapCanvas.width = cw;
+  snapCanvas.height = ch;
+  snapCanvas.getContext('2d').drawImage(video, (vw - cw) / 2, (vh - ch) / 2, cw, ch, 0, 0, cw, ch);
   rawScanVideoSnapshot = snapCanvas;
 
   capturedLogoDataUrl = buildScanDrawingLogoDataUrl(rawScanVideoSnapshot, useFrontCamera);
@@ -1400,7 +1362,7 @@ function captureScannedPhoto() {
   };
 
   document.getElementById('scanArticleNameInput').value = '';
-  setScanFeedback('🎤 Clique sur Micro pour dire le nom, puis tape le prix !');
+  setScanFeedback('🎤 Clique sur Micro pour dire le nom, puis choisis le prix !');
 
   priceInputBuffer = '';
   updatePriceLcdAndGuessedTotal();
@@ -1415,7 +1377,7 @@ async function enterAndBackToScan() {
   const rawPrice = parseFloat(priceInputBuffer);
   if (isNaN(rawPrice) || rawPrice <= 0) {
     playTrash();
-    setScanFeedback('Tape un prix avec le clavier avant de faire SUIVANT !', true);
+    setScanFeedback('Choisis un prix avant de faire SUIVANT !', true);
     const lcdBox = document.querySelector('#cameraPriceStep .price-lcd-box');
     lcdBox.style.borderColor = '#ef4444';
     setTimeout(() => lcdBox.style.borderColor = '#22c55e', 350);
@@ -1452,10 +1414,8 @@ async function enterAndBackToScan() {
   document.getElementById('scanArticleNameInput').value = '';
   document.getElementById('cameraPriceStep').style.display = 'none';
   document.getElementById('cameraCaptureStep').style.display = 'block';
-  document.getElementById('autoScanProgress').style.width = '0%';
-  document.getElementById('cameraViewport').classList.remove('detecting');
-  document.getElementById('autoScanStatus').textContent = `✅ "${finalName}" ajouté ! Scan suivant...`;
   await startCameraStream();
+  document.getElementById('autoScanStatus').textContent = `✅ "${finalName}" ajouté ! Place le suivant puis Capturer`;
 }
 
 // ==================== LOGIQUE DE LA CAISSE ====================
