@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Simulation 47A — Coût de la vie & Loyer Fixe</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Police Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            height: 100dvh;
+            max-height: 100dvh;
+            width: 100vw;
+            max-width: 100vw;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            touch-action: manipulation;
+        }
+        /* Chiffres tabulaires pour éviter tout décalage lors de l'incrémentation */
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        /* Style compact du curseur de plage */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+            height: 18px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 1px 4px rgba(37, 99, 235, 0.5);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center bg-slate-900">
+
+    <!-- Conteneur GSM fixe : 100% écran sur mobile, cadre mobile centré sur desktop -->
+    <main class="relative w-full max-w-[430px] h-[100dvh] max-h-[100dvh] bg-slate-100 sm:rounded-[28px] sm:h-[96dvh] sm:border-4 sm:border-slate-800 shadow-2xl flex flex-col justify-between px-3.5 py-2.5 sm:px-4 sm:py-3.5 overflow-hidden">
+
+        <!-- 1. En-tête compact avec bouton Info -->
+        <header class="flex items-center justify-between shrink-0">
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="text-lg sm:text-xl font-black tracking-tight text-slate-900 leading-none">
+                        Simulation 47A
+                    </h1>
+                    <!-- Bouton Info -->
+                    <button
+                        id="btn-info"
+                        type="button"
+                        aria-label="Explication des calculs"
+                        class="w-6 h-6 rounded-full bg-slate-200 hover:bg-slate-300 active:bg-slate-400 text-slate-700 flex items-center justify-center text-xs font-extrabold border border-slate-300 transition-transform active:scale-90">
+                        i
+                    </button>
+                </div>
+                <p class="text-[11px] font-medium text-slate-500 mt-0.5">
+                    Belgique • Loyer fixe vs Coût de la vie
+                </p>
+            </div>
+            <span id="badge-statut" class="px-2.5 py-1 rounded-full bg-blue-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-sm">
+                Historique
+            </span>
+        </header>
+
+        <!-- 2. Sélecteur d'année avec gros boutons - et + -->
+        <section aria-label="Sélecteur d'année" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 px-3 py-2.5 shrink-0">
+            <div class="flex items-center justify-between gap-2">
+                <!-- Gros bouton MOINS -->
+                <button 
+                    id="btn-minus" 
+                    type="button"
+                    aria-label="Année précédente"
+                    class="w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 disabled:opacity-30 disabled:pointer-events-none text-slate-800 flex items-center justify-center text-3xl sm:text-4xl font-extrabold border border-slate-300 transition-transform active:scale-95">
+                    −
+                </button>
+
+                <!-- Année centrale -->
+                <div class="text-center flex-1 min-w-0">
+                    <div id="display-year" class="text-4xl sm:text-5xl font-black text-blue-600 tracking-tight leading-none tabular-nums">
+                        2007
+                    </div>
+                    <span id="display-elapsed" class="block text-[11px] font-semibold text-slate-400 mt-1 truncate">
+                        Année de départ (Réf.)
+                    </span>
+                </div>
+
+                <!-- Gros bouton PLUS -->
+                <button 
+                    id="btn-plus" 
+                    type="button"
+                    aria-label="Année suivante"
+                    class="w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 disabled:opacity-30 disabled:pointer-events-none text-white flex items-center justify-center text-3xl sm:text-4xl font-extrabold shadow-md shadow-blue-600/25 transition-transform active:scale-95">
+                    +
+                </button>
+            </div>
+
+            <!-- Slider rapide ultra-compact -->
+            <div class="mt-2 pt-1.5 border-t border-slate-100">
+                <input 
+                    id="year-slider" 
+                    type="range" 
+                    min="2007" 
+                    max="2037" 
+                    value="2007" 
+                    aria-label="Curseur d'année de 2007 à 2037"
+                    class="w-full block">
+                <div class="flex justify-between text-[9px] font-bold text-slate-400 leading-none">
+                    <span>2007</span>
+                    <span>2017</span>
+                    <span>2027</span>
+                    <span>2037</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Les 5 cases empilées verticalement -->
+        <section aria-label="Indicateurs financiers" class="flex-1 flex flex-col justify-between gap-1.5 sm:gap-2 min-h-0 my-1.5">
+
+            <!-- Case 1 : Loyer fixe -->
+            <div class="flex-1 min-h-0 bg-white rounded-xl shadow-sm border border-slate-200/90 px-3.5 py-1.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+                        <h2 class="text-xs sm:text-sm font-bold text-slate-800 truncate">Loyer fixe</h2>
+                    </div>
+                    <p class="text-[10px] sm:text-[11px] text-slate-400 truncate">
+                        Bloqué depuis 2007
+                    </p>
+                </div>
+                <div class="text-right shrink-0">
+                    <div id="val-loyer-fixe" class="text-lg sm:text-xl font-extrabold text-slate-900 tabular-nums leading-tight">
+                        800,00 €
+                    </div>
+                    <span class="block text-[9px] font-medium text-slate-400 leading-none">/ mois</span>
+                </div>
+            </div>
+
+            <!-- Case 2 : Valeur pouvoir d'achat (Rouge doux non agressif) -->
+            <div class="flex-1 min-h-0 bg-white rounded-xl shadow-sm border border-slate-200/90 px-3.5 py-1.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-rose-400 shrink-0"></span>
+                        <h2 class="text-xs sm:text-sm font-bold text-slate-800 truncate">Valeur pouvoir d’achat</h2>
+                    </div>
+                    <p class="text-[10px] sm:text-[11px] text-slate-400 truncate">
+                        Équivalent réel des 800 €
+                    </p>
+                </div>
+                <div class="text-right shrink-0">
+                    <div id="val-pouvoir-achat" class="text-lg sm:text-xl font-extrabold text-rose-700 tabular-nums leading-tight">
+                        800,00 €
+                    </div>
+                    <span id="sub-pouvoir-achat" class="block text-[9px] sm:text-[10px] font-semibold text-rose-500/80 leading-none">
+                        100,0 % valeur 2007
+                    </span>
+                </div>
+            </div>
+
+            <!-- Case 3 : Loyer calculé avec indice santé (Bleu ardoise apaisé) -->
+            <div class="flex-1 min-h-0 bg-white rounded-xl shadow-sm border border-slate-200/90 px-3.5 py-1.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-sky-600 shrink-0"></span>
+                        <h2 class="text-xs sm:text-sm font-bold text-slate-800 truncate">Loyer calculé avec indice santé</h2>
+                    </div>
+                    <p class="text-[10px] sm:text-[11px] text-slate-400 truncate">
+                        Indexation légale belge
+                    </p>
+                </div>
+                <div class="text-right shrink-0">
+                    <div id="val-loyer-legal" class="text-lg sm:text-xl font-extrabold text-sky-700 tabular-nums leading-tight">
+                        800,00 €
+                    </div>
+                    <span id="sub-loyer-legal" class="inline-block px-1.5 py-0.5 rounded bg-sky-50 text-[9px] sm:text-[10px] font-bold text-sky-700 leading-none tabular-nums">
+                        + 0,00 € / mois
+                    </span>
+                </div>
+            </div>
+
+            <!-- Case 4 : Rentrée moyenne d'un couple (Base 3 000 € en 2007) -->
+            <div class="flex-1 min-h-0 bg-white rounded-xl shadow-sm border border-slate-200/90 px-3.5 py-1.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-blue-600 shrink-0"></span>
+                        <h2 class="text-xs sm:text-sm font-bold text-slate-800 truncate">Rentrée moyenne d’un couple</h2>
+                    </div>
+                    <p class="text-[10px] sm:text-[11px] text-slate-400 truncate">
+                        Base 3 000 € en 2007 + index
+                    </p>
+                </div>
+                <div class="text-right shrink-0">
+                    <div id="val-couple" class="text-lg sm:text-xl font-extrabold text-blue-600 tabular-nums leading-tight">
+                        3 000,00 €
+                    </div>
+                    <span id="sub-couple-ratio" class="block text-[9px] sm:text-[10px] font-semibold text-slate-400 leading-none tabular-nums">
+                        Part du loyer : 26,7 %
+                    </span>
+                </div>
+            </div>
+
+            <!-- Case 5 : Bénéfice cumulé (En vert pour le locataire) -->
+            <div class="flex-[1.25] min-h-0 bg-emerald-600 rounded-xl shadow-md border border-emerald-500 px-3.5 py-2 flex items-center justify-between gap-2 text-white">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-white text-emerald-700 text-[10px] font-black shrink-0">€</span>
+                        <h2 class="text-xs sm:text-sm font-extrabold text-white truncate">Bénéfice cumulé</h2>
+                    </div>
+                    <p class="text-[10px] sm:text-[11px] text-emerald-100 truncate mt-0.5">
+                        12 mois × (Loyer indexé − 800 €)
+                    </p>
+                </div>
+                <div class="text-right shrink-0">
+                    <div id="val-benefice-cumule" class="text-xl sm:text-2xl font-black text-white tabular-nums leading-tight">
+                        0,00 €
+                    </div>
+                    <span id="sub-benefice-annuel" class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-emerald-800/70 text-emerald-100 text-[9px] sm:text-[10px] font-bold leading-none tabular-nums">
+                        + 0,00 € / an
+                    </span>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Pied de page ultra-discret -->
+        <footer class="text-center text-[9px] text-slate-400 shrink-0 leading-tight">
+            Sources : Statbel (2007–2026) & Bureau fédéral du Plan (2027–2037)
+        </footer>
+
+        <!-- Modale Info (Méthode de calcul étape par étape) -->
+        <div id="modal-info" class="hidden absolute inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-3">
+            <div class="bg-white w-full rounded-2xl shadow-2xl border border-slate-200 p-4 flex flex-col max-h-[92%]">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-100 shrink-0">
+                    <div class="flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-xs font-black flex items-center justify-center">i</span>
+                        <h3 class="text-sm font-extrabold text-slate-900">Méthode de calcul (étape par étape)</h3>
+                    </div>
+                    <button id="btn-close-info" type="button" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm flex items-center justify-center">
+                        ✕
+                    </button>
+                </div>
+
+                <div class="overflow-y-auto space-y-2.5 py-2.5 text-[11px] leading-relaxed text-slate-600 select-text">
+                    <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/70">
+                        <p class="font-bold text-slate-800">Étape 1 : Le loyer fixe (800,00 €)</p>
+                        <p>Montant de départ en 2007, maintenu volontairement sans aucune augmentation jusqu’en 2037.</p>
+                    </div>
+
+                    <div class="bg-rose-50/60 rounded-xl p-2.5 border border-rose-200/60">
+                        <p class="font-bold text-rose-800">Étape 2 : Valeur pouvoir d’achat</p>
+                        <p>Mesure ce que permettent réellement d’acheter 800 € par rapport à 2007 selon l’inflation officielle (IPC Statbel) : <span class="font-semibold">800 € × (IPC 2007 ÷ IPC année)</span>.</p>
+                    </div>
+
+                    <div class="bg-sky-50/70 rounded-xl p-2.5 border border-sky-200/70">
+                        <p class="font-bold text-sky-800">Étape 3 : Loyer calculé avec indice santé</p>
+                        <p>Applique la formule légale belge d’indexation des baux : <span class="font-semibold">800 € × (Indice santé année ÷ Indice santé 2007)</span>.</p>
+                    </div>
+
+                    <div class="bg-blue-50/60 rounded-xl p-2.5 border border-blue-200/70">
+                        <p class="font-bold text-blue-800">Étape 4 : Rentrée moyenne d’un couple</p>
+                        <p>Part d’un revenu net de <span class="font-semibold">3 000,00 € en 2007</span> et suit exactement la même indexation légale automatique des salaires en Belgique.</p>
+                    </div>
+
+                    <div class="bg-emerald-50/70 rounded-xl p-2.5 border border-emerald-200/70">
+                        <p class="font-bold text-emerald-800">Étape 5 : Bénéfice cumulé pour le locataire</p>
+                        <p>Démarre à 0 € en 2007, puis additionne chaque année <span class="font-semibold">12 mois × (Loyer indexé − 800 €)</span>, soit l’économie totale réalisée grâce au loyer bloqué.</p>
+                    </div>
+                </div>
+
+                <button id="btn-ok-info" type="button" class="mt-1 w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0">
+                    Fermer l’explication
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        /**
+         * Données économiques belges (2007 - 2037)
+         * - ipc : Indice des Prix à la Consommation (base 2013 = 100) -> pouvoir d'achat réel
+         * - sante : Indice Santé belge (base 2013 = 100) -> indexation légale loyers & revenus
+         */
+        const DATA_BELGIQUE = {
+            2007: { ipc: 88.24, sante: 87.59, type: 'Historique' },
+            2008: { ipc: 92.20, sante: 91.53, type: 'Historique' },
+            2009: { ipc: 92.15, sante: 92.08, type: 'Historique' },
+            2010: { ipc: 94.17, sante: 93.65, type: 'Historique' },
+            2011: { ipc: 97.50, sante: 96.55, type: 'Historique' },
+            2012: { ipc: 100.27, sante: 99.16, type: 'Historique' },
+            2013: { ipc: 101.39, sante: 100.35, type: 'Historique' },
+            2014: { ipc: 101.73, sante: 100.75, type: 'Historique' },
+            2015: { ipc: 102.30, sante: 101.81, type: 'Historique' },
+            2016: { ipc: 104.32, sante: 103.95, type: 'Historique' },
+            2017: { ipc: 106.54, sante: 105.82, type: 'Historique' },
+            2018: { ipc: 108.73, sante: 107.67, type: 'Historique' },
+            2019: { ipc: 110.29, sante: 109.26, type: 'Historique' },
+            2020: { ipc: 111.11, sante: 110.35, type: 'Historique' },
+            2021: { ipc: 113.82, sante: 112.56, type: 'Historique' },
+            2022: { ipc: 124.74, sante: 122.97, type: 'Historique' },
+            2023: { ipc: 129.79, sante: 128.26, type: 'Historique' },
+            2024: { ipc: 133.87, sante: 132.49, type: 'Historique' },
+            2025: { ipc: 138.28, sante: 137.13, type: 'Historique' },
+            2026: { ipc: 142.68, sante: 142.90, type: 'Historique' },
+            2027: { ipc: 148.39, sante: 148.90, type: 'Projection' },
+            2028: { ipc: 151.50, sante: 152.03, type: 'Projection' },
+            2029: { ipc: 154.68, sante: 155.22, type: 'Projection' },
+            2030: { ipc: 157.93, sante: 158.48, type: 'Projection' },
+            2031: { ipc: 161.25, sante: 161.81, type: 'Projection' },
+            2032: { ipc: 164.64, sante: 165.21, type: 'Projection' },
+            2033: { ipc: 168.09, sante: 168.68, type: 'Projection' },
+            2034: { ipc: 171.62, sante: 172.22, type: 'Projection' },
+            2035: { ipc: 175.23, sante: 175.84, type: 'Projection' },
+            2036: { ipc: 178.91, sante: 179.53, type: 'Projection' },
+            2037: { ipc: 182.66, sante: 183.30, type: 'Projection' }
+        };
+
+        // Constantes de base (2007)
+        const START_YEAR = 2007;
+        const END_YEAR = 2037;
+        const BASE_RENT = 800;
+        const BASE_COUPLE_INCOME = 3000;
+        const BASE_IPC = DATA_BELGIQUE[START_YEAR].ipc;
+        const BASE_SANTE = DATA_BELGIQUE[START_YEAR].sante;
+
+        let currentYear = START_YEAR;
+
+        // Éléments DOM
+        const elDisplayYear = document.getElementById('display-year');
+        const elDisplayElapsed = document.getElementById('display-elapsed');
+        const elBadgeStatut = document.getElementById('badge-statut');
+        const elBtnMinus = document.getElementById('btn-minus');
+        const elBtnPlus = document.getElementById('btn-plus');
+        const elYearSlider = document.getElementById('year-slider');
+
+        const elValPouvoirAchat = document.getElementById('val-pouvoir-achat');
+        const elSubPouvoirAchat = document.getElementById('sub-pouvoir-achat');
+        const elValLoyerLegal = document.getElementById('val-loyer-legal');
+        const elSubLoyerLegal = document.getElementById('sub-loyer-legal');
+        const elValCouple = document.getElementById('val-couple');
+        const elSubCoupleRatio = document.getElementById('sub-couple-ratio');
+        const elValBeneficeCumule = document.getElementById('val-benefice-cumule');
+        const elSubBeneficeAnnuel = document.getElementById('sub-benefice-annuel');
+
+        // Modale Info
+        const elModalInfo = document.getElementById('modal-info');
+        const elBtnInfo = document.getElementById('btn-info');
+        const elBtnCloseInfo = document.getElementById('btn-close-info');
+        const elBtnOkInfo = document.getElementById('btn-ok-info');
+
+        function formatEuro(amount) {
+            return new Intl.NumberFormat('fr-BE', {
+                style: 'currency',
+                currency: 'EUR',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(amount);
+        }
+
+        function calculateMetrics(year) {
+            const data = DATA_BELGIQUE[year];
+
+            // 1. Valeur pouvoir d'achat de 800 €
+            const pouvoirAchat = BASE_RENT * (BASE_IPC / data.ipc);
+            const pctPouvoirAchat = (BASE_IPC / data.ipc) * 100;
+
+            // 2. Loyer calculé avec indice santé
+            const coeffIndexation = data.sante / BASE_SANTE;
+            const loyerLegal = BASE_RENT * coeffIndexation;
+            const diffMensuelle = loyerLegal - BASE_RENT;
+
+            // 3. Rentrée moyenne d'un couple (base 3 000 € en 2007 indexée)
+            const rentreeCouple = BASE_COUPLE_INCOME * coeffIndexation;
+            const partLoyerFixe = (BASE_RENT / rentreeCouple) * 100;
+
+            // 4. Bénéfice cumulé (0 en 2007, puis + 12 * (Loyer indexé - 800) par an)
+            let beneficeCumule = 0;
+            for (let y = START_YEAR + 1; y <= year; y++) {
+                const coeffY = DATA_BELGIQUE[y].sante / BASE_SANTE;
+                const loyerLegalY = BASE_RENT * coeffY;
+                beneficeCumule += 12 * (loyerLegalY - BASE_RENT);
+            }
+
+            const gainAnneeEnCours = year === START_YEAR ? 0 : 12 * diffMensuelle;
+
+            return {
+                type: data.type,
+                pouvoirAchat,
+                pctPouvoirAchat,
+                loyerLegal,
+                diffMensuelle,
+                rentreeCouple,
+                partLoyerFixe,
+                beneficeCumule,
+                gainAnneeEnCours
+            };
+        }
+
+        function updateUI() {
+            const m = calculateMetrics(currentYear);
+            const yearsPassed = currentYear - START_YEAR;
+
+            elDisplayYear.textContent = currentYear;
+            elYearSlider.value = currentYear;
+
+            if (yearsPassed === 0) {
+                elDisplayElapsed.textContent = "Année de départ (Réf.)";
+            } else if (yearsPassed === 1) {
+                elDisplayElapsed.textContent = "+ 1 an depuis 2007";
+            } else {
+                elDisplayElapsed.textContent = `+ ${yearsPassed} ans depuis 2007`;
+            }
+
+            elBadgeStatut.textContent = m.type;
+            elBadgeStatut.className = m.type === 'Projection'
+                ? "px-2.5 py-1 rounded-full bg-indigo-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-sm"
+                : "px-2.5 py-1 rounded-full bg-blue-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-sm";
+
+            elBtnMinus.disabled = (currentYear <= START_YEAR);
+            elBtnPlus.disabled = (currentYear >= END_YEAR);
+
+            elValPouvoirAchat.textContent = formatEuro(m.pouvoirAchat);
+            elSubPouvoirAchat.textContent = `${m.pctPouvoirAchat.toFixed(1).replace('.', ',')} % valeur 2007`;
+
+            elValLoyerLegal.textContent = formatEuro(m.loyerLegal);
+            elSubLoyerLegal.textContent = `+ ${formatEuro(m.diffMensuelle)} / mois`;
+
+            elValCouple.textContent = formatEuro(m.rentreeCouple);
+            elSubCoupleRatio.textContent = `Part du loyer : ${m.partLoyerFixe.toFixed(1).replace('.', ',')} %`;
+
+            elValBeneficeCumule.textContent = formatEuro(m.beneficeCumule);
+            elSubBeneficeAnnuel.textContent = `+ ${formatEuro(m.gainAnneeEnCours)} en ${currentYear}`;
+        }
+
+        elBtnMinus.addEventListener('click', () => {
+            if (currentYear > START_YEAR) {
+                currentYear--;
+                updateUI();
+            }
+        });
+
+        elBtnPlus.addEventListener('click', () => {
+            if (currentYear < END_YEAR) {
+                currentYear++;
+                updateUI();
+            }
+        });
+
+        elYearSlider.addEventListener('input', (e) => {
+            currentYear = parseInt(e.target.value, 10);
+            updateUI();
+        });
+
+        // Ouverture / Fermeture modale Info
+        elBtnInfo.addEventListener('click', () => {
+            elModalInfo.classList.remove('hidden');
+        });
+        elBtnCloseInfo.addEventListener('click', () => {
+            elModalInfo.classList.add('hidden');
+        });
+        elBtnOkInfo.addEventListener('click', () => {
+            elModalInfo.classList.add('hidden');
+        });
+        elModalInfo.addEventListener('click', (e) => {
+            if (e.target === elModalInfo) {
+                elModalInfo.classList.add('hidden');
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                elModalInfo.classList.add('hidden');
+            } else if (e.key === 'ArrowLeft' && currentYear > START_YEAR) {
+                currentYear--;
+                updateUI();
+            } else if (e.key === 'ArrowRight' && currentYear < END_YEAR) {
+                currentYear++;
+                updateUI();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', updateUI);
+    </script>
+</body>
+</html>
