@@ -60,29 +60,33 @@
     <!-- Conteneur GSM fixe : 100% écran sur mobile, cadre mobile centré sur desktop -->
     <main class="relative w-full max-w-[430px] h-[100dvh] max-h-[100dvh] bg-slate-100 sm:rounded-[28px] sm:h-[96dvh] sm:border-4 sm:border-slate-800 shadow-2xl flex flex-col justify-between px-3.5 py-2.5 sm:px-4 sm:py-3.5 overflow-hidden">
 
-        <!-- 1. En-tête compact avec bouton Info -->
-        <header class="flex items-center justify-between shrink-0">
-            <div>
+        <!-- 1. En-tête compact avec bouton Info explicite -->
+        <header class="flex items-center justify-between gap-2 shrink-0">
+            <div class="min-w-0">
                 <div class="flex items-center gap-2">
-                    <h1 class="text-lg sm:text-xl font-black tracking-tight text-slate-900 leading-none">
+                    <h1 class="text-lg sm:text-xl font-black tracking-tight text-slate-900 leading-none truncate">
                         Simulation 47A
                     </h1>
-                    <!-- Bouton Info -->
-                    <button
-                        id="btn-info"
-                        type="button"
-                        aria-label="Explication des calculs"
-                        class="w-6 h-6 rounded-full bg-slate-200 hover:bg-slate-300 active:bg-slate-400 text-slate-700 flex items-center justify-center text-xs font-extrabold border border-slate-300 transition-transform active:scale-90">
-                        i
-                    </button>
+                    <span id="badge-statut" class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[9px] font-bold uppercase tracking-wider shadow-sm shrink-0">
+                        Historique
+                    </span>
                 </div>
-                <p class="text-[11px] font-medium text-slate-500 mt-0.5">
+                <p class="text-[11px] font-medium text-slate-500 mt-0.5 truncate">
                     Belgique • Loyer fixe vs Coût de la vie
                 </p>
             </div>
-            <span id="badge-statut" class="px-2.5 py-1 rounded-full bg-blue-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-sm">
-                Historique
-            </span>
+
+            <!-- Bouton pilule bien visible et intuitif -->
+            <button
+                id="btn-info"
+                type="button"
+                aria-label="Comprendre les calculs étape par étape"
+                class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 border border-blue-200 shadow-sm text-xs font-bold transition-all active:scale-95">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4 text-blue-600 shrink-0">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z" clip-rule="evenodd" />
+                </svg>
+                <span>Détails calcul</span>
+            </button>
         </header>
 
         <!-- 2. Sélecteur d'année avec gros boutons - et + -->
@@ -221,14 +225,14 @@
                 </div>
             </div>
 
-            <!-- Case 5 : Bénéfice cumulé (En vert pour le locataire) -->
-            <div class="flex-[1.25] min-h-0 bg-emerald-600 rounded-xl shadow-md border border-emerald-500 px-3.5 py-2 flex items-center justify-between gap-2 text-white">
+            <!-- Case 5 : Bénéfice cumulé (Dégradé vert profond et élégant) -->
+            <div class="flex-[1.25] min-h-0 bg-gradient-to-br from-emerald-600 via-green-700 to-teal-800 rounded-xl shadow-md shadow-emerald-900/15 border border-emerald-400/30 ring-1 ring-inset ring-white/15 px-3.5 py-2 flex items-center justify-between gap-2 text-white">
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
-                        <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-white text-emerald-700 text-[10px] font-black shrink-0">€</span>
-                        <h2 class="text-xs sm:text-sm font-extrabold text-white truncate">Bénéfice cumulé</h2>
+                        <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-black shadow-sm shrink-0">€</span>
+                        <h2 class="text-xs sm:text-sm font-extrabold text-white tracking-tight truncate">Bénéfice cumulé</h2>
                     </div>
-                    <p class="text-[10px] sm:text-[11px] text-emerald-100 truncate mt-0.5">
+                    <p class="text-[10px] sm:text-[11px] text-emerald-100/90 truncate mt-0.5">
                         12 mois × (Loyer indexé − 800 €)
                     </p>
                 </div>
@@ -236,8 +240,8 @@
                     <div id="val-benefice-cumule" class="text-xl sm:text-2xl font-black text-white tabular-nums leading-tight">
                         0,00 €
                     </div>
-                    <span id="sub-benefice-annuel" class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-emerald-800/70 text-emerald-100 text-[9px] sm:text-[10px] font-bold leading-none tabular-nums">
-                        + 0,00 € / an
+                    <span id="sub-benefice-annuel" class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-black/20 border border-white/10 text-emerald-50 text-[9px] sm:text-[10px] font-bold leading-none tabular-nums">
+                        + 0,00 € en 2007
                     </span>
                 </div>
             </div>
@@ -250,14 +254,14 @@
         </footer>
 
         <!-- Modale Info (Méthode de calcul étape par étape) -->
-        <div id="modal-info" class="hidden absolute inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-3">
+        <div id="modal-info" class="hidden absolute inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3">
             <div class="bg-white w-full rounded-2xl shadow-2xl border border-slate-200 p-4 flex flex-col max-h-[92%]">
                 <div class="flex items-center justify-between pb-2 border-b border-slate-100 shrink-0">
                     <div class="flex items-center gap-2">
                         <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-xs font-black flex items-center justify-center">i</span>
                         <h3 class="text-sm font-extrabold text-slate-900">Méthode de calcul (étape par étape)</h3>
                     </div>
-                    <button id="btn-close-info" type="button" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm flex items-center justify-center">
+                    <button id="btn-close-info" type="button" aria-label="Fermer" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm flex items-center justify-center">
                         ✕
                     </button>
                 </div>
@@ -435,8 +439,8 @@
 
             elBadgeStatut.textContent = m.type;
             elBadgeStatut.className = m.type === 'Projection'
-                ? "px-2.5 py-1 rounded-full bg-indigo-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-sm"
-                : "px-2.5 py-1 rounded-full bg-blue-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-sm";
+                ? "px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[9px] font-bold uppercase tracking-wider shadow-sm shrink-0"
+                : "px-2 py-0.5 rounded-full bg-blue-600 text-white text-[9px] font-bold uppercase tracking-wider shadow-sm shrink-0";
 
             elBtnMinus.disabled = (currentYear <= START_YEAR);
             elBtnPlus.disabled = (currentYear >= END_YEAR);
