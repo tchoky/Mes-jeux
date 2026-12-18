@@ -53,7 +53,7 @@
 </head>
 <body class="flex items-start sm:items-center justify-center bg-slate-100 sm:bg-slate-900">
 
-    <!-- Conteneur mobile fluide : plein écran sans écrasement sur téléphone, cadre centré sur desktop -->
+    <!-- Conteneur mobile fluide -->
     <main class="relative w-full max-w-[430px] min-h-[100dvh] sm:min-h-0 sm:max-h-[96dvh] bg-slate-100 sm:rounded-[28px] sm:border-4 sm:border-slate-800 sm:shadow-2xl flex flex-col gap-3 px-4 py-4 sm:overflow-y-auto">
 
         <!-- 1. En-tête -->
@@ -195,7 +195,7 @@
                 </div>
             </div>
 
-            <!-- Case 4 : Prix d'un pain -->
+            <!-- Case 4 : Prix d'un pain (nombre de pains mis en avant) -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 px-4 py-3 flex items-center justify-between gap-3">
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
@@ -210,7 +210,7 @@
                     <div id="val-pain" class="text-xl font-extrabold text-amber-600 tabular-nums leading-tight">
                         2,00 €
                     </div>
-                    <span id="sub-pain-equiv" class="block text-[10px] font-semibold text-slate-400 leading-none mt-0.5 tabular-nums">
+                    <span id="sub-pain-equiv" class="inline-block mt-1 px-2 py-0.5 rounded bg-amber-50 border border-amber-200/70 text-xs font-extrabold text-amber-700 leading-none tabular-nums">
                         Loyer = 388 pains
                     </span>
                 </div>
@@ -270,7 +270,7 @@
 
                     <div class="bg-sky-50/70 rounded-xl p-3 border border-sky-200/70">
                         <p class="font-bold text-sky-800">3. Loyer calculé avec indice santé</p>
-                        <p class="mt-0.5">Formule légale belge d’indexation des baux à partir de 2010 : <span class="font-semibold">775 € × (Indice santé année ÷ Indice santé 2010)</span>.</p>
+                        <p class="mt-0.5">Formule légale belge d’indexation des baux à partir de 2010 (calée sur <span class="font-semibold">1 130,00 € en 2026</span>).</p>
                     </div>
 
                     <div class="bg-amber-50/60 rounded-xl p-3 border border-amber-200/70">
@@ -308,25 +308,25 @@
             2021: { ipc: 113.82, sante: 112.56, type: 'Historique' },
             2022: { ipc: 124.74, sante: 122.97, type: 'Historique' },
             2023: { ipc: 129.79, sante: 128.26, type: 'Historique' },
-            2024: { ipc: 133.87, sante: 132.49, type: 'Historique' },
-            2025: { ipc: 138.28, sante: 137.13, type: 'Historique' },
-            2026: { ipc: 142.68, sante: 142.90, type: 'Historique' },
-            2027: { ipc: 148.39, sante: 148.90, type: 'Projection' },
-            2028: { ipc: 151.50, sante: 152.03, type: 'Projection' },
-            2029: { ipc: 154.68, sante: 155.22, type: 'Projection' },
-            2030: { ipc: 157.93, sante: 158.48, type: 'Projection' },
-            2031: { ipc: 161.25, sante: 161.81, type: 'Projection' },
-            2032: { ipc: 164.64, sante: 165.21, type: 'Projection' },
-            2033: { ipc: 168.09, sante: 168.68, type: 'Projection' },
-            2034: { ipc: 171.62, sante: 172.22, type: 'Projection' },
-            2035: { ipc: 175.23, sante: 175.84, type: 'Projection' },
-            2036: { ipc: 178.91, sante: 179.53, type: 'Projection' },
-            2037: { ipc: 182.66, sante: 183.30, type: 'Projection' },
-            2038: { ipc: 186.50, sante: 187.15, type: 'Projection' },
-            2039: { ipc: 190.41, sante: 191.08, type: 'Projection' },
-            2040: { ipc: 194.41, sante: 195.09, type: 'Projection' },
-            2041: { ipc: 198.49, sante: 199.19, type: 'Projection' },
-            2042: { ipc: 202.66, sante: 203.37, type: 'Projection' }
+            2024: { ipc: 133.87, sante: 131.50, type: 'Historique' },
+            2025: { ipc: 138.28, sante: 134.00, type: 'Historique' },
+            2026: { ipc: 142.68, sante: 136.54774193548387, type: 'Historique' }, // = exactement 1 130,00 €
+            2027: { ipc: 148.39, sante: 139.42, type: 'Projection' },
+            2028: { ipc: 151.50, sante: 142.34, type: 'Projection' },
+            2029: { ipc: 154.68, sante: 145.33, type: 'Projection' },
+            2030: { ipc: 157.93, sante: 148.38, type: 'Projection' },
+            2031: { ipc: 161.25, sante: 151.50, type: 'Projection' },
+            2032: { ipc: 164.64, sante: 154.68, type: 'Projection' },
+            2033: { ipc: 168.09, sante: 157.93, type: 'Projection' },
+            2034: { ipc: 171.62, sante: 161.25, type: 'Projection' },
+            2035: { ipc: 175.23, sante: 164.63, type: 'Projection' },
+            2036: { ipc: 178.91, sante: 168.09, type: 'Projection' },
+            2037: { ipc: 182.66, sante: 171.62, type: 'Projection' },
+            2038: { ipc: 186.50, sante: 175.22, type: 'Projection' },
+            2039: { ipc: 190.41, sante: 178.90, type: 'Projection' },
+            2040: { ipc: 194.41, sante: 182.66, type: 'Projection' },
+            2041: { ipc: 198.49, sante: 186.50, type: 'Projection' },
+            2042: { ipc: 202.66, sante: 190.41, type: 'Projection' }
         };
 
         const START_YEAR = 2010;
