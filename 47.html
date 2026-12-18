@@ -1,7 +1,4 @@
-Parfait ! Voici le code HTML complet mis à jour pour la Maison 47 avec le prix du pain dans la Case 4 (base 2,00 € en 2010, indexé sur l'inflation réelle Statbel).
-Elle affiche désormais :
- * Le prix estimé d’un pain pour l’année sélectionnée (ex. 2,00 € en 2010, ~3,03 € en 2026, ~4,30 € en 2042).
- * Juste en dessous : le nombre de pains équivalents au loyer payé (ex. 388 pains en 2010 contre 295 pains en 2026).
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -16,11 +13,8 @@ Elle affiche désormais :
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         html, body {
-            height: 100dvh;
-            max-height: 100dvh;
-            width: 100vw;
-            max-width: 100vw;
-            overflow: hidden;
+            min-height: 100dvh;
+            width: 100%;
             margin: 0;
             padding: 0;
             font-family: 'Inter', sans-serif;
@@ -30,25 +24,23 @@ Elle affiche désormais :
             user-select: none;
             touch-action: manipulation;
         }
-        /* Chiffres tabulaires pour éviter tout décalage lors de l'incrémentation */
         .tabular-nums {
             font-variant-numeric: tabular-nums;
         }
-        /* Style compact du curseur de plage */
         input[type=range] {
             -webkit-appearance: none;
             background: transparent;
-            height: 18px;
+            height: 24px;
         }
         input[type=range]::-webkit-slider-thumb {
             -webkit-appearance: none;
-            height: 16px;
-            width: 16px;
+            height: 20px;
+            width: 20px;
             border-radius: 50%;
             background: #2563eb;
             cursor: pointer;
-            margin-top: -6px;
-            box-shadow: 0 1px 4px rgba(37, 99, 235, 0.5);
+            margin-top: -8px;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.45);
         }
         input[type=range]::-webkit-slider-runnable-track {
             width: 100%;
@@ -59,74 +51,69 @@ Elle affiche désormais :
         }
     </style>
 </head>
-<body class="flex items-center justify-center bg-slate-900">
+<body class="flex items-start sm:items-center justify-center bg-slate-100 sm:bg-slate-900">
 
-    <!-- Conteneur GSM fixe : 100% écran sur mobile, cadre mobile centré sur desktop -->
-    <main class="relative w-full max-w-[430px] h-[100dvh] max-h-[100dvh] bg-slate-100 sm:rounded-[28px] sm:h-[96dvh] sm:border-4 sm:border-slate-800 shadow-2xl flex flex-col justify-between px-3.5 py-2.5 sm:px-4 sm:py-3.5 overflow-hidden">
+    <!-- Conteneur mobile fluide : plein écran sans écrasement sur téléphone, cadre centré sur desktop -->
+    <main class="relative w-full max-w-[430px] min-h-[100dvh] sm:min-h-0 sm:max-h-[96dvh] bg-slate-100 sm:rounded-[28px] sm:border-4 sm:border-slate-800 sm:shadow-2xl flex flex-col gap-3 px-4 py-4 sm:overflow-y-auto">
 
-        <!-- 1. En-tête compact avec bouton Info explicite -->
+        <!-- 1. En-tête -->
         <header class="flex items-center justify-between gap-2 shrink-0">
             <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                    <h1 class="text-lg sm:text-xl font-black tracking-tight text-slate-900 leading-none truncate">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <h1 class="text-xl font-black tracking-tight text-slate-900 leading-none">
                         Maison 47
                     </h1>
-                    <span id="badge-statut" class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[9px] font-bold uppercase tracking-wider shadow-sm shrink-0">
+                    <span id="badge-statut" class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-sm shrink-0">
                         Historique
                     </span>
                 </div>
-                <p class="text-[11px] font-medium text-slate-500 mt-0.5 truncate">
+                <p class="text-xs font-medium text-slate-500 mt-1">
                     Belgique • Loyer payé vs Coût de la vie
                 </p>
             </div>
 
-            <!-- Bouton pilule bien visible et intuitif -->
             <button
                 id="btn-info"
                 type="button"
                 aria-label="Comprendre les calculs étape par étape"
-                class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 border border-blue-200 shadow-sm text-xs font-bold transition-all active:scale-95">
+                class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 border border-blue-200 shadow-sm text-xs font-bold transition-all active:scale-95">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4 text-blue-600 shrink-0">
                     <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z" clip-rule="evenodd" />
                 </svg>
-                <span>Détails calcul</span>
+                <span>Détails</span>
             </button>
         </header>
 
-        <!-- 2. Sélecteur d'année avec gros boutons - et + -->
-        <section aria-label="Sélecteur d'année" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 px-3 py-2.5 shrink-0">
+        <!-- 2. Sélecteur d'année -->
+        <section aria-label="Sélecteur d'année" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 px-3.5 py-3 shrink-0">
             <div class="flex items-center justify-between gap-2">
-                <!-- Gros bouton MOINS -->
                 <button 
                     id="btn-minus" 
                     type="button"
                     aria-label="Année précédente"
-                    class="w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 disabled:opacity-30 disabled:pointer-events-none text-slate-800 flex items-center justify-center text-3xl sm:text-4xl font-extrabold border border-slate-300 transition-transform active:scale-95">
+                    class="w-14 h-14 shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 disabled:opacity-30 disabled:pointer-events-none text-slate-800 flex items-center justify-center text-3xl font-extrabold border border-slate-300 transition-transform active:scale-95">
                     −
                 </button>
 
-                <!-- Année centrale -->
                 <div class="text-center flex-1 min-w-0">
-                    <div id="display-year" class="text-4xl sm:text-5xl font-black text-blue-600 tracking-tight leading-none tabular-nums">
+                    <div id="display-year" class="text-4xl font-black text-blue-600 tracking-tight leading-none tabular-nums">
                         2010
                     </div>
-                    <span id="display-elapsed" class="block text-[11px] font-semibold text-slate-400 mt-1 truncate">
+                    <span id="display-elapsed" class="block text-xs font-semibold text-slate-400 mt-1">
                         Année de départ (Réf.)
                     </span>
                 </div>
 
-                <!-- Gros bouton PLUS -->
                 <button 
                     id="btn-plus" 
                     type="button"
                     aria-label="Année suivante"
-                    class="w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 disabled:opacity-30 disabled:pointer-events-none text-white flex items-center justify-center text-3xl sm:text-4xl font-extrabold shadow-md shadow-blue-600/25 transition-transform active:scale-95">
+                    class="w-14 h-14 shrink-0 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 disabled:opacity-30 disabled:pointer-events-none text-white flex items-center justify-center text-3xl font-extrabold shadow-md shadow-blue-600/25 transition-transform active:scale-95">
                     +
                 </button>
             </div>
 
-            <!-- Slider rapide ultra-compact -->
-            <div class="mt-2 pt-1.5 border-t border-slate-100">
+            <div class="mt-3 pt-2 border-t border-slate-100">
                 <input 
                     id="year-slider" 
                     type="range" 
@@ -135,7 +122,7 @@ Elle affiche désormais :
                     value="2010" 
                     aria-label="Curseur d'année de 2010 à 2042"
                     class="w-full block">
-                <div class="flex justify-between text-[9px] font-bold text-slate-400 leading-none">
+                <div class="flex justify-between text-[10px] font-bold text-slate-400 leading-none mt-1">
                     <span>2010</span>
                     <span>2020</span>
                     <span>2031</span>
@@ -144,107 +131,107 @@ Elle affiche désormais :
             </div>
         </section>
 
-        <!-- 3. Les 5 cases empilées verticalement -->
-        <section aria-label="Indicateurs financiers" class="flex-1 flex flex-col justify-between gap-1.5 sm:gap-2 min-h-0 my-1.5">
+        <!-- 3. Les 5 cases empilées avec hauteur naturelle -->
+        <section aria-label="Indicateurs financiers" class="flex flex-col gap-2.5">
 
             <!-- Case 1 : Loyer payé -->
-            <div class="flex-1 min-h-0 bg-white rounded-xl shadow-sm border border-slate-200/90 px-3.5 py-1.5 flex items-center justify-between gap-2">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 px-4 py-3 flex items-center justify-between gap-3">
                 <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
-                        <h2 class="text-xs sm:text-sm font-bold text-slate-800 truncate">Loyer payé</h2>
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
+                        <h2 class="text-sm font-bold text-slate-800 leading-tight">Loyer payé</h2>
                     </div>
-                    <p id="sub-loyer-paye" class="text-[10px] sm:text-[11px] text-slate-400 truncate">
+                    <p id="sub-loyer-paye" class="text-xs text-slate-400 mt-0.5 leading-snug">
                         Bloqué à 775 € (2010–2024)
                     </p>
                 </div>
                 <div class="text-right shrink-0">
-                    <div id="val-loyer-fixe" class="text-lg sm:text-xl font-extrabold text-slate-900 tabular-nums leading-tight">
+                    <div id="val-loyer-fixe" class="text-xl font-extrabold text-slate-900 tabular-nums leading-tight">
                         775,00 €
                     </div>
-                    <span class="block text-[9px] font-medium text-slate-400 leading-none">/ mois</span>
+                    <span class="block text-[10px] font-medium text-slate-400 leading-none mt-0.5">/ mois</span>
                 </div>
             </div>
 
-            <!-- Case 2 : Valeur pouvoir d'achat (Rouge doux non agressif) -->
-            <div class="flex-1 min-h-0 bg-white rounded-xl shadow-sm border border-slate-200/90 px-3.5 py-1.5 flex items-center justify-between gap-2">
+            <!-- Case 2 : Valeur pouvoir d'achat -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 px-4 py-3 flex items-center justify-between gap-3">
                 <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-rose-400 shrink-0"></span>
-                        <h2 class="text-xs sm:text-sm font-bold text-slate-800 truncate">Valeur pouvoir d’achat</h2>
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-400 shrink-0"></span>
+                        <h2 class="text-sm font-bold text-slate-800 leading-tight">Pouvoir d’achat</h2>
                     </div>
-                    <p id="desc-pouvoir-achat" class="text-[10px] sm:text-[11px] text-slate-400 truncate">
+                    <p id="desc-pouvoir-achat" class="text-xs text-slate-400 mt-0.5 leading-snug">
                         Équivalent réel des 775 €
                     </p>
                 </div>
                 <div class="text-right shrink-0">
-                    <div id="val-pouvoir-achat" class="text-lg sm:text-xl font-extrabold text-rose-700 tabular-nums leading-tight">
+                    <div id="val-pouvoir-achat" class="text-xl font-extrabold text-rose-700 tabular-nums leading-tight">
                         775,00 €
                     </div>
-                    <span id="sub-pouvoir-achat" class="block text-[9px] sm:text-[10px] font-semibold text-rose-500/80 leading-none">
+                    <span id="sub-pouvoir-achat" class="block text-[10px] font-semibold text-rose-500/80 leading-none mt-0.5">
                         100,0 % valeur 2010
                     </span>
                 </div>
             </div>
 
-            <!-- Case 3 : Loyer calculé avec indice santé (Bleu ardoise apaisé) -->
-            <div class="flex-1 min-h-0 bg-white rounded-xl shadow-sm border border-slate-200/90 px-3.5 py-1.5 flex items-center justify-between gap-2">
+            <!-- Case 3 : Loyer calculé avec indice santé -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 px-4 py-3 flex items-center justify-between gap-3">
                 <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-sky-600 shrink-0"></span>
-                        <h2 class="text-xs sm:text-sm font-bold text-slate-800 truncate">Loyer calculé avec indice santé</h2>
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-sky-600 shrink-0"></span>
+                        <h2 class="text-sm font-bold text-slate-800 leading-tight">Loyer indexé santé</h2>
                     </div>
-                    <p class="text-[10px] sm:text-[11px] text-slate-400 truncate">
-                        Indexation légale belge (base 2010)
+                    <p class="text-xs text-slate-400 mt-0.5 leading-snug">
+                        Indexation légale (base 2010)
                     </p>
                 </div>
                 <div class="text-right shrink-0">
-                    <div id="val-loyer-legal" class="text-lg sm:text-xl font-extrabold text-sky-700 tabular-nums leading-tight">
+                    <div id="val-loyer-legal" class="text-xl font-extrabold text-sky-700 tabular-nums leading-tight">
                         775,00 €
                     </div>
-                    <span id="sub-loyer-legal" class="inline-block px-1.5 py-0.5 rounded bg-sky-50 text-[9px] sm:text-[10px] font-bold text-sky-700 leading-none tabular-nums">
+                    <span id="sub-loyer-legal" class="inline-block mt-1 px-2 py-0.5 rounded bg-sky-50 text-[10px] font-bold text-sky-700 leading-none tabular-nums">
                         + 0,00 € / mois
                     </span>
                 </div>
             </div>
 
-            <!-- Case 4 : Prix d'un pain (Base 2,00 € en 2010) -->
-            <div class="flex-1 min-h-0 bg-white rounded-xl shadow-sm border border-slate-200/90 px-3.5 py-1.5 flex items-center justify-between gap-2">
+            <!-- Case 4 : Prix d'un pain -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 px-4 py-3 flex items-center justify-between gap-3">
                 <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
-                        <h2 class="text-xs sm:text-sm font-bold text-slate-800 truncate">Prix d’un pain</h2>
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+                        <h2 class="text-sm font-bold text-slate-800 leading-tight">Prix d’un pain</h2>
                     </div>
-                    <p class="text-[10px] sm:text-[11px] text-slate-400 truncate">
-                        Base 2,00 € en 2010 + inflation
+                    <p class="text-xs text-slate-400 mt-0.5 leading-snug">
+                        Base 2,00 € (2010) + inflation
                     </p>
                 </div>
                 <div class="text-right shrink-0">
-                    <div id="val-pain" class="text-lg sm:text-xl font-extrabold text-amber-600 tabular-nums leading-tight">
+                    <div id="val-pain" class="text-xl font-extrabold text-amber-600 tabular-nums leading-tight">
                         2,00 €
                     </div>
-                    <span id="sub-pain-equiv" class="block text-[9px] sm:text-[10px] font-semibold text-slate-400 leading-none tabular-nums">
+                    <span id="sub-pain-equiv" class="block text-[10px] font-semibold text-slate-400 leading-none mt-0.5 tabular-nums">
                         Loyer = 388 pains
                     </span>
                 </div>
             </div>
 
-            <!-- Case 5 : Avantage / Bénéfice cumulé (Dégradé vert profond et élégant) -->
-            <div class="flex-[1.25] min-h-0 bg-gradient-to-br from-emerald-600 via-green-700 to-teal-800 rounded-xl shadow-md shadow-emerald-900/15 border border-emerald-400/30 ring-1 ring-inset ring-white/15 px-3.5 py-2 flex items-center justify-between gap-2 text-white">
+            <!-- Case 5 : Bénéfice cumulé -->
+            <div class="bg-gradient-to-br from-emerald-600 via-green-700 to-teal-800 rounded-2xl shadow-md shadow-emerald-900/15 border border-emerald-400/30 ring-1 ring-inset ring-white/15 px-4 py-4 flex items-center justify-between gap-3 text-white">
                 <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
-                        <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-black shadow-sm shrink-0">€</span>
-                        <h2 class="text-xs sm:text-sm font-extrabold text-white tracking-tight truncate">Bénéfice cumulé</h2>
+                    <div class="flex items-center gap-2">
+                        <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-50 text-emerald-800 text-xs font-black shadow-sm shrink-0">€</span>
+                        <h2 class="text-sm font-extrabold text-white tracking-tight leading-tight">Bénéfice cumulé</h2>
                     </div>
-                    <p class="text-[10px] sm:text-[11px] text-emerald-100/90 truncate mt-0.5">
-                        12 mois × (Loyer indexé − Loyer payé)
+                    <p class="text-xs text-emerald-100/90 mt-1 leading-snug">
+                        12 mois × (Indexé − Payé)
                     </p>
                 </div>
                 <div class="text-right shrink-0">
-                    <div id="val-benefice-cumule" class="text-xl sm:text-2xl font-black text-white tabular-nums leading-tight">
+                    <div id="val-benefice-cumule" class="text-2xl font-black text-white tabular-nums leading-tight">
                         0,00 €
                     </div>
-                    <span id="sub-benefice-annuel" class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-black/20 border border-white/10 text-emerald-50 text-[9px] sm:text-[10px] font-bold leading-none tabular-nums">
+                    <span id="sub-benefice-annuel" class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-black/20 border border-white/10 text-emerald-50 text-[10px] font-bold leading-none tabular-nums">
                         + 0,00 € en 2010
                     </span>
                 </div>
@@ -252,52 +239,52 @@ Elle affiche désormais :
 
         </section>
 
-        <!-- Pied de page ultra-discret -->
-        <footer class="text-center text-[9px] text-slate-400 shrink-0 leading-tight">
+        <!-- Pied de page -->
+        <footer class="text-center text-[10px] text-slate-400 pt-1 pb-2 leading-tight">
             Sources : Statbel (2010–2026) & Bureau fédéral du Plan (2027–2042)
         </footer>
 
-        <!-- Modale Info (Méthode de calcul étape par étape) -->
-        <div id="modal-info" class="hidden absolute inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3">
-            <div class="bg-white w-full rounded-2xl shadow-2xl border border-slate-200 p-4 flex flex-col max-h-[92%]">
-                <div class="flex items-center justify-between pb-2 border-b border-slate-100 shrink-0">
+        <!-- Modale Info -->
+        <div id="modal-info" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-white w-full max-w-[400px] rounded-2xl shadow-2xl border border-slate-200 p-4 flex flex-col max-h-[88dvh]">
+                <div class="flex items-center justify-between pb-2.5 border-b border-slate-100 shrink-0">
                     <div class="flex items-center gap-2">
                         <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-xs font-black flex items-center justify-center">i</span>
-                        <h3 class="text-sm font-extrabold text-slate-900">Méthode de calcul (étape par étape)</h3>
+                        <h3 class="text-sm font-extrabold text-slate-900">Méthode de calcul</h3>
                     </div>
-                    <button id="btn-close-info" type="button" aria-label="Fermer" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm flex items-center justify-center">
+                    <button id="btn-close-info" type="button" aria-label="Fermer" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm flex items-center justify-center">
                         ✕
                     </button>
                 </div>
 
-                <div class="overflow-y-auto space-y-2.5 py-2.5 text-[11px] leading-relaxed text-slate-600 select-text">
-                    <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/70">
-                        <p class="font-bold text-slate-800">Étape 1 : Le loyer réellement payé</p>
-                        <p>Maintenu à <span class="font-semibold">775,00 €</span> de 2010 à 2024, puis adapté à <span class="font-semibold">895,00 €</span> à partir de 2025 jusqu’en 2042.</p>
+                <div class="overflow-y-auto space-y-2.5 py-3 text-xs leading-relaxed text-slate-600 select-text">
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                        <p class="font-bold text-slate-800">1. Le loyer réellement payé</p>
+                        <p class="mt-0.5">Maintenu à <span class="font-semibold">775,00 €</span> de 2010 à 2024, puis adapté à <span class="font-semibold">895,00 €</span> à partir de 2025 jusqu’en 2042.</p>
                     </div>
 
-                    <div class="bg-rose-50/60 rounded-xl p-2.5 border border-rose-200/60">
-                        <p class="font-bold text-rose-800">Étape 2 : Valeur pouvoir d’achat</p>
-                        <p>Mesure ce que permet réellement d’acheter le loyer payé en euros de 2010 selon l’inflation officielle (IPC Statbel) : <span class="font-semibold">Loyer payé × (IPC 2010 ÷ IPC année)</span>.</p>
+                    <div class="bg-rose-50/60 rounded-xl p-3 border border-rose-200/60">
+                        <p class="font-bold text-rose-800">2. Valeur pouvoir d’achat</p>
+                        <p class="mt-0.5">Mesure ce que permet réellement d’acheter le loyer payé en euros de 2010 : <span class="font-semibold">Loyer payé × (IPC 2010 ÷ IPC année)</span>.</p>
                     </div>
 
-                    <div class="bg-sky-50/70 rounded-xl p-2.5 border border-sky-200/70">
-                        <p class="font-bold text-sky-800">Étape 3 : Loyer calculé avec indice santé</p>
-                        <p>Applique la formule légale belge d’indexation des baux à partir de 2010 : <span class="font-semibold">775 € × (Indice santé année ÷ Indice santé 2010)</span>.</p>
+                    <div class="bg-sky-50/70 rounded-xl p-3 border border-sky-200/70">
+                        <p class="font-bold text-sky-800">3. Loyer calculé avec indice santé</p>
+                        <p class="mt-0.5">Formule légale belge d’indexation des baux à partir de 2010 : <span class="font-semibold">775 € × (Indice santé année ÷ Indice santé 2010)</span>.</p>
                     </div>
 
-                    <div class="bg-amber-50/60 rounded-xl p-2.5 border border-amber-200/70">
-                        <p class="font-bold text-amber-800">Étape 4 : Le prix d’un pain</p>
-                        <p>Part d’un pain à <span class="font-semibold">2,00 € en 2010</span> et suit l’inflation officielle (IPC Statbel). L’indicateur montre combien de pains représente un mois de loyer payé.</p>
+                    <div class="bg-amber-50/60 rounded-xl p-3 border border-amber-200/70">
+                        <p class="font-bold text-amber-800">4. Le prix d’un pain</p>
+                        <p class="mt-0.5">Part d’un pain à <span class="font-semibold">2,00 € en 2010</span> et suit l’inflation officielle (IPC Statbel). L’indicateur montre combien de pains représente un mois de loyer payé.</p>
                     </div>
 
-                    <div class="bg-emerald-50/70 rounded-xl p-2.5 border border-emerald-200/70">
-                        <p class="font-bold text-emerald-800">Étape 5 : Bénéfice cumulé pour le locataire</p>
-                        <p>Démarre à 0 € en 2010, puis additionne chaque année <span class="font-semibold">12 mois × (Loyer indexé − Loyer réellement payé)</span>, soit l’économie totale réalisée grâce à un loyer inférieur à l’indexation légale.</p>
+                    <div class="bg-emerald-50/70 rounded-xl p-3 border border-emerald-200/70">
+                        <p class="font-bold text-emerald-800">5. Bénéfice cumulé pour le locataire</p>
+                        <p class="mt-0.5">Démarre à 0 € en 2010, puis additionne chaque année <span class="font-semibold">12 mois × (Loyer indexé − Loyer réellement payé)</span>.</p>
                     </div>
                 </div>
 
-                <button id="btn-ok-info" type="button" class="mt-1 w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0">
+                <button id="btn-ok-info" type="button" class="mt-1 w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0">
                     Fermer l’explication
                 </button>
             </div>
@@ -306,11 +293,6 @@ Elle affiche désormais :
     </main>
 
     <script>
-        /**
-         * Données économiques belges (2010 - 2042)
-         * - ipc : Indice des Prix à la Consommation (base 2013 = 100) -> pouvoir d'achat réel & prix du pain
-         * - sante : Indice Santé belge (base 2013 = 100) -> indexation légale loyers
-         */
         const DATA_BELGIQUE = {
             2010: { ipc: 94.17, sante: 93.65, type: 'Historique' },
             2011: { ipc: 97.50, sante: 96.55, type: 'Historique' },
@@ -347,7 +329,6 @@ Elle affiche désormais :
             2042: { ipc: 202.66, sante: 203.37, type: 'Projection' }
         };
 
-        // Constantes de base (2010)
         const START_YEAR = 2010;
         const END_YEAR = 2042;
         const BASE_RENT = 775;
@@ -359,12 +340,10 @@ Elle affiche désormais :
 
         let currentYear = START_YEAR;
 
-        // Retourne le loyer réellement payé pour une année donnée
         function getLoyerPaye(year) {
             return year >= RENT_CHANGE_YEAR ? RENT_2025 : BASE_RENT;
         }
 
-        // Éléments DOM
         const elDisplayYear = document.getElementById('display-year');
         const elDisplayElapsed = document.getElementById('display-elapsed');
         const elBadgeStatut = document.getElementById('badge-statut');
@@ -384,7 +363,6 @@ Elle affiche désormais :
         const elValBeneficeCumule = document.getElementById('val-benefice-cumule');
         const elSubBeneficeAnnuel = document.getElementById('sub-benefice-annuel');
 
-        // Modale Info
         const elModalInfo = document.getElementById('modal-info');
         const elBtnInfo = document.getElementById('btn-info');
         const elBtnCloseInfo = document.getElementById('btn-close-info');
@@ -403,20 +381,16 @@ Elle affiche désormais :
             const data = DATA_BELGIQUE[year];
             const loyerPaye = getLoyerPaye(year);
 
-            // 1. Valeur pouvoir d'achat du loyer payé (en € de 2010)
             const pouvoirAchat = loyerPaye * (BASE_IPC / data.ipc);
             const pctPouvoirAchat = (BASE_IPC / data.ipc) * 100;
 
-            // 2. Loyer calculé avec indice santé (base 775 € en 2010)
             const coeffIndexation = data.sante / BASE_SANTE;
             const loyerLegal = BASE_RENT * coeffIndexation;
             const diffMensuelle = loyerLegal - loyerPaye;
 
-            // 3. Prix d'un pain (base 2,00 € en 2010 indexé sur l'inflation IPC)
             const prixPain = BASE_PAIN_PRICE * (data.ipc / BASE_IPC);
             const nbPains = Math.round(loyerPaye / prixPain);
 
-            // 4. Bénéfice cumulé (0 en 2010, puis + 12 * (Loyer indexé - Loyer payé) par an)
             let beneficeCumule = 0;
             for (let y = START_YEAR + 1; y <= year; y++) {
                 const coeffY = DATA_BELGIQUE[y].sante / BASE_SANTE;
@@ -458,33 +432,28 @@ Elle affiche désormais :
 
             elBadgeStatut.textContent = m.type;
             elBadgeStatut.className = m.type === 'Projection'
-                ? "px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[9px] font-bold uppercase tracking-wider shadow-sm shrink-0"
-                : "px-2 py-0.5 rounded-full bg-blue-600 text-white text-[9px] font-bold uppercase tracking-wider shadow-sm shrink-0";
+                ? "px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-sm shrink-0"
+                : "px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-sm shrink-0";
 
             elBtnMinus.disabled = (currentYear <= START_YEAR);
             elBtnPlus.disabled = (currentYear >= END_YEAR);
 
-            // Case 1 : Loyer payé
             elValLoyerFixe.textContent = formatEuro(m.loyerPaye);
             elSubLoyerPaye.textContent = currentYear >= RENT_CHANGE_YEAR
                 ? "Adapté à 895 € en 2025"
                 : "Bloqué à 775 € (2010–2024)";
 
-            // Case 2 : Pouvoir d'achat
             elValPouvoirAchat.textContent = formatEuro(m.pouvoirAchat);
             elDescPouvoirAchat.textContent = `Équivalent réel des ${m.loyerPaye} €`;
             elSubPouvoirAchat.textContent = `${m.pctPouvoirAchat.toFixed(1).replace('.', ',')} % valeur 2010`;
 
-            // Case 3 : Loyer indexé
             elValLoyerLegal.textContent = formatEuro(m.loyerLegal);
             const signDiff = m.diffMensuelle >= 0 ? "+" : "−";
             elSubLoyerLegal.textContent = `${signDiff} ${formatEuro(Math.abs(m.diffMensuelle))} / mois`;
 
-            // Case 4 : Prix du pain
             elValPain.textContent = formatEuro(m.prixPain);
             elSubPainEquiv.textContent = `Loyer = ${m.nbPains} pains`;
 
-            // Case 5 : Bénéfice cumulé
             elValBeneficeCumule.textContent = formatEuro(m.beneficeCumule);
             const signGain = m.gainAnneeEnCours >= 0 ? "+" : "−";
             elSubBeneficeAnnuel.textContent = `${signGain} ${formatEuro(Math.abs(m.gainAnneeEnCours))} en ${currentYear}`;
@@ -509,20 +478,11 @@ Elle affiche désormais :
             updateUI();
         });
 
-        // Ouverture / Fermeture modale Info
-        elBtnInfo.addEventListener('click', () => {
-            elModalInfo.classList.remove('hidden');
-        });
-        elBtnCloseInfo.addEventListener('click', () => {
-            elModalInfo.classList.add('hidden');
-        });
-        elBtnOkInfo.addEventListener('click', () => {
-            elModalInfo.classList.add('hidden');
-        });
+        elBtnInfo.addEventListener('click', () => elModalInfo.classList.remove('hidden'));
+        elBtnCloseInfo.addEventListener('click', () => elModalInfo.classList.add('hidden'));
+        elBtnOkInfo.addEventListener('click', () => elModalInfo.classList.add('hidden'));
         elModalInfo.addEventListener('click', (e) => {
-            if (e.target === elModalInfo) {
-                elModalInfo.classList.add('hidden');
-            }
+            if (e.target === elModalInfo) elModalInfo.classList.add('hidden');
         });
 
         document.addEventListener('keydown', (e) => {
