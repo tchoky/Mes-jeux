@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Simulation 47 & 47A — Loyer & Bénéfice Cumulé</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Police Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            height: 100dvh;
+            max-height: 100dvh;
+            width: 100%;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        /* Chiffres tabulaires pour éviter tout décalage lors de l'incrémentation */
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        /* Style compact du curseur de plage */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+            height: 18px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 1px 4px rgba(37, 99, 235, 0.5);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+        /* Suppression des flèches natives sur les champs numériques */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center bg-slate-100 sm:bg-slate-900">
+
+    <!-- Conteneur mobile 100dvh : tout tient sur une seule page iPhone sans scroll -->
+    <main class="relative w-full max-w-[430px] h-[100dvh] max-h-[100dvh] bg-slate-100 sm:rounded-[28px] sm:h-[96dvh] sm:border-4 sm:border-slate-800 sm:shadow-2xl flex flex-col justify-between gap-2 px-3 py-2.5 overflow-hidden">
+
+        <!-- 1. En-tête compact -->
+        <header class="flex items-center justify-between gap-2 shrink-0">
+            <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                    <h1 class="text-lg font-black tracking-tight text-slate-900 leading-none truncate">
+                        47 & 47A
+                    </h1>
+                    <span id="badge-statut" class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[9px] font-bold uppercase tracking-wider shadow-sm shrink-0">
+                        Historique
+                    </span>
+                </div>
+                <p class="text-[10px] font-medium text-slate-500 mt-0.5 truncate">
+                    Belgique • Ligne du temps unifiée 2007–2042
+                </p>
+            </div>
+
+            <button
+                id="btn-info"
+                type="button"
+                aria-label="Comprendre les calculs étape par étape"
+                class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 border border-blue-200 shadow-sm text-[11px] font-bold transition-all active:scale-95">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3.5 h-3.5 text-blue-600 shrink-0">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z" clip-rule="evenodd" />
+                </svg>
+                <span>Détails</span>
+            </button>
+        </header>
+
+        <!-- 2. Ligne du temps unique (2007 à 2042) compacte -->
+        <section aria-label="Sélecteur d'année" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 px-3 py-2 shrink-0">
+            <div class="flex items-center justify-between gap-2">
+                <button
+                    id="btn-minus"
+                    type="button"
+                    aria-label="Année précédente"
+                    class="w-12 h-12 shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 disabled:opacity-30 disabled:pointer-events-none text-slate-800 flex items-center justify-center text-2xl font-extrabold border border-slate-300 transition-transform active:scale-95">
+                    −
+                </button>
+
+                <div class="text-center flex-1 min-w-0">
+                    <div id="display-year" class="text-3xl font-black text-blue-600 tracking-tight leading-none tabular-nums">
+                        2007
+                    </div>
+                    <span id="display-elapsed" class="block text-[10px] font-semibold text-slate-400 mt-0.5 truncate">
+                        Année de départ (47A)
+                    </span>
+                </div>
+
+                <button
+                    id="btn-plus"
+                    type="button"
+                    aria-label="Année suivante"
+                    class="w-12 h-12 shrink-0 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 disabled:opacity-30 disabled:pointer-events-none text-white flex items-center justify-center text-2xl font-extrabold shadow-md shadow-blue-600/25 transition-transform active:scale-95">
+                    +
+                </button>
+            </div>
+
+            <div class="mt-1.5 pt-1 border-t border-slate-100">
+                <input
+                    id="year-slider"
+                    type="range"
+                    min="2007"
+                    max="2042"
+                    value="2007"
+                    aria-label="Curseur d'année de 2007 à 2042"
+                    class="w-full block">
+                <div class="flex justify-between text-[9px] font-bold text-slate-400 leading-none">
+                    <span>2007</span>
+                    <span>2018</span>
+                    <span>2030</span>
+                    <span>2042</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Deux cases blanches d'indexation manuelle avec boutons - / + par tranche de 25€ -->
+        <section aria-label="Indexation manuelle en euro" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 px-3 py-2 shrink-0">
+            <div class="flex items-center justify-between mb-1.5">
+                <h2 class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                    Indexation manuelle (€ / mois)
+                </h2>
+                <button id="btn-reset-index" type="button" class="text-[10px] font-semibold text-blue-600 hover:text-blue-800 active:scale-95">
+                    Vider
+                </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <!-- Indexation 47 -->
+                <div class="min-w-0">
+                    <label for="input-index-47" class="block text-[10px] font-bold text-slate-700 mb-1 truncate">
+                        Indexation 47 (€/mois)
+                    </label>
+                    <div class="flex items-center gap-1">
+                        <button
+                            id="btn-index-47-minus"
+                            type="button"
+                            aria-label="Diminuer indexation 47 de 25 euros"
+                            class="w-8 h-9 shrink-0 rounded-lg bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 border border-slate-300 flex items-center justify-center text-base font-extrabold transition-transform active:scale-95">
+                            −
+                        </button>
+                        <div class="relative flex-1 min-w-0">
+                            <input
+                                id="input-index-47"
+                                type="number"
+                                min="0"
+                                step="any"
+                                inputmode="decimal"
+                                placeholder="0"
+                                aria-label="Indexation manuelle en euro pour la Maison 47"
+                                class="w-full h-9 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none pl-1.5 pr-4 text-center text-xs font-bold text-slate-900 tabular-nums transition-all">
+                            <span class="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400">€</span>
+                        </div>
+                        <button
+                            id="btn-index-47-plus"
+                            type="button"
+                            aria-label="Augmenter indexation 47 de 25 euros"
+                            class="w-8 h-9 shrink-0 rounded-lg bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 border border-blue-200 flex items-center justify-center text-base font-extrabold transition-transform active:scale-95">
+                            +
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Indexation 47A -->
+                <div class="min-w-0">
+                    <label for="input-index-47a" class="block text-[10px] font-bold text-slate-700 mb-1 truncate">
+                        Indexation 47A (€/mois)
+                    </label>
+                    <div class="flex items-center gap-1">
+                        <button
+                            id="btn-index-47a-minus"
+                            type="button"
+                            aria-label="Diminuer indexation 47A de 25 euros"
+                            class="w-8 h-9 shrink-0 rounded-lg bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 border border-slate-300 flex items-center justify-center text-base font-extrabold transition-transform active:scale-95">
+                            −
+                        </button>
+                        <div class="relative flex-1 min-w-0">
+                            <input
+                                id="input-index-47a"
+                                type="number"
+                                min="0"
+                                step="any"
+                                inputmode="decimal"
+                                placeholder="0"
+                                aria-label="Indexation manuelle en euro pour la Maison 47A"
+                                class="w-full h-9 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none pl-1.5 pr-4 text-center text-xs font-bold text-slate-900 tabular-nums transition-all">
+                            <span class="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400">€</span>
+                        </div>
+                        <button
+                            id="btn-index-47a-plus"
+                            type="button"
+                            aria-label="Augmenter indexation 47A de 25 euros"
+                            class="w-8 h-9 shrink-0 rounded-lg bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 border border-blue-200 flex items-center justify-center text-base font-extrabold transition-transform active:scale-95">
+                            +
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Cartes comparatives Maison 47 et Maison 47A compactes -->
+        <section aria-label="Détails par maison" class="flex-1 flex flex-col justify-center gap-2 min-h-0">
+
+            <!-- Carte Maison 47 -->
+            <article id="card-47" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 px-3 py-2 transition-opacity">
+                <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-indigo-500 shrink-0"></span>
+                        <h2 class="text-xs font-extrabold text-slate-900">Maison 47</h2>
+                    </div>
+                    <span id="badge-47-etat" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                        Démarre en 2010
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-1.5 pt-1.5 text-center">
+                    <div class="bg-slate-50 rounded-xl p-1.5 border border-slate-100">
+                        <span class="block text-[9px] font-semibold text-slate-400 leading-tight">Loyer payé</span>
+                        <div id="val-47-paye" class="text-xs font-extrabold text-slate-900 tabular-nums mt-0.5">—</div>
+                        <span id="sub-47-paye" class="block text-[9px] text-slate-400 leading-tight mt-0.5 truncate">base 775 €</span>
+                    </div>
+                    <div class="bg-sky-50/70 rounded-xl p-1.5 border border-sky-100">
+                        <span class="block text-[9px] font-semibold text-sky-600 leading-tight">Indexé santé</span>
+                        <div id="val-47-legal" class="text-xs font-extrabold text-sky-800 tabular-nums mt-0.5">—</div>
+                        <span id="sub-47-diff" class="block text-[9px] font-bold text-sky-600 leading-tight mt-0.5 tabular-nums truncate">—</span>
+                    </div>
+                    <div class="bg-rose-50/70 rounded-xl p-1.5 border border-rose-100">
+                        <span class="block text-[9px] font-semibold text-rose-600 leading-tight">Pouvoir d’achat</span>
+                        <div id="val-47-pa" class="text-xs font-extrabold text-rose-700 tabular-nums mt-0.5">—</div>
+                        <span id="sub-47-pa" class="block text-[9px] font-semibold text-rose-500 leading-tight mt-0.5 tabular-nums truncate">val. 2010</span>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Carte Maison 47A -->
+            <article id="card-47a" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 px-3 py-2">
+                <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-blue-600 shrink-0"></span>
+                        <h2 class="text-xs font-extrabold text-slate-900">Maison 47A</h2>
+                    </div>
+                    <span id="badge-47a-etat" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">
+                        Base 2007 (800 €)
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-1.5 pt-1.5 text-center">
+                    <div class="bg-slate-50 rounded-xl p-1.5 border border-slate-100">
+                        <span class="block text-[9px] font-semibold text-slate-400 leading-tight">Loyer payé</span>
+                        <div id="val-47a-paye" class="text-xs font-extrabold text-slate-900 tabular-nums mt-0.5">800,00 €</div>
+                        <span id="sub-47a-paye" class="block text-[9px] text-slate-400 leading-tight mt-0.5 truncate">fixe 800 €</span>
+                    </div>
+                    <div class="bg-sky-50/70 rounded-xl p-1.5 border border-sky-100">
+                        <span class="block text-[9px] font-semibold text-sky-600 leading-tight">Indexé santé</span>
+                        <div id="val-47a-legal" class="text-xs font-extrabold text-sky-800 tabular-nums mt-0.5">800,00 €</div>
+                        <span id="sub-47a-diff" class="block text-[9px] font-bold text-sky-600 leading-tight mt-0.5 tabular-nums truncate">+ 0,00 €</span>
+                    </div>
+                    <div class="bg-rose-50/70 rounded-xl p-1.5 border border-rose-100">
+                        <span class="block text-[9px] font-semibold text-rose-600 leading-tight">Pouvoir d’achat</span>
+                        <div id="val-47a-pa" class="text-xs font-extrabold text-rose-700 tabular-nums mt-0.5">800,00 €</div>
+                        <span id="sub-47a-pa" class="block text-[9px] font-semibold text-rose-500 leading-tight mt-0.5 tabular-nums truncate">100,0 %</span>
+                    </div>
+                </div>
+            </article>
+
+        </section>
+
+        <!-- 5. Résultat fusionné en vert : Bénéfice cumulé total 47 + 47A -->
+        <section aria-label="Bénéfice cumulé total" class="shrink-0 bg-gradient-to-br from-emerald-600 via-green-700 to-teal-800 rounded-2xl shadow-lg shadow-emerald-900/20 border border-emerald-400/30 ring-1 ring-inset ring-white/15 px-3.5 py-3 text-white">
+            <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-black shadow-sm shrink-0">€</span>
+                        <h2 class="text-xs font-extrabold text-white tracking-tight leading-tight">
+                            Bénéfice cumulé total
+                        </h2>
+                    </div>
+                    <p class="text-[10px] text-emerald-100/90 mt-0.5 leading-snug">
+                        Somme 47 + 47A (12 mois × écart)
+                    </p>
+                </div>
+                <div class="text-right shrink-0">
+                    <div id="val-total-cumule" class="text-2xl font-black text-white tabular-nums leading-tight">
+                        0,00 €
+                    </div>
+                    <span id="sub-total-annuel" class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-black/20 border border-white/10 text-emerald-50 text-[9px] font-bold leading-none tabular-nums">
+                        + 0,00 € en 2007
+                    </span>
+                </div>
+            </div>
+
+            <!-- Répartition 47 / 47A -->
+            <div class="mt-2 pt-2 border-t border-white/15 grid grid-cols-2 gap-2 text-[10px]">
+                <div class="bg-black/15 rounded-xl px-2.5 py-1 flex items-center justify-between gap-1">
+                    <span class="text-emerald-100 font-semibold">47</span>
+                    <span id="val-cumul-47" class="font-extrabold text-white tabular-nums">0,00 €</span>
+                </div>
+                <div class="bg-black/15 rounded-xl px-2.5 py-1 flex items-center justify-between gap-1">
+                    <span class="text-emerald-100 font-semibold">47A</span>
+                    <span id="val-cumul-47a" class="font-extrabold text-white tabular-nums">0,00 €</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pied de page ultra-discret -->
+        <footer class="text-center text-[9px] text-slate-400 shrink-0 leading-tight">
+            Sources : Statbel (2007–2026) & Bureau fédéral du Plan (2027–2042)
+        </footer>
+
+        <!-- Modale Info -->
+        <div id="modal-info" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-white w-full max-w-[400px] rounded-2xl shadow-2xl border border-slate-200 p-4 flex flex-col max-h-[88dvh]">
+                <div class="flex items-center justify-between pb-2.5 border-b border-slate-100 shrink-0">
+                    <div class="flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-xs font-black flex items-center justify-center">i</span>
+                        <h3 class="text-sm font-extrabold text-slate-900">Méthode de calcul fusionnée</h3>
+                    </div>
+                    <button id="btn-close-info" type="button" aria-label="Fermer" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm flex items-center justify-center">
+                        ✕
+                    </button>
+                </div>
+
+                <div class="overflow-y-auto space-y-2.5 py-3 text-xs leading-relaxed text-slate-600 select-text">
+                    <div class="bg-indigo-50/70 rounded-xl p-3 border border-indigo-200/70">
+                        <p class="font-bold text-indigo-900">Maison 47 (2010–2042)</p>
+                        <p class="mt-0.5">Contribution de <span class="font-semibold">0 €</span> de 2007 à 2009. Démarre à <span class="font-semibold">775,00 €</span> en 2010 jusqu'en 2024, puis <span class="font-semibold">895,00 €</span> dès 2025. L'indice santé est calé sur la base 2010 (<span class="font-semibold">1 130,00 €</span> en 2026).</p>
+                    </div>
+
+                    <div class="bg-blue-50/70 rounded-xl p-3 border border-blue-200/70">
+                        <p class="font-bold text-blue-900">Maison 47A (2007–2042)</p>
+                        <p class="mt-0.5">Loyer de base fixe à <span class="font-semibold">800,00 €</span> depuis 2007. L'indice santé et le pouvoir d'achat (IPC) sont calculés par rapport à 2007.</p>
+                    </div>
+
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                        <p class="font-bold text-slate-800">Indexation manuelle (€ / mois)</p>
+                        <p class="mt-0.5">Utilise les boutons <span class="font-semibold">−</span> / <span class="font-semibold">+</span> (par tranches de 25 €) ou saisis un montant directement au clavier. La valeur ne descend pas sous 0 € et s'ajoute directement au loyer payé de la maison correspondante.</p>
+                    </div>
+
+                    <div class="bg-emerald-50/70 rounded-xl p-3 border border-emerald-200/70">
+                        <p class="font-bold text-emerald-800">Bénéfice cumulé total (47 + 47A)</p>
+                        <p class="mt-0.5">Additionne les économies cumulées des deux maisons : chaque année active, <span class="font-semibold">12 mois × (Loyer indexé − Loyer payé)</span>.</p>
+                    </div>
+                </div>
+
+                <button id="btn-ok-info" type="button" class="mt-1 w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0">
+                    Fermer l’explication
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        /**
+         * Séries économiques belges (2007–2042) fusionnées
+         * - ipc : Indice des Prix à la Consommation (Statbel / Bureau fédéral du Plan)
+         * - sante47 : Série indice santé de la simulation Maison 47 (base 2010, calée sur 1 130,00 € en 2026)
+         * - sante47A : Série indice santé de la simulation 47A (base 2007)
+         */
+        const DATA_BELGIQUE = {
+            2007: { ipc: 88.24,  sante47: null,                sante47A: 87.59,  type: 'Historique' },
+            2008: { ipc: 92.20,  sante47: null,                sante47A: 91.53,  type: 'Historique' },
+            2009: { ipc: 92.15,  sante47: null,                sante47A: 92.08,  type: 'Historique' },
+            2010: { ipc: 94.17,  sante47: 93.65,               sante47A: 93.65,  type: 'Historique' },
+            2011: { ipc: 97.50,  sante47: 96.55,               sante47A: 96.55,  type: 'Historique' },
+            2012: { ipc: 100.27, sante47: 99.16,               sante47A: 99.16,  type: 'Historique' },
+            2013: { ipc: 101.39, sante47: 100.35,              sante47A: 100.35, type: 'Historique' },
+            2014: { ipc: 101.73, sante47: 100.75,              sante47A: 100.75, type: 'Historique' },
+            2015: { ipc: 102.30, sante47: 101.81,              sante47A: 101.81, type: 'Historique' },
+            2016: { ipc: 104.32, sante47: 103.95,              sante47A: 103.95, type: 'Historique' },
+            2017: { ipc: 106.54, sante47: 105.82,              sante47A: 105.82, type: 'Historique' },
+            2018: { ipc: 108.73, sante47: 107.67,              sante47A: 107.67, type: 'Historique' },
+            2019: { ipc: 110.29, sante47: 109.26,              sante47A: 109.26, type: 'Historique' },
+            2020: { ipc: 111.11, sante47: 110.35,              sante47A: 110.35, type: 'Historique' },
+            2021: { ipc: 113.82, sante47: 112.56,              sante47A: 112.56, type: 'Historique' },
+            2022: { ipc: 124.74, sante47: 122.97,              sante47A: 122.97, type: 'Historique' },
+            2023: { ipc: 129.79, sante47: 128.26,              sante47A: 128.26, type: 'Historique' },
+            2024: { ipc: 133.87, sante47: 131.50,              sante47A: 132.49, type: 'Historique' },
+            2025: { ipc: 138.28, sante47: 134.00,              sante47A: 137.13, type: 'Historique' },
+            2026: { ipc: 142.68, sante47: 136.54774193548387,  sante47A: 142.90, type: 'Historique' },
+            2027: { ipc: 148.39, sante47: 139.42,              sante47A: 148.90, type: 'Projection' },
+            2028: { ipc: 151.50, sante47: 142.34,              sante47A: 152.03, type: 'Projection' },
+            2029: { ipc: 154.68, sante47: 145.33,              sante47A: 155.22, type: 'Projection' },
+            2030: { ipc: 157.93, sante47: 148.38,              sante47A: 158.48, type: 'Projection' },
+            2031: { ipc: 161.25, sante47: 151.50,              sante47A: 161.81, type: 'Projection' },
+            2032: { ipc: 164.64, sante47: 154.68,              sante47A: 165.21, type: 'Projection' },
+            2033: { ipc: 168.09, sante47: 157.93,              sante47A: 168.68, type: 'Projection' },
+            2034: { ipc: 171.62, sante47: 161.25,              sante47A: 172.22, type: 'Projection' },
+            2035: { ipc: 175.23, sante47: 164.63,              sante47A: 175.84, type: 'Projection' },
+            2036: { ipc: 178.91, sante47: 168.09,              sante47A: 179.53, type: 'Projection' },
+            2037: { ipc: 182.66, sante47: 171.62,              sante47A: 183.30, type: 'Projection' },
+            2038: { ipc: 186.50, sante47: 175.22,              sante47A: 187.15, type: 'Projection' },
+            2039: { ipc: 190.41, sante47: 178.90,              sante47A: 191.08, type: 'Projection' },
+            2040: { ipc: 194.41, sante47: 182.66,              sante47A: 195.09, type: 'Projection' },
+            2041: { ipc: 198.49, sante47: 186.50,              sante47A: 199.19, type: 'Projection' },
+            2042: { ipc: 202.66, sante47: 190.41,              sante47A: 203.37, type: 'Projection' }
+        };
+
+        // Constantes de simulation
+        const MIN_YEAR = 2007;
+        const MAX_YEAR = 2042;
+        const INDEX_STEP = 25;
+
+        const START_47 = 2010;
+        const BASE_RENT_47 = 775;
+        const RENT_47_2025 = 895;
+        const RENT_47_CHANGE_YEAR = 2025;
+        const BASE_IPC_47 = DATA_BELGIQUE[START_47].ipc;
+        const BASE_SANTE_47 = DATA_BELGIQUE[START_47].sante47;
+
+        const START_47A = 2007;
+        const BASE_RENT_47A = 800;
+        const BASE_IPC_47A = DATA_BELGIQUE[START_47A].ipc;
+        const BASE_SANTE_47A = DATA_BELGIQUE[START_47A].sante47A;
+
+        let currentYear = MIN_YEAR;
+
+        // Références DOM
+        const elDisplayYear = document.getElementById('display-year');
+        const elDisplayElapsed = document.getElementById('display-elapsed');
+        const elBadgeStatut = document.getElementById('badge-statut');
+        const elBtnMinus = document.getElementById('btn-minus');
+        const elBtnPlus = document.getElementById('btn-plus');
+        const elYearSlider = document.getElementById('year-slider');
+
+        const elInputIndex47 = document.getElementById('input-index-47');
+        const elInputIndex47A = document.getElementById('input-index-47a');
+        const elBtnIndex47Minus = document.getElementById('btn-index-47-minus');
+        const elBtnIndex47Plus = document.getElementById('btn-index-47-plus');
+        const elBtnIndex47AMinus = document.getElementById('btn-index-47a-minus');
+        const elBtnIndex47APlus = document.getElementById('btn-index-47a-plus');
+        const elBtnResetIndex = document.getElementById('btn-reset-index');
+
+        const elCard47 = document.getElementById('card-47');
+        const elBadge47Etat = document.getElementById('badge-47-etat');
+        const elVal47Paye = document.getElementById('val-47-paye');
+        const elSub47Paye = document.getElementById('sub-47-paye');
+        const elVal47Legal = document.getElementById('val-47-legal');
+        const elSub47Diff = document.getElementById('sub-47-diff');
+        const elVal47Pa = document.getElementById('val-47-pa');
+        const elSub47Pa = document.getElementById('sub-47-pa');
+
+        const elBadge47AEtat = document.getElementById('badge-47a-etat');
+        const elVal47APaye = document.getElementById('val-47a-paye');
+        const elSub47APaye = document.getElementById('sub-47a-paye');
+        const elVal47ALegal = document.getElementById('val-47a-legal');
+        const elSub47ADiff = document.getElementById('sub-47a-diff');
+        const elVal47APa = document.getElementById('val-47a-pa');
+        const elSub47APa = document.getElementById('sub-47a-pa');
+
+        const elValTotalCumule = document.getElementById('val-total-cumule');
+        const elSubTotalAnnuel = document.getElementById('sub-total-annuel');
+        const elValCumul47 = document.getElementById('val-cumul-47');
+        const elValCumul47A = document.getElementById('val-cumul-47a');
+
+        const elModalInfo = document.getElementById('modal-info');
+        const elBtnInfo = document.getElementById('btn-info');
+        const elBtnCloseInfo = document.getElementById('btn-close-info');
+        const elBtnOkInfo = document.getElementById('btn-ok-info');
+
+        function formatEuro(amount) {
+            return new Intl.NumberFormat('fr-BE', {
+                style: 'currency',
+                currency: 'EUR',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(amount);
+        }
+
+        function formatSignedEuro(amount) {
+            const sign = amount >= 0 ? '+' : '−';
+            return `${sign} ${formatEuro(Math.abs(amount))}`;
+        }
+
+        function getManualValue(inputEl) {
+            const raw = (inputEl.value || '').trim().replace(',', '.');
+            const parsed = parseFloat(raw);
+            return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+        }
+
+        function adjustIndexInput(inputEl, delta) {
+            const next = Math.max(0, getManualValue(inputEl) + delta);
+            inputEl.value = next === 0 ? '' : String(next);
+            updateUI();
+        }
+
+        function getBaseRent47(year) {
+            return year >= RENT_47_CHANGE_YEAR ? RENT_47_2025 : BASE_RENT_47;
+        }
+
+        function calculateAll(year) {
+            const data = DATA_BELGIQUE[year];
+            const index47 = getManualValue(elInputIndex47);
+            const index47A = getManualValue(elInputIndex47A);
+
+            // --- Maison 47 ---
+            const active47 = year >= START_47;
+            let m47 = {
+                active: active47,
+                paye: 0,
+                legal: 0,
+                diff: 0,
+                pa: 0,
+                pctPa: 0,
+                annuel: 0,
+                cumul: 0
+            };
+
+            if (active47) {
+                m47.paye = getBaseRent47(year) + index47;
+                m47.legal = BASE_RENT_47 * (data.sante47 / BASE_SANTE_47);
+                m47.diff = m47.legal - m47.paye;
+                m47.pa = m47.paye * (BASE_IPC_47 / data.ipc);
+                m47.pctPa = (BASE_IPC_47 / data.ipc) * 100;
+                m47.annuel = year === START_47 ? 0 : 12 * m47.diff;
+
+                for (let y = START_47 + 1; y <= year; y++) {
+                    const legalY = BASE_RENT_47 * (DATA_BELGIQUE[y].sante47 / BASE_SANTE_47);
+                    const payeY = getBaseRent47(y) + index47;
+                    m47.cumul += 12 * (legalY - payeY);
+                }
+            }
+
+            // --- Maison 47A ---
+            const paye47A = BASE_RENT_47A + index47A;
+            const legal47A = BASE_RENT_47A * (data.sante47A / BASE_SANTE_47A);
+            const diff47A = legal47A - paye47A;
+            const pa47A = paye47A * (BASE_IPC_47A / data.ipc);
+            const pctPa47A = (BASE_IPC_47A / data.ipc) * 100;
+            const annuel47A = year === START_47A ? 0 : 12 * diff47A;
+
+            let cumul47A = 0;
+            for (let y = START_47A + 1; y <= year; y++) {
+                const legalY = BASE_RENT_47A * (DATA_BELGIQUE[y].sante47A / BASE_SANTE_47A);
+                cumul47A += 12 * (legalY - paye47A);
+            }
+
+            return {
+                type: data.type,
+                index47,
+                index47A,
+                m47,
+                m47A: {
+                    paye: paye47A,
+                    legal: legal47A,
+                    diff: diff47A,
+                    pa: pa47A,
+                    pctPa: pctPa47A,
+                    annuel: annuel47A,
+                    cumul: cumul47A
+                },
+                totalCumul: m47.cumul + cumul47A,
+                totalAnnuel: m47.annuel + annuel47A
+            };
+        }
+
+        function updateUI() {
+            const res = calculateAll(currentYear);
+            const yearsSince2007 = currentYear - MIN_YEAR;
+
+            // Ligne du temps
+            elDisplayYear.textContent = currentYear;
+            elYearSlider.value = currentYear;
+
+            if (yearsSince2007 === 0) {
+                elDisplayElapsed.textContent = 'Année de départ (47A)';
+            } else if (yearsSince2007 === 1) {
+                elDisplayElapsed.textContent = '+ 1 an depuis 2007';
+            } else {
+                elDisplayElapsed.textContent = `+ ${yearsSince2007} ans depuis 2007`;
+            }
+
+            elBadgeStatut.textContent = res.type;
+            elBadgeStatut.className = res.type === 'Projection'
+                ? 'px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[9px] font-bold uppercase tracking-wider shadow-sm shrink-0'
+                : 'px-2 py-0.5 rounded-full bg-blue-600 text-white text-[9px] font-bold uppercase tracking-wider shadow-sm shrink-0';
+
+            elBtnMinus.disabled = currentYear <= MIN_YEAR;
+            elBtnPlus.disabled = currentYear >= MAX_YEAR;
+
+            // Carte Maison 47
+            if (!res.m47.active) {
+                elCard47.classList.add('opacity-65');
+                elBadge47Etat.textContent = 'Démarre en 2010 (0 €)';
+                elBadge47Etat.className = 'text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+                elVal47Paye.textContent = '—';
+                elSub47Paye.textContent = 'non actif';
+                elVal47Legal.textContent = '—';
+                elSub47Diff.textContent = 'non actif';
+                elVal47Pa.textContent = '—';
+                elSub47Pa.textContent = 'base 2010';
+            } else {
+                elCard47.classList.remove('opacity-65');
+                elBadge47Etat.textContent = currentYear >= RENT_47_CHANGE_YEAR ? 'Base 895 € (2025+)' : 'Base 775 € (2010+)';
+                elBadge47Etat.className = 'text-[9px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700';
+                elVal47Paye.textContent = formatEuro(res.m47.paye);
+                elSub47Paye.textContent = res.index47 > 0
+                    ? `${getBaseRent47(currentYear)} + ${res.index47} €`
+                    : (currentYear >= RENT_47_CHANGE_YEAR ? '895 € dès 2025' : 'base 775 €');
+                elVal47Legal.textContent = formatEuro(res.m47.legal);
+                elSub47Diff.textContent = formatSignedEuro(res.m47.diff);
+                elVal47Pa.textContent = formatEuro(res.m47.pa);
+                elSub47Pa.textContent = `${res.m47.pctPa.toFixed(1).replace('.', ',')} % (2010)`;
+            }
+
+            // Carte Maison 47A
+            elBadge47AEtat.textContent = res.index47A > 0 ? '800 € + index manuel' : 'Base 2007 (800 €)';
+            elVal47APaye.textContent = formatEuro(res.m47A.paye);
+            elSub47APaye.textContent = res.index47A > 0
+                ? `800 + ${res.index47A} €`
+                : 'fixe 800 €';
+            elVal47ALegal.textContent = formatEuro(res.m47A.legal);
+            elSub47ADiff.textContent = formatSignedEuro(res.m47A.diff);
+            elVal47APa.textContent = formatEuro(res.m47A.pa);
+            elSub47APa.textContent = `${res.m47A.pctPa.toFixed(1).replace('.', ',')} % (2007)`;
+
+            // Résultat fusionné vert
+            elValTotalCumule.textContent = formatEuro(res.totalCumul);
+            elSubTotalAnnuel.textContent = `${formatSignedEuro(res.totalAnnuel)} en ${currentYear}`;
+            elValCumul47.textContent = formatEuro(res.m47.cumul);
+            elValCumul47A.textContent = formatEuro(res.m47A.cumul);
+        }
+
+        // Événements ligne du temps
+        elBtnMinus.addEventListener('click', () => {
+            if (currentYear > MIN_YEAR) {
+                currentYear--;
+                updateUI();
+            }
+        });
+
+        elBtnPlus.addEventListener('click', () => {
+            if (currentYear < MAX_YEAR) {
+                currentYear++;
+                updateUI();
+            }
+        });
+
+        elYearSlider.addEventListener('input', (e) => {
+            currentYear = parseInt(e.target.value, 10);
+            updateUI();
+        });
+
+        // Événements indexation manuelle (+ / − par tranche de 25 € & saisie libre)
+        elBtnIndex47Minus.addEventListener('click', () => adjustIndexInput(elInputIndex47, -INDEX_STEP));
+        elBtnIndex47Plus.addEventListener('click', () => adjustIndexInput(elInputIndex47, INDEX_STEP));
+        elBtnIndex47AMinus.addEventListener('click', () => adjustIndexInput(elInputIndex47A, -INDEX_STEP));
+        elBtnIndex47APlus.addEventListener('click', () => adjustIndexInput(elInputIndex47A, INDEX_STEP));
+
+        elInputIndex47.addEventListener('input', updateUI);
+        elInputIndex47A.addEventListener('input', updateUI);
+        elBtnResetIndex.addEventListener('click', () => {
+            elInputIndex47.value = '';
+            elInputIndex47A.value = '';
+            updateUI();
+        });
+
+        // Modale Info
+        elBtnInfo.addEventListener('click', () => elModalInfo.classList.remove('hidden'));
+        elBtnCloseInfo.addEventListener('click', () => elModalInfo.classList.add('hidden'));
+        elBtnOkInfo.addEventListener('click', () => elModalInfo.classList.add('hidden'));
+        elModalInfo.addEventListener('click', (e) => {
+            if (e.target === elModalInfo) elModalInfo.classList.add('hidden');
+        });
+
+        // Raccourcis clavier (flèches gauche/droite & Échap)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                elModalInfo.classList.add('hidden');
+            } else if (document.activeElement.tagName !== 'INPUT') {
+                if (e.key === 'ArrowLeft' && currentYear > MIN_YEAR) {
+                    currentYear--;
+                    updateUI();
+                } else if (e.key === 'ArrowRight' && currentYear < MAX_YEAR) {
+                    currentYear++;
+                    updateUI();
+                }
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', updateUI);
+    </script>
+</body>
+</html>
