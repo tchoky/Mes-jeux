@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demande de transfert de droits - Enphase</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background: #f4f6f8; color: #1f2937; margin: 0; padding: 20px; }
+    .container { max-width: 720px; margin: 0 auto; background: #ffffff; padding: 28px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    h1 { font-size: 1.4rem; margin-top: 0; color: #f37021; }
+    .info-box { background: #fff7ed; border-left: 4px solid #f37021; padding: 12px 16px; margin-bottom: 20px; font-size: 0.9rem; border-radius: 4px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: #374151; }
+    input, textarea { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.95rem; }
+    input:focus, textarea:focus { outline: none; border-color: #f37021; box-shadow: 0 0 0 3px rgba(243,112,33,0.15); }
+    .full { margin-bottom: 14px; }
+    .preview-label { margin-top: 20px; font-size: 0.9rem; font-weight: 700; color: #111827; }
+    textarea#preview { height: 290px; background: #f9fafb; font-size: 0.88rem; line-height: 1.5; resize: vertical; margin-top: 6px; }
+    .btn-send {
+      display: block; width: 100%; margin-top: 18px; padding: 16px;
+      background: #f37021; color: #ffffff; border: none; border-radius: 10px;
+      font-size: 1.15rem; font-weight: 700; text-align: center; text-decoration: none;
+      cursor: pointer; transition: background 0.2s, transform 0.1s;
+    }
+    .btn-send:hover { background: #d95d14; }
+    .btn-send:active { transform: scale(0.99); }
+    .note { margin-top: 12px; font-size: 0.82rem; color: #6b7280; text-align: center; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Récupération des droits Enphase</h1>
+  <div class="info-box">
+    Remplissez vos coordonnées ci-dessous. Votre numéro de série (<strong>121224006936</strong>) et l'adresse du support sont déjà enregistrés. <strong>Pensez à joindre votre facture</strong> une fois votre messagerie ouverte.
+  </div>
+
+  <div class="full">
+    <label for="dest">Destinataire (e-mail du support)</label>
+    <input type="email" id="dest" value="support@enphaseenergy.com">
+  </div>
+
+  <div class="grid">
+    <div>
+      <label for="nom">Votre nom et prénom</label>
+      <input type="text" id="nom" placeholder="Ex : Jean Dupont">
+    </div>
+    <div>
+      <label for="tel">Votre téléphone</label>
+      <input type="tel" id="tel" placeholder="Ex : +32 470 00 00 00">
+    </div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <label for="email">Votre adresse e-mail (compte Enphase)</label>
+      <input type="email" id="email" placeholder="Ex : jean.dupont@email.com">
+    </div>
+    <div>
+      <label for="adresse">Adresse de l'installation</label>
+      <input type="text" id="adresse" placeholder="Ex : Rue de Exemple 10, 1350 Orp-Jauche">
+    </div>
+  </div>
+
+  <div class="preview-label">Aperçu du message (modifiable) :</div>
+  <textarea id="preview" readonly></textarea>
+
+  <a id="sendBtn" class="btn-send" href="#">ENVOYER PAR E-MAIL</a>
+  <div class="note">
+    Ce bouton ouvre votre application e-mail avec tout le texte pré-rempli. N'oubliez pas d'ajouter la pièce jointe (facture) avant d'appuyer sur Envoyer.
+  </div>
+</div>
+
+<script>
+  const destInput = document.getElementById('dest');
+  const nomInput = document.getElementById('nom');
+  const telInput = document.getElementById('tel');
+  const emailInput = document.getElementById('email');
+  const adresseInput = document.getElementById('adresse');
+  const preview = document.getElementById('preview');
+  const sendBtn = document.getElementById('sendBtn');
+
+  const subject = "Demande urgente de transfert des droits administrateur / propriété – Installateur en faillite – Envoy S/N 121224006936";
+
+  function updateEmail() {
+    const dest = destInput.value.trim() || "support@enphaseenergy.com";
+    const nom = nomInput.value.trim() || "[Votre nom et prénom]";
+    const tel = telInput.value.trim() || "[Votre numéro de téléphone]";
+    const email = emailInput.value.trim() || "[Votre adresse e-mail]";
+    const adresse = adresseInput.value.trim() || "[Votre adresse complète]";
+
+    const body = `Madame, Monsieur,
+
+Je vous contacte en tant que propriétaire légitime d'une installation photovoltaïque équipée d'une passerelle de communication Enphase Envoy.
+
+Mon installateur initial étant désormais en faillite et injoignable, je n'ai plus aucun moyen de passer par lui pour la gestion technique et la maintenance de mon installation. Je souhaite donc récupérer l'intégralité des droits d'accès et de gestion (accès propriétaire / auto-installateur) sur mon compte personnel afin d'assurer moi-même le suivi et le bon fonctionnement de mon système.
+
+Voici les informations d'identification de mon matériel :
+- Numéro de série de la passerelle (S/N) : 121224006936
+- Référence produit (P/N) : 880-00014 11 239
+- Adresse MAC : 00-1D-C0-60-61-E2
+
+Voici mes coordonnées à associer au compte :
+- Nom complet : ${nom}
+- Adresse de l'installation : ${adresse}
+- Adresse e-mail du compte Enphase : ${email}
+- Téléphone : ${tel}
+
+Afin de prouver ma qualité de propriétaire du système, je joins à cet e-mail la facture d'achat de l'installation.
+
+Je vous remercie de bien vouloir procéder au détachement de l'ancien installateur et de m'accorder les droits d'accès nécessaires dans les plus brefs délais, ou de m'indiquer la marche à suivre exacte s'il manque un élément (comme la validation d'une formation sur Enphase University).
+
+Dans l'attente de votre retour, je vous prie d'agréer, Madame, Monsieur, l'expression de mes salutations distinguées.
+
+${nom}`;
+
+    preview.value = body;
+    sendBtn.href = `mailto:${encodeURIComponent(dest)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
+
+  [destInput, nomInput, telInput, emailInput, adresseInput].forEach(el => {
+    el.addEventListener('input', updateEmail);
+  });
+
+  updateEmail();
+</script>
+
+</body>
+</html>
