@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MagnaBuild - Guide de Construction</title>
+  <title>MagnaBuild - Guide de Construction (Style LEGO)</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Nunito (arrondie et chaleureuse) -->
@@ -19,15 +19,15 @@
           },
           colors: {
             magna: {
-              a: '#8B5CF6', // Porte en arche (violet)
-              b: '#F97316', // Fenêtre double (orange)
-              c: '#38BDF8', // Fenêtre à arche quadrillée (bleu clair)
-              d: '#EF4444', // Fenêtre à 4 carreaux (rouge)
-              e: '#EAB308', // Cadre carré (jaune)
-              f: '#2563EB', // Carré plein (bleu/multicolore)
-              g: '#22C55E', // Petit triangle équilatéral (vert)
-              h: '#EC4899', // Triangle équilatéral moyen (rose)
-              i: '#1E3A8A', // Grand triangle isocèle (bleu foncé)
+              a: '#8B5CF6',
+              b: '#F97316',
+              c: '#38BDF8',
+              d: '#EF4444',
+              e: '#EAB308',
+              f: '#2563EB',
+              g: '#22C55E',
+              h: '#EC4899',
+              i: '#1E3A8A',
             }
           }
         }
@@ -35,13 +35,11 @@
     };
   </script>
   <style>
-    /* Styles personnalisés pour les animations et l'apparence tactile */
     body {
       background: radial-gradient(circle at top left, #f0f9ff 0%, #fdf4ff 45%, #fefce8 100%);
       min-height: 100vh;
     }
 
-    /* Masquer les flèches natives des inputs number */
     input[type=number]::-webkit-inner-spin-button,
     input[type=number]::-webkit-outer-spin-button {
       -webkit-appearance: none;
@@ -81,26 +79,39 @@
       animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     }
 
-    @keyframes piecePulse {
+    /* Styles de notice LEGO pour les pièces */
+    @keyframes legoFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    @keyframes legoPulseHalo {
       0%, 100% {
-        filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 10px rgba(59, 130, 246, 0.7));
+        filter: drop-shadow(0 0 2px #ffffff) drop-shadow(0 0 6px rgba(244, 63, 94, 0.75));
       }
       50% {
-        filter: drop-shadow(0 0 8px rgba(255, 255, 255, 1)) drop-shadow(0 0 16px rgba(236, 72, 153, 0.85));
+        filter: drop-shadow(0 0 3px #ffffff) drop-shadow(0 0 12px rgba(244, 63, 94, 0.95));
       }
     }
-    .preview-piece-new {
-      animation: piecePulse 1.8s ease-in-out infinite;
+    @keyframes arrowBounce {
+      0%, 100% { transform: translateY(0px); opacity: 0.95; }
+      50% { transform: translateY(4px); opacity: 0.6; }
     }
-    .preview-piece-old {
-      opacity: 0.42;
-      filter: saturate(0.65);
+    .lego-piece-new {
+      animation: legoPulseHalo 1.9s ease-in-out infinite;
     }
-    .preview-piece-final {
-      opacity: 0.98;
+    .lego-arrow {
+      animation: arrowBounce 1.2s ease-in-out infinite;
     }
 
-    /* Confettis */
+    /* Grille de fond style tapis de montage / notice */
+    .lego-blueprint-bg {
+      background-color: #f8fafc;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
     #confetti-canvas {
       position: fixed;
       inset: 0;
@@ -110,36 +121,27 @@
       z-index: 100;
     }
 
-    /* ===================================================================== */
-    /* OPTIMISATION IPAD MODE PAYSAGE & GRANDS ÉCRANS                        */
-    /* ===================================================================== */
     @media (min-width: 900px) and (orientation: landscape), (min-width: 1024px) {
       .ipad-shell {
-        max-width: 1360px !important;
+        max-width: 1400px !important;
       }
-
-      /* Boutons tactiles agrandis pour un confort optimal sur iPad */
       .ipad-touch-btn {
-        min-height: 52px;
-        padding-left: 1.5rem;
-        padding-right: 1.5rem;
-        font-size: 1rem;
+        min-height: 50px;
+        padding-left: 1.4rem;
+        padding-right: 1.4rem;
+        font-size: 0.95rem;
       }
-
       .ipad-stepper-btn {
         width: 44px;
         height: 44px;
         font-size: 1.2rem;
       }
-
-      /* Split-screen plein écran en mode guide étape par étape */
       #section-builder:not(.hidden) {
         display: flex;
         flex-direction: column;
-        height: calc(100vh - 108px);
-        min-height: 600px;
+        height: calc(100vh - 100px);
+        min-height: 620px;
       }
-
       #builder-card {
         display: flex;
         flex-direction: column;
@@ -147,14 +149,12 @@
         min-height: 0;
         overflow: hidden;
       }
-
       #builder-split-grid {
         display: grid;
-        grid-template-columns: 1.15fr 0.85fr;
+        grid-template-columns: 1.25fr 0.75fr;
         flex: 1;
         min-height: 0;
       }
-
       #builder-preview-pane {
         display: flex;
         flex-direction: column;
@@ -164,14 +164,12 @@
         border-bottom: none;
         border-right: 1px solid #f1f5f9;
       }
-
       #builder-visual-preview {
         flex: 1;
         max-height: none !important;
         aspect-ratio: auto !important;
-        min-height: 320px;
+        min-height: 360px;
       }
-
       #builder-instructions-pane {
         display: flex;
         flex-direction: column;
@@ -179,8 +177,6 @@
         min-height: 0;
         overflow-y: auto;
       }
-
-      /* Grille plus large pour le catalogue et l'inventaire en paysage */
       #figures-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
@@ -193,16 +189,13 @@
   </style>
 </head>
 <body class="text-slate-800 antialiased pb-16">
-  <!-- Canvas pour l'animation confetti -->
   <canvas id="confetti-canvas"></canvas>
 
-  <!-- Conteneur principal -->
   <div class="ipad-shell max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-6">
 
     <!-- En-tête -->
-    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
       <div class="flex items-center gap-3">
-        <!-- Logo SVG inspiré d'une tuile magnétique -->
         <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 via-purple-600 to-pink-500 p-2 shadow-lg flex items-center justify-center shrink-0">
           <svg viewBox="0 0 40 40" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect x="4" y="4" width="32" height="32" rx="6" stroke="white" stroke-width="3.5" fill="rgba(255,255,255,0.2)"/>
@@ -214,11 +207,10 @@
           <h1 class="text-2xl sm:text-3xl font-black tracking-tight bg-gradient-to-r from-blue-700 via-purple-600 to-pink-600 bg-clip-text text-transparent">
             MagnaBuild
           </h1>
-          <p class="text-sm font-semibold text-slate-500">Guide de construction pour tuiles magnétiques</p>
+          <p class="text-sm font-semibold text-slate-500">Guide de construction détaillé façon LEGO</p>
         </div>
       </div>
 
-      <!-- Compteur rapide d'inventaire -->
       <div class="flex items-center gap-2 bg-white/80 backdrop-blur border border-white rounded-2xl px-4 py-2.5 shadow-sm self-start sm:self-auto">
         <span class="text-xl">🧲</span>
         <div class="text-sm">
@@ -229,7 +221,7 @@
       </div>
     </header>
 
-    <!-- Navigation par onglets (masquée en mode construction étape par étape) -->
+    <!-- Navigation par onglets -->
     <nav id="main-nav" class="flex p-1.5 bg-white/75 backdrop-blur rounded-2xl shadow-sm border border-white mb-7 max-w-md">
       <button id="tab-btn-figures" onclick="switchTab('figures')" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-extrabold transition-all tab-active flex items-center justify-center gap-2">
         <span>🏗️</span> Choisir une figure
@@ -239,11 +231,8 @@
       </button>
     </nav>
 
-    <!-- ========================================================= -->
-    <!-- SECTION 1 : CHOISIR UNE FIGURE                            -->
-    <!-- ========================================================= -->
+    <!-- SECTION 1 : CHOISIR UNE FIGURE -->
     <section id="section-figures" class="animate-fade-in">
-      <!-- Bannière d'action rapide : Figure aléatoire + Filtres -->
       <div class="bg-white/85 backdrop-blur rounded-3xl p-5 sm:p-6 shadow-sm border border-white mb-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div class="flex flex-col sm:flex-row sm:items-center gap-4">
           <button onclick="pickRandomFigure()" class="group relative inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-pink-500 text-white font-black text-base sm:text-lg shadow-lg shadow-orange-500/30 hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer">
@@ -260,7 +249,6 @@
           </div>
         </div>
 
-        <!-- Filtres de difficulté / faisabilité -->
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="setFilter('all')" data-filter="all" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-800 text-white transition-all">Toutes</button>
           <button onclick="setFilter('feasible')" data-filter="feasible" class="filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition-all">✅ Réalisables</button>
@@ -270,15 +258,10 @@
         </div>
       </div>
 
-      <!-- Grille des 12 figures -->
-      <div id="figures-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        <!-- Généré dynamiquement en JS -->
-      </div>
+      <div id="figures-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- SECTION 2 : PARAMÈTRES (MON INVENTAIRE)                   -->
-    <!-- ========================================================= -->
+    <!-- SECTION 2 : PARAMÈTRES -->
     <section id="section-settings" class="hidden animate-fade-in">
       <div class="bg-white/85 backdrop-blur rounded-3xl p-5 sm:p-7 shadow-sm border border-white mb-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-100">
@@ -293,16 +276,12 @@
               <div class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Total</div>
               <div id="settings-total-count" class="text-2xl font-black text-blue-700 leading-none">86</div>
             </div>
-            <button onclick="resetInventoryDefaults()" class="px-3.5 py-2.5 rounded-xl text-xs font-extrabold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer" title="Remettre les valeurs par défaut">
+            <button onclick="resetInventoryDefaults()" class="px-3.5 py-2.5 rounded-xl text-xs font-extrabold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer">
               ↺ Défaut
             </button>
           </div>
         </div>
-
-        <!-- Liste des 9 types de pièces -->
-        <div id="inventory-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          <!-- Généré dynamiquement en JS -->
-        </div>
+        <div id="inventory-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
       </div>
 
       <div class="flex justify-end">
@@ -313,12 +292,9 @@
       </div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- SECTION 3 : MODE CONSTRUCTION ÉTAPE PAR ÉTAPE             -->
-    <!-- ========================================================= -->
+    <!-- SECTION 3 : MODE CONSTRUCTION ÉTAPE PAR ÉTAPE -->
     <section id="section-builder" class="hidden animate-fade-in">
-      <!-- Barre supérieure du guide -->
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-4 shrink-0">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3 shrink-0">
         <button onclick="exitBuilder()" class="ipad-touch-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/90 hover:bg-white text-slate-700 font-extrabold text-sm shadow-sm border border-slate-100 transition-all cursor-pointer">
           <span>←</span> Retour aux figures
         </button>
@@ -327,13 +303,12 @@
         </div>
       </div>
 
-      <!-- Carte principale de construction (Split-screen sur iPad paysage) -->
       <div id="builder-card" class="bg-white/95 backdrop-blur rounded-3xl shadow-md border border-white overflow-hidden">
         <!-- En-tête de la figure -->
-        <div id="builder-header" class="p-4 sm:p-5 bg-gradient-to-r from-blue-50 via-purple-50 to-pink-50 border-b border-slate-100 shrink-0">
+        <div id="builder-header" class="p-4 bg-gradient-to-r from-blue-50 via-purple-50 to-pink-50 border-b border-slate-100 shrink-0">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-3.5">
-              <div id="builder-emoji" class="w-14 h-14 rounded-2xl bg-white shadow-sm flex items-center justify-center text-3xl shrink-0"></div>
+              <div id="builder-emoji" class="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-3xl shrink-0"></div>
               <div>
                 <div class="flex items-center gap-2 flex-wrap mb-0.5">
                   <span id="builder-difficulty" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold"></span>
@@ -343,72 +318,87 @@
               </div>
             </div>
 
-            <!-- Indicateur d'étape -->
             <div class="text-left sm:text-right">
               <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Progression</div>
               <div id="builder-step-counter" class="text-lg font-black text-blue-700">Étape 1 / 5</div>
             </div>
           </div>
 
-          <!-- Barre de progression visuelle -->
-          <div class="mt-3.5 w-full h-3 bg-white/80 rounded-full overflow-hidden shadow-inner">
+          <div class="mt-3 w-full h-2.5 bg-white/80 rounded-full overflow-hidden shadow-inner">
             <div id="builder-progress-bar" class="h-full bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 rounded-full transition-all duration-500 ease-out" style="width: 20%"></div>
           </div>
         </div>
 
-        <!-- Contenu en 2 colonnes (Split-screen : Prévisualisation SVG fixe à gauche, Instructions à droite) -->
         <div id="builder-split-grid" class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-100">
-          <!-- COLONNE GAUCHE : Prévisualisation visuelle SVG fixe et très grande -->
-          <div id="builder-preview-pane" class="p-4 sm:p-6 bg-gradient-to-b from-sky-50/70 via-white to-indigo-50/60 flex flex-col justify-between">
+          <!-- COLONNE GAUCHE : Notice visuelle SVG style LEGO -->
+          <div id="builder-preview-pane" class="p-4 sm:p-5 bg-white flex flex-col justify-between">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3 shrink-0">
-              <span id="preview-mode-badge" class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-purple-100 text-purple-700">
-                Aperçu : Étape actuelle
-              </span>
-              <button id="btn-toggle-preview" onclick="togglePreviewMode()" class="ipad-touch-btn px-4 py-2 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs sm:text-sm font-extrabold shadow-sm transition-all cursor-pointer flex items-center gap-2">
-                <span id="toggle-preview-icon">👁️</span>
-                <span id="toggle-preview-text">Voir le résultat final</span>
-              </button>
+              <div class="flex items-center gap-2">
+                <span id="preview-mode-badge" class="text-xs font-black uppercase tracking-wider px-3 py-1.5 rounded-full bg-rose-100 text-rose-700">
+                  Notice : Étape 1
+                </span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="btn-toggle-guides" onclick="toggleGuides()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition-all cursor-pointer" title="Afficher/Masquer les flèches et numéros">
+                  <span id="toggle-guides-text">🎯 Flèches ON</span>
+                </button>
+                <button id="btn-toggle-preview" onclick="togglePreviewMode()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition-all cursor-pointer flex items-center gap-1.5">
+                  <span id="toggle-preview-icon">👁️</span>
+                  <span id="toggle-preview-text">Résultat final</span>
+                </button>
+              </div>
             </div>
 
-            <div id="builder-visual-preview" class="w-full aspect-[16/10] sm:aspect-[16/9] max-h-[340px] flex items-center justify-center overflow-hidden rounded-3xl border border-slate-200/80 shadow-inner bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:18px_18px]">
+            <!-- Zone SVG avec encadré pièces façon LEGO -->
+            <div id="builder-visual-preview" class="relative w-full aspect-[16/10] sm:aspect-[16/9] max-h-[380px] flex items-center justify-center overflow-hidden rounded-3xl border-2 border-slate-200 shadow-inner lego-blueprint-bg">
+              <!-- Encadré flottant style LEGO en haut à gauche -->
+              <div id="lego-callout-box" class="absolute top-3 left-3 z-10 bg-white/95 backdrop-blur border-2 border-blue-500 rounded-2xl p-2.5 shadow-md max-w-[175px] pointer-events-none">
+                <div class="text-[10px] font-black uppercase tracking-wider text-blue-600 mb-1.5 flex items-center gap-1">
+                  <span>📦</span> À prendre :
+                </div>
+                <div id="lego-callout-items" class="flex flex-col gap-1.5"></div>
+              </div>
+
               <!-- SVG généré dynamiquement -->
+              <div id="builder-svg-host" class="w-full h-full"></div>
             </div>
 
-            <div class="mt-3 pt-3 border-t border-slate-200/60 flex flex-wrap items-center justify-center sm:justify-start gap-4 text-xs font-bold text-slate-500 shrink-0">
-              <span class="inline-flex items-center gap-2">
-                <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-r from-blue-500 to-pink-500 ring-2 ring-blue-200"></span>
-                Nouvelles pièces de l'étape
-              </span>
-              <span class="inline-flex items-center gap-2">
-                <span class="w-3.5 h-3.5 rounded-full bg-slate-300 opacity-60"></span>
-                Étapes précédentes
+            <!-- Légende visuelle très claire -->
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-center sm:justify-between gap-3 text-xs font-bold text-slate-600 shrink-0">
+              <div class="flex flex-wrap items-center gap-4">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-4 h-4 rounded-md bg-gradient-to-br from-rose-500 to-orange-500 ring-2 ring-rose-300 shadow-sm"></span>
+                  <strong>Nouvelles pièces</strong> (en couleur)
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-4 h-4 rounded-md bg-slate-300 border border-slate-400"></span>
+                  Anciennes pièces (grisées)
+                </span>
+              </div>
+              <span class="text-[11px] font-extrabold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg">
+                Suis les flèches ⬇ pour clipser
               </span>
             </div>
           </div>
 
-          <!-- COLONNE DROITE : Instructions, Pièces requises, Total et Boutons de navigation -->
-          <div id="builder-instructions-pane" class="p-5 sm:p-6 flex flex-col justify-between bg-white">
-            <div class="space-y-5">
-              <!-- Contenu de l'étape en cours -->
+          <!-- COLONNE DROITE : Instructions & Contrôles -->
+          <div id="builder-instructions-pane" class="p-5 flex flex-col justify-between bg-white">
+            <div class="space-y-4">
               <div id="builder-step-content" class="animate-pop">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-black mb-2.5">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-black mb-2">
                   <span id="step-badge-num">ÉTAPE 1</span>
                 </div>
                 <h3 id="step-title" class="text-xl sm:text-2xl font-black text-slate-800 mb-2"></h3>
-                <p id="step-desc" class="text-slate-600 text-base sm:text-lg leading-relaxed mb-5 font-medium"></p>
+                <p id="step-desc" class="text-slate-600 text-base leading-relaxed mb-4 font-medium"></p>
 
-                <!-- Pièces requises pour CETTE étape -->
                 <div>
-                  <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2.5">
-                    Pièces à prendre pour cette étape :
+                  <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">
+                    Pièces à poser maintenant :
                   </div>
-                  <div id="step-pieces-list" class="flex flex-wrap gap-2.5">
-                    <!-- Badges colorés avec mini SVG -->
-                  </div>
+                  <div id="step-pieces-list" class="flex flex-wrap gap-2"></div>
                 </div>
               </div>
 
-              <!-- Écran de félicitations (affiché quand on clique sur Terminé) -->
               <div id="builder-complete-view" class="hidden text-center py-6 animate-pop">
                 <div class="text-6xl mb-3">🎉</div>
                 <h3 class="text-2xl sm:text-3xl font-black text-slate-800 mb-2">Bravo, construction terminée !</h3>
@@ -423,20 +413,16 @@
                 </div>
               </div>
 
-              <!-- Liste complète des pièces de la figure (compacte et lisible) -->
-              <details class="group rounded-2xl bg-slate-50 border border-slate-100 p-3.5" open>
+              <details class="group rounded-2xl bg-slate-50 border border-slate-100 p-3" open>
                 <summary class="text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center justify-between cursor-pointer select-none">
-                  <span class="flex items-center gap-2"><span>📋</span> Toutes les pièces nécessaires</span>
+                  <span class="flex items-center gap-2"><span>📋</span> Inventaire total pour cette figure</span>
                   <span class="text-slate-400 group-open:rotate-180 transition-transform">▾</span>
                 </summary>
-                <div id="builder-all-pieces" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
-                  <!-- Rempli en JS -->
-                </div>
+                <div id="builder-all-pieces" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2.5"></div>
               </details>
             </div>
 
-            <!-- Boutons Précédent / Suivant / Terminé (grands boutons tactiles) -->
-            <div id="builder-controls" class="flex items-center justify-between gap-3 pt-5 mt-5 border-t border-slate-100 shrink-0">
+            <div id="builder-controls" class="flex items-center justify-between gap-3 pt-4 mt-4 border-t border-slate-100 shrink-0">
               <button id="btn-prev-step" onclick="prevStep()" class="ipad-touch-btn px-5 py-3 rounded-2xl bg-slate-100 text-slate-700 font-extrabold text-sm sm:text-base hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer flex items-center gap-2">
                 <span>←</span> Précédent
               </button>
@@ -451,7 +437,6 @@
 
   </div>
 
-  <!-- Boîte de message discrète (jamais d'alert()) -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-slate-900 text-white text-sm font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-300 translate-y-4">
     Message
   </div>
@@ -474,57 +459,54 @@
 
     const PIECE_MAP = Object.fromEntries(PIECES.map(p => [p.id, p]));
 
-    /**
-     * Retourne une mini-icône SVG fidèle à la forme de chaque tuile magnétique.
-     */
     function getPieceSVG(id, size = 28) {
       const p = PIECE_MAP[id];
       const c = p.hex;
       switch (id) {
-        case 'a': // Porte en arche
+        case 'a':
           return `<svg width="${size}" height="${size}" viewBox="0 0 36 36" fill="none">
-            <rect x="3" y="3" width="30" height="30" rx="4" stroke="${c}" stroke-width="3.5" fill="${c}22"/>
+            <rect x="3" y="3" width="30" height="30" rx="4" stroke="${c}" stroke-width="3.5" fill="${c}33"/>
             <path d="M10 33V19C10 14.58 13.58 11 18 11C22.42 11 26 14.58 26 19V33" stroke="${c}" stroke-width="3" fill="white"/>
           </svg>`;
-        case 'b': // Fenêtre double
+        case 'b':
           return `<svg width="${size}" height="${size}" viewBox="0 0 36 36" fill="none">
-            <rect x="3" y="3" width="30" height="30" rx="4" stroke="${c}" stroke-width="3.5" fill="${c}22"/>
+            <rect x="3" y="3" width="30" height="30" rx="4" stroke="${c}" stroke-width="3.5" fill="${c}33"/>
             <line x1="3" y1="18" x2="33" y2="18" stroke="${c}" stroke-width="3.5"/>
           </svg>`;
-        case 'c': // Fenêtre à arche quadrillée
+        case 'c':
           return `<svg width="${size}" height="${size}" viewBox="0 0 36 36" fill="none">
-            <rect x="3" y="3" width="30" height="30" rx="4" stroke="${c}" stroke-width="3.5" fill="${c}22"/>
+            <rect x="3" y="3" width="30" height="30" rx="4" stroke="${c}" stroke-width="3.5" fill="${c}33"/>
             <path d="M10 33V19C10 14.58 13.58 11 18 11C22.42 11 26 14.58 26 19V33" stroke="${c}" stroke-width="2.5" fill="white"/>
             <line x1="18" y1="11" x2="18" y2="33" stroke="${c}" stroke-width="2.5"/>
             <line x1="10" y1="22" x2="26" y2="22" stroke="${c}" stroke-width="2.5"/>
           </svg>`;
-        case 'd': // Fenêtre à 4 carreaux
+        case 'd':
           return `<svg width="${size}" height="${size}" viewBox="0 0 36 36" fill="none">
-            <rect x="3" y="3" width="30" height="30" rx="4" stroke="${c}" stroke-width="3.5" fill="${c}22"/>
+            <rect x="3" y="3" width="30" height="30" rx="4" stroke="${c}" stroke-width="3.5" fill="${c}33"/>
             <line x1="18" y1="3" x2="18" y2="33" stroke="${c}" stroke-width="3"/>
             <line x1="3" y1="18" x2="33" y2="18" stroke="${c}" stroke-width="3"/>
           </svg>`;
-        case 'e': // Cadre carré
+        case 'e':
           return `<svg width="${size}" height="${size}" viewBox="0 0 36 36" fill="none">
             <rect x="3" y="3" width="30" height="30" rx="4" stroke="${c}" stroke-width="5" fill="white"/>
           </svg>`;
-        case 'f': // Carré plein
+        case 'f':
           return `<svg width="${size}" height="${size}" viewBox="0 0 36 36" fill="none">
-            <rect x="3" y="3" width="30" height="30" rx="4" stroke="${c}" stroke-width="3" fill="${c}66"/>
-            <path d="M5 5L31 31M31 5L5 31" stroke="${c}" stroke-width="1.8" stroke-opacity="0.7"/>
+            <rect x="3" y="3" width="30" height="30" rx="4" stroke="${c}" stroke-width="3" fill="${c}88"/>
+            <path d="M5 5L31 31M31 5L5 31" stroke="white" stroke-width="1.8" stroke-opacity="0.7"/>
           </svg>`;
-        case 'g': // Petit triangle équilatéral
+        case 'g':
           return `<svg width="${size}" height="${size}" viewBox="0 0 36 36" fill="none">
-            <polygon points="18,6 31,30 5,30" stroke="${c}" stroke-width="3.2" stroke-linejoin="round" fill="${c}55"/>
+            <polygon points="18,6 31,30 5,30" stroke="${c}" stroke-width="3.2" stroke-linejoin="round" fill="${c}77"/>
           </svg>`;
-        case 'h': // Triangle équilatéral moyen
+        case 'h':
           return `<svg width="${size}" height="${size}" viewBox="0 0 36 36" fill="none">
-            <polygon points="18,3 34,32 2,32" stroke="${c}" stroke-width="3.2" stroke-linejoin="round" fill="${c}55"/>
+            <polygon points="18,3 34,32 2,32" stroke="${c}" stroke-width="3.2" stroke-linejoin="round" fill="${c}77"/>
           </svg>`;
-        case 'i': // Grand triangle isocèle
+        case 'i':
           return `<svg width="${size}" height="${size}" viewBox="0 0 36 36" fill="none">
-            <polygon points="18,2 29,34 7,34" stroke="${c}" stroke-width="3" stroke-linejoin="round" fill="${c}55"/>
-            <line x1="18" y1="2" x2="18" y2="34" stroke="${c}" stroke-width="1.5" stroke-opacity="0.6"/>
+            <polygon points="18,2 29,34 7,34" stroke="${c}" stroke-width="3" stroke-linejoin="round" fill="${c}77"/>
+            <line x1="18" y1="2" x2="18" y2="34" stroke="white" stroke-width="1.5" stroke-opacity="0.6"/>
           </svg>`;
         default:
           return '';
@@ -532,7 +514,7 @@
     }
 
     // =========================================================================
-    // 2. CATALOGUE DES 12 FIGURES ET LEURS ÉTAPES
+    // 2. CATALOGUE DES 12 FIGURES
     // =========================================================================
     const FIGURES = [
       {
@@ -542,31 +524,11 @@
         difficulty: 'Facile',
         description: 'Une jolie maison avec sa porte en arche, ses fenêtres et son toit pointu.',
         steps: [
-          {
-            title: 'Le sol de la maison',
-            desc: 'Pose 2 carrés pleins côte à côte à plat sur la table pour créer la base de la maison.',
-            pieces: { f: 2 }
-          },
-          {
-            title: 'La façade avant',
-            desc: 'À l’avant, relève une porte en arche (au centre) et une fenêtre à 4 carreaux juste à côté pour éclairer le salon.',
-            pieces: { a: 1, d: 1 }
-          },
-          {
-            title: 'Les murs latéraux et arrière',
-            desc: 'Ferme les côtés et l’arrière de la maison avec 4 carrés pleins bien aimantés à la base.',
-            pieces: { f: 4 }
-          },
-          {
-            title: 'Le plafond',
-            desc: 'Pose 1 cadre carré et 1 carré plein au-dessus des murs pour former le plancher du grenier.',
-            pieces: { e: 1, f: 1 }
-          },
-          {
-            title: 'Le toit pointu',
-            desc: 'Assemble 4 petits triangles équilatéraux en pyramide sur la partie gauche, puis 2 triangles moyens sur la droite pour finir le toit.',
-            pieces: { g: 4, h: 2 }
-          }
+          { title: 'Le sol de la maison', desc: 'Pose 2 carrés pleins côte à côte à plat sur la table pour créer la base de la maison.', pieces: { f: 2 } },
+          { title: 'La façade avant', desc: 'À l’avant, relève une porte en arche (à gauche) et une fenêtre à 4 carreaux juste à côté pour éclairer le salon.', pieces: { a: 1, d: 1 } },
+          { title: 'Les murs latéraux et arrière', desc: 'Ferme les côtés et l’arrière de la maison avec 4 carrés pleins bien aimantés à la base.', pieces: { f: 4 } },
+          { title: 'Le plafond', desc: 'Pose 1 cadre carré et 1 carré plein au-dessus des murs pour former le plancher du grenier.', pieces: { e: 1, f: 1 } },
+          { title: 'Le toit pointu', desc: 'Assemble les triangles en pyramide au-dessus du plafond pour former les deux pentes du toit.', pieces: { g: 4, h: 2 } }
         ]
       },
       {
@@ -576,36 +538,12 @@
         difficulty: 'Moyen',
         description: 'Une église avec sa nef lumineuse, son entrée en arche et son grand clocher.',
         steps: [
-          {
-            title: 'La nef principale',
-            desc: 'Aligner 3 carrés pleins au sol pour faire la grande allée centrale de l’église.',
-            pieces: { f: 3 }
-          },
-          {
-            title: 'L’entrée et le vitrail avant',
-            desc: 'Place la porte en arche tout devant, et la fenêtre à arche quadrillée juste au-dessus ou sur le côté.',
-            pieces: { a: 1, c: 1 }
-          },
-          {
-            title: 'Les murs latéraux',
-            desc: 'Monte les deux longs murs sur les côtés avec 4 carrés pleins et 2 fenêtres doubles pour laisser passer la lumière.',
-            pieces: { f: 4, b: 2 }
-          },
-          {
-            title: 'Le toit de la nef',
-            desc: 'Referme le dessus avec 3 carrés pleins posés à plat pour soutenir le clocher.',
-            pieces: { f: 3 }
-          },
-          {
-            title: 'La base du clocher',
-            desc: 'Sur la partie avant du toit, forme une petite tour carrée avec 2 fenêtres à 4 carreaux et 2 cadres carrés.',
-            pieces: { d: 2, e: 2 }
-          },
-          {
-            title: 'La flèche du clocher',
-            desc: 'Couronne le sommet de la tour en réunissant 4 grands triangles isocèles vers le haut pour créer la grande flèche pointue.',
-            pieces: { i: 4 }
-          }
+          { title: 'La nef principale', desc: 'Aligne 3 carrés pleins au sol pour faire la grande allée centrale de l’église.', pieces: { f: 3 } },
+          { title: 'L’entrée et le vitrail avant', desc: 'Place la porte en arche tout devant, et la fenêtre à arche quadrillée juste au-dessus.', pieces: { a: 1, c: 1 } },
+          { title: 'Les murs latéraux', desc: 'Monte les murs sur les côtés avec des carrés pleins et 2 fenêtres doubles pour laisser passer la lumière.', pieces: { f: 4, b: 2 } },
+          { title: 'Le toit de la nef', desc: 'Referme le dessus avec 3 carrés pleins posés à plat pour soutenir le clocher.', pieces: { f: 3 } },
+          { title: 'La base du clocher', desc: 'Sur la partie avant du toit, forme une petite tour carrée avec 2 fenêtres à 4 carreaux et 2 cadres carrés.', pieces: { d: 2, e: 2 } },
+          { title: 'La flèche du clocher', desc: 'Couronne le sommet de la tour en réunissant 4 grands triangles isocèles vers le haut.', pieces: { i: 4 } }
         ]
       },
       {
@@ -615,31 +553,11 @@
         difficulty: 'Facile',
         description: 'Un bolide rapide et aérodynamique prêt pour la piste.',
         steps: [
-          {
-            title: 'Le châssis',
-            desc: 'Aligner 3 carrés pleins à plat sur la table pour former le bas de la voiture.',
-            pieces: { f: 3 }
-          },
-          {
-            title: 'Le capot avant',
-            desc: 'À l’avant du châssis, incline 1 grand triangle isocèle vers l’avant pour donner un profil aérodynamique.',
-            pieces: { i: 1 }
-          },
-          {
-            title: 'Les côtés du cockpit',
-            desc: 'Sur le carré du milieu, redresse 2 fenêtres doubles de chaque côté comme portières.',
-            pieces: { b: 2 }
-          },
-          {
-            title: 'Le toit et le pare-brise',
-            desc: 'Pose 1 cadre carré au-dessus du cockpit, puis incline 2 petits triangles équilatéraux à l’avant et à l’arrière du toit.',
-            pieces: { e: 1, g: 2 }
-          },
-          {
-            title: 'L’aileron arrière',
-            desc: 'Fixe 1 carré plein verticalement à l’arrière et ajoute 2 triangles moyens sur les côtés pour l’aileron de course.',
-            pieces: { f: 1, h: 2 }
-          }
+          { title: 'Le châssis', desc: 'Aligne 3 carrés pleins à plat sur la table pour former le bas de la voiture.', pieces: { f: 3 } },
+          { title: 'Le capot avant', desc: 'À l’avant du châssis, incline 1 grand triangle isocèle vers l’avant pour un profil aérodynamique.', pieces: { i: 1 } },
+          { title: 'Les côtés du cockpit', desc: 'Sur le carré du milieu, redresse 2 fenêtres doubles de chaque côté comme portières.', pieces: { b: 2 } },
+          { title: 'Le toit et le pare-brise', desc: 'Pose 1 cadre carré au-dessus du cockpit, puis incline 2 petits triangles à l’avant et à l’arrière.', pieces: { e: 1, g: 2 } },
+          { title: 'L’aileron arrière', desc: 'Fixe 1 carré plein verticalement à l’arrière et ajoute 2 triangles moyens pour l’aileron de course.', pieces: { f: 1, h: 2 } }
         ]
       },
       {
@@ -649,31 +567,11 @@
         difficulty: 'Moyen',
         description: 'Une fusée prête pour le décollage vers la Lune.',
         steps: [
-          {
-            title: 'La base de lancement',
-            desc: 'Pose 1 carré plein à plat au centre comme plancher du premier étage.',
-            pieces: { f: 1 }
-          },
-          {
-            title: 'Premier étage',
-            desc: 'Monte les 4 murs verticaux autour de la base avec 4 carrés pleins.',
-            pieces: { f: 4 }
-          },
-          {
-            title: 'Les hublots du cockpit',
-            desc: 'Ajoute un second étage composé de 2 fenêtres à 4 carreaux et 2 carrés pleins pour voir les étoiles.',
-            pieces: { d: 2, f: 2 }
-          },
-          {
-            title: 'La coiffe pointue',
-            desc: 'Au sommet, assemble 4 grands triangles isocèles en une haute pyramide effilée.',
-            pieces: { i: 4 }
-          },
-          {
-            title: 'Les ailerons',
-            desc: 'Fixe 4 petits triangles équilatéraux à la base des 4 côtés pour stabiliser la fusée.',
-            pieces: { g: 4 }
-          }
+          { title: 'La base de lancement', desc: 'Pose 1 carré plein à plat au centre comme plancher du premier étage.', pieces: { f: 1 } },
+          { title: 'Premier étage', desc: 'Monte les murs verticaux autour de la base avec 4 carrés pleins.', pieces: { f: 4 } },
+          { title: 'Les hublots du cockpit', desc: 'Ajoute un second étage composé de 2 fenêtres à 4 carreaux et 2 carrés pleins.', pieces: { d: 2, f: 2 } },
+          { title: 'La coiffe pointue', desc: 'Au sommet, assemble 4 grands triangles isocèles en une haute pyramide effilée.', pieces: { i: 4 } },
+          { title: 'Les ailerons', desc: 'Fixe 4 petits triangles équilatéraux à la base des côtés pour stabiliser la fusée.', pieces: { g: 4 } }
         ]
       },
       {
@@ -683,36 +581,12 @@
         difficulty: 'Difficile',
         description: 'Une grande forteresse avec son donjon, sa porte fortifiée et ses tours.',
         steps: [
-          {
-            title: 'La cour intérieure',
-            desc: 'Crée un grand rectangle de 4 carrés pleins (2 × 2) posés à plat sur la table.',
-            pieces: { f: 4 }
-          },
-          {
-            title: 'Le pont-levis et l’entrée',
-            desc: 'Place 1 porte en arche au centre de la façade avant, encadrée par 2 fenêtres à arche quadrillée.',
-            pieces: { a: 1, c: 2 }
-          },
-          {
-            title: 'Les remparts',
-            desc: 'Ferme tout le tour du château avec 6 carrés pleins supplémentaires pour monter de solides murs.',
-            pieces: { f: 6 }
-          },
-          {
-            title: 'Le chemin de ronde',
-            desc: 'Ajoute 2 cadres carrés et 2 fenêtres à 4 carreaux en hauteur pour faire les meurtrières.',
-            pieces: { e: 2, d: 2 }
-          },
-          {
-            title: 'Le toit des tours d’angle',
-            desc: 'Construis deux jolies tours pointues avec 4 petits triangles équilatéraux d’un côté et 4 triangles moyens de l’autre.',
-            pieces: { g: 4, h: 4 }
-          },
-          {
-            title: 'La grande tour centrale',
-            desc: 'Termine avec une flèche royale au centre en assemblant 4 grands triangles isocèles.',
-            pieces: { i: 4 }
-          }
+          { title: 'La cour intérieure', desc: 'Crée un grand rectangle de 4 carrés pleins (2 × 2) posés à plat sur la table.', pieces: { f: 4 } },
+          { title: 'Le pont-levis et l’entrée', desc: 'Place 1 porte en arche au centre de la façade avant, encadrée par 2 fenêtres à arche quadrillée.', pieces: { a: 1, c: 2 } },
+          { title: 'Les remparts', desc: 'Ferme tout le tour du château avec 6 carrés pleins supplémentaires pour monter de solides murs.', pieces: { f: 6 } },
+          { title: 'Le chemin de ronde', desc: 'Ajoute 2 cadres carrés et 2 fenêtres à 4 carreaux en hauteur pour faire les meurtrières.', pieces: { e: 2, d: 2 } },
+          { title: 'Le toit des tours d’angle', desc: 'Construis deux jolies tours pointues avec 4 petits triangles d’un côté et 4 triangles moyens de l’autre.', pieces: { g: 4, h: 4 } },
+          { title: 'La grande tour centrale', desc: 'Termine avec une flèche royale au centre en assemblant 4 grands triangles isocèles.', pieces: { i: 4 } }
         ]
       },
       {
@@ -722,31 +596,11 @@
         difficulty: 'Moyen',
         description: 'Une grande tour élégante à plusieurs étages qui défie la gravité.',
         steps: [
-          {
-            title: 'Les fondations',
-            desc: 'Dispose 1 carré plein au centre et relève 4 cadres carrés tout autour pour le premier étage ouvert.',
-            pieces: { f: 1, e: 4 }
-          },
-          {
-            title: 'Le premier palier',
-            desc: 'Pose 1 carré plein à plat pour fermer le premier niveau et préparer l’étage suivant.',
-            pieces: { f: 1 }
-          },
-          {
-            title: 'Le deuxième étage',
-            desc: 'Monte 2 fenêtres doubles et 2 fenêtres à 4 carreaux face à face pour donner du style à la structure.',
-            pieces: { b: 2, d: 2 }
-          },
-          {
-            title: 'La plateforme d’observation',
-            desc: 'Referme le deuxième étage avec 1 carré plein à plat.',
-            pieces: { f: 1 }
-          },
-          {
-            title: 'L’antenne géante',
-            desc: 'Assemble 4 grands triangles isocèles au sommet pour former une pointe haute et élégante.',
-            pieces: { i: 4 }
-          }
+          { title: 'Les fondations', desc: 'Dispose 1 carré plein au centre et relève 4 cadres carrés tout autour pour le premier étage ouvert.', pieces: { f: 1, e: 4 } },
+          { title: 'Le premier palier', desc: 'Pose 1 carré plein à plat pour fermer le premier niveau.', pieces: { f: 1 } },
+          { title: 'Le deuxième étage', desc: 'Monte 2 fenêtres doubles et 2 fenêtres à 4 carreaux face à face.', pieces: { b: 2, d: 2 } },
+          { title: 'La plateforme d’observation', desc: 'Referme le deuxième étage avec 1 carré plein à plat.', pieces: { f: 1 } },
+          { title: 'L’antenne géante', desc: 'Assemble 4 grands triangles isocèles au sommet pour former une pointe haute et élégante.', pieces: { i: 4 } }
         ]
       },
       {
@@ -756,31 +610,11 @@
         difficulty: 'Facile',
         description: 'Un joli voilier prêt à naviguer sur les vagues.',
         steps: [
-          {
-            title: 'La coque',
-            desc: 'Aligner 3 carrés pleins à plat pour faire le fond du bateau.',
-            pieces: { f: 3 }
-          },
-          {
-            title: 'La proue et la poupe',
-            desc: 'Incline 2 petits triangles équilatéraux à chaque extrémité pour relever l’avant et l’arrière de la coque.',
-            pieces: { g: 2 }
-          },
-          {
-            title: 'Les bords du bateau',
-            desc: 'Relève 2 fenêtres doubles sur les côtés du carré central.',
-            pieces: { b: 2 }
-          },
-          {
-            title: 'La grande voile',
-            desc: 'Au centre, dresse 2 grands triangles isocèles dos à dos pour créer la grande voile haute.',
-            pieces: { i: 2 }
-          },
-          {
-            title: 'Le foc (voile avant)',
-            desc: 'Place 1 triangle équilatéral moyen incliné vers l’avant pour compléter le voilier.',
-            pieces: { h: 1 }
-          }
+          { title: 'La coque', desc: 'Aligne 3 carrés pleins à plat pour faire le fond du bateau.', pieces: { f: 3 } },
+          { title: 'La proue et la poupe', desc: 'Incline 2 petits triangles à chaque extrémité pour relever l’avant et l’arrière.', pieces: { g: 2 } },
+          { title: 'Les bords du bateau', desc: 'Relève 2 fenêtres doubles sur les côtés du carré central.', pieces: { b: 2 } },
+          { title: 'La grande voile', desc: 'Au centre, dresse 2 grands triangles isocèles dos à dos pour créer la grande voile haute.', pieces: { i: 2 } },
+          { title: 'Le foc (voile avant)', desc: 'Place 1 triangle moyen incliné vers l’avant pour compléter le voilier.', pieces: { h: 1 } }
         ]
       },
       {
@@ -790,31 +624,11 @@
         difficulty: 'Moyen',
         description: 'Une sculpture géométrique en 3D ou à plat qui brille de mille feux.',
         steps: [
-          {
-            title: 'Le cœur de l’étoile',
-            desc: 'Pose 1 cadre carré et 1 carré plein côte à côte pour créer le noyau solide.',
-            pieces: { e: 1, f: 1 }
-          },
-          {
-            title: 'La couronne verte',
-            desc: 'Accroche 4 petits triangles équilatéraux tout autour du cadre carré.',
-            pieces: { g: 4 }
-          },
-          {
-            title: 'Les rayons roses',
-            desc: 'Accroche 4 triangles équilatéraux moyens autour du carré plein pour former les branches secondaires.',
-            pieces: { h: 4 }
-          },
-          {
-            title: 'Les grandes pointes',
-            desc: 'Ajoute 4 grands triangles isocèles aux points cardinaux pour donner un aspect spectaculaire.',
-            pieces: { i: 4 }
-          },
-          {
-            title: 'Mise en volume',
-            desc: 'Relève délicatement les triangles vers le centre pour transformer ton étoile plate en étoile 3D !',
-            pieces: { g: 2 }
-          }
+          { title: 'Le cœur de l’étoile', desc: 'Pose 1 cadre carré et 1 carré plein côte à côte pour créer le noyau solide.', pieces: { e: 1, f: 1 } },
+          { title: 'La couronne verte', desc: 'Accroche 4 petits triangles équilatéraux tout autour du cadre carré.', pieces: { g: 4 } },
+          { title: 'Les rayons roses', desc: 'Accroche 4 triangles moyens autour du carré plein pour former les branches secondaires.', pieces: { h: 4 } },
+          { title: 'Les grandes pointes', desc: 'Ajoute 4 grands triangles isocèles aux points cardinaux.', pieces: { i: 4 } },
+          { title: 'Mise en volume', desc: 'Ajoute 2 petits triangles sur les pointes pour finaliser le volume.', pieces: { g: 2 } }
         ]
       },
       {
@@ -824,31 +638,11 @@
         difficulty: 'Facile',
         description: 'Une grande pyramide égyptienne avec son entrée secrète.',
         steps: [
-          {
-            title: 'La base carrée',
-            desc: 'Pose 4 carrés pleins à plat en carré (2 × 2) pour la grande base de la pyramide.',
-            pieces: { f: 4 }
-          },
-          {
-            title: 'L’entrée secrète',
-            desc: 'Place la porte en arche d’un côté de la base pour imaginer le passage des pharaons.',
-            pieces: { a: 1 }
-          },
-          {
-            title: 'Les flancs inférieurs',
-            desc: 'Pose 4 triangles équilatéraux moyens inclinés vers le centre autour du carré central.',
-            pieces: { h: 4 }
-          },
-          {
-            title: 'Le sommet pointu',
-            desc: 'Relie le haut de la pyramide avec 4 grands triangles isocèles qui se rejoignent parfaitement.',
-            pieces: { i: 4 }
-          },
-          {
-            title: 'Les petites pyramides décoratives',
-            desc: 'Construis une mini-pyramide devant l’entrée avec 3 petits triangles équilatéraux.',
-            pieces: { g: 3 }
-          }
+          { title: 'La base carrée', desc: 'Pose 4 carrés pleins à plat en carré (2 × 2) pour la grande base.', pieces: { f: 4 } },
+          { title: 'L’entrée secrète', desc: 'Place la porte en arche d’un côté de la base pour le passage des pharaons.', pieces: { a: 1 } },
+          { title: 'Les flancs inférieurs', desc: 'Pose 4 triangles moyens inclinés vers le centre.', pieces: { h: 4 } },
+          { title: 'Le sommet pointu', desc: 'Relie le haut avec 4 grands triangles isocèles qui se rejoignent parfaitement.', pieces: { i: 4 } },
+          { title: 'Les petites pyramides décoratives', desc: 'Construis une mini-pyramide devant l’entrée avec 3 petits triangles.', pieces: { g: 3 } }
         ]
       },
       {
@@ -856,33 +650,13 @@
         name: 'Pont suspendu',
         emoji: '🌉',
         difficulty: 'Moyen',
-        description: 'Un long pont solide avec deux grandes arches pour laisser passer les voitures.',
+        description: 'Un long pont solide avec deux grandes arches.',
         steps: [
-          {
-            title: 'Les piliers de gauche',
-            desc: 'Assemble 2 cadres carrés debout pour former la base du premier grand pilier.',
-            pieces: { e: 2 }
-          },
-          {
-            title: 'Les piliers de droite',
-            desc: 'Fais la même chose à distance avec 2 fenêtres à 4 carreaux pour le second pilier.',
-            pieces: { d: 2 }
-          },
-          {
-            title: 'Le tablier du pont',
-            desc: 'Relie les deux piliers avec 4 carrés pleins alignés à plat formant la route.',
-            pieces: { f: 4 }
-          },
-          {
-            title: 'Les arches d’entrée',
-            desc: 'Ajoute 1 porte en arche et 1 fenêtre à arche quadrillée au-dessus des deux passages.',
-            pieces: { a: 1, c: 1 }
-          },
-          {
-            title: 'Les câbles de suspension',
-            desc: 'Fixe 4 petits triangles équilatéraux inclinés de chaque côté pour imiter les câbles tendus.',
-            pieces: { g: 4 }
-          }
+          { title: 'Les piliers de gauche', desc: 'Assemble 2 cadres carrés debout pour former le premier pilier.', pieces: { e: 2 } },
+          { title: 'Les piliers de droite', desc: 'Fais la même chose à droite avec 2 fenêtres à 4 carreaux.', pieces: { d: 2 } },
+          { title: 'Le tablier du pont', desc: 'Relie les deux piliers avec 4 carrés pleins alignés à plat.', pieces: { f: 4 } },
+          { title: 'Les arches d’entrée', desc: 'Ajoute 1 porte en arche et 1 fenêtre à arche quadrillée au-dessus des passages.', pieces: { a: 1, c: 1 } },
+          { title: 'Les câbles de suspension', desc: 'Fixe 4 petits triangles inclinés de chaque côté pour imiter les câbles tendus.', pieces: { g: 4 } }
         ]
       },
       {
@@ -890,33 +664,13 @@
         name: 'Camion / Bus',
         emoji: '🚌',
         difficulty: 'Moyen',
-        description: 'Un grand bus scolaire ou camion de voyage plein de fenêtres.',
+        description: 'Un grand bus scolaire plein de fenêtres.',
         steps: [
-          {
-            title: 'Le grand châssis',
-            desc: 'Aligne 4 carrés pleins à plat sur la table pour obtenir une belle longueur.',
-            pieces: { f: 4 }
-          },
-          {
-            title: 'La cabine du conducteur',
-            desc: 'À l’avant, relève 1 fenêtre à arche quadrillée et 1 fenêtre double pour une vue panoramique.',
-            pieces: { c: 1, b: 1 }
-          },
-          {
-            title: 'Les murs passagers',
-            desc: 'Place 4 carrés pleins et 2 fenêtres à 4 carreaux sur les longs côtés pour les passagers.',
-            pieces: { f: 4, d: 2 }
-          },
-          {
-            title: 'L’arrière du véhicule',
-            desc: 'Ferme l’arrière du bus avec 1 porte en arche pour pouvoir charger les bagages.',
-            pieces: { a: 1 }
-          },
-          {
-            title: 'Le toit',
-            desc: 'Recouvre le dessus avec 3 carrés pleins posés à plat et ajoute 2 petits triangles équilatéraux à l’avant comme pare-soleil.',
-            pieces: { f: 3, g: 2 }
-          }
+          { title: 'Le grand châssis', desc: 'Aligne 4 carrés pleins à plat sur la table pour obtenir une belle longueur.', pieces: { f: 4 } },
+          { title: 'La cabine du conducteur', desc: 'À l’avant, relève 1 fenêtre à arche quadrillée et 1 fenêtre double.', pieces: { c: 1, b: 1 } },
+          { title: 'Les murs passagers', desc: 'Place 4 carrés pleins et 2 fenêtres à 4 carreaux sur les longs côtés.', pieces: { f: 4, d: 2 } },
+          { title: 'L’arrière du véhicule', desc: 'Ferme l’arrière du bus avec 1 porte en arche.', pieces: { a: 1 } },
+          { title: 'Le toit', desc: 'Recouvre le dessus avec 3 carrés pleins et ajoute 2 petits triangles à l’avant.', pieces: { f: 3, g: 2 } }
         ]
       },
       {
@@ -926,37 +680,17 @@
         difficulty: 'Facile',
         description: 'Un magnifique papillon symétrique et coloré à poser à plat.',
         steps: [
-          {
-            title: 'Le corps du papillon',
-            desc: 'Aligner 2 carrés pleins verticalement au centre de la table.',
-            pieces: { f: 2 }
-          },
-          {
-            title: 'Les ailes supérieures (base)',
-            desc: 'Accroche 1 fenêtre à 4 carreaux et 1 fenêtre double de chaque côté du carré du haut.',
-            pieces: { d: 1, b: 1 }
-          },
-          {
-            title: 'Les pointes des ailes supérieures',
-            desc: 'Prolonge les deux ailes du haut avec 2 grands triangles isocèles vers l’extérieur.',
-            pieces: { i: 2 }
-          },
-          {
-            title: 'Les ailes inférieures',
-            desc: 'Fixe 2 triangles équilatéraux moyens de chaque côté du carré du bas.',
-            pieces: { h: 2 }
-          },
-          {
-            title: 'Les antennes',
-            desc: 'Termine en posant 2 petits triangles équilatéraux tout en haut en biais pour faire les antennes !',
-            pieces: { g: 2 }
-          }
+          { title: 'Le corps du papillon', desc: 'Aligne 2 carrés pleins verticalement au centre de la table.', pieces: { f: 2 } },
+          { title: 'Les ailes supérieures (base)', desc: 'Accroche 1 fenêtre à 4 carreaux et 1 fenêtre double de chaque côté du haut.', pieces: { d: 1, b: 1 } },
+          { title: 'Les pointes des ailes supérieures', desc: 'Prolonge les deux ailes du haut avec 2 grands triangles isocèles vers l’extérieur.', pieces: { i: 2 } },
+          { title: 'Les ailes inférieures', desc: 'Fixe 2 triangles équilatéraux moyens de chaque côté du bas.', pieces: { h: 2 } },
+          { title: 'Les antennes', desc: 'Pose 2 petits triangles tout en haut en biais pour faire les antennes !', pieces: { g: 2 } }
         ]
       }
     ];
 
     // =========================================================================
-    // 3. ÉTAT DE L'APPLICATION & LOCALSTORAGE
+    // 3. ÉTAT & LOCALSTORAGE
     // =========================================================================
     const STORAGE_KEY = 'magnabuild_inventory_v2';
     let inventory = {};
@@ -964,6 +698,7 @@
     let activeFigure = null;
     let currentStepIndex = 0;
     let previewShowFinal = false;
+    let showGuides = true;
 
     function loadInventory() {
       try {
@@ -976,9 +711,7 @@
           });
           return;
         }
-      } catch (e) {
-        console.warn('Impossible de lire localStorage', e);
-      }
+      } catch (e) {}
       setDefaultInventoryObject();
     }
 
@@ -988,11 +721,7 @@
     }
 
     function saveInventory() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory));
-      } catch (e) {
-        console.warn('Impossible de sauvegarder dans localStorage', e);
-      }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory)); } catch (e) {}
     }
 
     function resetInventoryDefaults() {
@@ -1008,9 +737,6 @@
       return Object.values(inventory).reduce((sum, n) => sum + (Number(n) || 0), 0);
     }
 
-    /**
-     * Calcule le total des pièces requises pour une figure à partir de ses étapes.
-     */
     function getFigureRequirements(figure) {
       const req = {};
       figure.steps.forEach(step => {
@@ -1037,16 +763,11 @@
           missingDetails[id] = diff;
         }
       });
-      return {
-        feasible: missingCount === 0,
-        missingCount,
-        missingDetails,
-        req
-      };
+      return { feasible: missingCount === 0, missingCount, missingDetails, req };
     }
 
     // =========================================================================
-    // 4. RENDU UI (TOTAUX, INVENTAIRE, FIGURES)
+    // 4. RENDU UI
     // =========================================================================
     function renderTotals() {
       const total = getTotalInventory();
@@ -1070,33 +791,24 @@
               <div class="text-xs font-semibold ${p.text} mt-0.5 capitalize">${p.colorName}</div>
             </div>
           </div>
-
-          <!-- Contrôles - [input] + -->
           <div class="flex items-center gap-1.5 shrink-0 bg-white rounded-xl p-1 shadow-sm border border-slate-100">
-            <button onclick="updateQty('${p.id}', -1)" class="ipad-stepper-btn w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 font-black text-slate-700 flex items-center justify-center transition-all cursor-pointer" aria-label="Retirer">−</button>
+            <button onclick="updateQty('${p.id}', -1)" class="ipad-stepper-btn w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 font-black text-slate-700 flex items-center justify-center transition-all cursor-pointer">−</button>
             <input type="number" min="0" max="999" value="${inventory[p.id]}" onchange="setQty('${p.id}', this.value)" class="w-11 text-center font-black text-slate-800 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-blue-400 rounded-md py-1" />
-            <button onclick="updateQty('${p.id}', 1)" class="ipad-stepper-btn w-8 h-8 rounded-lg text-white hover:opacity-90 active:scale-95 font-black flex items-center justify-center transition-all cursor-pointer" style="background:${p.hex}" aria-label="Ajouter">+</button>
+            <button onclick="updateQty('${p.id}', 1)" class="ipad-stepper-btn w-8 h-8 rounded-lg text-white hover:opacity-90 active:scale-95 font-black flex items-center justify-center transition-all cursor-pointer" style="background:${p.hex}">+</button>
           </div>
         </div>
       `).join('');
     }
 
     function updateQty(id, delta) {
-      const next = Math.max(0, (inventory[id] || 0) + delta);
-      inventory[id] = next;
-      saveInventory();
-      renderInventory();
-      renderTotals();
-      renderFigures();
+      inventory[id] = Math.max(0, (inventory[id] || 0) + delta);
+      saveInventory(); renderInventory(); renderTotals(); renderFigures();
     }
 
     function setQty(id, rawValue) {
       const parsed = parseInt(rawValue, 10);
       inventory[id] = isNaN(parsed) || parsed < 0 ? 0 : Math.min(999, parsed);
-      saveInventory();
-      renderInventory();
-      renderTotals();
-      renderFigures();
+      saveInventory(); renderInventory(); renderTotals(); renderFigures();
     }
 
     function getDifficultyBadgeClass(diff) {
@@ -1108,11 +820,9 @@
     function setFilter(filter) {
       currentFilter = filter;
       document.querySelectorAll('.filter-btn').forEach(btn => {
-        if (btn.dataset.filter === filter) {
-          btn.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-800 text-white transition-all cursor-pointer';
-        } else {
-          btn.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all cursor-pointer';
-        }
+        btn.className = btn.dataset.filter === filter
+          ? 'filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-800 text-white transition-all cursor-pointer'
+          : 'filter-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all cursor-pointer';
       });
       renderFigures();
     }
@@ -1120,13 +830,11 @@
     function renderFigures() {
       const grid = document.getElementById('figures-grid');
       let feasibleTotal = 0;
-
       const enriched = FIGURES.map(fig => {
         const status = checkFeasibility(fig);
         if (status.feasible) feasibleTotal++;
         return { fig, status, totalReq: getTotalPiecesRequired(status.req) };
       });
-
       document.getElementById('feasible-count').textContent = feasibleTotal;
 
       const filtered = enriched.filter(({ fig, status }) => {
@@ -1136,13 +844,11 @@
       });
 
       if (filtered.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full text-center py-12 bg-white/70 rounded-3xl border border-dashed border-slate-300">
-            <div class="text-4xl mb-2">🔍</div>
-            <p class="font-extrabold text-slate-700">Aucune figure ne correspond à ce filtre.</p>
-            <button onclick="setFilter('all')" class="mt-3 px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-extrabold cursor-pointer">Voir toutes les figures</button>
-          </div>
-        `;
+        grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white/70 rounded-3xl border border-dashed border-slate-300">
+          <div class="text-4xl mb-2">🔍</div>
+          <p class="font-extrabold text-slate-700">Aucune figure ne correspond à ce filtre.</p>
+          <button onclick="setFilter('all')" class="mt-3 px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-extrabold cursor-pointer">Voir toutes les figures</button>
+        </div>`;
         return;
       }
 
@@ -1150,86 +856,59 @@
         const badgeHtml = status.feasible
           ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700">✅ Réalisable</span>`
           : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-orange-100 text-orange-700">⚠️ Manque ${status.missingCount} pièce${status.missingCount > 1 ? 's' : ''}</span>`;
-
         const previewPieces = Object.keys(status.req).slice(0, 5).map(id =>
           `<div class="w-7 h-7 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center" title="${PIECE_MAP[id].name}">${getPieceSVG(id, 18)}</div>`
         ).join('');
-
         return `
           <article onclick="openBuilder('${fig.id}')" class="tile-card bg-white/95 rounded-3xl p-5 shadow-sm border border-white flex flex-col justify-between cursor-pointer hover:shadow-lg">
             <div>
               <div class="flex items-start justify-between gap-2 mb-3">
-                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center text-3xl shadow-inner shrink-0">
-                  ${fig.emoji}
-                </div>
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center text-3xl shadow-inner shrink-0">${fig.emoji}</div>
                 ${badgeHtml}
               </div>
-
               <h3 class="text-lg font-black text-slate-800 mb-1">${fig.name}</h3>
               <p class="text-xs font-medium text-slate-500 leading-relaxed mb-4">${fig.description}</p>
             </div>
-
             <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5">
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${getDifficultyBadgeClass(fig.difficulty)}">${fig.difficulty}</span>
                 <span class="text-xs font-bold text-slate-500">${totalReq} pièces</span>
               </div>
-              <div class="flex items-center -space-x-1">
-                ${previewPieces}
-              </div>
+              <div class="flex items-center -space-x-1">${previewPieces}</div>
             </div>
-          </article>
-        `;
+          </article>`;
       }).join('');
     }
 
-    // =========================================================================
-    // 5. NAVIGATION ENTRE ONGLETS
-    // =========================================================================
     function switchTab(tab) {
       document.getElementById('section-builder').classList.add('hidden');
       document.getElementById('main-nav').classList.remove('hidden');
-
       const btnFig = document.getElementById('tab-btn-figures');
       const btnSet = document.getElementById('tab-btn-settings');
       const secFig = document.getElementById('section-figures');
       const secSet = document.getElementById('section-settings');
-
       if (tab === 'figures') {
-        secFig.classList.remove('hidden');
-        secSet.classList.add('hidden');
-        btnFig.classList.add('tab-active');
-        btnFig.classList.remove('text-slate-600');
-        btnSet.classList.remove('tab-active');
-        btnSet.classList.add('text-slate-600');
+        secFig.classList.remove('hidden'); secSet.classList.add('hidden');
+        btnFig.classList.add('tab-active'); btnFig.classList.remove('text-slate-600');
+        btnSet.classList.remove('tab-active'); btnSet.classList.add('text-slate-600');
         renderFigures();
       } else {
-        secSet.classList.remove('hidden');
-        secFig.classList.add('hidden');
-        btnSet.classList.add('tab-active');
-        btnSet.classList.remove('text-slate-600');
-        btnFig.classList.remove('tab-active');
-        btnFig.classList.add('text-slate-600');
+        secSet.classList.remove('hidden'); secFig.classList.add('hidden');
+        btnSet.classList.add('tab-active'); btnSet.classList.remove('text-slate-600');
+        btnFig.classList.remove('tab-active'); btnFig.classList.add('text-slate-600');
         renderInventory();
       }
     }
 
-    // =========================================================================
-    // 6. MODE ALÉATOIRE & GUIDE ÉTAPE PAR ÉTAPE
-    // =========================================================================
     function pickRandomFigure() {
       const feasible = FIGURES.filter(f => checkFeasibility(f).feasible);
       if (feasible.length === 0) {
-        showToast('Aucune figure réalisable avec cet inventaire. Ajoute quelques pièces dans Paramètres !');
+        showToast('Aucune figure réalisable avec cet inventaire.');
         return;
       }
-      // Éviter de retomber sur la même figure si plusieurs sont dispo
       let pool = feasible;
-      if (activeFigure && feasible.length > 1) {
-        pool = feasible.filter(f => f.id !== activeFigure.id);
-      }
-      const choice = pool[Math.floor(Math.random() * pool.length)];
-      openBuilder(choice.id);
+      if (activeFigure && feasible.length > 1) pool = feasible.filter(f => f.id !== activeFigure.id);
+      openBuilder(pool[Math.floor(Math.random() * pool.length)].id);
     }
 
     function openBuilder(figureId) {
@@ -1262,24 +941,21 @@
         ? `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-700">✅ Tu as toutes les pièces</span>`
         : `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-orange-100 text-orange-700">⚠️ Il te manque ${status.missingCount} pièce${status.missingCount > 1 ? 's' : ''}</span>`;
 
-      // Liste latérale complète
-      const allPiecesEl = document.getElementById('builder-all-pieces');
-      allPiecesEl.innerHTML = Object.entries(status.req).map(([id, needed]) => {
+      document.getElementById('builder-all-pieces').innerHTML = Object.entries(status.req).map(([id, needed]) => {
         const p = PIECE_MAP[id];
         const have = inventory[id] || 0;
         const ok = have >= needed;
         return `
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border ${ok ? 'border-slate-100' : 'border-orange-200 bg-orange-50/40'}">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="shrink-0">${getPieceSVG(id, 24)}</div>
+          <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white border ${ok ? 'border-slate-100' : 'border-orange-200 bg-orange-50/40'}">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="shrink-0">${getPieceSVG(id, 22)}</div>
               <div class="min-w-0">
                 <div class="text-xs font-extrabold text-slate-800 truncate">${p.name}</div>
-                <div class="text-[11px] font-semibold ${ok ? 'text-slate-400' : 'text-orange-600'}">Dispo : ${have}</div>
+                <div class="text-[10px] font-semibold ${ok ? 'text-slate-400' : 'text-orange-600'}">Dispo : ${have}</div>
               </div>
             </div>
             <span class="px-2 py-0.5 rounded-lg text-xs font-black ${ok ? 'bg-slate-100 text-slate-700' : 'bg-orange-100 text-orange-700'} shrink-0">×${needed}</span>
-          </div>
-        `;
+          </div>`;
       }).join('');
 
       renderCurrentStep();
@@ -1287,125 +963,225 @@
     }
 
     // =========================================================================
-    // 6B. MOTEUR DE PRÉVISUALISATION SVG SEMI-3D / ISOMÉTRIQUE
+    // 5. MOTEUR DE PRÉVISUALISATION ULTRA-DÉTAILLÉ FAÇON LEGO
     // =========================================================================
     function togglePreviewMode() {
       previewShowFinal = !previewShowFinal;
       renderVisualPreview();
     }
 
-    function isoPoly(points, typeId, state) {
-      const p = PIECE_MAP[typeId] || { hex: '#2563EB' };
-      const c = p.hex;
-      const cls = state === 'new' ? 'preview-piece-new' : (state === 'final' ? 'preview-piece-final' : 'preview-piece-old');
-      const strokeW = state === 'new' ? 2.6 : 1.8;
-      const fillOpacity = state === 'new' ? 'cc' : (state === 'final' ? 'a8' : '66');
-      const pts = points.map(pt => pt.join(',')).join(' ');
-      let inner = '';
-      if (typeId === 'e') {
-        inner = `<polygon points="${pts}" fill="white" fill-opacity="0.7" stroke="${c}" stroke-width="${strokeW + 2.5}" stroke-linejoin="round" />`;
-      } else {
-        inner = `<polygon points="${pts}" fill="${c}${fillOpacity}" stroke="${c}" stroke-width="${strokeW}" stroke-linejoin="round" />`;
-        if (points.length === 4) {
-          inner += `<line x1="${points[0][0]}" y1="${points[0][1]}" x2="${points[2][0]}" y2="${points[2][1]}" stroke="white" stroke-opacity="0.45" stroke-width="1.2" />`;
-          inner += `<line x1="${points[1][0]}" y1="${points[1][1]}" x2="${points[3][0]}" y2="${points[3][1]}" stroke="white" stroke-opacity="0.45" stroke-width="1.2" />`;
-          if (typeId === 'd' || typeId === 'c') {
-            const mx1 = (points[0][0] + points[1][0]) / 2, my1 = (points[0][1] + points[1][1]) / 2;
-            const mx2 = (points[2][0] + points[3][0]) / 2, my2 = (points[2][1] + points[3][1]) / 2;
-            const mx3 = (points[0][0] + points[3][0]) / 2, my3 = (points[0][1] + points[3][1]) / 2;
-            const mx4 = (points[1][0] + points[2][0]) / 2, my4 = (points[1][1] + points[2][1]) / 2;
-            inner += `<line x1="${mx1}" y1="${my1}" x2="${mx2}" y2="${my2}" stroke="white" stroke-width="2" />`;
-            inner += `<line x1="${mx3}" y1="${my3}" x2="${mx4}" y2="${my4}" stroke="white" stroke-width="2" />`;
-          } else if (typeId === 'b') {
-            const mx3 = (points[0][0] + points[3][0]) / 2, my3 = (points[0][1] + points[3][1]) / 2;
-            const mx4 = (points[1][0] + points[2][0]) / 2, my4 = (points[1][1] + points[2][1]) / 2;
-            inner += `<line x1="${mx3}" y1="${my3}" x2="${mx4}" y2="${my4}" stroke="white" stroke-width="2.2" />`;
-          } else if (typeId === 'a') {
-            const cx = (points[0][0] + points[2][0]) / 2, cy = (points[0][1] + points[2][1]) / 2;
-            inner += `<circle cx="${cx}" cy="${cy}" r="11" fill="white" fill-opacity="0.85" stroke="${c}" stroke-width="1.8" />`;
-          }
-        }
-      }
-      return `<g class="${cls}">${inner}</g>`;
+    function toggleGuides() {
+      showGuides = !showGuides;
+      document.getElementById('toggle-guides-text').textContent = showGuides ? '🎯 Flèches ON' : '🎯 Flèches OFF';
+      renderVisualPreview();
+    }
+
+    function getPolygonCentroid(pts) {
+      let x = 0, y = 0;
+      pts.forEach(p => { x += p[0]; y += p[1]; });
+      return [x / pts.length, y / pts.length];
     }
 
     /**
-     * Génère la liste des tuiles à afficher pour l'aperçu semi-3D de chaque figure.
-     * Chaque tuile possède : { step (0-based), type (id 'a'-'i'), pts: [[x,y],...] }
+     * Dessine une tuile magnétique détaillée façon notice LEGO.
+     * - state === 'old' : gris bleuté très lisible en arrière-plan
+     * - state === 'new' : couleur vive, bordure blanche épaisse, aimants, reflets, badge numéroté + flèche
+     * - state === 'final' : couleur vive sans surbrillance ni flèche
+     */
+    function legoTile(points, typeId, state, badgeNum = null) {
+      const p = PIECE_MAP[typeId] || { hex: '#2563EB' };
+      const isOld = state === 'old';
+      const isNew = state === 'new';
+
+      const baseColor = isOld ? '#cbd5e1' : p.hex;
+      const strokeColor = isOld ? '#64748b' : (isNew ? '#0f172a' : p.hex);
+      const fillOpacity = isOld ? '0.32' : (typeId === 'e' ? '0.18' : '0.86');
+      const strokeW = isOld ? 1.4 : (isNew ? 2.6 : 2.0);
+      const pts = points.map(pt => pt.join(',')).join(' ');
+      const [cx, cy] = getPolygonCentroid(points);
+
+      let svg = `<g class="${isNew ? 'lego-piece-new' : ''}">`;
+
+      // Pour les nouvelles pièces, on ajoute d'abord un halo blanc épais façon notice LEGO
+      if (isNew) {
+        svg += `<polygon points="${pts}" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linejoin="round" />`;
+      }
+
+      // Surface principale de la tuile
+      svg += `<polygon points="${pts}" fill="${baseColor}" fill-opacity="${fillOpacity}" stroke="${strokeColor}" stroke-width="${strokeW}" stroke-linejoin="round" />`;
+
+      // Détails internes propres à chaque tuile (aimants + nervures + reflets)
+      if (!isOld) {
+        // Nervures diagonales façon plastique transparent
+        if (points.length === 4 && typeId !== 'e') {
+          svg += `<line x1="${points[0][0]}" y1="${points[0][1]}" x2="${points[2][0]}" y2="${points[2][1]}" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.2" />`;
+          svg += `<line x1="${points[1][0]}" y1="${points[1][1]}" x2="${points[3][0]}" y2="${points[3][1]}" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.2" />`;
+        }
+        // Petits aimants sur le milieu de chaque arête
+        for (let i = 0; i < points.length; i++) {
+          const a = points[i];
+          const b = points[(i + 1) % points.length];
+          const mx = (a[0] + b[0]) / 2;
+          const my = (a[1] + b[1]) / 2;
+          svg += `<circle cx="${mx}" cy="${my}" r="1.8" fill="#ffffff" fill-opacity="0.85" stroke="#475569" stroke-width="0.6" />`;
+        }
+      }
+
+      // Découpes spécifiques (fenêtres, portes, cadres)
+      if (points.length === 4) {
+        if (typeId === 'e') {
+          // Cadre creux
+          const innerPts = points.map(pt => [
+            pt[0] + (cx - pt[0]) * 0.28,
+            pt[1] + (cy - pt[1]) * 0.28
+          ].join(',')).join(' ');
+          svg += `<polygon points="${innerPts}" fill="#f8fafc" fill-opacity="${isOld ? '0.6' : '0.92'}" stroke="${strokeColor}" stroke-width="${isOld ? 1 : 1.8}" stroke-linejoin="round" />`;
+        } else if (typeId === 'd' || typeId === 'c') {
+          const m1 = [(points[0][0]+points[1][0])/2, (points[0][1]+points[1][1])/2];
+          const m2 = [(points[2][0]+points[3][0])/2, (points[2][1]+points[3][1])/2];
+          const m3 = [(points[0][0]+points[3][0])/2, (points[0][1]+points[3][1])/2];
+          const m4 = [(points[1][0]+points[2][0])/2, (points[1][1]+points[2][1])/2];
+          svg += `<line x1="${m1[0]}" y1="${m1[1]}" x2="${m2[0]}" y2="${m2[1]}" stroke="${isOld ? '#94a3b8' : '#ffffff'}" stroke-width="${isOld ? 1.5 : 2.6}" />`;
+          svg += `<line x1="${m3[0]}" y1="${m3[1]}" x2="${m4[0]}" y2="${m4[1]}" stroke="${isOld ? '#94a3b8' : '#ffffff'}" stroke-width="${isOld ? 1.5 : 2.6}" />`;
+        } else if (typeId === 'b') {
+          const m3 = [(points[0][0]+points[3][0])/2, (points[0][1]+points[3][1])/2];
+          const m4 = [(points[1][0]+points[2][0])/2, (points[1][1]+points[2][1])/2];
+          svg += `<line x1="${m3[0]}" y1="${m3[1]}" x2="${m4[0]}" y2="${m4[1]}" stroke="${isOld ? '#94a3b8' : '#ffffff'}" stroke-width="${isOld ? 1.6 : 3}" />`;
+        } else if (typeId === 'a') {
+          svg += `<circle cx="${cx}" cy="${cy + 3}" r="11" fill="#f8fafc" fill-opacity="${isOld ? '0.6' : '0.92'}" stroke="${strokeColor}" stroke-width="${isOld ? 1 : 2}" />`;
+        }
+      }
+
+      // Badge numéroté + Flèche de montage façon notice LEGO
+      if (isNew && showGuides && badgeNum !== null) {
+        const arrowTopY = cy - 28;
+        svg += `
+          <g class="lego-arrow" pointer-events="none">
+            <line x1="${cx}" y1="${arrowTopY}" x2="${cx}" y2="${cy - 10}" stroke="#e11d48" stroke-width="2.6" stroke-dasharray="3,2" />
+            <polygon points="${cx - 4.5},${cy - 13} ${cx + 4.5},${cy - 13} ${cx},${cy - 6}" fill="#e11d48" />
+          </g>
+          <g pointer-events="none">
+            <circle cx="${cx}" cy="${cy}" r="9.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
+            <text x="${cx}" y="${cy + 3.5}" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="900" font-family="Nunito, sans-serif">${badgeNum}</text>
+          </g>
+        `;
+      }
+
+      svg += `</g>`;
+      return svg;
+    }
+
+    /**
+     * Plans détaillés étape par étape pour chacune des 12 figures.
      */
     function getFigureShapes(figId) {
       switch (figId) {
         case 'maison':
           return [
-            { step: 0, type: 'f', pts: [[120,175],[180,150],[240,175],[180,200]] },
-            { step: 0, type: 'f', pts: [[180,150],[240,125],[300,150],[240,175]] },
-            { step: 1, type: 'a', pts: [[120,175],[180,200],[180,140],[120,115]] },
-            { step: 1, type: 'd', pts: [[180,200],[240,175],[240,115],[180,140]] },
-            { step: 2, type: 'f', pts: [[240,175],[300,150],[300,90],[240,115]] },
-            { step: 2, type: 'f', pts: [[120,115],[180,90],[180,150],[120,175]] },
-            { step: 3, type: 'e', pts: [[120,115],[180,90],[240,115],[180,140]] },
-            { step: 3, type: 'f', pts: [[180,90],[240,65],[300,90],[240,115]] },
-            { step: 4, type: 'g', pts: [[120,115],[180,140],[180,55]] },
-            { step: 4, type: 'h', pts: [[180,140],[240,115],[180,55]] },
-            { step: 4, type: 'h', pts: [[240,115],[300,90],[240,35]] },
-            { step: 4, type: 'g', pts: [[180,55],[240,35],[240,115]] }
+            { step: 0, type: 'f', pts: [[135,178],[205,152],[265,178],[195,204]] },
+            { step: 0, type: 'f', pts: [[205,152],[275,126],[335,152],[265,178]] },
+            { step: 1, type: 'a', pts: [[135,178],[195,204],[195,134],[135,108]] },
+            { step: 1, type: 'd', pts: [[195,204],[265,178],[265,108],[195,134]] },
+            { step: 2, type: 'f', pts: [[265,178],[335,152],[335,82],[265,108]] },
+            { step: 2, type: 'f', pts: [[135,108],[205,82],[205,152],[135,178]] },
+            { step: 3, type: 'e', pts: [[135,108],[205,82],[265,108],[195,134]] },
+            { step: 3, type: 'f', pts: [[205,82],[275,56],[335,82],[265,108]] },
+            { step: 4, type: 'g', pts: [[135,108],[195,134],[195,46]] },
+            { step: 4, type: 'h', pts: [[195,134],[265,108],[195,46]] },
+            { step: 4, type: 'h', pts: [[265,108],[335,82],[270,22]] },
+            { step: 4, type: 'g', pts: [[195,46],[270,22],[265,108]] }
           ];
         case 'eglise':
           return [
-            { step: 0, type: 'f', pts: [[110,185],[170,160],[230,185],[170,210]] },
-            { step: 0, type: 'f', pts: [[170,160],[230,135],[290,160],[230,185]] },
-            { step: 0, type: 'f', pts: [[230,135],[290,110],[340,135],[290,160]] },
-            { step: 1, type: 'a', pts: [[110,185],[170,210],[170,155],[110,130]] },
-            { step: 1, type: 'c', pts: [[110,130],[170,155],[170,105],[110,80]] },
-            { step: 2, type: 'b', pts: [[170,210],[230,185],[230,130],[170,155]] },
-            { step: 2, type: 'b', pts: [[230,185],[290,160],[290,105],[230,130]] },
-            { step: 3, type: 'f', pts: [[170,155],[230,130],[290,155],[230,180]] },
-            { step: 3, type: 'f', pts: [[230,130],[290,105],[340,130],[290,155]] },
-            { step: 4, type: 'd', pts: [[110,130],[170,155],[170,95],[110,70]] },
-            { step: 4, type: 'e', pts: [[170,155],[220,135],[220,75],[170,95]] },
-            { step: 5, type: 'i', pts: [[110,70],[170,95],[165,12]] },
-            { step: 5, type: 'i', pts: [[170,95],[220,75],[165,12]] }
+            { step: 0, type: 'f', pts: [[110,185],[175,160],[235,185],[170,210]] },
+            { step: 0, type: 'f', pts: [[175,160],[240,135],[300,160],[235,185]] },
+            { step: 0, type: 'f', pts: [[240,135],[305,110],[365,135],[300,160]] },
+            { step: 1, type: 'a', pts: [[110,185],[170,210],[170,152],[110,127]] },
+            { step: 1, type: 'c', pts: [[110,127],[170,152],[170,98],[110,73]] },
+            { step: 2, type: 'b', pts: [[170,210],[235,185],[235,127],[170,152]] },
+            { step: 2, type: 'b', pts: [[235,185],[300,160],[300,102],[235,127]] },
+            { step: 3, type: 'f', pts: [[170,152],[235,127],[300,152],[235,177]] },
+            { step: 3, type: 'f', pts: [[235,127],[300,102],[365,127],[300,152]] },
+            { step: 4, type: 'd', pts: [[110,127],[170,152],[170,90],[110,65]] },
+            { step: 4, type: 'e', pts: [[170,152],[225,130],[225,68],[170,90]] },
+            { step: 5, type: 'i', pts: [[110,65],[170,90],[168,12]] },
+            { step: 5, type: 'i', pts: [[170,90],[225,68],[168,12]] }
           ];
         case 'voiture':
           return [
-            { step: 0, type: 'f', pts: [[85,175],[155,175],[155,145],[85,145]] },
-            { step: 0, type: 'f', pts: [[155,175],[235,175],[235,145],[155,145]] },
-            { step: 0, type: 'f', pts: [[235,175],[315,175],[315,145],[235,145]] },
-            { step: 1, type: 'i', pts: [[85,145],[155,145],[155,115]] },
-            { step: 2, type: 'b', pts: [[155,145],[235,145],[235,95],[155,95]] },
-            { step: 3, type: 'e', pts: [[155,95],[235,95],[250,80],[170,80]] },
-            { step: 3, type: 'g', pts: [[155,145],[155,95],[115,128]] },
-            { step: 3, type: 'g', pts: [[235,145],[235,95],[275,130]] },
-            { step: 4, type: 'f', pts: [[295,145],[325,145],[325,100],[295,100]] },
-            { step: 4, type: 'h', pts: [[295,100],[345,100],[315,72]] }
+            { step: 0, type: 'f', pts: [[100,178],[175,178],[175,146],[100,146]] },
+            { step: 0, type: 'f', pts: [[175,178],[255,178],[255,146],[175,146]] },
+            { step: 0, type: 'f', pts: [[255,178],[330,178],[330,146],[255,146]] },
+            { step: 1, type: 'i', pts: [[100,146],[175,146],[175,112]] },
+            { step: 2, type: 'b', pts: [[175,146],[255,146],[255,90],[175,90]] },
+            { step: 3, type: 'e', pts: [[175,90],[255,90],[272,72],[192,72]] },
+            { step: 3, type: 'g', pts: [[175,146],[175,90],[132,126]] },
+            { step: 3, type: 'g', pts: [[255,146],[255,90],[298,128]] },
+            { step: 4, type: 'f', pts: [[308,146],[342,146],[342,96],[308,96]] },
+            { step: 4, type: 'h', pts: [[305,96],[365,96],[332,64]] }
           ];
         case 'fusee':
           return [
-            { step: 0, type: 'f', pts: [[160,195],[240,195],[220,175],[180,175]] },
-            { step: 1, type: 'f', pts: [[165,195],[235,195],[235,135],[165,135]] },
-            { step: 2, type: 'd', pts: [[165,135],[235,135],[235,80],[165,80]] },
-            { step: 3, type: 'i', pts: [[165,80],[235,80],[200,15]] },
-            { step: 4, type: 'g', pts: [[165,195],[165,145],[115,195]] },
-            { step: 4, type: 'g', pts: [[235,195],[235,145],[285,195]] }
+            { step: 0, type: 'f', pts: [[180,198],[260,198],[240,178],[200,178]] },
+            { step: 1, type: 'f', pts: [[182,198],[258,198],[258,132],[182,132]] },
+            { step: 2, type: 'd', pts: [[182,132],[258,132],[258,74],[182,74]] },
+            { step: 3, type: 'i', pts: [[182,74],[258,74],[220,12]] },
+            { step: 4, type: 'g', pts: [[182,198],[182,142],[128,198]] },
+            { step: 4, type: 'g', pts: [[258,198],[258,142],[312,198]] }
+          ];
+        case 'bateau':
+          return [
+            { step: 0, type: 'f', pts: [[135,186],[205,186],[205,156],[135,156]] },
+            { step: 0, type: 'f', pts: [[205,186],[275,186],[275,156],[205,156]] },
+            { step: 0, type: 'f', pts: [[275,186],[345,186],[345,156],[275,156]] },
+            { step: 1, type: 'g', pts: [[135,186],[135,156],[98,142]] },
+            { step: 1, type: 'g', pts: [[345,186],[345,156],[382,142]] },
+            { step: 2, type: 'b', pts: [[205,156],[275,156],[275,126],[205,126]] },
+            { step: 3, type: 'i', pts: [[240,126],[240,22],[152,126]] },
+            { step: 3, type: 'i', pts: [[240,126],[240,22],[320,126]] },
+            { step: 4, type: 'h', pts: [[320,126],[370,126],[336,68]] }
+          ];
+        case 'pyramide':
+          return [
+            { step: 0, type: 'f', pts: [[140,185],[220,155],[300,185],[220,215]] },
+            { step: 0, type: 'f', pts: [[220,155],[300,125],[360,155],[300,185]] },
+            { step: 1, type: 'a', pts: [[180,198],[250,198],[250,150],[180,150]] },
+            { step: 2, type: 'h', pts: [[140,185],[220,215],[220,115]] },
+            { step: 2, type: 'h', pts: [[220,215],[300,185],[220,115]] },
+            { step: 3, type: 'i', pts: [[140,185],[220,115],[230,22]] },
+            { step: 3, type: 'i', pts: [[300,185],[220,115],[230,22]] },
+            { step: 4, type: 'g', pts: [[98,200],[150,200],[124,158]] }
+          ];
+        case 'papillon':
+          return [
+            { step: 0, type: 'f', pts: [[202,115],[242,115],[242,75],[202,75]] },
+            { step: 0, type: 'f', pts: [[202,160],[242,160],[242,115],[202,115]] },
+            { step: 1, type: 'd', pts: [[145,115],[202,115],[202,65],[145,65]] },
+            { step: 1, type: 'b', pts: [[242,115],[299,115],[299,65],[242,65]] },
+            { step: 2, type: 'i', pts: [[145,115],[145,65],[72,38]] },
+            { step: 2, type: 'i', pts: [[299,115],[299,65],[372,38]] },
+            { step: 3, type: 'h', pts: [[202,160],[202,115],[128,175]] },
+            { step: 3, type: 'h', pts: [[242,160],[242,115],[316,175]] },
+            { step: 4, type: 'g', pts: [[208,75],[220,75],[188,28]] },
+            { step: 4, type: 'g', pts: [[224,75],[236,75],[256,28]] }
           ];
         default: {
-          // Génération visuelle dynamique et propre pour les autres figures
+          // Layout structuré type grille pour chateau, tour, etoile, pont, camion
           const shapes = [];
-          const count = activeFigure ? activeFigure.steps.length : 1;
-          for (let s = 0; s < count; s++) {
+          const totalSteps = activeFigure ? activeFigure.steps.length : 1;
+          for (let s = 0; s < totalSteps; s++) {
             const st = activeFigure.steps[s];
             const keys = Object.keys(st.pieces);
-            const rowY = 185 - s * 28;
+            const baseY = 192 - s * 32;
             keys.forEach((k, idx) => {
               const qty = Math.min(st.pieces[k], 3);
               for (let q = 0; q < qty; q++) {
-                const offsetX = 115 + idx * 72 + q * 28;
-                const w = 44, h = 38;
+                const startX = 148 + idx * 74 + q * 34;
                 if (k === 'g' || k === 'h' || k === 'i') {
                   const th = k === 'i' ? 56 : (k === 'h' ? 44 : 34);
-                  shapes.push({ step: s, type: k, pts: [[offsetX, rowY], [offsetX + w, rowY], [offsetX + w / 2, rowY - th]] });
+                  shapes.push({ step: s, type: k, pts: [[startX, baseY], [startX + 46, baseY], [startX + 23, baseY - th]] });
                 } else {
-                  shapes.push({ step: s, type: k, pts: [[offsetX, rowY], [offsetX + w, rowY], [offsetX + w, rowY - h], [offsetX, rowY - h]] });
+                  shapes.push({ step: s, type: k, pts: [[startX, baseY], [startX + 44, baseY], [startX + 44, baseY - 38], [startX, baseY - 38]] });
                 }
               }
             });
@@ -1417,21 +1193,36 @@
 
     function renderVisualPreview() {
       if (!activeFigure) return;
-      const container = document.getElementById('builder-visual-preview');
+      const svgHost = document.getElementById('builder-svg-host');
       const badge = document.getElementById('preview-mode-badge');
       const toggleText = document.getElementById('toggle-preview-text');
       const toggleIcon = document.getElementById('toggle-preview-icon');
+      const calloutBox = document.getElementById('lego-callout-box');
+      const calloutItems = document.getElementById('lego-callout-items');
+
+      const stepObj = activeFigure.steps[currentStepIndex];
 
       if (previewShowFinal) {
         badge.textContent = 'Aperçu : Résultat final';
-        badge.className = 'text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700';
-        toggleText.textContent = "Voir l'étape actuelle";
+        badge.className = 'text-xs font-black uppercase tracking-wider px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-700';
+        toggleText.textContent = "Étape actuelle";
         toggleIcon.textContent = '🔍';
+        calloutBox.classList.add('hidden');
       } else {
-        badge.textContent = `Aperçu : Étape ${currentStepIndex + 1} / ${activeFigure.steps.length}`;
-        badge.className = 'text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-purple-100 text-purple-700';
-        toggleText.textContent = 'Voir le résultat final';
+        badge.textContent = `Notice : Étape ${currentStepIndex + 1} / ${activeFigure.steps.length}`;
+        badge.className = 'text-xs font-black uppercase tracking-wider px-3 py-1.5 rounded-full bg-rose-100 text-rose-700';
+        toggleText.textContent = 'Résultat final';
         toggleIcon.textContent = '👁️';
+        calloutBox.classList.remove('hidden');
+
+        calloutItems.innerHTML = Object.entries(stepObj.pieces).map(([id, qty]) => {
+          const p = PIECE_MAP[id];
+          return `
+            <div class="flex items-center gap-1.5 text-[11px] font-black text-slate-800">
+              <span class="shrink-0">${getPieceSVG(id, 18)}</span>
+              <span>${qty}× <span style="color:${p.hex}">${p.name}</span></span>
+            </div>`;
+        }).join('');
       }
 
       const shapes = getFigureShapes(activeFigure.id);
@@ -1439,15 +1230,23 @@
         ? shapes
         : shapes.filter(sh => sh.step <= currentStepIndex);
 
-      const polys = visible.map(sh => {
-        const state = previewShowFinal ? 'final' : (sh.step === currentStepIndex ? 'new' : 'old');
-        return isoPoly(sh.pts, sh.type, state);
-      }).join('');
+      // Dessiner d'abord toutes les pièces anciennes (grisées), puis les nouvelles par-dessus
+      const oldShapes = visible.filter(sh => !previewShowFinal && sh.step < currentStepIndex);
+      const newShapes = visible.filter(sh => previewShowFinal || sh.step === currentStepIndex);
 
-      container.innerHTML = `
-        <svg viewBox="0 0 400 225" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Prévisualisation de la construction ${activeFigure.name}">
-          <ellipse cx="200" cy="202" rx="135" ry="14" fill="rgba(148,163,184,0.22)" />
-          ${polys}
+      let svgContent = '';
+      oldShapes.forEach(sh => {
+        svgContent += legoTile(sh.pts, sh.type, 'old', null);
+      });
+      newShapes.forEach((sh, idx) => {
+        const state = previewShowFinal ? 'final' : 'new';
+        svgContent += legoTile(sh.pts, sh.type, state, idx + 1);
+      });
+
+      svgHost.innerHTML = `
+        <svg viewBox="0 0 420 225" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Notice de construction ${activeFigure.name}">
+          <ellipse cx="220" cy="206" rx="145" ry="12" fill="rgba(100,116,139,0.16)" />
+          ${svgContent}
         </svg>
       `;
     }
@@ -1458,10 +1257,8 @@
       const step = activeFigure.steps[currentStepIndex];
 
       document.getElementById('builder-step-counter').textContent = `Étape ${currentStepIndex + 1} / ${totalSteps}`;
-      const progress = Math.round(((currentStepIndex + 1) / totalSteps) * 100);
-      document.getElementById('builder-progress-bar').style.width = `${progress}%`;
+      document.getElementById('builder-progress-bar').style.width = `${Math.round(((currentStepIndex + 1) / totalSteps) * 100)}%`;
 
-      // Relancer l'animation pop
       const stepContainer = document.getElementById('builder-step-content');
       stepContainer.classList.remove('animate-pop');
       void stepContainer.offsetWidth;
@@ -1471,27 +1268,20 @@
       document.getElementById('step-title').textContent = step.title;
       document.getElementById('step-desc').textContent = step.desc;
 
-      // Mettre à jour l'aperçu visuel SVG semi-3D
       renderVisualPreview();
 
-      // Badges de pièces pour l'étape
-      const list = document.getElementById('step-pieces-list');
-      list.innerHTML = Object.entries(step.pieces).map(([id, qty]) => {
+      document.getElementById('step-pieces-list').innerHTML = Object.entries(step.pieces).map(([id, qty]) => {
         const p = PIECE_MAP[id];
         return `
-          <div class="inline-flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl border ${p.border} ${p.bg} shadow-sm">
-            <div class="w-8 h-8 rounded-xl bg-white flex items-center justify-center shadow-sm shrink-0">
-              ${getPieceSVG(id, 22)}
-            </div>
+          <div class="inline-flex items-center gap-2 px-3 py-2 rounded-2xl border ${p.border} ${p.bg} shadow-sm">
+            <div class="w-7 h-7 rounded-xl bg-white flex items-center justify-center shadow-sm shrink-0">${getPieceSVG(id, 20)}</div>
             <div class="text-sm">
               <span class="font-black text-slate-900">${qty} ×</span>
               <span class="font-bold ${p.text}"> ${p.name}</span>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
 
-      // Boutons
       document.getElementById('btn-prev-step').disabled = currentStepIndex === 0;
       const nextBtn = document.getElementById('btn-next-step');
       if (currentStepIndex === totalSteps - 1) {
@@ -1516,12 +1306,10 @@
         currentStepIndex++;
         renderCurrentStep();
       } else {
-        // Fin de la construction !
         document.getElementById('builder-step-content').classList.add('hidden');
         document.getElementById('builder-controls').classList.add('hidden');
         document.getElementById('builder-complete-view').classList.remove('hidden');
-        document.getElementById('complete-message').textContent =
-          `Tu as construit « ${activeFigure.name} » ! Prêt pour un autre défi ?`;
+        document.getElementById('complete-message').textContent = `Tu as construit « ${activeFigure.name} » ! Prêt pour un autre défi ?`;
         launchConfetti();
       }
     }
@@ -1532,18 +1320,13 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // =========================================================================
-    // 7. NOTIFICATION TOAST & ANIMATION CONFETTIS
-    // =========================================================================
     let toastTimer = null;
     function showToast(msg) {
       const toast = document.getElementById('toast');
       toast.textContent = msg;
       toast.classList.remove('opacity-0', 'translate-y-4');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-4');
-      }, 2800);
+      toastTimer = setTimeout(() => { toast.classList.add('opacity-0', 'translate-y-4'); }, 2800);
     }
 
     function launchConfetti() {
@@ -1551,7 +1334,6 @@
       const ctx = canvas.getContext('2d');
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
-
       const colors = ['#8B5CF6', '#F97316', '#38BDF8', '#EF4444', '#EAB308', '#22C55E', '#EC4899'];
       const particles = Array.from({ length: 120 }, () => ({
         x: canvas.width * 0.5 + (Math.random() - 0.5) * 180,
@@ -1564,40 +1346,26 @@
         vRot: (Math.random() - 0.5) * 0.25,
         gravity: 0.35
       }));
-
       let frame = 0;
       function animate() {
         frame++;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         let alive = false;
         particles.forEach(p => {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += p.gravity;
-          p.rotation += p.vRot;
+          p.x += p.vx; p.y += p.vy; p.vy += p.gravity; p.rotation += p.vRot;
           if (p.y < canvas.height + 20) alive = true;
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.rotation);
-          ctx.fillStyle = p.color;
-          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rotation);
+          ctx.fillStyle = p.color; ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
           ctx.restore();
         });
-        if (alive && frame < 180) {
-          requestAnimationFrame(animate);
-        } else {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-        }
+        if (alive && frame < 180) requestAnimationFrame(animate);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
       requestAnimationFrame(animate);
     }
 
-    // Initialisation
     window.addEventListener('DOMContentLoaded', () => {
-      loadInventory();
-      renderTotals();
-      renderInventory();
-      renderFigures();
+      loadInventory(); renderTotals(); renderInventory(); renderFigures();
     });
   </script>
 </body>
