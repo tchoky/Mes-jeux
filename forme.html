@@ -82,7 +82,6 @@
       animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     }
 
-    /* Fond style tapis de montage pour le canvas 3D */
     .lego-blueprint-bg {
       background: radial-gradient(circle at 50% 35%, #ffffff 0%, #f1f5f9 65%, #e2e8f0 100%);
       touch-action: none;
@@ -339,26 +338,22 @@
               </div>
             </div>
 
-            <!-- Zone 3D interactive avec encadré pièces façon LEGO -->
+            <!-- Zone 3D interactive -->
             <div id="builder-visual-preview" class="relative w-full aspect-[16/10] sm:aspect-[16/9] max-h-[420px] min-h-[290px] flex items-center justify-center overflow-hidden rounded-3xl border-2 border-slate-200 shadow-inner lego-blueprint-bg">
-              <!-- Encadré flottant style LEGO en haut à gauche -->
-              <div id="lego-callout-box" class="absolute top-3 left-3 z-10 bg-white/90 backdrop-blur-md border-2 border-blue-500 rounded-2xl p-2.5 shadow-md max-w-[175px] pointer-events-none">
+              <div id="lego-callout-box" class="absolute top-3 left-3 z-10 bg-white/90 backdrop-blur-md border-2 border-blue-500 rounded-2xl p-2.5 shadow-md max-w-[180px] pointer-events-none">
                 <div class="text-[10px] font-black uppercase tracking-wider text-blue-600 mb-1.5 flex items-center gap-1">
                   <span>📦</span> À prendre :
                 </div>
                 <div id="lego-callout-items" class="flex flex-col gap-1.5"></div>
               </div>
 
-              <!-- Indication tactile discrète en bas à droite -->
               <div class="absolute bottom-3 right-3 z-10 bg-slate-900/70 backdrop-blur text-white text-[10px] font-bold px-2.5 py-1.5 rounded-full pointer-events-none flex items-center gap-1.5 shadow-sm">
                 <span>🖐️</span> Tourne & zoome en 3D
               </div>
 
-              <!-- Canvas Three.js -->
               <div id="three-canvas-host" class="w-full h-full"></div>
             </div>
 
-            <!-- Légende visuelle très claire -->
             <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-center sm:justify-between gap-3 text-xs font-bold text-slate-600 shrink-0">
               <div class="flex flex-wrap items-center gap-4">
                 <span class="inline-flex items-center gap-1.5">
@@ -953,36 +948,44 @@
           </div>`;
       }).join('');
 
-      // Initialise Three.js si pas encore fait, puis redimensionne
       initThreeScene();
-      setTimeout(resizeThreeCanvas, 50);
+      setTimeout(() => {
+        resizeThreeCanvas();
+        resetCameraView();
+      }, 50);
 
       renderCurrentStep();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     // =========================================================================
-    // 5. MOTEUR 3D INTERACTIF (THREE.JS + ORBITCONTROLS)
+    // 5. MOTEUR 3D INTERACTIF CORRIGÉ (PIVOTS EXACTS & GÉOMÉTRIE PROPRE)
     // =========================================================================
     let scene, camera, renderer, controls, buildGroup;
     let threeInitialized = false;
-    let animatedPieces = []; // Pièces qui descendent doucement à l'arrivée
-    let animatedArrows = []; // Flèches 3D rouges flottantes
-    const TILE_SIZE = 1.0;
-    const TILE_THICK = 0.09;
+    let animatedPieces = [];
+    let animatedArrows = [];
+    const S = 1.0;        // Taille exacte d'un carré
+    const TH = 0.06;      // Épaisseur réaliste d'une tuile magnétique
+    const HALF_TH = TH / 2;
+
+    // Hauteurs des triangles pour que leurs bases s'alignent parfaitement sur S = 1.0
+    const TRI_HEIGHT = {
+      g: Math.sqrt(3) / 2, // 0.866 (équilatéral côté 1.0)
+      h: 1.0,              // moyen (base 1.0, hauteur 1.0)
+      i: 1.6               // grand isocèle (base 1.0, hauteur 1.6)
+    };
 
     function initThreeScene() {
       const host = document.getElementById('three-canvas-host');
-      if (!host) return;
-      if (threeInitialized) return;
+      if (!host || threeInitialized) return;
 
       scene = new THREE.Scene();
 
-      // Caméra en perspective agréable
       const w = host.clientWidth || 500;
       const h = host.clientHeight || 350;
-      camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
-      camera.position.set(3.8, 3.2, 4.4);
+      camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
+      camera.position.set(3.8, 3.0, 4.4);
 
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -992,24 +995,22 @@
       host.innerHTML = '';
       host.appendChild(renderer.domElement);
 
-      // Contrôles tactiles / souris 360°
       if (typeof THREE.OrbitControls === 'function') {
         controls = new THREE.OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
-        controls.dampingFactor = 0.07;
+        controls.dampingFactor = 0.08;
         controls.minDistance = 2.0;
         controls.maxDistance = 12;
-        controls.maxPolarAngle = Math.PI * 0.49; // Garde la caméra au-dessus de la table
+        controls.maxPolarAngle = Math.PI * 0.49;
         controls.target.set(0, 0.8, 0);
         controls.update();
       }
 
-      // Éclairage lumineux façon studio LEGO
-      const ambient = new THREE.AmbientLight(0xffffff, 0.72);
+      const ambient = new THREE.AmbientLight(0xffffff, 0.78);
       scene.add(ambient);
 
-      const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
-      dirLight.position.set(5, 9, 6);
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+      dirLight.position.set(6, 10, 7);
       dirLight.castShadow = true;
       dirLight.shadow.mapSize.width = 1024;
       dirLight.shadow.mapSize.height = 1024;
@@ -1019,9 +1020,8 @@
       fillLight.position.set(-5, 4, -5);
       scene.add(fillLight);
 
-      // Plateau / tapis de construction avec grille légère
-      const grid = new THREE.GridHelper(8, 16, 0x94a3b8, 0xcbd5e1);
-      grid.position.y = -0.01;
+      const grid = new THREE.GridHelper(8, 8, 0x94a3b8, 0xcbd5e1);
+      grid.position.y = 0;
       scene.add(grid);
 
       const tableGeo = new THREE.PlaneGeometry(8, 8);
@@ -1055,7 +1055,7 @@
 
     function resetCameraView() {
       if (!camera || !controls) return;
-      camera.position.set(3.8, 3.2, 4.4);
+      camera.position.set(3.8, 3.0, 4.4);
       controls.target.set(0, 0.8, 0);
       controls.update();
     }
@@ -1066,19 +1066,16 @@
 
       const t = performance.now() * 0.001;
 
-      // Animation douce d'arrivée des nouvelles pièces (elles descendent du ciel)
       animatedPieces.forEach(item => {
         if (item.progress < 1) {
-          item.progress = Math.min(1, item.progress + 0.032);
-          // Ease out cubic
+          item.progress = Math.min(1, item.progress + 0.04);
           const ease = 1 - Math.pow(1 - item.progress, 3);
           item.mesh.position.y = item.startY + (item.targetY - item.startY) * ease;
         }
       });
 
-      // Animation flottante des flèches rouges 3D
       animatedArrows.forEach(arr => {
-        arr.mesh.position.y = arr.baseY + Math.sin(t * 4.5 + arr.phase) * 0.14;
+        arr.mesh.position.y = arr.baseY + Math.sin(t * 4.5 + arr.phase) * 0.12;
       });
 
       if (controls) controls.update();
@@ -1086,7 +1083,11 @@
     }
 
     /**
-     * Crée un mesh 3D réaliste d'une tuile magnétique (plastique translucide + aimants argentés + bordures)
+     * Crée un mesh 3D dont le PIVOT est exactement au MILIEU DE LA BASE INFÉRIEURE (y = 0).
+     * Ainsi :
+     * - Pour un carré posé au sol à plat : rotation.x = -Math.PI/2, pos.y = HALF_TH
+     * - Pour un mur vertical debout : rotation.x = 0, pos.y = 0
+     * - Pour un triangle de toit/pyramide incliné vers l'intérieur : le bord inférieur reste PARFAITEMENT soudé au carré !
      */
     function createTileMesh(typeId, state) {
       const p = PIECE_MAP[typeId] || { hex: '#2563EB' };
@@ -1099,16 +1100,16 @@
       const mat = new THREE.MeshPhysicalMaterial({
         color: color,
         transparent: true,
-        opacity: isOld ? 0.25 : (typeId === 'e' ? 0.35 : 0.84),
-        roughness: isOld ? 0.7 : 0.2,
+        opacity: isOld ? 0.25 : (typeId === 'e' ? 0.3 : 0.82),
+        roughness: isOld ? 0.8 : 0.18,
         metalness: 0.05,
-        clearcoat: isOld ? 0 : 0.6,
+        clearcoat: isOld ? 0 : 0.55,
       });
 
       const edgeMat = new THREE.LineBasicMaterial({
         color: isOld ? 0x64748b : (isNew ? 0xe11d48 : 0x0f172a),
         transparent: true,
-        opacity: isOld ? 0.5 : 0.95
+        opacity: isOld ? 0.45 : 0.95
       });
 
       const magnetMat = new THREE.MeshStandardMaterial({
@@ -1118,30 +1119,25 @@
       });
 
       let mainGeo;
-      const s = TILE_SIZE;
-      const th = TILE_THICK;
-
       if (typeId === 'g' || typeId === 'h' || typeId === 'i') {
-        // Triangles
+        const h = TRI_HEIGHT[typeId];
+        const halfBase = S / 2 - 0.01;
         const shape = new THREE.Shape();
-        const height = typeId === 'i' ? 1.5 : (typeId === 'h' ? 1.05 : 0.85);
-        const halfBase = typeId === 'i' ? 0.5 : 0.48;
-        shape.moveTo(-halfBase, -height / 2);
-        shape.lineTo(halfBase, -height / 2);
-        shape.lineTo(0, height / 2);
+        // Base exactement à y = 0 !
+        shape.moveTo(-halfBase, 0);
+        shape.lineTo(halfBase, 0);
+        shape.lineTo(0, h - 0.01);
         shape.closePath();
 
         mainGeo = new THREE.ExtrudeGeometry(shape, {
-          depth: th,
-          bevelEnabled: true,
-          bevelThickness: 0.015,
-          bevelSize: 0.015,
-          bevelSegments: 2
+          depth: TH,
+          bevelEnabled: false
         });
-        mainGeo.center();
+        mainGeo.translate(0, 0, -HALF_TH);
       } else {
-        // Carrés (a, b, c, d, e, f)
-        mainGeo = new THREE.BoxGeometry(s - 0.02, s - 0.02, th);
+        // Carré dont le bas est exactement à y = 0 !
+        mainGeo = new THREE.BoxGeometry(S - 0.02, S - 0.02, TH);
+        mainGeo.translate(0, S / 2, 0);
       }
 
       const mesh = new THREE.Mesh(mainGeo, mat);
@@ -1149,40 +1145,42 @@
       mesh.receiveShadow = true;
       group.add(mesh);
 
-      // Bords solides pour la lisibilité façon notice LEGO
       const edges = new THREE.EdgesGeometry(mainGeo, 25);
       const line = new THREE.LineSegments(edges, edgeMat);
       group.add(line);
 
-      // Petits aimants argentés sur les bords des carrés
+      // Détails internes des carrés (aimants, croisillons de fenêtre, arche de porte)
       if (!isOld && !['g', 'h', 'i'].includes(typeId)) {
-        const magGeo = new THREE.BoxGeometry(0.14, 0.04, th + 0.015);
-        const positions = [
-          [0, 0.45, 0], [0, -0.45, 0],
-          [0.45, 0, Math.PI / 2], [-0.45, 0, Math.PI / 2]
+        const magGeo = new THREE.BoxGeometry(0.14, 0.035, TH + 0.012);
+        const magPositions = [
+          [0, S - 0.04, 0], [0, 0.04, 0],
+          [S / 2 - 0.04, S / 2, Math.PI / 2], [-S / 2 + 0.04, S / 2, Math.PI / 2]
         ];
-        positions.forEach(([mx, my, rot]) => {
+        magPositions.forEach(([mx, my, rot]) => {
           const m = new THREE.Mesh(magGeo, magnetMat);
           m.position.set(mx, my, 0);
           m.rotation.z = rot;
           group.add(m);
         });
-      }
 
-      // Découpes visuelles internes (croix fenêtre, barre double, cadre creux, arche porte)
-      if (!isOld) {
         const barMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 });
         if (typeId === 'd' || typeId === 'c') {
-          const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.06, s - 0.14, th + 0.01), barMat);
-          const hBar = new THREE.Mesh(new THREE.BoxGeometry(s - 0.14, 0.06, th + 0.01), barMat);
+          const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.06, S - 0.14, TH + 0.008), barMat);
+          vBar.position.y = S / 2;
+          const hBar = new THREE.Mesh(new THREE.BoxGeometry(S - 0.14, 0.06, TH + 0.008), barMat);
+          hBar.position.y = S / 2;
           group.add(vBar, hBar);
         } else if (typeId === 'b') {
-          const hBar = new THREE.Mesh(new THREE.BoxGeometry(s - 0.14, 0.08, th + 0.01), barMat);
+          const hBar = new THREE.Mesh(new THREE.BoxGeometry(S - 0.14, 0.07, TH + 0.008), barMat);
+          hBar.position.y = S / 2;
           group.add(hBar);
         } else if (typeId === 'a') {
-          const arch = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, th + 0.02, 16), new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.85 }));
+          const arch = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.28, 0.28, TH + 0.014, 16),
+            new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.85 })
+          );
           arch.rotation.x = Math.PI / 2;
-          arch.position.y = -0.1;
+          arch.position.set(0, 0.36, 0);
           group.add(arch);
         }
       }
@@ -1190,15 +1188,12 @@
       return group;
     }
 
-    /**
-     * Crée une flèche 3D rouge animée au-dessus d'une nouvelle pièce
-     */
     function createRedArrow() {
       const group = new THREE.Group();
       const mat = new THREE.MeshStandardMaterial({ color: 0xe11d48, emissive: 0x9f1239, emissiveIntensity: 0.35 });
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.36, 12), mat);
-      shaft.position.y = 0.24;
-      const head = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.26, 12), mat);
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.32, 12), mat);
+      shaft.position.y = 0.22;
+      const head = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.22, 12), mat);
       head.rotation.x = Math.PI;
       head.position.y = 0;
       group.add(shaft, head);
@@ -1206,166 +1201,270 @@
     }
 
     /**
-     * Plans 3D réels (x, y, z, rx, ry, rz) pour les figures
+     * Helper pour poser un carré à plat (sur le sol y=0 ou à un étage y=1, y=2...)
+     */
+    function flatSquare(step, type, cx, y, cz) {
+      return { step, type, pos: [cx, y + HALF_TH, cz - S / 2], rot: [Math.PI / 2, 0, 0], arrowY: y + 0.55 };
+    }
+
+    /**
+     * Helper pour poser une pyramide exacte de 4 triangles sur un carré de côté S centré en (cx, y, cz)
+     */
+    function exactPyramid(step, type, cx, y, cz) {
+      const h = TRI_HEIGHT[type];
+      const half = S / 2;
+      // Angle exact d'inclinaison vers l'intérieur pour que les 4 pointes se touchent au sommet !
+      const tilt = Math.asin(half / h);
+      const peakH = Math.sqrt(Math.max(0.01, h * h - half * half));
+      return [
+        // Face avant (+Z) : base à z = cz + half, inclinée vers -Z
+        { step, type, pos: [cx, y, cz + half], rot: [-tilt, 0, 0], arrowY: y + peakH + 0.35 },
+        // Face arrière (-Z) : base à z = cz - half, inclinée vers +Z
+        { step, type, pos: [cx, y, cz - half], rot: [tilt, 0, 0], arrowY: y + peakH + 0.35 },
+        // Face droite (+X) : base à x = cx + half, inclinée vers -X
+        { step, type, pos: [cx + half, y, cz], rot: [0, Math.PI / 2, tilt], arrowY: y + peakH + 0.35 },
+        // Face gauche (-X) : base à x = cx - half, inclinée vers +X
+        { step, type, pos: [cx - half, y, cz], rot: [0, Math.PI / 2, -tilt], arrowY: y + peakH + 0.35 },
+      ];
+    }
+
+    /**
+     * Plans 3D géométriquement exacts pour les 12 figures
      */
     function getFigure3DShapes(figId) {
       switch (figId) {
-        case 'maison':
+        case 'maison': {
+          // Angle exact du toit équilatéral (g: h = 0.866) sur largeur 1.0 -> arête = 0.5
+          const roofTilt = Math.asin(0.5 / TRI_HEIGHT.g); // ~35.26°
           return [
             // Étape 0 : Sol (2 carrés)
-            { step: 0, type: 'f', pos: [-0.5, 0.05, 0], rot: [-Math.PI/2, 0, 0] },
-            { step: 0, type: 'f', pos: [0.5, 0.05, 0], rot: [-Math.PI/2, 0, 0] },
-            // Étape 1 : Façade avant (porte + fenêtre)
-            { step: 1, type: 'a', pos: [-0.5, 0.55, 0.5], rot: [0, 0, 0] },
-            { step: 1, type: 'd', pos: [0.5, 0.55, 0.5], rot: [0, 0, 0] },
+            flatSquare(0, 'f', -0.5, 0, 0),
+            flatSquare(0, 'f', 0.5, 0, 0),
+            // Étape 1 : Façade avant (+Z = 0.5)
+            { step: 1, type: 'a', pos: [-0.5, 0, 0.5], rot: [0, 0, 0], arrowY: 1.3 },
+            { step: 1, type: 'd', pos: [0.5, 0, 0.5], rot: [0, 0, 0], arrowY: 1.3 },
             // Étape 2 : Murs latéraux et arrière
-            { step: 2, type: 'f', pos: [-1.0, 0.55, 0], rot: [0, Math.PI/2, 0] },
-            { step: 2, type: 'f', pos: [1.0, 0.55, 0], rot: [0, Math.PI/2, 0] },
-            { step: 2, type: 'f', pos: [-0.5, 0.55, -0.5], rot: [0, 0, 0] },
-            { step: 2, type: 'f', pos: [0.5, 0.55, -0.5], rot: [0, 0, 0] },
-            // Étape 3 : Plafond
-            { step: 3, type: 'e', pos: [-0.5, 1.05, 0], rot: [-Math.PI/2, 0, 0] },
-            { step: 3, type: 'f', pos: [0.5, 1.05, 0], rot: [-Math.PI/2, 0, 0] },
-            // Étape 4 : Toit pointu
-            { step: 4, type: 'g', pos: [-0.5, 1.4, 0.28], rot: [-0.55, 0, 0] },
-            { step: 4, type: 'g', pos: [0.5, 1.4, 0.28], rot: [-0.55, 0, 0] },
-            { step: 4, type: 'g', pos: [-0.5, 1.4, -0.28], rot: [0.55, 0, 0] },
-            { step: 4, type: 'g', pos: [0.5, 1.4, -0.28], rot: [0.55, 0, 0] },
-            { step: 4, type: 'h', pos: [-1.0, 1.38, 0], rot: [0, Math.PI/2, 0] },
-            { step: 4, type: 'h', pos: [1.0, 1.38, 0], rot: [0, Math.PI/2, 0] }
+            { step: 2, type: 'f', pos: [-1.0, 0, 0], rot: [0, Math.PI / 2, 0], arrowY: 1.3 },
+            { step: 2, type: 'f', pos: [1.0, 0, 0], rot: [0, Math.PI / 2, 0], arrowY: 1.3 },
+            { step: 2, type: 'f', pos: [-0.5, 0, -0.5], rot: [0, 0, 0], arrowY: 1.3 },
+            { step: 2, type: 'f', pos: [0.5, 0, -0.5], rot: [0, 0, 0], arrowY: 1.3 },
+            // Étape 3 : Plafond à y = 1.0
+            flatSquare(3, 'e', -0.5, 1.0, 0),
+            flatSquare(3, 'f', 0.5, 1.0, 0),
+            // Étape 4 : Toit pointu exactement posé sur y = 1.0
+            { step: 4, type: 'g', pos: [-0.5, 1.0, 0.5], rot: [-roofTilt, 0, 0], arrowY: 2.0 },
+            { step: 4, type: 'g', pos: [0.5, 1.0, 0.5], rot: [-roofTilt, 0, 0], arrowY: 2.0 },
+            { step: 4, type: 'g', pos: [-0.5, 1.0, -0.5], rot: [roofTilt, 0, 0], arrowY: 2.0 },
+            { step: 4, type: 'g', pos: [0.5, 1.0, -0.5], rot: [roofTilt, 0, 0], arrowY: 2.0 },
+            { step: 4, type: 'h', pos: [-1.0, 1.0, 0], rot: [0, Math.PI / 2, 0], arrowY: 2.1 },
+            { step: 4, type: 'h', pos: [1.0, 1.0, 0], rot: [0, Math.PI / 2, 0], arrowY: 2.1 }
           ];
+        }
+
         case 'eglise':
           return [
-            { step: 0, type: 'f', pos: [-1.0, 0.05, 0], rot: [-Math.PI/2, 0, 0] },
-            { step: 0, type: 'f', pos: [0, 0.05, 0], rot: [-Math.PI/2, 0, 0] },
-            { step: 0, type: 'f', pos: [1.0, 0.05, 0], rot: [-Math.PI/2, 0, 0] },
-            { step: 1, type: 'a', pos: [-1.5, 0.55, 0], rot: [0, Math.PI/2, 0] },
-            { step: 1, type: 'c', pos: [-1.5, 1.55, 0], rot: [0, Math.PI/2, 0] },
-            { step: 2, type: 'b', pos: [0, 0.55, 0.5], rot: [0, 0, 0] },
-            { step: 2, type: 'b', pos: [0, 0.55, -0.5], rot: [0, 0, 0] },
-            { step: 2, type: 'f', pos: [-1.0, 0.55, 0.5], rot: [0, 0, 0] },
-            { step: 2, type: 'f', pos: [-1.0, 0.55, -0.5], rot: [0, 0, 0] },
-            { step: 2, type: 'f', pos: [1.0, 0.55, 0.5], rot: [0, 0, 0] },
-            { step: 2, type: 'f', pos: [1.0, 0.55, -0.5], rot: [0, 0, 0] },
-            { step: 3, type: 'f', pos: [-1.0, 1.05, 0], rot: [-Math.PI/2, 0, 0] },
-            { step: 3, type: 'f', pos: [0, 1.05, 0], rot: [-Math.PI/2, 0, 0] },
-            { step: 3, type: 'f', pos: [1.0, 1.05, 0], rot: [-Math.PI/2, 0, 0] },
-            { step: 4, type: 'd', pos: [-1.0, 1.55, 0.5], rot: [0, 0, 0] },
-            { step: 4, type: 'd', pos: [-1.0, 1.55, -0.5], rot: [0, 0, 0] },
-            { step: 4, type: 'e', pos: [-0.5, 1.55, 0], rot: [0, Math.PI/2, 0] },
-            { step: 5, type: 'i', pos: [-1.0, 2.75, 0.25], rot: [-0.28, 0, 0] },
-            { step: 5, type: 'i', pos: [-1.0, 2.75, -0.25], rot: [0.28, 0, 0] },
-            { step: 5, type: 'i', pos: [-1.25, 2.75, 0], rot: [0, Math.PI/2, 0.28] },
-            { step: 5, type: 'i', pos: [-0.75, 2.75, 0], rot: [0, Math.PI/2, -0.28] }
+            flatSquare(0, 'f', -1.0, 0, 0),
+            flatSquare(0, 'f', 0, 0, 0),
+            flatSquare(0, 'f', 1.0, 0, 0),
+            // Entrée avant
+            { step: 1, type: 'a', pos: [-1.5, 0, 0], rot: [0, Math.PI / 2, 0], arrowY: 1.3 },
+            { step: 1, type: 'c', pos: [-1.5, 1.0, 0], rot: [0, Math.PI / 2, 0], arrowY: 2.3 },
+            // Murs latéraux
+            { step: 2, type: 'f', pos: [-1.0, 0, 0.5], rot: [0, 0, 0], arrowY: 1.3 },
+            { step: 2, type: 'f', pos: [-1.0, 0, -0.5], rot: [0, 0, 0], arrowY: 1.3 },
+            { step: 2, type: 'b', pos: [0, 0, 0.5], rot: [0, 0, 0], arrowY: 1.3 },
+            { step: 2, type: 'b', pos: [0, 0, -0.5], rot: [0, 0, 0], arrowY: 1.3 },
+            { step: 2, type: 'f', pos: [1.0, 0, 0.5], rot: [0, 0, 0], arrowY: 1.3 },
+            { step: 2, type: 'f', pos: [1.0, 0, -0.5], rot: [0, 0, 0], arrowY: 1.3 },
+            // Toit de la nef
+            flatSquare(3, 'f', -1.0, 1.0, 0),
+            flatSquare(3, 'f', 0, 1.0, 0),
+            flatSquare(3, 'f', 1.0, 1.0, 0),
+            // Tour du clocher
+            { step: 4, type: 'd', pos: [-1.0, 1.0, 0.5], rot: [0, 0, 0], arrowY: 2.3 },
+            { step: 4, type: 'd', pos: [-1.0, 1.0, -0.5], rot: [0, 0, 0], arrowY: 2.3 },
+            { step: 4, type: 'e', pos: [-0.5, 1.0, 0], rot: [0, Math.PI / 2, 0], arrowY: 2.3 },
+            // Flèche exacte
+            ...exactPyramid(5, 'i', -1.0, 2.0, 0)
           ];
+
         case 'voiture':
           return [
-            { step: 0, type: 'f', pos: [-1.0, 0.05, 0], rot: [-Math.PI/2, 0, 0] },
-            { step: 0, type: 'f', pos: [0, 0.05, 0], rot: [-Math.PI/2, 0, 0] },
-            { step: 0, type: 'f', pos: [1.0, 0.05, 0], rot: [-Math.PI/2, 0, 0] },
-            { step: 1, type: 'i', pos: [-1.4, 0.35, 0], rot: [-1.15, Math.PI/2, 0] },
-            { step: 2, type: 'b', pos: [0, 0.55, 0.5], rot: [0, 0, 0] },
-            { step: 2, type: 'b', pos: [0, 0.55, -0.5], rot: [0, 0, 0] },
-            { step: 3, type: 'e', pos: [0, 1.05, 0], rot: [-Math.PI/2, 0, 0] },
-            { step: 3, type: 'g', pos: [-0.75, 0.55, 0], rot: [-0.55, Math.PI/2, 0] },
-            { step: 3, type: 'g', pos: [0.75, 0.55, 0], rot: [0.55, Math.PI/2, 0] },
-            { step: 4, type: 'f', pos: [1.45, 0.55, 0], rot: [0, Math.PI/2, 0] },
-            { step: 4, type: 'h', pos: [1.5, 1.25, 0.3], rot: [0, Math.PI/2, 0] },
-            { step: 4, type: 'h', pos: [1.5, 1.25, -0.3], rot: [0, Math.PI/2, 0] }
+            flatSquare(0, 'f', -1.0, 0, 0),
+            flatSquare(0, 'f', 0, 0, 0),
+            flatSquare(0, 'f', 1.0, 0, 0),
+            // Capot incliné
+            { step: 1, type: 'i', pos: [-1.5, 0, 0], rot: [0, Math.PI / 2, -1.1], arrowY: 1.0 },
+            // Portières
+            { step: 2, type: 'b', pos: [0, 0, 0.5], rot: [0, 0, 0], arrowY: 1.3 },
+            { step: 2, type: 'b', pos: [0, 0, -0.5], rot: [0, 0, 0], arrowY: 1.3 },
+            // Toit & pare-brise
+            flatSquare(3, 'e', 0, 1.0, 0),
+            { step: 3, type: 'g', pos: [-0.5, 0, 0], rot: [0, Math.PI / 2, -0.5], arrowY: 1.4 },
+            { step: 3, type: 'g', pos: [0.5, 0, 0], rot: [0, Math.PI / 2, 0.5], arrowY: 1.4 },
+            // Aileron arrière
+            { step: 4, type: 'f', pos: [1.5, 0, 0], rot: [0, Math.PI / 2, 0], arrowY: 1.3 },
+            { step: 4, type: 'h', pos: [1.5, 1.0, 0.3], rot: [0, Math.PI / 2, 0], arrowY: 2.1 },
+            { step: 4, type: 'h', pos: [1.5, 1.0, -0.3], rot: [0, Math.PI / 2, 0], arrowY: 2.1 }
           ];
+
         case 'fusee':
           return [
-            { step: 0, type: 'f', pos: [0, 0.05, 0], rot: [-Math.PI/2, 0, 0] },
-            { step: 1, type: 'f', pos: [0, 0.55, 0.5], rot: [0, 0, 0] },
-            { step: 1, type: 'f', pos: [0, 0.55, -0.5], rot: [0, 0, 0] },
-            { step: 1, type: 'f', pos: [0.5, 0.55, 0], rot: [0, Math.PI/2, 0] },
-            { step: 1, type: 'f', pos: [-0.5, 0.55, 0], rot: [0, Math.PI/2, 0] },
-            { step: 2, type: 'd', pos: [0, 1.55, 0.5], rot: [0, 0, 0] },
-            { step: 2, type: 'd', pos: [0, 1.55, -0.5], rot: [0, 0, 0] },
-            { step: 2, type: 'f', pos: [0.5, 1.55, 0], rot: [0, Math.PI/2, 0] },
-            { step: 2, type: 'f', pos: [-0.5, 1.55, 0], rot: [0, Math.PI/2, 0] },
-            { step: 3, type: 'i', pos: [0, 2.75, 0.25], rot: [-0.28, 0, 0] },
-            { step: 3, type: 'i', pos: [0, 2.75, -0.25], rot: [0.28, 0, 0] },
-            { step: 3, type: 'i', pos: [0.25, 2.75, 0], rot: [0, Math.PI/2, -0.28] },
-            { step: 3, type: 'i', pos: [-0.25, 2.75, 0], rot: [0, Math.PI/2, 0.28] },
-            { step: 4, type: 'g', pos: [0.85, 0.45, 0], rot: [0, 0, 0] },
-            { step: 4, type: 'g', pos: [-0.85, 0.45, 0], rot: [0, 0, 0] },
-            { step: 4, type: 'g', pos: [0, 0.45, 0.85], rot: [0, Math.PI/2, 0] },
-            { step: 4, type: 'g', pos: [0, 0.45, -0.85], rot: [0, Math.PI/2, 0] }
+            flatSquare(0, 'f', 0, 0, 0),
+            // 1er étage
+            { step: 1, type: 'f', pos: [0, 0, 0.5], rot: [0, 0, 0], arrowY: 1.3 },
+            { step: 1, type: 'f', pos: [0, 0, -0.5], rot: [0, 0, 0], arrowY: 1.3 },
+            { step: 1, type: 'f', pos: [0.5, 0, 0], rot: [0, Math.PI / 2, 0], arrowY: 1.3 },
+            { step: 1, type: 'f', pos: [-0.5, 0, 0], rot: [0, Math.PI / 2, 0], arrowY: 1.3 },
+            // 2e étage
+            { step: 2, type: 'd', pos: [0, 1.0, 0.5], rot: [0, 0, 0], arrowY: 2.3 },
+            { step: 2, type: 'd', pos: [0, 1.0, -0.5], rot: [0, 0, 0], arrowY: 2.3 },
+            { step: 2, type: 'f', pos: [0.5, 1.0, 0], rot: [0, Math.PI / 2, 0], arrowY: 2.3 },
+            { step: 2, type: 'f', pos: [-0.5, 1.0, 0], rot: [0, Math.PI / 2, 0], arrowY: 2.3 },
+            // Coiffe pointue exacte
+            ...exactPyramid(3, 'i', 0, 2.0, 0),
+            // 4 ailerons à la base
+            { step: 4, type: 'g', pos: [0.85, 0, 0], rot: [0, 0, 0], arrowY: 1.1 },
+            { step: 4, type: 'g', pos: [-0.85, 0, 0], rot: [0, 0, 0], arrowY: 1.1 },
+            { step: 4, type: 'g', pos: [0, 0, 0.85], rot: [0, Math.PI / 2, 0], arrowY: 1.1 },
+            { step: 4, type: 'g', pos: [0, 0, -0.85], rot: [0, Math.PI / 2, 0], arrowY: 1.1 }
           ];
+
         case 'bateau':
           return [
-            { step: 0, type: 'f', pos: [-1.0, 0.05, 0], rot: [-Math.PI/2, 0, 0] },
-            { step: 0, type: 'f', pos: [0, 0.05, 0], rot: [-Math.PI/2, 0, 0] },
-            { step: 0, type: 'f', pos: [1.0, 0.05, 0], rot: [-Math.PI/2, 0, 0] },
-            { step: 1, type: 'g', pos: [-1.65, 0.35, 0], rot: [0, Math.PI/2, -0.6] },
-            { step: 1, type: 'g', pos: [1.65, 0.35, 0], rot: [0, Math.PI/2, 0.6] },
-            { step: 2, type: 'b', pos: [0, 0.5, 0.5], rot: [0, 0, 0] },
-            { step: 2, type: 'b', pos: [0, 0.5, -0.5], rot: [0, 0, 0] },
-            { step: 3, type: 'i', pos: [-0.15, 1.3, 0], rot: [0, 0, 0.1] },
-            { step: 3, type: 'i', pos: [0.35, 1.3, 0], rot: [0, 0, -0.15] },
-            { step: 4, type: 'h', pos: [1.0, 1.05, 0], rot: [0, 0, -0.35] }
+            flatSquare(0, 'f', -1.0, 0, 0),
+            flatSquare(0, 'f', 0, 0, 0),
+            flatSquare(0, 'f', 1.0, 0, 0),
+            { step: 1, type: 'g', pos: [-1.5, 0, 0], rot: [0, Math.PI / 2, 0.65], arrowY: 1.0 },
+            { step: 1, type: 'g', pos: [1.5, 0, 0], rot: [0, Math.PI / 2, -0.65], arrowY: 1.0 },
+            { step: 2, type: 'b', pos: [0, 0, 0.5], rot: [0, 0, 0], arrowY: 1.3 },
+            { step: 2, type: 'b', pos: [0, 0, -0.5], rot: [0, 0, 0], arrowY: 1.3 },
+            { step: 3, type: 'i', pos: [-0.25, 0.05, 0], rot: [0, 0, 0], arrowY: 1.9 },
+            { step: 3, type: 'i', pos: [0.35, 0.05, 0], rot: [0, 0, 0], arrowY: 1.9 },
+            { step: 4, type: 'h', pos: [1.0, 0.05, 0], rot: [0, 0, -0.2], arrowY: 1.3 }
           ];
-        case 'pyramide':
+
+        case 'pyramide': {
           return [
-            { step: 0, type: 'f', pos: [-0.5, 0.05, -0.5], rot: [-Math.PI/2, 0, 0] },
-            { step: 0, type: 'f', pos: [0.5, 0.05, -0.5], rot: [-Math.PI/2, 0, 0] },
-            { step: 0, type: 'f', pos: [-0.5, 0.05, 0.5], rot: [-Math.PI/2, 0, 0] },
-            { step: 0, type: 'f', pos: [0.5, 0.05, 0.5], rot: [-Math.PI/2, 0, 0] },
-            { step: 1, type: 'a', pos: [0, 0.55, 1.0], rot: [0, 0, 0] },
-            { step: 2, type: 'h', pos: [0, 0.5, 0.72], rot: [-0.5, 0, 0] },
-            { step: 2, type: 'h', pos: [0, 0.5, -0.72], rot: [0.5, 0, 0] },
-            { step: 2, type: 'h', pos: [0.72, 0.5, 0], rot: [0, Math.PI/2, -0.5] },
-            { step: 2, type: 'h', pos: [-0.72, 0.5, 0], rot: [0, Math.PI/2, 0.5] },
-            { step: 3, type: 'i', pos: [0, 1.45, 0.3], rot: [-0.32, 0, 0] },
-            { step: 3, type: 'i', pos: [0, 1.45, -0.3], rot: [0.32, 0, 0] },
-            { step: 3, type: 'i', pos: [0.3, 1.45, 0], rot: [0, Math.PI/2, -0.32] },
-            { step: 3, type: 'i', pos: [-0.3, 1.45, 0], rot: [0, Math.PI/2, 0.32] },
-            { step: 4, type: 'g', pos: [-1.45, 0.4, 1.15], rot: [0, 0.2, 0] },
-            { step: 4, type: 'g', pos: [-1.05, 0.4, 1.4], rot: [0, -0.5, 0] },
-            { step: 4, type: 'g', pos: [-1.35, 0.4, 1.55], rot: [0, 1.1, 0] }
+            flatSquare(0, 'f', -0.5, 0, -0.5),
+            flatSquare(0, 'f', 0.5, 0, -0.5),
+            flatSquare(0, 'f', -0.5, 0, 0.5),
+            flatSquare(0, 'f', 0.5, 0, 0.5),
+            { step: 1, type: 'a', pos: [0, 0, 1.0], rot: [0, 0, 0], arrowY: 1.3 },
+            // Pyramide principale (étage bas + sommet)
+            ...exactPyramid(2, 'h', 0, 0, 0),
+            ...exactPyramid(3, 'i', 0, 0.86, 0),
+            // Mini pyramide à côté
+            { step: 4, type: 'g', pos: [-1.4, 0, 1.0], rot: [-0.35, 0, 0], arrowY: 1.0 },
+            { step: 4, type: 'g', pos: [-1.4, 0, 1.6], rot: [0.35, 0, 0], arrowY: 1.0 },
+            { step: 4, type: 'g', pos: [-1.7, 0, 1.3], rot: [0, Math.PI / 2, -0.35], arrowY: 1.0 }
           ];
+        }
+
+        case 'chateau':
+          return [
+            flatSquare(0, 'f', -0.5, 0, -0.5),
+            flatSquare(0, 'f', 0.5, 0, -0.5),
+            flatSquare(0, 'f', -0.5, 0, 0.5),
+            flatSquare(0, 'f', 0.5, 0, 0.5),
+            // Entrée
+            { step: 1, type: 'a', pos: [0, 0, 1.0], rot: [0, 0, 0], arrowY: 1.3 },
+            { step: 1, type: 'c', pos: [-1.0, 0, 0.5], rot: [0, Math.PI / 2, 0], arrowY: 1.3 },
+            { step: 1, type: 'c', pos: [1.0, 0, 0.5], rot: [0, Math.PI / 2, 0], arrowY: 1.3 },
+            // Remparts
+            { step: 2, type: 'f', pos: [-1.0, 0, -0.5], rot: [0, Math.PI / 2, 0], arrowY: 1.3 },
+            { step: 2, type: 'f', pos: [1.0, 0, -0.5], rot: [0, Math.PI / 2, 0], arrowY: 1.3 },
+            { step: 2, type: 'f', pos: [-0.5, 0, -1.0], rot: [0, 0, 0], arrowY: 1.3 },
+            { step: 2, type: 'f', pos: [0.5, 0, -1.0], rot: [0, 0, 0], arrowY: 1.3 },
+            // Meurtrières étage
+            { step: 3, type: 'e', pos: [-0.5, 1.0, 0.5], rot: [0, 0, 0], arrowY: 2.3 },
+            { step: 3, type: 'e', pos: [0.5, 1.0, 0.5], rot: [0, 0, 0], arrowY: 2.3 },
+            { step: 3, type: 'd', pos: [-0.5, 1.0, -0.5], rot: [0, 0, 0], arrowY: 2.3 },
+            { step: 3, type: 'd', pos: [0.5, 1.0, -0.5], rot: [0, 0, 0], arrowY: 2.3 },
+            // Toits des tours
+            ...exactPyramid(4, 'g', -0.5, 2.0, 0),
+            ...exactPyramid(4, 'h', 0.5, 2.0, 0),
+            // Donjon central
+            ...exactPyramid(5, 'i', 0, 2.0, -0.5)
+          ];
+
+        case 'tour':
+          return [
+            flatSquare(0, 'f', 0, 0, 0),
+            { step: 0, type: 'e', pos: [0, 0, 0.5], rot: [0, 0, 0], arrowY: 1.3 },
+            { step: 0, type: 'e', pos: [0, 0, -0.5], rot: [0, 0, 0], arrowY: 1.3 },
+            { step: 0, type: 'e', pos: [0.5, 0, 0], rot: [0, Math.PI / 2, 0], arrowY: 1.3 },
+            { step: 0, type: 'e', pos: [-0.5, 0, 0], rot: [0, Math.PI / 2, 0], arrowY: 1.3 },
+            flatSquare(1, 'f', 0, 1.0, 0),
+            { step: 2, type: 'b', pos: [0, 1.0, 0.5], rot: [0, 0, 0], arrowY: 2.3 },
+            { step: 2, type: 'b', pos: [0, 1.0, -0.5], rot: [0, 0, 0], arrowY: 2.3 },
+            { step: 2, type: 'd', pos: [0.5, 1.0, 0], rot: [0, Math.PI / 2, 0], arrowY: 2.3 },
+            { step: 2, type: 'd', pos: [-0.5, 1.0, 0], rot: [0, Math.PI / 2, 0], arrowY: 2.3 },
+            flatSquare(3, 'f', 0, 2.0, 0),
+            ...exactPyramid(4, 'i', 0, 2.0, 0)
+          ];
+
         case 'papillon':
           return [
-            { step: 0, type: 'f', pos: [0, 0.05, -0.5], rot: [-Math.PI/2, 0, 0] },
-            { step: 0, type: 'f', pos: [0, 0.05, 0.5], rot: [-Math.PI/2, 0, 0] },
-            { step: 1, type: 'd', pos: [-1.0, 0.05, -0.5], rot: [-Math.PI/2, 0, 0] },
-            { step: 1, type: 'b', pos: [1.0, 0.05, -0.5], rot: [-Math.PI/2, 0, 0] },
-            { step: 2, type: 'i', pos: [-2.0, 0.05, -0.7], rot: [-Math.PI/2, 0, 1.25] },
-            { step: 2, type: 'i', pos: [2.0, 0.05, -0.7], rot: [-Math.PI/2, 0, -1.25] },
-            { step: 3, type: 'h', pos: [-1.0, 0.05, 0.5], rot: [-Math.PI/2, 0, Math.PI/2] },
-            { step: 3, type: 'h', pos: [1.0, 0.05, 0.5], rot: [-Math.PI/2, 0, -Math.PI/2] },
-            { step: 4, type: 'g', pos: [-0.45, 0.05, -1.35], rot: [-Math.PI/2, 0, 0.4] },
-            { step: 4, type: 'g', pos: [0.45, 0.05, -1.35], rot: [-Math.PI/2, 0, -0.4] }
+            flatSquare(0, 'f', 0, 0, -0.5),
+            flatSquare(0, 'f', 0, 0, 0.5),
+            flatSquare(1, 'd', -1.0, 0, -0.5),
+            flatSquare(1, 'b', 1.0, 0, -0.5),
+            { step: 2, type: 'i', pos: [-1.5, HALF_TH, -0.5], rot: [Math.PI / 2, 0, Math.PI / 2], arrowY: 0.7 },
+            { step: 2, type: 'i', pos: [1.5, HALF_TH, -0.5], rot: [Math.PI / 2, 0, -Math.PI / 2], arrowY: 0.7 },
+            { step: 3, type: 'h', pos: [-0.5, HALF_TH, 0.5], rot: [Math.PI / 2, 0, Math.PI / 2], arrowY: 0.7 },
+            { step: 3, type: 'h', pos: [0.5, HALF_TH, 0.5], rot: [Math.PI / 2, 0, -Math.PI / 2], arrowY: 0.7 },
+            { step: 4, type: 'g', pos: [-0.35, HALF_TH, -1.0], rot: [Math.PI / 2, 0, 0.3], arrowY: 0.7 },
+            { step: 4, type: 'g', pos: [0.35, HALF_TH, -1.0], rot: [Math.PI / 2, 0, -0.3], arrowY: 0.7 }
           ];
-        default: {
-          // Assemblage 3D structuré par étages pour les autres figures (château, tour, étoile, pont, camion)
-          const shapes = [];
-          const totalSteps = activeFigure ? activeFigure.steps.length : 1;
-          for (let s = 0; s < totalSteps; s++) {
-            const st = activeFigure.steps[s];
-            const keys = Object.keys(st.pieces);
-            const y = 0.45 + s * 0.65;
-            let idx = 0;
-            keys.forEach(k => {
-              const qty = Math.min(st.pieces[k], 4);
-              for (let q = 0; q < qty; q++) {
-                const angle = (idx / Math.max(1, qty + keys.length - 1)) * Math.PI * 1.6 - Math.PI * 0.8;
-                const radius = s === 0 ? 0.6 : 0.9;
-                const x = Math.sin(angle) * radius;
-                const z = Math.cos(angle) * radius * 0.65;
-                shapes.push({
-                  step: s,
-                  type: k,
-                  pos: [x, s === 0 ? 0.05 : y, z],
-                  rot: s === 0 ? [-Math.PI/2, 0, 0] : [0, -angle, 0]
-                });
-                idx++;
-              }
-            });
-          }
-          return shapes;
-        }
+
+        case 'camion':
+          return [
+            flatSquare(0, 'f', -1.5, 0, 0),
+            flatSquare(0, 'f', -0.5, 0, 0),
+            flatSquare(0, 'f', 0.5, 0, 0),
+            flatSquare(0, 'f', 1.5, 0, 0),
+            { step: 1, type: 'c', pos: [-2.0, 0, 0], rot: [0, Math.PI / 2, 0], arrowY: 1.3 },
+            { step: 1, type: 'b', pos: [-1.5, 0, 0.5], rot: [0, 0, 0], arrowY: 1.3 },
+            { step: 2, type: 'f', pos: [-0.5, 0, 0.5], rot: [0, 0, 0], arrowY: 1.3 },
+            { step: 2, type: 'f', pos: [-0.5, 0, -0.5], rot: [0, 0, 0], arrowY: 1.3 },
+            { step: 2, type: 'd', pos: [0.5, 0, 0.5], rot: [0, 0, 0], arrowY: 1.3 },
+            { step: 2, type: 'd', pos: [0.5, 0, -0.5], rot: [0, 0, 0], arrowY: 1.3 },
+            { step: 3, type: 'a', pos: [2.0, 0, 0], rot: [0, Math.PI / 2, 0], arrowY: 1.3 },
+            flatSquare(4, 'f', -0.5, 1.0, 0),
+            flatSquare(4, 'f', 0.5, 1.0, 0),
+            flatSquare(4, 'f', 1.5, 1.0, 0)
+          ];
+
+        case 'pont':
+          return [
+            { step: 0, type: 'e', pos: [-1.5, 0, 0.5], rot: [0, 0, 0], arrowY: 1.3 },
+            { step: 0, type: 'e', pos: [-1.5, 0, -0.5], rot: [0, 0, 0], arrowY: 1.3 },
+            { step: 1, type: 'd', pos: [1.5, 0, 0.5], rot: [0, 0, 0], arrowY: 1.3 },
+            { step: 1, type: 'd', pos: [1.5, 0, -0.5], rot: [0, 0, 0], arrowY: 1.3 },
+            flatSquare(2, 'f', -1.5, 1.0, 0),
+            flatSquare(2, 'f', -0.5, 1.0, 0),
+            flatSquare(2, 'f', 0.5, 1.0, 0),
+            flatSquare(2, 'f', 1.5, 1.0, 0),
+            { step: 3, type: 'a', pos: [-1.5, 1.0, 0], rot: [0, Math.PI / 2, 0], arrowY: 2.3 },
+            { step: 3, type: 'c', pos: [1.5, 1.0, 0], rot: [0, Math.PI / 2, 0], arrowY: 2.3 },
+            { step: 4, type: 'g', pos: [-1.0, 1.0, 0.5], rot: [0, 0, -0.5], arrowY: 1.8 },
+            { step: 4, type: 'g', pos: [1.0, 1.0, 0.5], rot: [0, 0, 0.5], arrowY: 1.8 }
+          ];
+
+        case 'etoile':
+        default:
+          return [
+            flatSquare(0, 'e', -0.5, 0, 0),
+            flatSquare(0, 'f', 0.5, 0, 0),
+            { step: 1, type: 'g', pos: [-0.5, HALF_TH, 0.5], rot: [Math.PI / 2, 0, 0], arrowY: 0.7 },
+            { step: 1, type: 'g', pos: [-0.5, HALF_TH, -0.5], rot: [-Math.PI / 2, 0, 0], arrowY: 0.7 },
+            { step: 2, type: 'h', pos: [0.5, HALF_TH, 0.5], rot: [Math.PI / 2, 0, 0], arrowY: 0.7 },
+            { step: 2, type: 'h', pos: [0.5, HALF_TH, -0.5], rot: [-Math.PI / 2, 0, 0], arrowY: 0.7 },
+            { step: 3, type: 'i', pos: [1.0, HALF_TH, 0], rot: [Math.PI / 2, 0, -Math.PI / 2], arrowY: 0.7 },
+            { step: 3, type: 'i', pos: [-1.0, HALF_TH, 0], rot: [Math.PI / 2, 0, Math.PI / 2], arrowY: 0.7 },
+            ...exactPyramid(4, 'g', 0, 0.05, 0)
+          ];
       }
     }
 
@@ -1403,7 +1502,6 @@
         }).join('');
       }
 
-      // Vider le groupe 3D précédent
       while (buildGroup.children.length > 0) {
         buildGroup.remove(buildGroup.children[0]);
       }
@@ -1424,8 +1522,7 @@
         tile.rotation.set(sh.rot[0], sh.rot[1], sh.rot[2]);
 
         if (isNew) {
-          // Départ au-dessus pour l'animation d'arrivée
-          const startY = sh.pos[1] + 2.2;
+          const startY = sh.pos[1] + 1.8;
           tile.position.set(sh.pos[0], startY, sh.pos[2]);
           animatedPieces.push({
             mesh: tile,
@@ -1434,16 +1531,15 @@
             progress: 0
           });
 
-          // Flèche rouge 3D flottante au-dessus
           if (showGuides) {
             const arrow = createRedArrow();
-            const arrowBaseY = sh.pos[1] + 1.05;
+            const arrowBaseY = (sh.arrowY !== undefined ? sh.arrowY : sh.pos[1] + 1.0);
             arrow.position.set(sh.pos[0], arrowBaseY, sh.pos[2]);
             buildGroup.add(arrow);
             animatedArrows.push({
               mesh: arrow,
               baseY: arrowBaseY,
-              phase: i * 0.7
+              phase: i * 0.65
             });
           }
         } else {
