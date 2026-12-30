@@ -2,14 +2,16 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <title>Impression d'enveloppes (19 cm - 90°)</title>
+  <title>Impression d'enveloppes (19 cm - 90° en 2 passages)</title>
   <style>
     :root {
       --env-width: 19cm;
       --env-height: 13.5cm;
-      --pos-top: 8cm;     /* 6cm + 2cm vers le centre */
-      --pos-left: 11.5cm; /* 8.5cm + 3cm vers la droite */
+      --pos-top: 8cm;
+      --pos-left: 11.5cm;
+      --sender-top: 0.8cm;
       --font-size: 13pt;
+      --sender-size: 10pt;
     }
 
     * {
@@ -41,8 +43,16 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
       gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    .sender-box {
+      background: #f8f9fa;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 12px;
       margin-bottom: 15px;
     }
 
@@ -53,7 +63,7 @@
       margin-bottom: 4px;
     }
 
-    input[type="number"], textarea {
+    input[type="number"], input[type="text"], textarea {
       width: 100%;
       padding: 8px;
       border: 1px solid #ccc;
@@ -85,6 +95,8 @@
 
     .btn-primary { background: #1a73e8; color: white; }
     .btn-primary:hover { background: #1557b0; }
+    .btn-secondary { background: #5f6368; color: white; }
+    .btn-secondary:hover { background: #464a4e; }
     .btn-success { background: #188038; color: white; }
     .btn-success:hover { background: #13642c; }
     .btn-danger { background: #d93025; color: white; padding: 6px 10px; font-size: 0.8rem; }
@@ -149,6 +161,20 @@
       transform: translateX(var(--env-height)) rotate(90deg);
     }
 
+    /* Ligne expéditeur tout au-dessus (pour le 2e passage) */
+    .sender-line {
+      position: absolute;
+      top: var(--sender-top);
+      left: 0;
+      width: 100%;
+      text-align: center;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: var(--sender-size);
+      color: #222;
+      white-space: nowrap;
+    }
+
+    /* Adresse destinataire (pour le 1er passage) */
     .recipient {
       position: absolute;
       top: var(--pos-top);
@@ -188,14 +214,25 @@
         border: none;
         margin: 0;
       }
+
+      /* Mode 1 : Destinataires seuls */
+      body.print-recipients .sender-sheet {
+        display: none !important;
+      }
+
+      /* Mode 2 : Expéditeur seul */
+      body.print-sender .recipient-sheet {
+        display: none !important;
+      }
     }
   </style>
 </head>
 <body>
 
   <div class="controls">
-    <h1>Impression d'enveloppes (19 cm - 90°)</h1>
+    <h1>Impression d'enveloppes (19 cm - 90° en 2 passages)</h1>
 
+    <!-- Réglages généraux -->
     <div class="grid">
       <div>
         <label for="env-w">Longueur (cm)</label>
@@ -219,7 +256,26 @@
       </div>
     </div>
 
-    <label for="new-address">Encoder une nouvelle adresse</label>
+    <!-- Réglages expéditeur (2e passage) -->
+    <div class="sender-box">
+      <div class="grid" style="margin-bottom:0; grid-template-columns: 3fr 1fr 1fr;">
+        <div>
+          <label for="sender-text">Expéditeur (1 ligne au-dessus - 2e passage)</label>
+          <input type="text" id="sender-text" value="Leloup Christophe, rue d’Orp, 4280 Wansin">
+        </div>
+        <div>
+          <label for="sender-top">Marge haut (cm)</label>
+          <input type="number" id="sender-top" value="0.8" step="0.1" min="0">
+        </div>
+        <div>
+          <label for="sender-size">Taille (pt)</label>
+          <input type="number" id="sender-size" value="10" step="0.5" min="6">
+        </div>
+      </div>
+    </div>
+
+    <!-- Encodage des destinataires -->
+    <label for="new-address">Encoder une nouvelle adresse destinataire</label>
     <textarea id="new-address" placeholder="Exemple :
 Monsieur Jean Dupont
 12 rue de la Gare
@@ -227,7 +283,8 @@ Monsieur Jean Dupont
 
     <div class="btn-row">
       <button class="btn-success" onclick="addAddress()">+ Ajouter cette adresse</button>
-      <button class="btn-primary" onclick="printEnvelopes()">🖨️ Imprimer toutes les enveloppes</button>
+      <button class="btn-primary" onclick="printMode('recipients')">🖨️ 1. Imprimer DESTINATAIRES</button>
+      <button class="btn-secondary" onclick="printMode('sender')">🖨️ 2. Imprimer EXPÉDITEUR (dos)</button>
     </div>
 
     <div class="address-list" id="address-list"></div>
@@ -252,14 +309,17 @@ et Madame Valérie Demarcin
       const t = document.getElementById('pos-t').value;
       const l = document.getElementById('pos-l').value;
       const s = document.getElementById('font-s').value;
+      const st = document.getElementById('sender-top').value;
+      const ss = document.getElementById('sender-size').value;
 
       root.style.setProperty('--env-width', w + 'cm');
       root.style.setProperty('--env-height', h + 'cm');
       root.style.setProperty('--pos-top', t + 'cm');
       root.style.setProperty('--pos-left', l + 'cm');
       root.style.setProperty('--font-size', s + 'pt');
+      root.style.setProperty('--sender-top', st + 'cm');
+      root.style.setProperty('--sender-size', ss + 'pt');
 
-      // Met à jour la règle @page en portrait (hauteur x largeur)
       let pageStyle = document.getElementById('dynamic-page-style');
       if (!pageStyle) {
         pageStyle = document.createElement('style');
@@ -267,15 +327,19 @@ et Madame Valérie Demarcin
         document.head.appendChild(pageStyle);
       }
       pageStyle.innerHTML = `@media print { @page { size: ${h}cm ${w}cm; margin: 0; } }`;
+
+      render();
     }
 
     function render() {
       const listEl = document.getElementById('address-list');
       const printEl = document.getElementById('print-area');
+      const senderText = document.getElementById('sender-text').value;
 
       listEl.innerHTML = '';
       printEl.innerHTML = '';
 
+      // 1. Pages des destinataires (Passage 1)
       addresses.forEach((addr, index) => {
         const card = document.createElement('div');
         card.className = 'address-card';
@@ -289,13 +353,25 @@ et Madame Valérie Demarcin
         listEl.appendChild(card);
 
         const sheet = document.createElement('div');
-        sheet.className = 'sheet';
+        sheet.className = 'sheet recipient-sheet';
         sheet.innerHTML = `
           <div class="envelope">
             <div class="recipient">${escapeHtml(addr)}</div>
           </div>
         `;
         printEl.appendChild(sheet);
+      });
+
+      // 2. Page(s) expéditeur (Passage 2 - 1 exemplaire par enveloppe)
+      addresses.forEach(() => {
+        const senderSheet = document.createElement('div');
+        senderSheet.className = 'sheet sender-sheet';
+        senderSheet.innerHTML = `
+          <div class="envelope">
+            <div class="sender-line">${escapeHtml(senderText)}</div>
+          </div>
+        `;
+        printEl.appendChild(senderSheet);
       });
     }
 
@@ -319,17 +395,18 @@ et Madame Valérie Demarcin
       return div.innerHTML;
     }
 
-    function printEnvelopes() {
+    function printMode(mode) {
       updateLayout();
+      document.body.classList.remove('print-recipients', 'print-sender');
+      document.body.classList.add(mode === 'recipients' ? 'print-recipients' : 'print-sender');
       window.print();
     }
 
-    ['env-w', 'env-h', 'pos-t', 'pos-l', 'font-s'].forEach(id => {
+    ['env-w', 'env-h', 'pos-t', 'pos-l', 'font-s', 'sender-top', 'sender-size', 'sender-text'].forEach(id => {
       document.getElementById(id).addEventListener('input', updateLayout);
     });
 
     updateLayout();
-    render();
   </script>
 </body>
 </html>
