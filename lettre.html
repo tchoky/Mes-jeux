@@ -9,8 +9,6 @@
       --env-height: 13.5cm;
       --pos-top: 6cm;
       --pos-left: 8.5cm;
-      --offset-x: 4cm; /* Décalage vers la droite sur la feuille */
-      --offset-y: 4cm; /* Décalage vers le bas sur la feuille */
       --font-size: 13pt;
     }
 
@@ -43,7 +41,7 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 12px;
       margin-bottom: 15px;
     }
@@ -140,7 +138,7 @@
       page-break-after: auto;
     }
 
-    /* Contenu interne tourné à 90° + décalé de 4cm droite et 4cm bas */
+    /* Contenu interne tourné directement à 90° */
     .envelope {
       width: var(--env-width);
       height: var(--env-height);
@@ -148,7 +146,7 @@
       top: 0;
       left: 0;
       transform-origin: top left;
-      transform: translate(calc(var(--env-height) + var(--offset-x)), var(--offset-y)) rotate(90deg);
+      transform: translateX(var(--env-height)) rotate(90deg);
     }
 
     .recipient {
@@ -208,12 +206,12 @@
         <input type="number" id="env-h" value="13.5" step="0.1" min="5">
       </div>
       <div>
-        <label for="offset-x">Décalage droite (cm)</label>
-        <input type="number" id="offset-x" value="4" step="0.1">
+        <label for="pos-t">Position haut (cm)</label>
+        <input type="number" id="pos-t" value="6" step="0.1" min="0">
       </div>
       <div>
-        <label for="offset-y">Décalage bas (cm)</label>
-        <input type="number" id="offset-y" value="4" step="0.1">
+        <label for="pos-l">Position gauche (cm)</label>
+        <input type="number" id="pos-l" value="8.5" step="0.1" min="0">
       </div>
       <div>
         <label for="font-s">Taille police (pt)</label>
@@ -251,14 +249,14 @@ et Madame Valérie Demarcin
     function updateLayout() {
       const w = document.getElementById('env-w').value;
       const h = document.getElementById('env-h').value;
-      const ox = document.getElementById('offset-x').value;
-      const oy = document.getElementById('offset-y').value;
+      const t = document.getElementById('pos-t').value;
+      const l = document.getElementById('pos-l').value;
       const s = document.getElementById('font-s').value;
 
       root.style.setProperty('--env-width', w + 'cm');
       root.style.setProperty('--env-height', h + 'cm');
-      root.style.setProperty('--offset-x', ox + 'cm');
-      root.style.setProperty('--offset-y', oy + 'cm');
+      root.style.setProperty('--pos-top', t + 'cm');
+      root.style.setProperty('--pos-left', l + 'cm');
       root.style.setProperty('--font-size', s + 'pt');
 
       // Met à jour la règle @page en portrait (hauteur x largeur)
@@ -326,7 +324,7 @@ et Madame Valérie Demarcin
       window.print();
     }
 
-    ['env-w', 'env-h', 'offset-x', 'offset-y', 'font-s'].forEach(id => {
+    ['env-w', 'env-h', 'pos-t', 'pos-l', 'font-s'].forEach(id => {
       document.getElementById(id).addEventListener('input', updateLayout);
     });
 
