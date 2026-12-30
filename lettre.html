@@ -7,8 +7,8 @@
     :root {
       --env-width: 19cm;
       --env-height: 13.5cm;
-      --pos-top: 6cm;
-      --pos-left: 8.5cm;
+      --pos-top: 8cm;     /* 6cm + 2cm vers le centre */
+      --pos-left: 11.5cm; /* 8.5cm + 3cm vers la droite */
       --font-size: 13pt;
     }
 
@@ -207,11 +207,11 @@
       </div>
       <div>
         <label for="pos-t">Position haut (cm)</label>
-        <input type="number" id="pos-t" value="6" step="0.1" min="0">
+        <input type="number" id="pos-t" value="8" step="0.1" min="0">
       </div>
       <div>
         <label for="pos-l">Position gauche (cm)</label>
-        <input type="number" id="pos-l" value="8.5" step="0.1" min="0">
+        <input type="number" id="pos-l" value="11.5" step="0.1" min="0">
       </div>
       <div>
         <label for="font-s">Taille police (pt)</label>
