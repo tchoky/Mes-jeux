@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <title>Impression d'enveloppes (19 cm)</title>
+  <title>Impression d'enveloppes (19 cm - 90°)</title>
   <style>
     :root {
       --env-width: 19cm;
@@ -41,7 +41,7 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 12px;
       margin-bottom: 15px;
     }
@@ -53,7 +53,7 @@
       margin-bottom: 4px;
     }
 
-    input[type="number"], input[type="text"], textarea, select {
+    input[type="number"], textarea {
       width: 100%;
       padding: 8px;
       border: 1px solid #ccc;
@@ -122,9 +122,10 @@
       gap: 20px;
     }
 
-    .envelope {
-      width: var(--env-width);
-      height: var(--env-height);
+    /* Feuille physique tournée à 90° (13.5cm x 19cm) */
+    .sheet {
+      width: var(--env-height);
+      height: var(--env-width);
       background: #fff;
       position: relative;
       box-shadow: 0 3px 12px rgba(0,0,0,0.12);
@@ -133,8 +134,19 @@
       page-break-after: always;
     }
 
-    .envelope:last-child {
+    .sheet:last-child {
       page-break-after: auto;
+    }
+
+    /* Contenu interne tourné directement à 90° */
+    .envelope {
+      width: var(--env-width);
+      height: var(--env-height);
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: top left;
+      transform: translateX(var(--env-height)) rotate(90deg);
     }
 
     .recipient {
@@ -152,7 +164,7 @@
     /* Règles spécifiques pour l'impression */
     @media print {
       @page {
-        size: 19cm 13.5cm;
+        size: 13.5cm 19cm;
         margin: 0;
       }
 
@@ -171,7 +183,7 @@
         gap: 0;
       }
 
-      .envelope {
+      .sheet {
         box-shadow: none;
         border: none;
         margin: 0;
@@ -182,12 +194,11 @@
 <body>
 
   <div class="controls">
-    <h1>Impression d'enveloppes (19 cm)</h1>
+    <h1>Impression d'enveloppes (19 cm - 90°)</h1>
 
-    <!-- Réglages du format -->
     <div class="grid">
       <div>
-        <label for="env-w">Largeur (cm)</label>
+        <label for="env-w">Longueur (cm)</label>
         <input type="number" id="env-w" value="19" step="0.1" min="5">
       </div>
       <div>
@@ -208,7 +219,6 @@
       </div>
     </div>
 
-    <!-- Formulaire d'ajout d'adresse -->
     <label for="new-address">Encoder une nouvelle adresse</label>
     <textarea id="new-address" placeholder="Exemple :
 Monsieur Jean Dupont
@@ -220,15 +230,13 @@ Monsieur Jean Dupont
       <button class="btn-primary" onclick="printEnvelopes()">🖨️ Imprimer toutes les enveloppes</button>
     </div>
 
-    <!-- Liste des adresses enregistrées -->
     <div class="address-list" id="address-list"></div>
   </div>
 
-  <!-- Aperçu des enveloppes prêtes à imprimer -->
   <div id="print-area"></div>
 
   <script>
-    // Adresse n°1 pré-encodée depuis la photo
+    // Adresse n°1 pré-encodée
     let addresses = [
 `Monsieur Vincent Amand
 et Madame Valérie Demarcin
@@ -251,14 +259,14 @@ et Madame Valérie Demarcin
       root.style.setProperty('--pos-left', l + 'cm');
       root.style.setProperty('--font-size', s + 'pt');
 
-      // Met à jour la règle @page dynamiquement pour l'imprimante
+      // Met à jour la règle @page en portrait (hauteur x largeur)
       let pageStyle = document.getElementById('dynamic-page-style');
       if (!pageStyle) {
         pageStyle = document.createElement('style');
         pageStyle.id = 'dynamic-page-style';
         document.head.appendChild(pageStyle);
       }
-      pageStyle.innerHTML = `@media print { @page { size: ${w}cm ${h}cm; margin: 0; } }`;
+      pageStyle.innerHTML = `@media print { @page { size: ${h}cm ${w}cm; margin: 0; } }`;
     }
 
     function render() {
@@ -269,7 +277,6 @@ et Madame Valérie Demarcin
       printEl.innerHTML = '';
 
       addresses.forEach((addr, index) => {
-        // Carte dans le panneau de contrôle
         const card = document.createElement('div');
         card.className = 'address-card';
         card.innerHTML = `
@@ -281,11 +288,14 @@ et Madame Valérie Demarcin
         `;
         listEl.appendChild(card);
 
-        // Enveloppe dans la zone d'impression
-        const env = document.createElement('div');
-        env.className = 'envelope';
-        env.innerHTML = `<div class="recipient">${escapeHtml(addr)}</div>`;
-        printEl.appendChild(env);
+        const sheet = document.createElement('div');
+        sheet.className = 'sheet';
+        sheet.innerHTML = `
+          <div class="envelope">
+            <div class="recipient">${escapeHtml(addr)}</div>
+          </div>
+        `;
+        printEl.appendChild(sheet);
       });
     }
 
@@ -314,12 +324,10 @@ et Madame Valérie Demarcin
       window.print();
     }
 
-    // Écouteurs pour mise à jour en direct
     ['env-w', 'env-h', 'pos-t', 'pos-l', 'font-s'].forEach(id => {
       document.getElementById(id).addEventListener('input', updateLayout);
     });
 
-    // Initialisation
     updateLayout();
     render();
   </script>
