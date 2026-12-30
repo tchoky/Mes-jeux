@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Impression d'enveloppes (19 cm)</title>
+  <style>
+    :root {
+      --env-width: 19cm;
+      --env-height: 13.5cm;
+      --pos-top: 6cm;
+      --pos-left: 8.5cm;
+      --font-size: 13pt;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f0f2f5;
+      color: #222;
+      margin: 0;
+      padding: 20px;
+    }
+
+    /* Panneau de contrôle (masqué à l'impression) */
+    .controls {
+      max-width: 900px;
+      margin: 0 auto 25px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+
+    .controls h1 {
+      margin-top: 0;
+      font-size: 1.3rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    input[type="number"], input[type="text"], textarea, select {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 85px;
+      font-family: inherit;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    .btn-primary { background: #1a73e8; color: white; }
+    .btn-primary:hover { background: #1557b0; }
+    .btn-success { background: #188038; color: white; }
+    .btn-success:hover { background: #13642c; }
+    .btn-danger { background: #d93025; color: white; padding: 6px 10px; font-size: 0.8rem; }
+
+    .address-list {
+      margin-top: 15px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+    }
+
+    .address-card {
+      background: #f8f9fa;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .address-card pre {
+      margin: 0;
+      white-space: pre-wrap;
+      font-family: Georgia, serif;
+    }
+
+    /* Zone d'aperçu / impression */
+    #print-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .envelope {
+      width: var(--env-width);
+      height: var(--env-height);
+      background: #fff;
+      position: relative;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.12);
+      border: 1px dashed #bbb;
+      overflow: hidden;
+      page-break-after: always;
+    }
+
+    .envelope:last-child {
+      page-break-after: auto;
+    }
+
+    .recipient {
+      position: absolute;
+      top: var(--pos-top);
+      left: var(--pos-left);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: var(--font-size);
+      line-height: 1.45;
+      color: #000;
+      white-space: pre-line;
+      max-width: calc(var(--env-width) - var(--pos-left) - 1cm);
+    }
+
+    /* Règles spécifiques pour l'impression */
+    @media print {
+      @page {
+        size: 19cm 13.5cm;
+        margin: 0;
+      }
+
+      body {
+        background: #fff;
+        padding: 0;
+        margin: 0;
+      }
+
+      .controls {
+        display: none !important;
+      }
+
+      #print-area {
+        display: block;
+        gap: 0;
+      }
+
+      .envelope {
+        box-shadow: none;
+        border: none;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="controls">
+    <h1>Impression d'enveloppes (19 cm)</h1>
+
+    <!-- Réglages du format -->
+    <div class="grid">
+      <div>
+        <label for="env-w">Largeur (cm)</label>
+        <input type="number" id="env-w" value="19" step="0.1" min="5">
+      </div>
+      <div>
+        <label for="env-h">Hauteur (cm)</label>
+        <input type="number" id="env-h" value="13.5" step="0.1" min="5">
+      </div>
+      <div>
+        <label for="pos-t">Position haut (cm)</label>
+        <input type="number" id="pos-t" value="6" step="0.1" min="0">
+      </div>
+      <div>
+        <label for="pos-l">Position gauche (cm)</label>
+        <input type="number" id="pos-l" value="8.5" step="0.1" min="0">
+      </div>
+      <div>
+        <label for="font-s">Taille police (pt)</label>
+        <input type="number" id="font-s" value="13" step="0.5" min="8">
+      </div>
+    </div>
+
+    <!-- Formulaire d'ajout d'adresse -->
+    <label for="new-address">Encoder une nouvelle adresse</label>
+    <textarea id="new-address" placeholder="Exemple :
+Monsieur Jean Dupont
+12 rue de la Gare
+5000 Namur"></textarea>
+
+    <div class="btn-row">
+      <button class="btn-success" onclick="addAddress()">+ Ajouter cette adresse</button>
+      <button class="btn-primary" onclick="printEnvelopes()">🖨️ Imprimer toutes les enveloppes</button>
+    </div>
+
+    <!-- Liste des adresses enregistrées -->
+    <div class="address-list" id="address-list"></div>
+  </div>
+
+  <!-- Aperçu des enveloppes prêtes à imprimer -->
+  <div id="print-area"></div>
+
+  <script>
+    // Adresse n°1 pré-encodée depuis la photo
+    let addresses = [
+`Monsieur Vincent Amand
+et Madame Valérie Demarcin
+47a rue de Forville
+5380 Cortil-Wodon (Fernelmont)`
+    ];
+
+    const root = document.documentElement;
+
+    function updateLayout() {
+      const w = document.getElementById('env-w').value;
+      const h = document.getElementById('env-h').value;
+      const t = document.getElementById('pos-t').value;
+      const l = document.getElementById('pos-l').value;
+      const s = document.getElementById('font-s').value;
+
+      root.style.setProperty('--env-width', w + 'cm');
+      root.style.setProperty('--env-height', h + 'cm');
+      root.style.setProperty('--pos-top', t + 'cm');
+      root.style.setProperty('--pos-left', l + 'cm');
+      root.style.setProperty('--font-size', s + 'pt');
+
+      // Met à jour la règle @page dynamiquement pour l'imprimante
+      let pageStyle = document.getElementById('dynamic-page-style');
+      if (!pageStyle) {
+        pageStyle = document.createElement('style');
+        pageStyle.id = 'dynamic-page-style';
+        document.head.appendChild(pageStyle);
+      }
+      pageStyle.innerHTML = `@media print { @page { size: ${w}cm ${h}cm; margin: 0; } }`;
+    }
+
+    function render() {
+      const listEl = document.getElementById('address-list');
+      const printEl = document.getElementById('print-area');
+
+      listEl.innerHTML = '';
+      printEl.innerHTML = '';
+
+      addresses.forEach((addr, index) => {
+        // Carte dans le panneau de contrôle
+        const card = document.createElement('div');
+        card.className = 'address-card';
+        card.innerHTML = `
+          <div><strong>Adresse #${index + 1}</strong></div>
+          <pre>${escapeHtml(addr)}</pre>
+          <div>
+            <button class="btn-danger" onclick="removeAddress(${index})">Supprimer</button>
+          </div>
+        `;
+        listEl.appendChild(card);
+
+        // Enveloppe dans la zone d'impression
+        const env = document.createElement('div');
+        env.className = 'envelope';
+        env.innerHTML = `<div class="recipient">${escapeHtml(addr)}</div>`;
+        printEl.appendChild(env);
+      });
+    }
+
+    function addAddress() {
+      const textarea = document.getElementById('new-address');
+      const value = textarea.value.trim();
+      if (!value) return;
+      addresses.push(value);
+      textarea.value = '';
+      render();
+    }
+
+    function removeAddress(index) {
+      addresses.splice(index, 1);
+      render();
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function printEnvelopes() {
+      updateLayout();
+      window.print();
+    }
+
+    // Écouteurs pour mise à jour en direct
+    ['env-w', 'env-h', 'pos-t', 'pos-l', 'font-s'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateLayout);
+    });
+
+    // Initialisation
+    updateLayout();
+    render();
+  </script>
+</body>
+</html>
