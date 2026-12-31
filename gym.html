@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Défi Gym Magique ✨</title>
+  <style>
+    :root {
+      --bg1: #fff0f7;
+      --bg2: #e8f6ff;
+      --pink: #ff5ca8;
+      --purple: #8e63ff;
+      --blue: #2eb6ff;
+      --mint: #24d18f;
+      --yellow: #ffd23f;
+      --red: #ff5e6c;
+      --text: #3a2d4c;
+      --card: #ffffff;
+      --shadow: 0 12px 28px rgba(114, 71, 150, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Comic Sans MS", "Trebuchet MS", system-ui, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      padding: 20px 14px 50px;
+    }
+
+    .container { max-width: 1050px; margin: 0 auto; text-align: center; }
+
+    header {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 28px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+      border: 3px solid #fff;
+    }
+
+    h1 {
+      font-size: clamp(1.7rem, 4vw, 2.6rem);
+      color: var(--purple);
+      margin-bottom: 8px;
+    }
+
+    .subtitle { font-size: 1.05rem; color: #67577d; margin-bottom: 14px; }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pill {
+      background: #fff7d6;
+      border: 2px solid var(--yellow);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-weight: bold;
+      font-size: 1rem;
+      color: #6b4f00;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:hover { transform: translateY(-2px) scale(1.02); }
+    button:active { transform: scale(0.97); }
+
+    .btn-voice {
+      background: #eef6ff;
+      color: #1c6ca8;
+      border: 2px solid #9ad0ff;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+
+    .choices {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .btn-choice {
+      padding: 15px 28px;
+      border-radius: 22px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: white;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+    }
+
+    .c2 { background: linear-gradient(135deg, #ff6fb5, #ff4081); }
+    .c3 { background: linear-gradient(135deg, #9d7bff, #7042ff); }
+    .c4 { background: linear-gradient(135deg, #3ac7ff, #0095ff); }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+      margin-top: 10px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 26px;
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      border: 3px solid #f7e8ff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      animation: pop 0.35s ease;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .card.done {
+      border-color: var(--mint);
+      background: linear-gradient(180deg, #ffffff, #eafff6);
+    }
+
+    .card-title { font-size: 1.35rem; font-weight: bold; color: var(--purple); }
+
+    .visual {
+      width: 120px;
+      height: 120px;
+      background: #fdf6ff;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px dashed #e1c5ff;
+      cursor: pointer;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .btn-sm {
+      padding: 8px 12px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+
+    .btn-listen { background: #e8f4ff; color: #0077cc; }
+    .btn-demo { background: #f3e8ff; color: #6a30cc; }
+    .btn-film { background: #ffe8f3; color: #c92074; }
+    .btn-star {
+      background: linear-gradient(135deg, #27d795, #14b87a);
+      color: white;
+      width: 100%;
+      padding: 10px;
+      border-radius: 16px;
+      font-size: 1rem;
+      font-weight: bold;
+      margin-top: 2px;
+    }
+
+    /* Modale */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(41, 25, 61, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: white;
+      border-radius: 28px;
+      max-width: 820px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+      text-align: center;
+      position: relative;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      background: #f3edf8;
+      color: #5d4a75;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin: 14px 0;
+    }
+
+    .stage-box {
+      background: #faf5ff;
+      border: 2px solid #eadbff;
+      border-radius: 20px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    video {
+      width: 100%;
+      max-height: 240px;
+      border-radius: 14px;
+      background: #1f172a;
+      object-fit: cover;
+    }
+
+    .anim-svg {
+      width: 180px;
+      height: 180px;
+      background: white;
+      border-radius: 18px;
+      border: 2px solid #efe3ff;
+    }
+
+    /* Animations SVG simples */
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-28px); } }
+    @keyframes balance { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+    @keyframes hop { 0%, 100% { transform: translateY(0) scaleY(1); } 45% { transform: translateY(-30px) scaleY(1.06); } 85% { transform: translateY(0) scaleY(0.92); } }
+
+    .anim-roue { transform-origin: 50% 55%; animation: spin 3.2s linear infinite; }
+    .anim-rondat { transform-origin: 50% 55%; animation: spin 2.2s ease-in-out infinite; }
+    .anim-chat { animation: bounce 1.8s ease-in-out infinite; }
+    .anim-poirier { transform-origin: 50% 80%; animation: balance 2.6s ease-in-out infinite; }
+    .anim-saut { animation: hop 1.6s ease-in-out infinite; }
+    .paused { animation-play-state: paused !important; }
+    .slow { animation-duration: 5.5s !important; }
+
+    .tips {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      text-align: left;
+      margin-top: 12px;
+    }
+
+    .tip-box {
+      border-radius: 16px;
+      padding: 12px;
+      font-size: 0.95rem;
+    }
+
+    .tip-good { background: #e9fff4; border: 2px solid #8ef0c0; }
+    .tip-bad { background: #fff0f2; border: 2px solid #ffb3bc; }
+    .tip-box h4 { margin-bottom: 6px; }
+    .tip-box ul { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+
+    .checklist {
+      text-align: left;
+      background: #f9f6ff;
+      border-radius: 18px;
+      padding: 14px;
+      margin-top: 12px;
+      border: 2px solid #e7d8ff;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 8px 0;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .check-item input { width: 20px; height: 20px; accent-color: var(--mint); }
+
+    .verdict {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 16px;
+      font-weight: bold;
+      font-size: 1.05rem;
+      display: none;
+    }
+
+    .countdown {
+      font-size: 2.2rem;
+      font-weight: bold;
+      color: var(--pink);
+      min-height: 2.6rem;
+    }
+
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 14px;
+      top: -20px;
+      border-radius: 3px;
+      z-index: 2000;
+      animation: fall 2.6s linear forwards;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(110vh) rotate(540deg); opacity: 0.1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🤸‍♀️ Défi Gym Magique ✨</h1>
+      <p class="subtitle">Choisis 2, 3 ou 4 figures, écoute le tirage au sort, regarde la démo et filme-toi !</p>
+      <div class="top-bar">
+        <span class="pill">⭐ Étoiles : <span id="starCount">0</span></span>
+        <button class="btn-voice" id="voiceToggle" onclick="toggleVoice()">🔊 Voix : ON</button>
+      </div>
+    </header>
+
+    <div class="choices">
+      <button class="btn-choice c2" onclick="drawFigures(2)">🎲 2 choix</button>
+      <button class="btn-choice c3" onclick="drawFigures(3)">🎲 3 choix</button>
+      <button class="btn-choice c4" onclick="drawFigures(4)">🎲 4 choix</button>
+    </div>
+
+    <div class="cards" id="cardsContainer"></div>
+  </div>
+
+  <!-- Modale Démo & Studio Caméra -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <button class="close-btn" onclick="closeModal()">✕</button>
+      <h2 id="modalTitle" style="color: var(--purple); margin-bottom: 6px;"></h2>
+      <p id="modalSubtitle" style="color: #67577d; font-size: 0.95rem;"></p>
+
+      <div class="stage-grid" id="stageGrid">
+        <!-- Box Démo Animée -->
+        <div class="stage-box">
+          <strong>🎬 Modèle animé</strong>
+          <div id="demoContainer"></div>
+          <div class="actions">
+            <button class="btn-sm btn-demo" onclick="toggleAnimPause()">⏯ Pause / Lecture</button>
+            <button class="btn-sm btn-listen" id="slowBtn" onclick="toggleAnimSlow()">🐢 Ralenti : OFF</button>
+          </div>
+        </div>
+
+        <!-- Box Caméra (visible en mode "Me filmer") -->
+        <div class="stage-box" id="cameraBox" style="display: none;">
+          <strong>📷 Ma vidéo</strong>
+          <div class="countdown" id="countdownText"></div>
+          <video id="liveVideo" autoplay playsinline muted></video>
+          <video id="playbackVideo" controls playsinline style="display:none;"></video>
+          <div class="actions">
+            <button class="btn-sm btn-film" id="startRecBtn" onclick="startRecordingWithCountdown()">🔴 Démarrer (3s)</button>
+            <button class="btn-sm btn-listen" id="stopRecBtn" onclick="stopRecording()" style="display:none;">⏹ Arrêter</button>
+            <label class="btn-sm btn-demo" style="cursor:pointer;">
+              📁 Importer vidéo
+              <input type="file" accept="video/*" style="display:none;" onchange="loadVideoFile(event)" />
+            </label>
+            <button class="btn-sm btn-listen" id="videoSlowBtn" onclick="toggleVideoSlow()" style="display:none;">🐢 Ralenti vidéo</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Conseils du coach -->
+      <div class="tips" id="tipsBox"></div>
+      <div style="margin-top: 10px;">
+        <button class="btn-sm btn-listen" onclick="speakCurrentTips()">🔊 Lire les conseils</button>
+      </div>
+
+      <!-- Check-list auto-évaluation (visible en mode "Me filmer") -->
+      <div class="checklist" id="checklistBox" style="display:none;">
+        <strong>📝 Vérifie ta vidéo : as-tu bien réussi ?</strong>
+        <div id="checklistItems"></div>
+        <button class="btn-star" onclick="evaluateChecklist()">✨ Voir mon résultat du coach !</button>
+        <div class="verdict" id="verdictBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FIGURES = [
+      {
+        id: "roue",
+        name: "Roue",
+        animClass: "anim-roue",
+        color: "#ff5ca8",
+        good: ["Bras bien tendus vers le haut", "Mains posées l'une après l'autre sur la ligne", "Jambes tendues en grand écart en l'air"],
+        bad: ["Plier les bras à l'atterrissage", "Poser les mains trop près des pieds", "Laisser les genoux pliés"],
+        svg: `
+          <svg viewBox="0 0 120 120" width="96" height="96">
+            <circle cx="60" cy="60" r="46" fill="#fff0f7" stroke="#ff5ca8" stroke-width="3" stroke-dasharray="6 5"/>
+            <g class="{ANIM}">
+              <circle cx="60" cy="24" r="9" fill="#ffcf9e"/>
+              <line x1="60" y1="33" x2="60" y2="62" stroke="#ff5ca8" stroke-width="7" stroke-linecap="round"/>
+              <line x1="60" y1="40" x2="34" y2="20" stroke="#ff5ca8" stroke-width="5" stroke-linecap="round"/>
+              <line x1="60" y1="40" x2="86" y2="20" stroke="#ff5ca8" stroke-width="5" stroke-linecap="round"/>
+              <line x1="60" y1="62" x2="34" y2="96" stroke="#8e63ff" stroke-width="6" stroke-linecap="round"/>
+              <line x1="60" y1="62" x2="86" y2="96" stroke="#8e63ff" stroke-width="6" stroke-linecap="round"/>
+            </g>
+          </svg>`
+      },
+      {
+        id: "rondat",
+        name: "Rondat",
+        animClass: "anim-rondat",
+        color: "#8e63ff",
+        good: ["Bel élan dynamique en fente", "Mains tournées vers l'intérieur", "Pieds serrés pour la réception"],
+        bad: ["Arrêter l'élan avant de poser les mains", "Atterrir les pieds trop écartés", "Regarder vers le côté au lieu des mains"],
+        svg: `
+          <svg viewBox="0 0 120 120" width="96" height="96">
+            <path d="M18 92 Q60 15 102 92" fill="none" stroke="#8e63ff" stroke-width="3" stroke-dasharray="6 5"/>
+            <g class="{ANIM}">
+              <circle cx="60" cy="26" r="9" fill="#ffcf9e"/>
+              <line x1="60" y1="35" x2="60" y2="64" stroke="#8e63ff" stroke-width="7" stroke-linecap="round"/>
+              <line x1="60" y1="42" x2="40" y2="22" stroke="#8e63ff" stroke-width="5" stroke-linecap="round"/>
+              <line x1="60" y1="42" x2="80" y2="22" stroke="#8e63ff" stroke-width="5" stroke-linecap="round"/>
+              <line x1="60" y1="64" x2="54" y2="96" stroke="#2eb6ff" stroke-width="6" stroke-linecap="round"/>
+              <line x1="60" y1="64" x2="66" y2="96" stroke="#2eb6ff" stroke-width="6" stroke-linecap="round"/>
+            </g>
+          </svg>`
+      },
+      {
+        id: "saut-chat",
+        name: "Saut de chat",
+        animClass: "anim-chat",
+        color: "#2eb6ff",
+        good: ["Lever un genou puis l'autre bien haut", "Regarder droit devant soi", "Amortir la réception en pliant les genoux"],
+        bad: ["Monter les deux genoux en même temps", "Se pencher trop en avant", "Atterrir jambes raides"],
+        svg: `
+          <svg viewBox="0 0 120 120" width="96" height="96">
+            <line x1="15" y1="102" x2="105" y2="102" stroke="#9ad0ff" stroke-width="4" stroke-linecap="round"/>
+            <g class="{ANIM}">
+              <circle cx="60" cy="30" r="9" fill="#ffcf9e"/>
+              <line x1="60" y1="39" x2="60" y2="65" stroke="#2eb6ff" stroke-width="7" stroke-linecap="round"/>
+              <line x1="60" y1="45" x2="38" y2="30" stroke="#2eb6ff" stroke-width="5" stroke-linecap="round"/>
+              <line x1="60" y1="45" x2="82" y2="30" stroke="#2eb6ff" stroke-width="5" stroke-linecap="round"/>
+              <polyline points="60,65 44,54 38,76" fill="none" stroke="#ff5ca8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="60,65 76,62 72,88" fill="none" stroke="#ff5ca8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+          </svg>`
+      },
+      {
+        id: "poirier",
+        name: "Poirier",
+        animClass: "anim-poirier",
+        color: "#24d18f",
+        good: ["Mains à plat, doigts écartés", "Dos et jambes bien alignés", "Regarder entre les mains"],
+        bad: ["Creuser le dos en banane", "Écarter les coudes", "Regarder devant au lieu du sol"],
+        svg: `
+          <svg viewBox="0 0 120 120" width="96" height="96">
+            <line x1="20" y1="100" x2="100" y2="100" stroke="#24d18f" stroke-width="4" stroke-linecap="round"/>
+            <g class="{ANIM}">
+              <line x1="52" y1="98" x2="52" y2="70" stroke="#24d18f" stroke-width="5" stroke-linecap="round"/>
+              <line x1="68" y1="98" x2="68" y2="70" stroke="#24d18f" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="60" cy="82" r="8" fill="#ffcf9e"/>
+              <line x1="60" y1="70" x2="60" y2="42" stroke="#24d18f" stroke-width="7" stroke-linecap="round"/>
+              <line x1="56" y1="42" x2="54" y2="14" stroke="#8e63ff" stroke-width="6" stroke-linecap="round"/>
+              <line x1="64" y1="42" x2="66" y2="14" stroke="#8e63ff" stroke-width="6" stroke-linecap="round"/>
+            </g>
+          </svg>`
+      },
+      {
+        id: "poirier-triangle",
+        name: "Poirier triangle",
+        animClass: "anim-poirier",
+        color: "#ff9f43",
+        good: ["Tête et mains forment un vrai triangle", "Coudes bien serrés à 90 degrés", "Monter les jambes doucement"],
+        bad: ["Mettre la tête sur la même ligne que les mains", "Sauter trop fort pour monter", "Poser le front au lieu du haut du crâne"],
+        svg: `
+          <svg viewBox="0 0 120 120" width="96" height="96">
+            <polygon points="60,24 22,98 98,98" fill="#fff5e6" stroke="#ff9f43" stroke-width="3" stroke-dasharray="5 4"/>
+            <g class="{ANIM}">
+              <circle cx="60" cy="84" r="8" fill="#ffcf9e"/>
+              <line x1="46" y1="96" x2="52" y2="74" stroke="#ff9f43" stroke-width="5" stroke-linecap="round"/>
+              <line x1="74" y1="96" x2="68" y2="74" stroke="#ff9f43" stroke-width="5" stroke-linecap="round"/>
+              <line x1="60" y1="74" x2="60" y2="46" stroke="#ff9f43" stroke-width="7" stroke-linecap="round"/>
+              <line x1="56" y1="46" x2="55" y2="20" stroke="#ff5ca8" stroke-width="5" stroke-linecap="round"/>
+              <line x1="64" y1="46" x2="65" y2="20" stroke="#ff5ca8" stroke-width="5" stroke-linecap="round"/>
+            </g>
+          </svg>`
+      },
+      {
+        id: "poirier-carre",
+        name: "Poirier carré",
+        animClass: "anim-poirier",
+        color: "#7c5cff",
+        good: ["Gainer le ventre pour rester bien droite", "Former un bel angle droit (jambes à 90°)", "Pousser fort dans les épaules"],
+        bad: ["Laisser tomber les fesses en arrière", "Arrondir le dos", "Oublier de respirer calmement"],
+        svg: `
+          <svg viewBox="0 0 120 120" width="96" height="96">
+            <rect x="20" y="20" width="80" height="80" rx="8" fill="#f5f0ff" stroke="#7c5cff" stroke-width="3" stroke-dasharray="5 4"/>
+            <g class="{ANIM}">
+              <line x1="44" y1="96" x2="44" y2="66" stroke="#7c5cff" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="44" cy="80" r="8" fill="#ffcf9e"/>
+              <line x1="44" y1="66" x2="44" y2="40" stroke="#7c5cff" stroke-width="7" stroke-linecap="round"/>
+              <line x1="44" y1="40" x2="88" y2="40" stroke="#24d18f" stroke-width="6" stroke-linecap="round"/>
+            </g>
+          </svg>`
+      },
+      {
+        id: "saut-terre",
+        name: "Saut à terre",
+        animClass: "anim-saut",
+        color: "#ff5e6c",
+        good: ["Pousser fort avec les jambes et les bras", "Garder le corps droit en l'air", "Atterrir en douceur sur la pointe puis les talons"],
+        bad: ["Atterrir les jambes tendues", "Laisser le buste tomber en avant", "Bouger les pieds à l'arrivée"],
+        svg: `
+          <svg viewBox="0 0 120 120" width="96" height="96">
+            <line x1="15" y1="102" x2="105" y2="102" stroke="#ffb3bc" stroke-width="4" stroke-linecap="round"/>
+            <g class="{ANIM}">
+              <circle cx="60" cy="24" r="9" fill="#ffcf9e"/>
+              <line x1="60" y1="33" x2="60" y2="62" stroke="#ff5e6c" stroke-width="7" stroke-linecap="round"/>
+              <line x1="60" y1="39" x2="42" y2="16" stroke="#ff5e6c" stroke-width="5" stroke-linecap="round"/>
+              <line x1="60" y1="39" x2="78" y2="16" stroke="#ff5e6c" stroke-width="5" stroke-linecap="round"/>
+              <line x1="56" y1="62" x2="54" y2="92" stroke="#8e63ff" stroke-width="6" stroke-linecap="round"/>
+              <line x1="64" y1="62" x2="66" y2="92" stroke="#8e63ff" stroke-width="6" stroke-linecap="round"/>
+            </g>
+          </svg>`
+      }
+    ];
+
+    let voiceEnabled = true;
+    let stars = Number(localStorage.getItem("gym_stars") || 0);
+    let currentFigure = null;
+    let animPaused = false;
+    let animSlow = false;
+    let mediaStream = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let videoSlow = false;
+
+    document.getElementById("starCount").textContent = stars;
+
+    function speak(text) {
+      if (!voiceEnabled || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "fr-FR";
+      utter.rate = 0.95;
+      utter.pitch = 1.1;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function toggleVoice() {
+      voiceEnabled = !voiceEnabled;
+      document.getElementById("voiceToggle").textContent = voiceEnabled ? "🔊 Voix : ON" : "🔇 Voix : OFF";
+      if (!voiceEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    function drawFigures(count) {
+      const shuffled = [...FIGURES].sort(() => Math.random() - 0.5);
+      const selected = shuffled.slice(0, count);
+      const container = document.getElementById("cardsContainer");
+      container.innerHTML = "";
+
+      selected.forEach((fig) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.id = `card-${fig.id}`;
+        card.innerHTML = `
+          <div class="card-title">${fig.name}</div>
+          <div class="visual" onclick="openModal('${fig.id}', false)" title="Voir la démo animée">
+            ${fig.svg.replace("{ANIM}", "")}
+          </div>
+          <div class="actions">
+            <button class="btn-sm btn-listen" onclick="speak('${fig.name}')">🔊 Écouter</button>
+            <button class="btn-sm btn-demo" onclick="openModal('${fig.id}', false)">🎬 Démo</button>
+            <button class="btn-sm btn-film" onclick="openModal('${fig.id}', true)">📷 Me filmer</button>
+          </div>
+          <button class="btn-star" onclick="markDone('${fig.id}', '${fig.name}')">J'ai réussi ! ⭐</button>
+        `;
+        container.appendChild(card);
+      });
+
+      const names = selected.map((f) => f.name).join(", ");
+      speak(`C'est parti ! Tes figures sont : ${names}.`);
+    }
+
+    function markDone(id, name) {
+      const card = document.getElementById(`card-${id}`);
+      if (card && !card.classList.contains("done")) {
+        card.classList.add("done");
+        stars++;
+        localStorage.setItem("gym_stars", stars);
+        document.getElementById("starCount").textContent = stars;
+        launchConfetti();
+        speak(`Bravo championne ! Tu as réussi ${name} !`);
+      }
+    }
+
+    function launchConfetti() {
+      const colors = ["#ff5ca8", "#8e63ff", "#2eb6ff", "#24d18f", "#ffd23f"];
+      for (let i = 0; i < 36; i++) {
+        const el = document.createElement("div");
+        el.className = "confetti-piece";
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.background = colors[Math.floor(Math.random() * colors.length)];
+        el.style.animationDuration = (1.8 + Math.random() * 1.4) + "s";
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3200);
+      }
+    }
+
+    function openModal(figId, cameraMode) {
+      currentFigure = FIGURES.find((f) => f.id === figId);
+      if (!currentFigure) return;
+
+      animPaused = false;
+      animSlow = false;
+      document.getElementById("slowBtn").textContent = "🐢 Ralenti : OFF";
+      document.getElementById("modalTitle").textContent = `${cameraMode ? "📷 Studio : " : "🎬 Démo : "}${currentFigure.name}`;
+      document.getElementById("modalSubtitle").textContent = cameraMode
+        ? "Filme-toi puis compare ta vidéo avec le modèle animé !"
+        : "Regarde bien le mouvement et les conseils du coach.";
+
+      const demoHtml = currentFigure.svg
+        .replace('width="96" height="96"', 'class="anim-svg"')
+        .replace("{ANIM}", currentFigure.animClass);
+      document.getElementById("demoContainer").innerHTML = demoHtml;
+
+      document.getElementById("tipsBox").innerHTML = `
+        <div class="tip-box tip-good">
+          <h4>✅ Ce qui est bien</h4>
+          <ul>${currentFigure.good.map((t) => `<li>${t}</li>`).join("")}</ul>
+        </div>
+        <div class="tip-box tip-bad">
+          <h4>❌ À éviter</h4>
+          <ul>${currentFigure.bad.map((t) => `<li>${t}</li>`).join("")}</ul>
+        </div>
+      `;
+
+      const camBox = document.getElementById("cameraBox");
+      const checkBox = document.getElementById("checklistBox");
+      document.getElementById("verdictBox").style.display = "none";
+      document.getElementById("countdownText").textContent = "";
+
+      if (cameraMode) {
+        camBox.style.display = "flex";
+        checkBox.style.display = "block";
+        document.getElementById("checklistItems").innerHTML = currentFigure.good
+          .map((item, i) => `<label class="check-item"><input type="checkbox" id="chk-${i}"> ${item}</label>`)
+          .join("");
+        initCamera();
+      } else {
+        camBox.style.display = "none";
+        checkBox.style.display = "none";
+        stopCameraStream();
+      }
+
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+      stopCameraStream();
+    }
+
+    function toggleAnimPause() {
+      animPaused = !animPaused;
+      updateAnimClasses();
+    }
+
+    function toggleAnimSlow() {
+      animSlow = !animSlow;
+      document.getElementById("slowBtn").textContent = animSlow ? "🐢 Ralenti : ON" : "🐢 Ralenti : OFF";
+      updateAnimClasses();
+    }
+
+    function updateAnimClasses() {
+      const g = document.querySelector("#demoContainer svg g");
+      if (!g) return;
+      g.classList.toggle("paused", animPaused);
+      g.classList.toggle("slow", animSlow);
+    }
+
+    function speakCurrentTips() {
+      if (!currentFigure) return;
+      const text = `Pour réussir ${currentFigure.name} : ${currentFigure.good.join(". ")}. Et évite de : ${currentFigure.bad.join(". ")}.`;
+      speak(text);
+    }
+
+    async function initCamera() {
+      const live = document.getElementById("liveVideo");
+      const playback = document.getElementById("playbackVideo");
+      live.style.display = "block";
+      playback.style.display = "none";
+      document.getElementById("videoSlowBtn").style.display = "none";
+      document.getElementById("startRecBtn").style.display = "inline-block";
+      document.getElementById("stopRecBtn").style.display = "none";
+
+      try {
+        stopCameraStream();
+        mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        live.srcObject = mediaStream;
+      } catch (e) {
+        document.getElementById("countdownText").textContent = "Caméra non disponible (utilise Importer vidéo)";
+      }
+    }
+
+    function stopCameraStream() {
+      if (mediaStream) {
+        mediaStream.getTracks().forEach((t) => t.stop());
+        mediaStream = null;
+      }
+    }
+
+    function startRecordingWithCountdown() {
+      if (!mediaStream) return;
+      let count = 3;
+      const cd = document.getElementById("countdownText");
+      document.getElementById("startRecBtn").style.display = "none";
+      cd.textContent = count;
+      speak("3");
+
+      const timer = setInterval(() => {
+        count--;
+        if (count > 0) {
+          cd.textContent = count;
+          speak(String(count));
+        } else {
+          clearInterval(timer);
+          cd.textContent = "GO ! 🔴";
+          speak("C'est parti !");
+          beginMediaRecorder();
+        }
+      }, 1000);
+    }
+
+    function beginMediaRecorder() {
+      recordedChunks = [];
+      mediaRecorder = new MediaRecorder(mediaStream);
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data.size > 0) recordedChunks.push(e.data);
+      };
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(recordedChunks, { type: "video/webm" });
+        const url = URL.createObjectURL(blob);
+        showPlayback(url);
+      };
+      mediaRecorder.start();
+      document.getElementById("stopRecBtn").style.display = "inline-block";
+    }
+
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+      }
+      document.getElementById("stopRecBtn").style.display = "none";
+      document.getElementById("startRecBtn").style.display = "inline-block";
+      document.getElementById("countdownText").textContent = "Super ! Regarde ta vidéo 👇";
+    }
+
+    function loadVideoFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      showPlayback(url);
+    }
+
+    function showPlayback(url) {
+      const live = document.getElementById("liveVideo");
+      const playback = document.getElementById("playbackVideo");
+      live.style.display = "none";
+      playback.style.display = "block";
+      playback.src = url;
+      playback.playbackRate = 1;
+      videoSlow = false;
+      document.getElementById("videoSlowBtn").style.display = "inline-block";
+      document.getElementById("videoSlowBtn").textContent = "🐢 Ralenti vidéo";
+    }
+
+    function toggleVideoSlow() {
+      const playback = document.getElementById("playbackVideo");
+      videoSlow = !videoSlow;
+      playback.playbackRate = videoSlow ? 0.5 : 1;
+      document.getElementById("videoSlowBtn").textContent = videoSlow ? "🐢 Ralenti : ON" : "🐢 Ralenti vidéo";
+    }
+
+    function evaluateChecklist() {
+      if (!currentFigure) return;
+      const total = currentFigure.good.length;
+      let checked = 0;
+      for (let i = 0; i < total; i++) {
+        if (document.getElementById(`chk-${i}`)?.checked) checked++;
+      }
+
+      const verdict = document.getElementById("verdictBox");
+      verdict.style.display = "block";
+
+      if (checked === total) {
+        verdict.style.background = "#e9fff4";
+        verdict.style.color = "#0c7a49";
+        verdict.textContent = `🌟 PARFAIT ! Tu as validé les ${total}/${total} points de ${currentFigure.name} !`;
+        markDone(currentFigure.id, currentFigure.name);
+      } else if (checked >= 1) {
+        verdict.style.background = "#fff7d6";
+        verdict.style.color = "#7a5b00";
+        verdict.textContent = `👏 Très bien ! ${checked}/${total} points réussis. Continue à t'entraîner sur les points restants !`;
+        speak(`Très bien ! Tu as déjà réussi ${checked} points sur ${total}. Continue comme ça !`);
+      } else {
+        verdict.style.background = "#fff0f2";
+        verdict.style.color = "#a82436";
+        verdict.textContent = `💪 C'est un bon début ! Regarde la démo au ralenti et réessaie une fois.`;
+        speak("C'est un bon début ! Regarde la démo au ralenti et réessaie.");
+      }
+    }
+  </script>
+</body>
+</html>
