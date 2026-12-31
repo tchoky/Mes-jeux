@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Défi Gym Magique ✨</title>
+  <style>
+    :root {
+      --bg1: #fff0f7;
+      --bg2: #e8f6ff;
+      --pink: #ff5ca8;
+      --purple: #8e63ff;
+      --blue: #2eb6ff;
+      --mint: #24d18f;
+      --yellow: #ffd23f;
+      --red: #ff5e6c;
+      --text: #3a2d4c;
+      --card: #ffffff;
+      --shadow: 0 12px 28px rgba(114, 71, 150, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Comic Sans MS", "Trebuchet MS", system-ui, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      padding: 20px 14px 50px;
+    }
+
+    .container { max-width: 1050px; margin: 0 auto; text-align: center; }
+
+    header {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 28px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+      border: 3px solid #fff;
+    }
+
+    h1 {
+      font-size: clamp(1.7rem, 4vw, 2.6rem);
+      color: var(--purple);
+      margin-bottom: 8px;
+    }
+
+    .subtitle { font-size: 1.05rem; color: #67577d; margin-bottom: 14px; }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pill {
+      background: #fff7d6;
+      border: 2px solid var(--yellow);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-weight: bold;
+      font-size: 1rem;
+      color: #6b4f00;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:hover { transform: translateY(-2px) scale(1.02); }
+    button:active { transform: scale(0.97); }
+
+    .btn-voice {
+      background: #eef6ff;
+      color: #1c6ca8;
+      border: 2px solid #9ad0ff;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+
+    .choices {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .btn-choice {
+      padding: 15px 28px;
+      border-radius: 22px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: white;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+    }
+
+    .c2 { background: linear-gradient(135deg, #ff6fb5, #ff4081); }
+    .c3 { background: linear-gradient(135deg, #9d7bff, #7042ff); }
+    .c4 { background: linear-gradient(135deg, #3ac7ff, #0095ff); }
+
+    .combo-bar {
+      display: none;
+      margin: 0 auto 22px;
+      max-width: 680px;
+      background: #fff;
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      border: 3px dashed #ff8cc6;
+    }
+
+    .btn-combo {
+      background: linear-gradient(135deg, #ff5ca8, #8e63ff);
+      color: white;
+      font-size: 1.2rem;
+      font-weight: bold;
+      padding: 14px 28px;
+      border-radius: 20px;
+      box-shadow: 0 8px 18px rgba(142, 99, 255, 0.3);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+      margin-top: 10px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 26px;
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      border: 3px solid #f7e8ff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      animation: pop 0.35s ease;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .card.done {
+      border-color: var(--mint);
+      background: linear-gradient(180deg, #ffffff, #eafff6);
+    }
+
+    .card-title { font-size: 1.35rem; font-weight: bold; color: var(--purple); }
+
+    .visual {
+      width: 120px;
+      height: 120px;
+      background: #fdf6ff;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px dashed #e1c5ff;
+      cursor: pointer;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .btn-sm {
+      padding: 8px 12px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+
+    .btn-listen { background: #e8f4ff; color: #0077cc; }
+    .btn-demo { background: #f3e8ff; color: #6a30cc; }
+    .btn-film { background: #ffe8f3; color: #c92074; }
+    .btn-switch { background: #fff3d6; color: #9c6500; }
+
+    .btn-star {
+      background: linear-gradient(135deg, #27d795, #14b87a);
+      color: white;
+      width: 100%;
+      padding: 10px;
+      border-radius: 16px;
+      font-size: 1rem;
+      font-weight: bold;
+      margin-top: 2px;
+    }
+
+    /* Modale */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(41, 25, 61, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: white;
+      border-radius: 28px;
+      max-width: 880px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+      text-align: center;
+      position: relative;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      background: #f3edf8;
+      color: #5d4a75;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    .stage-box {
+      background: #faf5ff;
+      border: 2px solid #eadbff;
+      border-radius: 20px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    video {
+      width: 100%;
+      max-width: 560px;
+      max-height: 290px;
+      border-radius: 16px;
+      background: #1f172a;
+      object-fit: cover;
+    }
+
+    video.mirror { transform: scaleX(-1); }
+
+    .combo-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .chip {
+      background: #f3e8ff;
+      color: var(--purple);
+      border: 2px solid #d9b8ff;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+
+    .countdown {
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: var(--pink);
+      min-height: 2rem;
+    }
+
+    /* Bloc de notation multi-figures */
+    .ratings-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .rate-row {
+      background: linear-gradient(135deg, #fff6fb, #f0f9ff);
+      border: 2px solid #e0c7ff;
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .rate-name {
+      font-size: 1.15rem;
+      font-weight: bold;
+      color: var(--purple);
+      min-width: 140px;
+      text-align: left;
+    }
+
+    .star-picker {
+      display: flex;
+      gap: 6px;
+    }
+
+    .star-btn {
+      font-size: 2rem;
+      background: none;
+      border: none;
+      color: #d6cbe3;
+      cursor: pointer;
+      transition: transform 0.15s ease, color 0.15s ease;
+      padding: 2px;
+      line-height: 1;
+    }
+
+    .star-btn.active {
+      color: #ffc107;
+      text-shadow: 0 2px 8px rgba(255, 193, 7, 0.45);
+      transform: scale(1.1);
+    }
+
+    .star-btn:hover { transform: scale(1.2); }
+
+    .bilan-box {
+      display: none;
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 20px;
+      background: #f9f5ff;
+      border: 3px solid #d4b3ff;
+      text-align: left;
+    }
+
+    .bilan-item {
+      padding: 10px 12px;
+      border-radius: 14px;
+      margin-top: 8px;
+      font-size: 0.98rem;
+      border: 2px solid transparent;
+    }
+
+    .lvl-1 { background: #fff0f2; border-color: #ffb3bc; color: #9c1d2e; }
+    .lvl-2 { background: #fff4e6; border-color: #ffd09a; color: #9a4f00; }
+    .lvl-3 { background: #fffbe0; border-color: #ffe27a; color: #7a5f00; }
+    .lvl-4 { background: #e8f6ff; border-color: #9ad0ff; color: #0c5d99; }
+    .lvl-5 { background: #e9fff4; border-color: #8ef0c0; color: #0c7a49; }
+
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 14px;
+      top: -20px;
+      border-radius: 3px;
+      z-index: 2000;
+      animation: fall 2.6s linear forwards;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(110vh) rotate(540deg); opacity: 0.1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🤸‍♀️ Défi Gym Magique ✨</h1>
+      <p class="subtitle">Choisis 2, 3 ou 4 figures, filme ton enchaînement complet, revois ta vidéo, note chaque figure et écoute tout ton bilan !</p>
+      <div class="top-bar">
+        <span class="pill">⭐ Étoiles : <span id="starCount">0</span></span>
+        <button class="btn-voice" id="voiceToggle" onclick="toggleVoice()">🔊 Voix : ON</button>
+      </div>
+    </header>
+
+    <div class="choices">
+      <button class="btn-choice c2" onclick="drawFigures(2)">🎲 2 choix</button>
+      <button class="btn-choice c3" onclick="drawFigures(3)">🎲 3 choix</button>
+      <button class="btn-choice c4" onclick="drawFigures(4)">🎲 4 choix</button>
+    </div>
+
+    <!-- Gros bouton pour filmer tout l'enchaînement d'un coup -->
+    <div class="combo-bar" id="comboBar">
+      <p style="margin-bottom: 10px; font-weight: bold; color: #67577d;" id="comboLabel"></p>
+      <button class="btn-combo" onclick="openComboStudio()">🤳 Filmer mon enchaînement en 1 vidéo !</button>
+    </div>
+
+    <div class="cards" id="cardsContainer"></div>
+  </div>
+
+  <!-- Modale Enchaînement Vidéo + Notation multiple -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <button class="close-btn" onclick="closeModal()">✕</button>
+      <h2 style="color: var(--purple); margin-bottom: 6px;" id="modalTitle">🤳 Studio d'enchaînement</h2>
+      <div class="combo-chips" id="comboChips"></div>
+
+      <!-- Zone Caméra Avant + Relecture vidéo -->
+      <div class="stage-box">
+        <strong id="camLabel">🤳 Caméra avant (selfie)</strong>
+        <div class="countdown" id="countdownText"></div>
+        <video id="liveVideo" class="mirror" autoplay playsinline muted></video>
+        <video id="playbackVideo" controls playsinline style="display:none;"></video>
+        <div class="actions">
+          <button class="btn-sm btn-film" id="startRecBtn" onclick="startRecordingWithCountdown()">🔴 Démarrer (3s)</button>
+          <button class="btn-sm btn-listen" id="stopRecBtn" onclick="stopRecording()" style="display:none;">⏹ Arrêter la vidéo</button>
+          <button class="btn-sm btn-switch" id="switchCamBtn" onclick="switchCamera()">🔄 Changer caméra</button>
+          <label class="btn-sm btn-demo" style="cursor:pointer;">
+            📁 Importer vidéo
+            <input type="file" accept="video/*" style="display:none;" onchange="loadVideoFile(event)" />
+          </label>
+          <button class="btn-sm btn-listen" id="replayVidBtn" onclick="replayVideo()" style="display:none;">🔁 Relire la vidéo</button>
+          <button class="btn-sm btn-demo" id="videoSlowBtn" onclick="toggleVideoSlow()" style="display:none;">🐢 Ralenti : OFF</button>
+          <button class="btn-sm btn-film" id="refilmBtn" onclick="initCamera(currentFacingMode)" style="display:none;">🎥 Refaire une vidéo</button>
+        </div>
+      </div>
+
+      <!-- Notation de chaque figure de l'enchaînement -->
+      <div style="margin-top: 14px;">
+        <h3 style="color: var(--purple);">⭐ Note chaque figure de ton enchaînement</h3>
+        <p style="font-size: 0.92rem; color: #67577d; margin-top: 4px;">Appuie sur les étoiles de chaque ligne, puis clique sur le bouton vert pour tout énoncer en même temps !</p>
+        <div class="ratings-grid" id="ratingsGrid"></div>
+        <button class="btn-star" style="max-width: 420px; margin: 6px auto 0;" onclick="announceAllRatings()">
+          🔊 Lire mon bilan complet !
+        </button>
+      </div>
+
+      <!-- Résultat complet affiché -->
+      <div class="bilan-box" id="bilanBox">
+        <h3 style="color: var(--purple); text-align: center;">🏅 Ton bilan du coach</h3>
+        <div id="bilanItems"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FIGURES = [
+      {
+        id: "roue", name: "Roue", color: "#ff5ca8",
+        good: ["Bras bien tendus vers le haut", "Mains posées l'une après l'autre sur la ligne", "Jambes tendues en grand écart en l'air"],
+        bad: ["Plier les bras à l'atterrissage", "Poser les mains trop près des pieds", "Laisser les genoux pliés"],
+        svg: `<svg viewBox="0 0 120 120" width="96" height="96"><circle cx="60" cy="60" r="46" fill="#fff0f7" stroke="#ff5ca8" stroke-width="3" stroke-dasharray="6 5"/><circle cx="60" cy="24" r="9" fill="#ffcf9e"/><line x1="60" y1="33" x2="60" y2="62" stroke="#ff5ca8" stroke-width="7" stroke-linecap="round"/><line x1="60" y1="40" x2="34" y2="20" stroke="#ff5ca8" stroke-width="5" stroke-linecap="round"/><line x1="60" y1="40" x2="86" y2="20" stroke="#ff5ca8" stroke-width="5" stroke-linecap="round"/><line x1="60" y1="62" x2="34" y2="96" stroke="#8e63ff" stroke-width="6" stroke-linecap="round"/><line x1="60" y1="62" x2="86" y2="96" stroke="#8e63ff" stroke-width="6" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: "rondat", name: "Rondat", color: "#8e63ff",
+        good: ["Bel élan dynamique en fente", "Mains tournées vers l'intérieur", "Pieds serrés pour la réception"],
+        bad: ["Arrêter l'élan avant de poser les mains", "Atterrir les pieds trop écartés", "Regarder vers le côté au lieu des mains"],
+        svg: `<svg viewBox="0 0 120 120" width="96" height="96"><path d="M18 92 Q60 15 102 92" fill="none" stroke="#8e63ff" stroke-width="3" stroke-dasharray="6 5"/><circle cx="60" cy="26" r="9" fill="#ffcf9e"/><line x1="60" y1="35" x2="60" y2="64" stroke="#8e63ff" stroke-width="7" stroke-linecap="round"/><line x1="60" y1="42" x2="40" y2="22" stroke="#8e63ff" stroke-width="5" stroke-linecap="round"/><line x1="60" y1="42" x2="80" y2="22" stroke="#8e63ff" stroke-width="5" stroke-linecap="round"/><line x1="60" y1="64" x2="54" y2="96" stroke="#2eb6ff" stroke-width="6" stroke-linecap="round"/><line x1="60" y1="64" x2="66" y2="96" stroke="#2eb6ff" stroke-width="6" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: "saut-chat", name: "Saut de chat", color: "#2eb6ff",
+        good: ["Lever un genou puis l'autre bien haut", "Regarder droit devant soi", "Amortir la réception en pliant les genoux"],
+        bad: ["Monter les deux genoux en même temps", "Se pencher trop en avant", "Atterrir jambes raides"],
+        svg: `<svg viewBox="0 0 120 120" width="96" height="96"><line x1="15" y1="102" x2="105" y2="102" stroke="#9ad0ff" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="30" r="9" fill="#ffcf9e"/><line x1="60" y1="39" x2="60" y2="65" stroke="#2eb6ff" stroke-width="7" stroke-linecap="round"/><line x1="60" y1="45" x2="38" y2="30" stroke="#2eb6ff" stroke-width="5" stroke-linecap="round"/><line x1="60" y1="45" x2="82" y2="30" stroke="#2eb6ff" stroke-width="5" stroke-linecap="round"/><polyline points="60,65 44,54 38,76" fill="none" stroke="#ff5ca8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><polyline points="60,65 76,62 72,88" fill="none" stroke="#ff5ca8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      },
+      {
+        id: "poirier", name: "Poirier", color: "#24d18f",
+        good: ["Mains à plat, doigts écartés", "Dos et jambes bien alignés", "Regarder entre les mains"],
+        bad: ["Creuser le dos en banane", "Écarter les coudes", "Regarder devant au lieu du sol"],
+        svg: `<svg viewBox="0 0 120 120" width="96" height="96"><line x1="20" y1="100" x2="100" y2="100" stroke="#24d18f" stroke-width="4" stroke-linecap="round"/><line x1="52" y1="98" x2="52" y2="70" stroke="#24d18f" stroke-width="5" stroke-linecap="round"/><line x1="68" y1="98" x2="68" y2="70" stroke="#24d18f" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="82" r="8" fill="#ffcf9e"/><line x1="60" y1="70" x2="60" y2="42" stroke="#24d18f" stroke-width="7" stroke-linecap="round"/><line x1="56" y1="42" x2="54" y2="14" stroke="#8e63ff" stroke-width="6" stroke-linecap="round"/><line x1="64" y1="42" x2="66" y2="14" stroke="#8e63ff" stroke-width="6" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: "poirier-triangle", name: "Poirier triangle", color: "#ff9f43",
+        good: ["Tête et mains forment un vrai triangle", "Coudes bien serrés à 90 degrés", "Monter les jambes doucement"],
+        bad: ["Mettre la tête sur la même ligne que les mains", "Sauter trop fort pour monter", "Poser le front au lieu du haut du crâne"],
+        svg: `<svg viewBox="0 0 120 120" width="96" height="96"><polygon points="60,24 22,98 98,98" fill="#fff5e6" stroke="#ff9f43" stroke-width="3" stroke-dasharray="5 4"/><circle cx="60" cy="84" r="8" fill="#ffcf9e"/><line x1="46" y1="96" x2="52" y2="74" stroke="#ff9f43" stroke-width="5" stroke-linecap="round"/><line x1="74" y1="96" x2="68" y2="74" stroke="#ff9f43" stroke-width="5" stroke-linecap="round"/><line x1="60" y1="74" x2="60" y2="46" stroke="#ff9f43" stroke-width="7" stroke-linecap="round"/><line x1="56" y1="46" x2="55" y2="20" stroke="#ff5ca8" stroke-width="5" stroke-linecap="round"/><line x1="64" y1="46" x2="65" y2="20" stroke="#ff5ca8" stroke-width="5" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: "poirier-carre", name: "Poirier carré", color: "#7c5cff",
+        good: ["Gainer le ventre pour rester bien droite", "Former un bel angle droit (jambes à 90°)", "Pousser fort dans les épaules"],
+        bad: ["Laisser tomber les fesses en arrière", "Arrondir le dos", "Oublier de respirer calmement"],
+        svg: `<svg viewBox="0 0 120 120" width="96" height="96"><rect x="20" y="20" width="80" height="80" rx="8" fill="#f5f0ff" stroke="#7c5cff" stroke-width="3" stroke-dasharray="5 4"/><line x1="44" y1="96" x2="44" y2="66" stroke="#7c5cff" stroke-width="5" stroke-linecap="round"/><circle cx="44" cy="80" r="8" fill="#ffcf9e"/><line x1="44" y1="66" x2="44" y2="40" stroke="#7c5cff" stroke-width="7" stroke-linecap="round"/><line x1="44" y1="40" x2="88" y2="40" stroke="#24d18f" stroke-width="6" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: "saut-terre", name: "Saut à terre", color: "#ff5e6c",
+        good: ["Pousser fort avec les jambes et les bras", "Garder le corps droit en l'air", "Atterrir en douceur sur la pointe puis les talons"],
+        bad: ["Atterrir les jambes tendues", "Laisser le buste tomber en avant", "Bouger les pieds à l'arrivée"],
+        svg: `<svg viewBox="0 0 120 120" width="96" height="96"><line x1="15" y1="102" x2="105" y2="102" stroke="#ffb3bc" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="24" r="9" fill="#ffcf9e"/><line x1="60" y1="33" x2="60" y2="62" stroke="#ff5e6c" stroke-width="7" stroke-linecap="round"/><line x1="60" y1="39" x2="42" y2="16" stroke="#ff5e6c" stroke-width="5" stroke-linecap="round"/><line x1="60" y1="39" x2="78" y2="16" stroke="#ff5e6c" stroke-width="5" stroke-linecap="round"/><line x1="56" y1="62" x2="54" y2="92" stroke="#8e63ff" stroke-width="6" stroke-linecap="round"/><line x1="64" y1="62" x2="66" y2="92" stroke="#8e63ff" stroke-width="6" stroke-linecap="round"/></svg>`
+      }
+    ];
+
+    const ANALYSES = [
+      {
+        title: (f) => `${f.name} — 1/5 : À retravailler 💪`,
+        text: (f) => `C'était difficile cette fois, mais ne te décourage pas ! Évite de « ${f.bad[0].toLowerCase()} ».`,
+        speech: (f) => `Pour ${f.name}, 1 étoile. À retravailler : évite de ${f.bad[0].toLowerCase()}.`
+      },
+      {
+        title: (f) => `${f.name} — 2/5 : Bon début 🌱`,
+        text: (f) => `Bon départ ! Pour progresser, pense surtout à : « ${f.good[0]} ».`,
+        speech: (f) => `Pour ${f.name}, 2 étoiles. Bon début ! Pense à : ${f.good[0]}.`
+      },
+      {
+        title: (f) => `${f.name} — 3/5 : Pas mal du tout ! 👍`,
+        text: (f) => `On reconnaît bien la figure ! Essaie d'éviter de « ${f.bad[1].toLowerCase()} ».`,
+        speech: (f) => `Pour ${f.name}, 3 étoiles. Pas mal du tout ! Évite de ${f.bad[1].toLowerCase()}.`
+      },
+      {
+        title: (f) => `${f.name} — 4/5 : Très bien ! 🌟`,
+        text: (f) => `Superbe exécution ! Encore un petit effort sur « ${f.good[2]} » pour les 5 étoiles.`,
+        speech: (f) => `Pour ${f.name}, 4 étoiles. Très bien ! Encore un petit effort sur : ${f.good[2]}.`
+      },
+      {
+        title: (f) => `${f.name} — 5/5 : Parfait, championne ! 🏆`,
+        text: () => `Magnifique, tu as réussi avec brio !`,
+        speech: (f) => `Pour ${f.name}, 5 étoiles ! Parfait, championne !`
+      }
+    ];
+
+    let voiceEnabled = true;
+    let stars = Number(localStorage.getItem("gym_stars") || 0);
+    let selectedFigures = [];
+    let ratings = {};
+    let mediaStream = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let videoSlow = false;
+    let currentFacingMode = "user";
+
+    document.getElementById("starCount").textContent = stars;
+
+    function speak(text) {
+      if (!voiceEnabled || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "fr-FR";
+      utter.rate = 0.95;
+      utter.pitch = 1.1;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function toggleVoice() {
+      voiceEnabled = !voiceEnabled;
+      document.getElementById("voiceToggle").textContent = voiceEnabled ? "🔊 Voix : ON" : "🔇 Voix : OFF";
+      if (!voiceEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    function drawFigures(count) {
+      const shuffled = [...FIGURES].sort(() => Math.random() - 0.5);
+      selectedFigures = shuffled.slice(0, count);
+      ratings = {};
+
+      const container = document.getElementById("cardsContainer");
+      container.innerHTML = "";
+
+      selectedFigures.forEach((fig) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.id = `card-${fig.id}`;
+        card.innerHTML = `
+          <div class="card-title">${fig.name}</div>
+          <div class="visual" onclick="speak('${fig.name}')">${fig.svg}</div>
+          <div class="actions">
+            <button class="btn-sm btn-listen" onclick="speak('${fig.name}')">🔊 Écouter</button>
+          </div>
+          <button class="btn-star" onclick="markDone('${fig.id}', '${fig.name}')">J'ai réussi ! ⭐</button>
+        `;
+        container.appendChild(card);
+      });
+
+      const names = selectedFigures.map((f) => f.name).join(" → ");
+      document.getElementById("comboBar").style.display = "block";
+      document.getElementById("comboLabel").textContent = `Ton enchaînement (${count} figures) : ${names}`;
+      speak(`C'est parti ! Ton enchaînement est : ${selectedFigures.map((f) => f.name).join(", puis ")}.`);
+    }
+
+    function markDone(id, name) {
+      const card = document.getElementById(`card-${id}`);
+      if (card && !card.classList.contains("done")) {
+        card.classList.add("done");
+        stars++;
+        localStorage.setItem("gym_stars", stars);
+        document.getElementById("starCount").textContent = stars;
+        launchConfetti();
+        if (name) speak(`Bravo championne ! Tu as réussi ${name} !`);
+      }
+    }
+
+    function launchConfetti() {
+      const colors = ["#ff5ca8", "#8e63ff", "#2eb6ff", "#24d18f", "#ffd23f"];
+      for (let i = 0; i < 36; i++) {
+        const el = document.createElement("div");
+        el.className = "confetti-piece";
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.background = colors[Math.floor(Math.random() * colors.length)];
+        el.style.animationDuration = (1.8 + Math.random() * 1.4) + "s";
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3200);
+      }
+    }
+
+    function openComboStudio() {
+      if (selectedFigures.length === 0) return;
+
+      document.getElementById("comboChips").innerHTML = selectedFigures
+        .map((f, i) => `<span class="chip">${i + 1}. ${f.name}</span>`)
+        .join("");
+
+      const grid = document.getElementById("ratingsGrid");
+      grid.innerHTML = selectedFigures
+        .map((f) => `
+          <div class="rate-row">
+            <span class="rate-name">${f.name}</span>
+            <div class="star-picker" id="picker-${f.id}">
+              ${[1, 2, 3, 4, 5].map((lvl) => `<button class="star-btn" onclick="setFigureRating('${f.id}', ${lvl})" title="${lvl} étoile(s)">★</button>`).join("")}
+            </div>
+          </div>
+        `).join("");
+
+      document.getElementById("bilanBox").style.display = "none";
+      document.getElementById("modalBackdrop").classList.add("open");
+      initCamera(currentFacingMode);
+    }
+
+    function setFigureRating(figId, level) {
+      ratings[figId] = level;
+      const buttons = document.querySelectorAll(`#picker-${figId} .star-btn`);
+      buttons.forEach((btn, idx) => btn.classList.toggle("active", idx < level));
+    }
+
+    function announceAllRatings() {
+      const itemsEl = document.getElementById("bilanItems");
+      itemsEl.innerHTML = "";
+      const speechParts = [];
+      let allFive = true;
+      let anyRated = false;
+
+      selectedFigures.forEach((fig) => {
+        const lvl = ratings[fig.id];
+        if (!lvl) {
+          allFive = false;
+          return;
+        }
+        anyRated = true;
+        if (lvl < 5) allFive = false;
+
+        const a = ANALYSES[lvl - 1];
+        const div = document.createElement("div");
+        div.className = `bilan-item lvl-${lvl}`;
+        div.innerHTML = `<strong>${a.title(fig)}</strong><br/>${a.text(fig)}`;
+        itemsEl.appendChild(div);
+        speechParts.push(a.speech(fig));
+
+        if (lvl === 5) markDone(fig.id, "");
+      });
+
+      if (!anyRated) {
+        speak("Appuie d'abord sur les étoiles d'au moins une figure !");
+        return;
+      }
+
+      document.getElementById("bilanBox").style.display = "block";
+      if (allFive) launchConfetti();
+      speak("Voici ton bilan complet. " + speechParts.join(" "));
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+      stopCameraStream();
+    }
+
+    async function initCamera(facingMode = "user") {
+      const live = document.getElementById("liveVideo");
+      const playback = document.getElementById("playbackVideo");
+      live.style.display = "block";
+      playback.style.display = "none";
+      document.getElementById("replayVidBtn").style.display = "none";
+      document.getElementById("videoSlowBtn").style.display = "none";
+      document.getElementById("refilmBtn").style.display = "none";
+      document.getElementById("startRecBtn").style.display = "inline-block";
+      document.getElementById("stopRecBtn").style.display = "none";
+      document.getElementById("switchCamBtn").style.display = "inline-block";
+      document.getElementById("camLabel").textContent =
+        facingMode === "user" ? "🤳 Caméra avant (selfie)" : "📷 Caméra arrière";
+      live.classList.toggle("mirror", facingMode === "user");
+
+      try {
+        stopCameraStream();
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: facingMode } },
+          audio: false
+        });
+        live.srcObject = mediaStream;
+        document.getElementById("countdownText").textContent = "";
+      } catch (e) {
+        document.getElementById("countdownText").textContent = "Caméra non disponible (utilise Importer vidéo)";
+      }
+    }
+
+    function switchCamera() {
+      currentFacingMode = currentFacingMode === "user" ? "environment" : "user";
+      initCamera(currentFacingMode);
+    }
+
+    function stopCameraStream() {
+      if (mediaStream) {
+        mediaStream.getTracks().forEach((t) => t.stop());
+        mediaStream = null;
+      }
+    }
+
+    function startRecordingWithCountdown() {
+      if (!mediaStream) return;
+      let count = 3;
+      const cd = document.getElementById("countdownText");
+      document.getElementById("startRecBtn").style.display = "none";
+      cd.textContent = count;
+      speak("3");
+
+      const timer = setInterval(() => {
+        count--;
+        if (count > 0) {
+          cd.textContent = count;
+          speak(String(count));
+        } else {
+          clearInterval(timer);
+          cd.textContent = "GO ! Enchaîne tes figures ! 🔴";
+          speak("C'est parti, enchaîne tes figures !");
+          beginMediaRecorder();
+        }
+      }, 1000);
+    }
+
+    function beginMediaRecorder() {
+      recordedChunks = [];
+      mediaRecorder = new MediaRecorder(mediaStream);
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data.size > 0) recordedChunks.push(e.data);
+      };
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(recordedChunks, { type: "video/webm" });
+        const url = URL.createObjectURL(blob);
+        showPlayback(url);
+      };
+      mediaRecorder.start();
+      document.getElementById("stopRecBtn").style.display = "inline-block";
+    }
+
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+      }
+      document.getElementById("stopRecBtn").style.display = "none";
+      document.getElementById("switchCamBtn").style.display = "none";
+      document.getElementById("countdownText").textContent = "Relis ta vidéo et note chaque figure ! ⭐";
+      speak("Super ! Relis ta vidéo, note chaque figure, puis appuie sur Lire mon bilan complet.");
+    }
+
+    function loadVideoFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      showPlayback(URL.createObjectURL(file));
+    }
+
+    function showPlayback(url) {
+      const live = document.getElementById("liveVideo");
+      const playback = document.getElementById("playbackVideo");
+      live.style.display = "none";
+      playback.style.display = "block";
+      playback.src = url;
+      playback.playbackRate = 1;
+      videoSlow = false;
+      document.getElementById("startRecBtn").style.display = "none";
+      document.getElementById("switchCamBtn").style.display = "none";
+      document.getElementById("replayVidBtn").style.display = "inline-block";
+      document.getElementById("videoSlowBtn").style.display = "inline-block";
+      document.getElementById("videoSlowBtn").textContent = "🐢 Ralenti : OFF";
+      document.getElementById("refilmBtn").style.display = "inline-block";
+    }
+
+    function replayVideo() {
+      const playback = document.getElementById("playbackVideo");
+      playback.currentTime = 0;
+      playback.play();
+    }
+
+    function toggleVideoSlow() {
+      const playback = document.getElementById("playbackVideo");
+      videoSlow = !videoSlow;
+      playback.playbackRate = videoSlow ? 0.5 : 1;
+      document.getElementById("videoSlowBtn").textContent = videoSlow ? "🐢 Ralenti : ON" : "🐢 Ralenti : OFF";
+    }
+  </script>
+</body>
+</html>
