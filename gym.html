@@ -248,10 +248,7 @@
       object-fit: cover;
     }
 
-    /* Effet miroir pour la caméra avant */
-    video.mirror {
-      transform: scaleX(-1);
-    }
+    video.mirror { transform: scaleX(-1); }
 
     .anim-svg {
       width: 180px;
@@ -261,7 +258,6 @@
       border: 2px solid #efe3ff;
     }
 
-    /* Animations SVG simples */
     @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-28px); } }
     @keyframes balance { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
@@ -275,35 +271,70 @@
     .paused { animation-play-state: paused !important; }
     .slow { animation-duration: 5.5s !important; }
 
-    /* Encadré Jugement automatique du coach */
+    /* Notation interactive 5 étoiles + 5 analyses */
     .coach-judge {
-      display: none;
-      margin-top: 12px;
-      padding: 16px;
-      border-radius: 20px;
+      margin-top: 14px;
+      padding: 18px;
+      border-radius: 22px;
       background: linear-gradient(135deg, #fff6fb, #f0f9ff);
       border: 3px solid #d9b8ff;
       text-align: center;
     }
 
-    .judge-stars {
-      font-size: 2rem;
-      margin: 6px 0;
-      letter-spacing: 4px;
+    .star-picker {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 10px 0 12px;
     }
 
-    .judge-note {
-      font-size: 0.9rem;
-      color: #6b5b7f;
-      margin-top: 6px;
+    .star-btn {
+      font-size: 2.5rem;
+      background: none;
+      border: none;
+      color: #d6cbe3;
+      cursor: pointer;
+      transition: transform 0.15s ease, color 0.15s ease;
+      padding: 2px;
+      line-height: 1;
     }
+
+    .star-btn.active {
+      color: #ffc107;
+      text-shadow: 0 2px 10px rgba(255, 193, 7, 0.45);
+      transform: scale(1.12);
+    }
+
+    .star-btn:hover { transform: scale(1.22); }
+
+    .analysis-card {
+      display: none;
+      margin-top: 10px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      font-size: 1rem;
+      line-height: 1.45;
+      border: 2px solid transparent;
+    }
+
+    .analysis-title {
+      font-size: 1.15rem;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    .lvl-1 { background: #fff0f2; border-color: #ffb3bc; color: #9c1d2e; }
+    .lvl-2 { background: #fff4e6; border-color: #ffd09a; color: #9a4f00; }
+    .lvl-3 { background: #fffbe0; border-color: #ffe27a; color: #7a5f00; }
+    .lvl-4 { background: #e8f6ff; border-color: #9ad0ff; color: #0c5d99; }
+    .lvl-5 { background: #e9fff4; border-color: #8ef0c0; color: #0c7a49; }
 
     .tips {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 12px;
       text-align: left;
-      margin-top: 12px;
+      margin-top: 14px;
     }
 
     .tip-box {
@@ -317,40 +348,11 @@
     .tip-box h4 { margin-bottom: 6px; }
     .tip-box ul { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
 
-    .checklist {
-      text-align: left;
-      background: #f9f6ff;
-      border-radius: 18px;
-      padding: 14px;
-      margin-top: 12px;
-      border: 2px solid #e7d8ff;
-    }
-
-    .check-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin: 8px 0;
-      font-size: 1rem;
-      cursor: pointer;
-    }
-
-    .check-item input { width: 20px; height: 20px; accent-color: var(--mint); }
-
-    .verdict {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 16px;
-      font-weight: bold;
-      font-size: 1.05rem;
-      display: none;
-    }
-
     .countdown {
-      font-size: 1.6rem;
+      font-size: 1.4rem;
       font-weight: bold;
       color: var(--pink);
-      min-height: 2.2rem;
+      min-height: 2rem;
     }
 
     .confetti-piece {
@@ -372,7 +374,7 @@
   <div class="container">
     <header>
       <h1>🤸‍♀️ Défi Gym Magique ✨</h1>
-      <p class="subtitle">Choisis 2, 3 ou 4 figures, écoute le tirage au sort, filme-toi en selfie et reçois l'avis du coach !</p>
+      <p class="subtitle">Choisis 2, 3 ou 4 figures, filme-toi en selfie, appuie sur les étoiles et écoute l'avis du coach !</p>
       <div class="top-bar">
         <span class="pill">⭐ Étoiles : <span id="starCount">0</span></span>
         <button class="btn-voice" id="voiceToggle" onclick="toggleVoice()">🔊 Voix : ON</button>
@@ -414,7 +416,7 @@
           <video id="playbackVideo" controls playsinline style="display:none;"></video>
           <div class="actions">
             <button class="btn-sm btn-film" id="startRecBtn" onclick="startRecordingWithCountdown()">🔴 Démarrer (3s)</button>
-            <button class="btn-sm btn-listen" id="stopRecBtn" onclick="stopRecording()" style="display:none;">⏹ Arrêter et juger</button>
+            <button class="btn-sm btn-listen" id="stopRecBtn" onclick="stopRecording()" style="display:none;">⏹ Arrêter</button>
             <button class="btn-sm btn-switch" id="switchCamBtn" onclick="switchCamera()">🔄 Changer caméra</button>
             <label class="btn-sm btn-demo" style="cursor:pointer;">
               📁 Importer vidéo
@@ -425,26 +427,28 @@
         </div>
       </div>
 
-      <!-- Jugement automatique du coach -->
+      <!-- Notation interactive 5 étoiles -> 5 analyses énoncées -->
       <div class="coach-judge" id="coachJudgeBox">
-        <h3 style="color: var(--purple);">🏅 Avis du coach sur ta vidéo</h3>
-        <div class="judge-stars" id="judgeStars"></div>
-        <p id="judgeMessage" style="font-size: 1.05rem; font-weight: bold;"></p>
-        <p class="judge-note" id="judgeTip"></p>
+        <h3 style="color: var(--purple);">⭐ Note ta figure (du pire au mieux)</h3>
+        <p style="font-size: 0.92rem; color: #67577d; margin-top: 4px;">Appuie sur 1, 2, 3, 4 ou 5 étoiles pour entendre l'analyse du coach !</p>
+        <div class="star-picker" id="starPicker">
+          <button class="star-btn" onclick="selectRating(1)" title="1 étoile : À retravailler">★</button>
+          <button class="star-btn" onclick="selectRating(2)" title="2 étoiles : Bon début">★</button>
+          <button class="star-btn" onclick="selectRating(3)" title="3 étoiles : Pas mal">★</button>
+          <button class="star-btn" onclick="selectRating(4)" title="4 étoiles : Très bien">★</button>
+          <button class="star-btn" onclick="selectRating(5)" title="5 étoiles : Parfait !">★</button>
+        </div>
+        <div class="analysis-card" id="analysisCard">
+          <div class="analysis-title" id="analysisTitle"></div>
+          <p id="analysisText"></p>
+          <button class="btn-sm btn-listen" style="margin-top: 10px;" onclick="replayRatingSpeech()">🔊 Réécouter l'analyse</button>
+        </div>
       </div>
 
       <!-- Conseils du coach -->
       <div class="tips" id="tipsBox"></div>
       <div style="margin-top: 10px;">
         <button class="btn-sm btn-listen" onclick="speakCurrentTips()">🔊 Lire les conseils</button>
-      </div>
-
-      <!-- Check-list optionnelle pour affiner -->
-      <div class="checklist" id="checklistBox" style="display:none;">
-        <strong>📝 Pour être encore plus précise, vérifie aussi ces points :</strong>
-        <div id="checklistItems"></div>
-        <button class="btn-star" onclick="evaluateChecklist()">✨ Valider ma note finale !</button>
-        <div class="verdict" id="verdictBox"></div>
       </div>
     </div>
   </div>
@@ -591,17 +595,51 @@
       }
     ];
 
+    // 5 analyses différentes, du pire (1 étoile) au mieux (5 étoiles)
+    const ANALYSES = [
+      {
+        level: 1,
+        title: "1/5 — À retravailler 💪",
+        text: (fig) => `C'était difficile cette fois pour ${fig.name}, mais c'est normal ! Regarde bien la démo au ralenti, évite de « ${fig.bad[0].toLowerCase()} » et réessaie doucement.`,
+        speech: (fig) => `1 étoile. C'était difficile cette fois pour ${fig.name}, mais ne te décourage pas ! Regarde la démo au ralenti et évite de ${fig.bad[0].toLowerCase()}.`
+      },
+      {
+        level: 2,
+        title: "2/5 — Bon début 🌱",
+        text: (fig) => `Tu as déjà compris le départ de ${fig.name} ! Pour progresser, concentre-toi surtout sur ce point : « ${fig.good[0]} ».`,
+        speech: (fig) => `2 étoiles. C'est un bon début pour ${fig.name} ! Pour faire encore mieux, pense à : ${fig.good[0]}.`
+      },
+      {
+        level: 3,
+        title: "3/5 — Pas mal du tout ! 👍",
+        text: (fig) => `Bravo, on reconnaît bien ${fig.name} ! Maintenant, essaie de corriger ce petit détail : évite de « ${fig.bad[1].toLowerCase()} ».`,
+        speech: (fig) => `3 étoiles. Pas mal du tout ! On reconnaît bien ${fig.name}. Pour la prochaine fois, évite de ${fig.bad[1].toLowerCase()}.`
+      },
+      {
+        level: 4,
+        title: "4/5 — Très bien ! 🌟",
+        text: (fig) => `Superbe ${fig.name} ! Ton mouvement est très propre. Un tout petit effort sur « ${fig.good[2]} » et tu auras les 5 étoiles !`,
+        speech: (fig) => `4 étoiles. Très bien ! Ton ${fig.name} est vraiment réussi. Encore un petit effort sur : ${fig.good[2]}, et c'est la perfection !`
+      },
+      {
+        level: 5,
+        title: "5/5 — Parfait, championne ! 🏆",
+        text: (fig) => `Waouh, quelle perfection pour ${fig.name} ! Position magnifique, énergie au top : tu mérites une vraie médaille d'or !`,
+        speech: (fig) => `5 étoiles ! Waouh, parfait, championne ! Ton ${fig.name} est magnifique, bravo !`
+      }
+    ];
+
     let voiceEnabled = true;
     let stars = Number(localStorage.getItem("gym_stars") || 0);
     let currentFigure = null;
+    let currentRatingSpeech = "";
     let animPaused = false;
     let animSlow = false;
     let mediaStream = null;
     let mediaRecorder = null;
     let recordedChunks = [];
     let videoSlow = false;
-    let currentFacingMode = "user"; // "user" = caméra avant (selfie), "environment" = caméra arrière
-    let recordStartTime = 0;
+    let currentFacingMode = "user";
 
     document.getElementById("starCount").textContent = stars;
 
@@ -681,11 +719,12 @@
 
       animPaused = false;
       animSlow = false;
+      currentRatingSpeech = "";
       document.getElementById("slowBtn").textContent = "🐢 Ralenti : OFF";
       document.getElementById("modalTitle").textContent = `${cameraMode ? "🤳 Studio : " : "🎬 Démo : "}${currentFigure.name}`;
       document.getElementById("modalSubtitle").textContent = cameraMode
-        ? "Filme-toi avec la caméra avant : le coach juge ta vidéo dès que tu arrêtes !"
-        : "Regarde bien le mouvement et les conseils du coach.";
+        ? "Filme-toi en selfie, puis appuie sur les étoiles pour entendre l'analyse !"
+        : "Regarde la démo et appuie sur les étoiles pour évaluer ton essai.";
 
       const demoHtml = currentFigure.svg
         .replace('width="96" height="96"', 'class="anim-svg"')
@@ -703,26 +742,48 @@
         </div>
       `;
 
+      // Réinitialiser les 5 étoiles
+      document.querySelectorAll("#starPicker .star-btn").forEach((btn) => btn.classList.remove("active"));
+      document.getElementById("analysisCard").style.display = "none";
+
       const camBox = document.getElementById("cameraBox");
-      const checkBox = document.getElementById("checklistBox");
-      document.getElementById("coachJudgeBox").style.display = "none";
-      document.getElementById("verdictBox").style.display = "none";
       document.getElementById("countdownText").textContent = "";
 
       if (cameraMode) {
         camBox.style.display = "flex";
-        checkBox.style.display = "block";
-        document.getElementById("checklistItems").innerHTML = currentFigure.good
-          .map((item, i) => `<label class="check-item"><input type="checkbox" id="chk-${i}"> ${item}</label>`)
-          .join("");
         initCamera(currentFacingMode);
       } else {
         camBox.style.display = "none";
-        checkBox.style.display = "none";
         stopCameraStream();
       }
 
       document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function selectRating(level) {
+      if (!currentFigure) return;
+      const buttons = document.querySelectorAll("#starPicker .star-btn");
+      buttons.forEach((btn, idx) => {
+        btn.classList.toggle("active", idx < level);
+      });
+
+      const analysis = ANALYSES[level - 1];
+      const card = document.getElementById("analysisCard");
+      card.className = `analysis-card lvl-${level}`;
+      card.style.display = "block";
+      document.getElementById("analysisTitle").textContent = analysis.title;
+      document.getElementById("analysisText").textContent = analysis.text(currentFigure);
+
+      currentRatingSpeech = analysis.speech(currentFigure);
+      speak(currentRatingSpeech);
+
+      if (level === 5) {
+        markDone(currentFigure.id, currentFigure.name);
+      }
+    }
+
+    function replayRatingSpeech() {
+      if (currentRatingSpeech) speak(currentRatingSpeech);
     }
 
     function closeModal() {
@@ -793,7 +854,6 @@
 
     function startRecordingWithCountdown() {
       if (!mediaStream) return;
-      document.getElementById("coachJudgeBox").style.display = "none";
       let count = 3;
       const cd = document.getElementById("countdownText");
       document.getElementById("startRecBtn").style.display = "none";
@@ -816,16 +876,14 @@
 
     function beginMediaRecorder() {
       recordedChunks = [];
-      recordStartTime = Date.now();
       mediaRecorder = new MediaRecorder(mediaStream);
       mediaRecorder.ondataavailable = (e) => {
         if (e.data.size > 0) recordedChunks.push(e.data);
       };
       mediaRecorder.onstop = () => {
-        const durationSec = Math.max(0.5, (Date.now() - recordStartTime) / 1000);
         const blob = new Blob(recordedChunks, { type: "video/webm" });
         const url = URL.createObjectURL(blob);
-        showPlayback(url, durationSec);
+        showPlayback(url);
       };
       mediaRecorder.start();
       document.getElementById("stopRecBtn").style.display = "inline-block";
@@ -837,17 +895,18 @@
       }
       document.getElementById("stopRecBtn").style.display = "none";
       document.getElementById("startRecBtn").style.display = "inline-block";
-      document.getElementById("countdownText").textContent = "Analyse de ta vidéo... ✨";
+      document.getElementById("countdownText").textContent = "Regarde ta vidéo puis appuie sur les étoiles ! ⭐";
+      speak("Super ! Regarde ta vidéo et appuie sur les étoiles.");
     }
 
     function loadVideoFile(event) {
       const file = event.target.files[0];
       if (!file) return;
       const url = URL.createObjectURL(file);
-      showPlayback(url, null);
+      showPlayback(url);
     }
 
-    function showPlayback(url, recordedDuration) {
+    function showPlayback(url) {
       const live = document.getElementById("liveVideo");
       const playback = document.getElementById("playbackVideo");
       live.style.display = "none";
@@ -857,48 +916,6 @@
       videoSlow = false;
       document.getElementById("videoSlowBtn").style.display = "inline-block";
       document.getElementById("videoSlowBtn").textContent = "🐢 Ralenti vidéo";
-
-      if (recordedDuration !== null) {
-        judgeVideoAutomatically(recordedDuration);
-      } else {
-        playback.onloadedmetadata = () => {
-          judgeVideoAutomatically(playback.duration || 3);
-        };
-      }
-    }
-
-    function judgeVideoAutomatically(durationSec) {
-      if (!currentFigure) return;
-      const box = document.getElementById("coachJudgeBox");
-      const starsEl = document.getElementById("judgeStars");
-      const msgEl = document.getElementById("judgeMessage");
-      const tipEl = document.getElementById("judgeTip");
-      box.style.display = "block";
-
-      let score = 2;
-      let msg = "";
-      let speech = "";
-
-      if (durationSec < 1.5) {
-        score = 1;
-        msg = `Ta vidéo de ${currentFigure.name} est très courte (${durationSec.toFixed(1)}s). Essaie de laisser tourner la caméra un peu plus longtemps !`;
-        speech = `Ta vidéo est un peu trop courte. Essaie de refaire ${currentFigure.name} en filmant un peu plus longtemps.`;
-      } else if (durationSec >= 1.5 && durationSec <= 8) {
-        score = 3;
-        msg = `Waouh ! Super énergie pour ${currentFigure.name} (${durationSec.toFixed(1)}s) ! Tu as un super rythme !`;
-        speech = `Waouh ! Bravo pour ${currentFigure.name} ! Super énergie !`;
-        launchConfetti();
-      } else {
-        score = 2;
-        msg = `Très belle tentative de ${currentFigure.name} (${durationSec.toFixed(1)}s) ! Pense à garder le mouvement bien dynamique.`;
-        speech = `Très belle tentative de ${currentFigure.name} ! Continue comme ça !`;
-      }
-
-      starsEl.textContent = "⭐".repeat(score) + "☆".repeat(3 - score);
-      msgEl.textContent = msg;
-      tipEl.textContent = `Astuce du coach à vérifier sur ta vidéo : « ${currentFigure.good[0]} ». (Tu peux aussi cocher la check-list ci-dessous pour valider la figure !)`;
-      document.getElementById("countdownText").textContent = "Regarde ta vidéo et l'avis du coach 👇";
-      speak(speech);
     }
 
     function toggleVideoSlow() {
@@ -906,35 +923,6 @@
       videoSlow = !videoSlow;
       playback.playbackRate = videoSlow ? 0.5 : 1;
       document.getElementById("videoSlowBtn").textContent = videoSlow ? "🐢 Ralenti : ON" : "🐢 Ralenti vidéo";
-    }
-
-    function evaluateChecklist() {
-      if (!currentFigure) return;
-      const total = currentFigure.good.length;
-      let checked = 0;
-      for (let i = 0; i < total; i++) {
-        if (document.getElementById(`chk-${i}`)?.checked) checked++;
-      }
-
-      const verdict = document.getElementById("verdictBox");
-      verdict.style.display = "block";
-
-      if (checked === total) {
-        verdict.style.background = "#e9fff4";
-        verdict.style.color = "#0c7a49";
-        verdict.textContent = `🌟 PARFAIT ! Tu as validé les ${total}/${total} points de ${currentFigure.name} !`;
-        markDone(currentFigure.id, currentFigure.name);
-      } else if (checked >= 1) {
-        verdict.style.background = "#fff7d6";
-        verdict.style.color = "#7a5b00";
-        verdict.textContent = `👏 Très bien ! ${checked}/${total} points réussis. Continue à t'entraîner sur les points restants !`;
-        speak(`Très bien ! Tu as déjà réussi ${checked} points sur ${total}. Continue comme ça !`);
-      } else {
-        verdict.style.background = "#fff0f2";
-        verdict.style.color = "#a82436";
-        verdict.textContent = `💪 C'est un bon début ! Regarde la démo au ralenti et réessaie une fois.`;
-        speak("C'est un bon début ! Regarde la démo au ralenti et réessaie.");
-      }
     }
   </script>
 </body>
